@@ -1,0 +1,10 @@
+/* The only symbols a VST3 plug-in for Linux must export. Everything else, including the
+   statically linked libc++ and its operator new/delete, stays local to the plug-in. */
+{
+  global:
+    GetPluginFactory;
+    ModuleEntry;
+    ModuleExit;
+  local:
+    *;
+};

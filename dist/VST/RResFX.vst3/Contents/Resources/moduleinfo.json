@@ -1,0 +1,32 @@
+{
+  "Name": "RResFX",
+  "Version": "0.2.0",
+  "Factory Info": {
+    "Vendor": "WIP Lab",
+    "URL": "",
+    "E-Mail": "",
+    "Flags": {
+      "Unicode": true,
+      "Classes Discardable": false,
+      "Component Non Discardable": false,
+    },
+  },
+  "Classes": [
+    {
+      "CID": "A4C81F372E6B4D958F13B7C06D29E5A2",
+      "Category": "Audio Module Class",
+      "Name": "R-Res FX",
+      "Vendor": "WIP Lab",
+      "Version": "0.2.0",
+      "SDKVersion": "VST 3.8.1",
+      "Sub Categories": [
+        "Fx",
+        "Modulation",
+      ],
+      "Class Flags": 0,
+      "Cardinality": 2147483647,
+      "Snapshots": [
+      ],
+    },
+  ],
+}

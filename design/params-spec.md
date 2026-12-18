@@ -1,4 +1,4 @@
-# Parameter spec — Plaits/Rings plug-ins for Maschine+ (v1.1, 2026-12-18)
+# Parameter spec — Plaits/Rings plug-ins for Maschine+ (v1.2, 2026-12-18)
 
 Working names until you pick real ones: **P-Voice** (Plaits instrument),
 **R-Res** (Rings instrument), **R-Res FX** (Rings effect).
@@ -6,6 +6,11 @@ Source checked: pichenettes/eurorack plaits/ui.cc, voice.cc, rings/cv_scaler.cc,
 ui.cc, part.cc, strummer.h, marbles/random (in `design/ref/`).
 
 ## Changelog
+- **v1.2 (2026-12-18):** you said "let em clip" and asked for a clip switch.
+  Added **Clip** (Off / On, default On) as the last control of R-Res and
+  R-Res FX. It copies Rings' hard clip at full scale. P-Voice doesn't get one:
+  Plaits' clip already runs inside each voice, and the summed output can't
+  clip (see **Clip**). Headroom is unchanged.
 - **v1.1 (2026-12-18):** you chose Fork A, Wander, and asked for it to sync to
   the clock with clock divisions. Wander is now part of all three plug-ins:
   5 controls at the end of page 2, described in the new **Wander** section.
@@ -164,6 +169,7 @@ host's sample rate (Plaits is tuned to 47872 Hz).
 | 10 | tune | Tune | ±24 st | 0 | Rings' coarse transpose. It moves the reference pitch for the sympathetic strings, played notes stay correct. |
 | 11 | bend | Bend | 0–24 st | 2 | → `performance_state.fm` |
 | 12–16 | | Wander block | | | see **Wander**. It moves Position and Brightness. |
+| 17 | clip | Clip | Off / On | On | see **Clip** |
 
 **Model names:** Modal · Sympathet · String · FM Voice · Sym Chord · Str+Verb |
 Peace Frmt · Peace Chor · Peace Verb · Peace Frm2 · Peace Ens · Peace Vrb2.
@@ -220,6 +226,7 @@ the firmware's noise gate → the resonator, with the internal exciter off.
 - 10 Fine (±100 ct)
 - 11 Bend (only does anything if MIDI arrives)
 - 12–16 the Wander block (Position and Brightness)
+- 17 Clip (Off / On, default On; see **Clip**)
 
 **Strum:**
 - With no MIDI: the firmware's **onset detector** strums on hits in the
@@ -229,6 +236,50 @@ the firmware's noise gate → the resonator, with the internal exciter off.
   patching V/OCT on the module.
 
 ---
+
+## Clip (R-Res and R-Res FX; v1.2)
+
+On the module, the last thing that happens before the output is a hard clip:
+rings.cc turns `out` and `aux` into 16-bit values, and anything past full
+scale is cut off. Clip copies that.
+
+| id | Name | Values | Default | Shown as |
+|---|---|---|---|---|
+| clip | Clip | Off / On | **On** | "Off" / "On" |
+
+**On** is the faithful setting, and it's what you asked for.
+- The builder measured the Peace models peaking at +0.37 dBFS. With Clip on,
+  those peaks are flattened exactly where the module flattens them.
+- The other models rarely get there, because Rings' own limiter sits in
+  front.
+
+**What it does:**
+- A hard clip at ±1.0 of the module's own output level, the same as
+  full-scale 16-bit.
+- It applies to L (OUT) and R (AUX) separately, after Rings has summed its
+  voices, which is the same point as on the module. It does not reduce the
+  bit depth, so no 16-bit quantization is added.
+- **Order:** Rings output → **Clip** → the plug-in's DC removal → (FX: Mix)
+  → out. It clips the signal with its DC still in, like the module, which is
+  why FM Voice clips unevenly. Removing DC afterwards can leave peaks a hair
+  past ±1.0.
+- **FX:** only the wet signal is clipped. The dry signal and the Input gain
+  aren't touched, and Mix comes after.
+- If an output trim is ever added, it goes after Clip, so the clip point
+  stays at the module's level.
+
+**Off:** the signal can go over full scale. Maschine's mixer works in
+floating point, so it only clips later if the level is still too high
+further down the chain.
+
+**Why P-Voice has no Clip:**
+- Plaits already clips every voice inside unchanged upstream code (`Clip16`
+  in voice.h and low_pass_gate.h), and we don't modify upstream. So each
+  voice is already clipped the way the module clips.
+- The plug-in then scales each voice by 1/8 (−18 dB), so even 8 voices
+  can't exceed full scale. A switch at the sum would never do anything.
+- Making it audible would need a pre-gain that clips several voices
+  together. That isn't how the module behaves (it's mono), so it's left out.
 
 ## State (all three)
 

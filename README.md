@@ -13,6 +13,8 @@ Status: in progress, not yet tested on a Maschine+.
 - `design/jobs.md` — what the plug-ins need to let you do
 - `docs/CONTEXT.md` — platform facts and lessons
 - `research/` — earlier spikes (Reaktor route, now replaced)
-- `site/` — the visual model page (GitHub Pages)
+- `site/` — the playable visual model (GitHub Pages): https://adamtrabold.github.io/maschine-lab/
+- `plugins/` — plug-in source (run `plugins/fetch_third_party.sh` first); `dist/` — built plug-ins; `INSTALL.md` — how to install and test on the Maschine+
+- `web/` — the browser build of the engines
 
 Not affiliated with or endorsed by Mutable Instruments or Native Instruments. DSP code © Emilie Gillet, MIT licence.

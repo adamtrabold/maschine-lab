@@ -87,3 +87,12 @@ big knobs (the sound). The right 4 are "what CV used to do" (how it moves).
   Brightness ±15%, shared. Harmonics and Structure are excluded because they
   make jumps.
 - If page 2 doesn't exist, the amount knob moves to page 1 (see the spec).
+
+## Round 3 (v1.2): Clip
+- The owner said "let em clip" and asked for a clip switch. **Clip**
+  (Off/On, default On) is slot 17 in R-Res and FX.
+- It's a hard clip at ±1.0 of the module's level, applied to L and R
+  separately after Rings sums its voices. It comes before DC removal and
+  before the FX Mix, and before any output trim.
+- P-Voice has no switch: upstream already clips each voice with Clip16, and
+  1/8 per voice means the sum can't clip.

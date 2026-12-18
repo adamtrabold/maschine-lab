@@ -1,0 +1,3 @@
+#!/bin/sh
+. "$(dirname "$0")/zig-env.sh"
+exec "$ZIG" cc -target "$ZIG_TARGET" -mcpu="$ZIG_CPU" "$@"
