@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// AudioWorklet that runs mi.wasm: the P-Voice / R-Res / R-Res FX engines compiled from the same
+// AudioWorklet that runs mi.wasm: the Plaits / Rings / Rings FX engines compiled from the same
 // source as the Maschine+ plug-ins (see NOTES.md). No SharedArrayBuffer: the page talks to it
 // through the port.
 //
@@ -8,7 +8,7 @@
 //   {t:'role', pl:'P'|'R'|'F', role, v}          a knob's plain value (engine role)
 //   {t:'roles', pl, values:[...]}                 all roles at once
 //   {t:'active', pl}                              which plug-in plays (only it is computed)
-//   {t:'source', src:'loop'|'pv'|'mic'|'none'}    R-Res FX input
+//   {t:'source', src:'loop'|'pv'|'mic'|'samples'|'none'}   Rings FX input ('mic'/'samples': the node's audio input)
 //   {t:'perf', pl, bend, mod, chp}                pitch bend -1..1, touch strip 0..1, channel pressure 0..1
 //   {t:'on'|'off'|'press', pl, pitch, id, vel|p, frame?}   notes; frame = absolute sample (tests), else now
 //   {t:'transport', playing, bpm}
@@ -85,7 +85,8 @@ class Host {
         this.transport.playing = !!m.playing;
         if (m.bpm) this.transport.bpm = m.bpm;
         break;
-      case 'reset':
+      case 'reset':   // as the plug-ins' resetDsp(): roles first, then the engine
+        this.begin(m.pl);
         if (m.pl === 'P') this.x.pv_reset(this.h.P); else this.x.rr_reset(this.h[m.pl]);
         break;
       case 'on': case 'off': case 'press': case 'alloff':
@@ -138,7 +139,7 @@ class Host {
     if (pl === 'F') {
       inL = this.f32(x.rr_in_l(this.h.F), n); inR = this.f32(x.rr_in_r(this.h.F), n);
       if (this.source === 'loop') this.drums.render(inL, inR, n, tr);
-      else if (this.source === 'mic' && input && input[0]) { inL.set(input[0].subarray(0, n)); inR.set((input[1] || input[0]).subarray(0, n)); }
+      else if ((this.source === 'mic' || this.source === 'samples') && input && input[0]) { inL.set(input[0].subarray(0, n)); inR.set((input[1] || input[0]).subarray(0, n)); }
       else if (this.source !== 'pv') { inL.fill(0); inR.fill(0); }
     }
     // Split the block at event times, as the plug-ins do (render up to the event, then apply it).
@@ -178,7 +179,7 @@ class Host {
     if (usePV) {
       x.pv_render(this.h.P, off, len);
       if (pl === 'F') {
-        // P-Voice into R-Res FX: P-Voice's output is the FX's audio input.
+        // Plaits into Rings FX: Plaits's output is the FX's audio input.
         const P = this.h.P, F = this.h.F;
         this.f32(x.rr_in_l(F) + off * 4, len).set(this.f32(x.pv_out_l(P) + off * 4, len));
         this.f32(x.rr_in_r(F) + off * 4, len).set(this.f32(x.pv_out_r(P) + off * 4, len));
@@ -188,7 +189,7 @@ class Host {
   }
 }
 
-// The built-in drum loop for R-Res FX (synthesised here, not a sample): one bar of 16ths,
+// The built-in drum loop for Rings FX (synthesised here, not a sample): one bar of 16ths,
 // locked to the page transport. Plays only while the transport runs.
 class Drums {
   constructor(rate) {

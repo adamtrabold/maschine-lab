@@ -183,6 +183,7 @@ EXPORT(rr_reset) void rr_reset(RR *h)
         h->processor.reset();
         std::fill(h->dryL.begin(), h->dryL.end(), 0.f);
         std::fill(h->dryR.begin(), h->dryR.end(), 0.f);
+        h->dryPos = 0;
         h->mixSnap = true;
     } else {
         h->instrument.reset();

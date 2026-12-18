@@ -34,7 +34,7 @@ Single static page: `index.html` (inline CSS/JS) + `fonts/` (Inter subset, self-
 
 # Playable panel (2026-12-18, web build)
 
-The page now plays sound: the P-Voice / R-Res / R-Res FX engines, compiled to WebAssembly from the
+The page now plays sound: the Plaits / Rings / Rings FX engines, compiled to WebAssembly from the
 same source as the plug-ins, run in an AudioWorklet (`engine-worklet.js` + `mi.wasm`). The deck at
 the top is a functional stand-in for the unit (two windows, 8 knobs, pads, strips, transport) in
 this site's own style, not a replica. Build, fidelity numbers and decisions:

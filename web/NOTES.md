@@ -1,6 +1,10 @@
 # Playable page — builder notes (web build, 2026-12-18)
 
-The visual model page now plays sound: the P-Voice / R-Res / R-Res FX engines, compiled from the
+Names: the owner renamed the plug-ins ("lets name these rings and plaits direclty instead of these new names"): P-Voice → **Plaits**, R-Res → **Rings**, R-Res FX → **Rings FX**, everywhere on the page and below. Old links (`#p-voice`, `#r-res`, `#r-res-fx`) still open the right tab. The header's "Waiting on you: Real names for the three" is removed (answered).
+
+Velocity on the Peace models at Vel Target Strike: the engine skips the Strike click there (plug-in review 2, finding 3), so the page shows Velocity as "no effect", dimmed, with the reason in the knob details; the Strike line in the wiring diagram reads "off on Peace models".
+
+The visual model page now plays sound: the Plaits / Rings / Rings FX engines, compiled from the
 same source as the Maschine+ plug-ins, run in an AudioWorklet. `site/` is a full drop-in
 replacement for `/home/claude/maschine-lab/site/` (static files, relative paths, nothing to build
 on the host). Not committed or pushed.
@@ -31,7 +35,9 @@ SharedArrayBuffer, no COOP/COEP).
   - upstream: `/home/claude/mplus/build/third_party/{eurorack,speexdsp}`, read-only, unmodified
     (resample.c without `USE_SSE`: no SIMD in this build).
   - plug-in engine code: **a snapshot** in `snapshot/` (`tools/snapshot.sh`; taken
-    2026-12-18 21:22:47 UTC, sha256 of every file in `snapshot/SHA256SUMS`). This is the version
+    2026-12-18 21:40:58 UTC, after the rename and review 2 (changes since the 21:22 snapshot were
+    comments and names only; the web glue's FX reset now also resets the dry-delay position, as
+    the plug-in's `resetDsp()` does), sha256 of every file in `snapshot/SHA256SUMS`). This is the version
     with the review's zero-init fix, Clip (spec v1.2) and the owner's chord decision (no 10 ms
     lockout, each simultaneous note gets its own strike, `RESONATOR_CHORD_SPACING` 0). If the
     plug-in tree changes again: `tools/snapshot.sh && ./build.sh && python3 tools/fidelity.py`.
@@ -44,7 +50,7 @@ SharedArrayBuffer, no COOP/COEP).
 1. **`src/web_glue.cpp`** — replaces the VST3 classes (`PVoicePlugin.cpp`, `ResonatorPlugin.cpp`):
    roles set from plain knob values once per render call, transport once per call before its
    notes, notes applied at their sample offset (the worklet splits the block, as the plug-ins
-   do), R-Res FX Mix with the dry signal delayed by the adapter latency — **copied** from
+   do), Rings FX Mix with the dry signal delayed by the adapter latency — **copied** from
    `ResonatorPlugin.cpp render()` because it lives in the VST3 class there. Every allocation is
    zero-filled (`operator new` → `calloc`), so no engine state ever starts from leftovers.
 2. **`src/web_pvoice.cpp`** = `PVoiceEngine.cpp` compiled in one TU with one added function,
@@ -57,12 +63,12 @@ SharedArrayBuffer, no COOP/COEP).
    - read-only accessors for the page (strum count, which voice each strum went to, MIDI seen);
    - a **denormal guard**: ±1e-20 at Nyquist added to the resonator input each block (−400 dB re
      full scale). Rings has too many stateful parts (strings, delay lines, reverb) to flush one
-     by one; without it R-Res Modal ran at 16–25 % of a core, with it 2–5 %. Measured effect:
+     by one; without it Rings Modal ran at 16–25 % of a core, with it 2–5 %. Measured effect:
      ≤ 1.4e-21 absolute (only visible where the plug-in's output is exactly 0).
    - `#define private public` around the includes, to read `rings::Part::active_voice_` without
      editing upstream (access only; no layout change).
 4. **Clip** (spec v1.2): no fork needed any more — the snapshot's plug-in engine has it
-   (`kRoleClip`, default On). On the page it's on page 3 of R-Res and R-Res FX.
+   (`kRoleClip`, default On). On the page it's on page 3 of Rings and Rings FX.
 5. Wander's random seed comes from `Date.now()` instead of `CLOCK_MONOTONIC` (WASI stub).
 
 ## The panel ("deck") — a functional stand-in, not a replica
@@ -98,7 +104,7 @@ lines, the ink "window" is our own drawing. No NI graphics, logos, legends or st
 - **Web MIDI** (Chrome/Edge/Firefox desktop; Safari has none): asked for when you tap Sound on.
   Note on/off with real velocity, poly aftertouch → poly pressure, channel pressure, pitch bend,
   CC1 → touch strip, CC120/123 → all off. Pads light for incoming notes in range.
-- **Phones: voices capped at 4** for P-Voice (`pointer: coarse`): the Voices knob still shows 6/8;
+- **Phones: voices capped at 4** for Plaits (`pointer: coarse`): the Voices knob still shows 6/8;
   the status line says "phone cap: playing 4 voices · lift". Builder's call for glitch safety.
 - **Status line**: rate, engine load (time spent in the worklet's `process()` ÷ the audio time it
   produced, over 250 ms; `Date.now()` because Chrome's worklet has no `performance`, so it is
@@ -109,16 +115,46 @@ Audio starts only from the **Sound on** tap (AudioContext created and resumed in
 handler). One line under it: "no sound on iPhone? flip the silent switch". Tapping again
 suspends/resumes.
 
-### R-Res FX input
-Three sources under the windows when R-Res FX is selected:
+### Rings FX input
+Three sources under the windows when Rings FX is selected:
 - **Drum loop** (default): synthesised in the worklet (kick, snare, hats, one bar of 16ths), locked
   to the page tempo, plays while the transport runs; choosing it starts the transport.
-- **P-Voice**: pads play P-Voice (with its own knobs, as set on the P-Voice tab) into R-Res FX.
+- **Plaits**: pads play Plaits (with its own knobs, as set on the Plaits tab) into Rings FX.
 - **Microphone**: `getUserMedia` with echo cancellation / noise suppression / AGC off. Use
   headphones.
-- Pads in Drum loop / Microphone send MIDI notes to R-Res FX (V/OCT + STRUM patched, as the
+- Pads in Drum loop / Microphone send MIDI notes to Rings FX (V/OCT + STRUM patched, as the
   plug-in). After the first note onset strums stay off, as on the plug-in, until "reset" (link in
   the source line) — that calls the engine's reset.
+
+### Rings FX source "Samples" (owner: "i want a way to select a sample from the maschine too")
+- **Open folder** (`<input webkitdirectory>`: a Maschine+ SD card or library folder from a card
+  reader; desktop browsers), **Pick files** (`<input type=file multiple accept="audio/*">`: the
+  iPhone Files app), or **drop** folders/files onto the panel (walks dropped folders).
+- Lists .wav .wave .aif .aiff .aifc .mp3 .m4a .flac; everything else is skipped and counted
+  ("2 other files skipped"). Files the browser can't decode are struck through ("can't decode").
+  Folder menu (with counts, plus "All files"), a name filter, up to 300 rows shown (filter for more).
+- **Kit mapping**: the first 16 files of the chosen folder (natural sort) go to pads 1–16 (pad 1 =
+  bottom-left), like loading a kit; choosing another folder re-maps. Tap a file = preview (dry,
+  straight out) and pick it; then tap a pad to put it there. The selected pad's row has a **Loop**
+  switch and Clear.
+- **Playing**: a pad plays its sample (one-shot, restarts on a new hit; level = velocity, linear).
+  With Loop on, a tap starts the loop and the next tap stops it (lit while looping). Keys and MIDI
+  notes in the pad range play the pads the same way.
+- **Into Rings FX** as audio, like the plug-in inserted on a Sound: pads send **no notes** to the
+  effect, so it strums from its onset detector (whether the unit passes pad notes to an insert is
+  unknown, ?3 — the plug-in works either way). Builder's reading of "match the plug-in".
+- **Decoding**: `decodeAudioData` on the page's AudioContext, which resamples to the context
+  rate; the engine's own resampler then takes it to 48 kHz, as with host audio. Decoded lazily
+  (the 16 pad samples are preloaded; others on preview). **Memory cap: 120 s of decoded audio in
+  total, each sample cut at 20 s** (≈ 40 MB stereo at 44.1 kHz); least-recently-used samples not
+  on a pad are dropped first and decoded again when needed. Shown in the info line.
+- **Nothing is uploaded**: files are read in the browser only (said in the info line).
+- Phone: the browser sits between the source choice and the pads; the list is ≤ 28 % of the
+  screen and can be hidden ("Hide list").
+- Checked (Playwright, a test folder of 21 WAVs + 2 other files, 390 and 1440): 21 found / 2
+  skipped, pads 1–16 = files 01–16, a pad hit produced onset strums in Rings FX, reassigning
+  from a filtered list, Loop start/stop, switching folder re-maps; no console errors; no
+  horizontal scroll. Not tried: a real Maschine+ card, iPhone Files app.
 
 ### Transport / Wander
 Play/Stop + tempo (60–180) on the deck, mirrored by the Wander section's own transport/tempo
@@ -131,14 +167,14 @@ position, so Wander runs on its own phase at the tempo (the plug-in's fallback).
 All playing goes through one path (`noteOn/noteOff/notePress/perfChanged`), which also updates:
 - **Wiring** (`#play`): note, velocity, pressure, bend and strip values and the traced lines move
   live; its own pad and sliders now play/drive the engine too.
-- **Mode** (P-Voice): a live playhead runs while a pad is held and after release (same time axis
+- **Mode** (Plaits): a live playhead runs while a pad is held and after release (same time axis
   as "Play a note", which now also plays a real note). The lamp follows.
-- **Voices** (P-Voice): each note lands on the voice the **engine** chose (the worklet reports
+- **Voices** (Plaits): each note lands on the voice the **engine** chose (the worklet reports
   `findVoice` after the note-on); the diagram's own simulation fills in only when sound is off.
   Its keys play real notes.
-- **Strum** (R-Res): each strum is drawn on the resonator the engine actually strummed (Rings'
+- **Strum** (Rings): each strum is drawn on the resonator the engine actually strummed (Rings'
   `active_voice_`, reported per strum, also for chords); "(from the engine)" in the log line.
-- **Effect chain** (R-Res FX): a live line under the onset figure: "Last strum: voice n of m · from
+- **Effect chain** (Rings FX): a live line under the onset figure: "Last strum: voice n of m · from
   a hit in the audio / from a note". The animated figure itself is still the drawn example.
 - **Wander plot**: uses the real transport (play/stop, tempo, start time). The plotted curve is
   still the page's own illustration, not the engine's random values (not exposed).
@@ -187,21 +223,21 @@ Why the differences:
 The Node harness (`tools/render.js`, same `engine-worklet.js` code path) gives the same numbers.
 
 ### Load (V8 in Node, Xeon 2.3 GHz, 48 kHz, `tools`-style bench; browsers similar)
-P-Voice held notes (Gate): 2-Op FM 4 voices 3.1 % / 8 voices 5.6 %; Chords 4.7 / 9.4 %; Modal
-2.0 / 3.8 %; 6-Op 1.7 / 2.9 %. R-Res Modal poly 4 3.2 %, Str+Verb poly 4 4.4 %. R-Res FX + drum
-loop 1.8 %; FX fed by 4 P-Voice voices 3.9 %. 4 voices at 44.1 kHz (resampler on) 4.2 %. About
+Plaits held notes (Gate): 2-Op FM 4 voices 3.1 % / 8 voices 5.6 %; Chords 4.7 / 9.4 %; Modal
+2.0 / 3.8 %; 6-Op 1.7 / 2.9 %. Rings Modal poly 4 3.2 %, Str+Verb poly 4 4.4 %. Rings FX + drum
+loop 1.8 %; FX fed by 4 Plaits voices 3.9 %. 4 voices at 44.1 kHz (resampler on) 4.2 %. About
 3× the native plug-ins. Not measured on an iPhone (ARM handles denormals without penalty, so the
 guards matter mainly on x86 desktops).
 
 ### Page
 - Playwright (Chromium) at 390×844 (touch, DPR 2) and 1440×900 (DPR 2): no console errors or
   warnings, `scrollWidth` = 390 / 1440, Sound on starts the engines, pads/keys/chords sound and
-  light, R-Res and FX strums reported, works with no MIDI (none in headless). Shots in `shots/`.
+  light, Rings and FX strums reported, works with no MIDI (none in headless). Shots in `shots/`.
 - Not tested: real iPhone Safari, real MIDI hardware, microphone with a real device (Chromium's
   fake device only), Firefox/Safari desktop.
 
 ## Known gaps / open
-- **P-Voice level** is the plug-ins' −18 dB per voice (pending owner decision), so one voice
+- **Plaits level** is the plug-ins' −18 dB per voice (pending owner decision), so one voice
   peaks around −20 dBFS: quiet on a phone speaker. No page volume added (design call).
 - Wander plot illustrates; it doesn't show the engine's actual random values.
 - The drum loop is a simple synthesised groove, not a sample.

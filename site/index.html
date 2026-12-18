@@ -279,6 +279,30 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 .pd .pr{z-index:0;background:#5F5D58;opacity:1}
 .pd:not(.on) .pr{background:var(--rule)}
 .dk-jump{font-size:12.5px;color:var(--ink2);border-top:1px solid var(--rule);padding-top:8px}
+
+/* samples (Rings FX source) */
+.smp{display:grid;gap:6px;border-top:1px solid var(--rule);padding-top:8px}
+.smp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.smp-bar label.btn{display:inline-flex;align-items:center;cursor:pointer}
+.smp-info{font-size:12.5px;color:var(--ink2)}
+.smp-info b{color:var(--ink);font-weight:600}
+.smp-find{display:flex;gap:8px;flex-wrap:wrap}
+.smp-find select,.smp-find input{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);min-height:36px;padding:0 8px;border-radius:0;min-width:0}
+.smp-find select{flex:1 1 180px;max-width:100%}.smp-find input{flex:1 1 140px}
+.smp-list{max-height:min(28vh,260px);overflow-y:auto;border:1px solid var(--rule);background:var(--paper);margin-top:6px}
+.smp-list button{display:flex;width:100%;gap:8px;align-items:baseline;text-align:left;padding:7px 8px;border-bottom:1px solid var(--cell);font-size:13px;min-height:36px}
+.smp-list button .fn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.smp-list button .tg{font-size:11.5px;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.smp-list button.pick{background:var(--ink);color:var(--paper)}.smp-list button.pick .tg{color:#B9B6AF}
+.smp-list button.bad .fn{color:var(--ink2);text-decoration:line-through}
+.smp-list .more{font-size:12px;color:var(--ink2);padding:6px 8px}
+.smp-pad{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;min-height:20px}
+.smp-pad b{font-weight:600}
+.deck.drop{outline:2px dashed var(--ink);outline-offset:-6px}
+.pd .nn{max-width:calc(100% - 14px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd.smpmode .nn{font-weight:500;font-size:11.5px}
+.pd .lp{left:50%;top:4px;transform:translateX(-50%);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.pd.picking{outline:2px dashed var(--ink);outline-offset:-5px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -289,17 +313,16 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div>
       <div class="lampline"><i class="lamp snapshot" aria-hidden="true"></i><span class="cap">Spec v1.2 · 18 Dec · not on the unit yet</span></div>
       <div class="name">Maschine+ plug-ins</div>
-      <div class="sub">Plaits and Rings as three plug-ins · working names · playable here with the real engine code</div>
+      <div class="sub">Plaits, Rings and Rings FX · three plug-ins · playable here with the real engine code</div>
     </div>
-    <div class="waiting"><span class="cap">Waiting on you</span><b>Real names for the three</b></div>
   </div>
 </header>
 
 <nav class="filters" id="nav" aria-label="Plug-in">
   <div class="navin">
-    <button data-pl="P" class="on">P-Voice</button>
-    <button data-pl="R">R-Res</button>
-    <button data-pl="F">R-Res FX</button>
+    <button data-pl="P" class="on">Plaits</button>
+    <button data-pl="R">Rings</button>
+    <button data-pl="F">Rings FX</button>
     <span class="sp"></span>
     <a class="jump" href="#knobs">knobs</a>
     <a class="jump" href="#play">playing</a>
@@ -316,7 +339,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   <div class="sgrid">
     <div class="label">
       <h2 class="sec">Play it</h2>
-      <div class="lh"><b id="k-code">P-Voice</b><span id="k-kind" class="ink2">instrument</span></div>
+      <div class="lh"><b id="k-code">Plaits</b><span id="k-kind" class="ink2">instrument</span></div>
       <div class="lf">The real Plaits and Rings code, running in this page · laid out like the unit: two screens, 8 knobs, pads</div>
       <div class="slip top"><b>Sound on</b>tap first · no sound on iPhone? flip the silent switch</div>
       <div class="slip"><b>Pads</b>tap higher on a pad = louder</div>
@@ -344,8 +367,22 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
           <div class="ctl dk-bpm"><span class="n">Tempo</span><input type="range" min="60" max="180" value="120" id="dk-bpm" aria-label="Tempo, BPM"><span class="v" id="dk-bpmv">120</span></div>
         </div>
         <div class="dk-src" id="dk-src" hidden>
-          <div class="seg" id="dk-srcsel"><span class="k">Into R-Res FX</span></div>
+          <div class="seg" id="dk-srcsel"><span class="k">Into Rings FX</span></div>
           <div class="dk-note" id="dk-srcnote"></div>
+          <div class="smp" id="smp" hidden>
+            <div class="smp-bar">
+              <label class="btn ghost">Open folder<input type="file" id="smp-dir" webkitdirectory multiple hidden></label>
+              <label class="btn ghost">Pick files<input type="file" id="smp-files" multiple accept="audio/*,.wav,.wave,.aif,.aiff,.mp3,.m4a,.flac" hidden></label>
+              <span class="sp"></span>
+              <button class="btn ghost" id="smp-tog" aria-expanded="true">Hide list</button>
+            </div>
+            <div class="smp-info" id="smp-info"></div>
+            <div id="smp-body">
+              <div class="smp-find"><select id="smp-folder" aria-label="Folder"></select><input type="search" id="smp-q" placeholder="Filter by name" aria-label="Filter samples"></div>
+              <div class="smp-list" id="smp-list" role="list"></div>
+            </div>
+            <div class="smp-pad" id="smp-pad"></div>
+          </div>
         </div>
         <div class="dk-play">
           <div class="dk-side">
@@ -381,7 +418,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   <div class="sgrid">
     <div class="label">
       <h2 class="sec">Playing with no CV</h2>
-      <div class="lh"><b>Pads → knobs</b><span class="ink2" id="p-code">P-Voice</span></div>
+      <div class="lh"><b>Pads → knobs</b><span class="ink2" id="p-code">Plaits</span></div>
       <div class="lf">Left: what you do · grey: what it was on the rack · right: what it moves</div>
       <div class="slip top"><b>Hold</b>the pad, move the sliders</div>
       <div class="slip"><b>Tap</b>an input to trace its lines</div>
@@ -405,7 +442,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div class="sgrid">
       <div class="label">
         <h2 class="sec">Mode: what a note does</h2>
-        <div class="lh"><b>Ping · Gate · Drone</b><span class="ink2">P-Voice knob 5</span></div>
+        <div class="lh"><b>Ping · Gate · Drone</b><span class="ink2">Plaits knob 5</span></div>
         <div class="lf">Time runs left to right · one note held, then let go</div>
         <div class="slip top"><b>Ping</b>like patching TRIG</div>
         <div class="slip"><b>Gate</b>like an envelope into LEVEL</div>
@@ -428,7 +465,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div class="sgrid" style="margin-top:36px">
       <div class="label">
         <h2 class="sec">Voices</h2>
-        <div class="lh"><b>Mono · Legato · 2–8</b><span class="ink2">P-Voice page 2</span></div>
+        <div class="lh"><b>Mono · Legato · 2–8</b><span class="ink2">Plaits page 2</span></div>
         <div class="lf">Each voice is a whole Plaits · they share every knob</div>
         <div class="slip top"><b>Tap keys</b>to hold or let go</div>
         <div class="slip"><b>Full</b>the oldest note gives way</div>
@@ -447,7 +484,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div class="sgrid">
       <div class="label">
         <h2 class="sec">Strum: how notes land</h2>
-        <div class="lh"><b>Round robin</b><span class="ink2">R-Res Polyphony, knob 6</span></div>
+        <div class="lh"><b>Round robin</b><span class="ink2">Rings Polyphony, knob 6</span></div>
         <div class="lf">Each note moves to the next resonator · the last one keeps ringing</div>
         <div class="slip top"><b>Note off</b>ignored · Damping and Pressure decide</div>
         <div class="slip"><b>Polyphony</b>shares one budget · more voices, fewer partials</div>
@@ -464,7 +501,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div class="sgrid" style="margin-top:36px">
       <div class="label">
         <h2 class="sec">Velocity</h2>
-        <div class="lh"><b>Strike or Bright</b><span class="ink2">R-Res Vel Target</span></div>
+        <div class="lh"><b>Strike or Bright</b><span class="ink2">Rings Vel Target</span></div>
         <div class="lf">Rings has no velocity · two ways to add it</div>
         <div class="slip top"><b>Strike</b>a click into the struck voice only</div>
         <div class="slip"><b>Bright</b>pushes Brightness for every voice</div>
@@ -486,7 +523,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div class="sgrid">
       <div class="label">
         <h2 class="sec">Effect chain</h2>
-        <div class="lh"><b>Audio → strings</b><span class="ink2">R-Res FX, insert</span></div>
+        <div class="lh"><b>Audio → strings</b><span class="ink2">Rings FX, insert</span></div>
         <div class="lf">The rack move “patch something into IN”</div>
         <div class="slip top"><b>No MIDI</b>hits in the audio strum it</div>
         <div class="slip"><b>Poly</b>each hit moves to the next voice</div>
@@ -548,17 +585,17 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <div class="ulist">
         <div class="uitem" id="u1"><span class="num">?1</span><div><h3>Does Maschine+ show page 2 for a plug-in like this?</h3><div class="ifno"><b>If not:</b> Wander moves onto page 1. Everything else still plays. <a class="u" href="#knobs" data-fb="1">See it</a></div></div></div>
         <div class="uitem" id="u2"><span class="num">?2</span><div><h3>Do the pads send pressure per note, or one value for all?</h3><div class="ifno"><b>Either works:</b> per note moves that voice; one value moves all voices.</div></div></div>
-        <div class="uitem" id="u3"><span class="num">?3</span><div><h3>Does an insert effect get MIDI notes?</h3><div class="ifno"><b>If not:</b> R-Res FX strums from hits in the audio, pitch from the Note knob.</div></div></div>
+        <div class="uitem" id="u3"><span class="num">?3</span><div><h3>Does an insert effect get MIDI notes?</h3><div class="ifno"><b>If not:</b> Rings FX strums from hits in the audio, pitch from the Note knob.</div></div></div>
         <div class="uitem" id="u4"><span class="num">?4</span><div><h3>Does the screen redraw a value when another knob changes it?</h3><div class="ifno"><b>If not:</b> Harmonics and Structure show a % instead of the patch or chord name. <a class="u" href="#knobs" data-noredraw="1">See it</a></div></div></div>
         <div class="uitem" id="u5"><span class="num">?5</span><div><h3>Does Maschine+ send tempo and song position, also when stopped?</h3><div class="ifno"><b>Tempo only:</b> runs at tempo, no bar lock. <b>Nothing:</b> assumes 120 BPM.</div></div></div>
       </div>
       <h2 class="sec" style="margin-top:28px">Gaps found while drawing this · not in the spec</h2>
       <ul class="gaps" id="gaps">
-        <li>P-Voice “page 2” holds 14 knobs, so it is two pages on the unit (2 and 3). <span>Drawn that way.</span></li>
-        <li>Vel Target Strike clicks into the audio input, but the Peace models ignore the input. <span>Does Strike do anything on Peace?</span></li>
+        <li>Plaits “page 2” holds 14 knobs, so it is two pages on the unit (2 and 3). <span>Drawn that way.</span></li>
+        <li>Vel Target Strike clicks into the audio input, but the Peace models ignore the input. <span>Settled: Strike is off on Peace, so Velocity shows “no effect” there.</span></li>
         <li>How far the touch strip pushes Morph / Position isn’t set. <span>Shown as “+ strip” with no %.</span></li>
-        <li>R-Res FX: touch strip and pressure aren’t mentioned. <span>Left out of its diagram.</span></li>
-        <li>R-Res FX Bend has no range or default. <span>Drawn like R-Res: 0–24 st, 2.</span></li>
+        <li>Rings FX: touch strip and pressure aren’t mentioned. <span>Left out of its diagram.</span></li>
+        <li>Rings FX Bend has no range or default. <span>Drawn like Rings: 0–24 st, 2.</span></li>
         <li>Pitch Env in Drone: “forced to 0” but the display text isn’t given. <span>Shown dimmed, value kept.</span></li>
         <li>W Steps between Smooth and Steps: text not given. <span>Shown as %.</span></li>
       </ul>
@@ -644,7 +681,7 @@ const R_PARAMS=[
   pct('damp','Damping',.6,'patch.damping · higher rings longer',{note:S=>isPeace(S)?['On Peace it shapes the envelope.']:['Pad pressure adds to it.']}),
   pct('pos','Position',.3,'patch.position',{note:S=>isPeace(S)?['On Peace it is the FX amount.']:['The touch strip adds to it.']}),
   en('voices','Polyphony',['1','2','3','4'],1,'set_polyphony',{note:S=>S.voices===2?['3 is the hidden long-press mode.']:[]}),
-  pct('vel','Velocity',.6,'strike strength (see Vel Target)',{dim:S=>S.veldst===2&&'Vel Target is Off'}),
+  pct('vel','Velocity',.6,'strike strength (see Vel Target)',{fmt:(v,S)=>isPeace(S)&&S.veldst===0?'no effect':PCT(v),dim:S=>S.veldst===2?'Vel Target is Off':isPeace(S)&&S.veldst===0?'no effect on the Peace models at Vel Target Strike (they ignore the input)':false}),
   bip('press','Pressure',.4,'pressure × amount, added to Damping',{q:[2]}),
   en('veldst','Vel Target',['Strike','Bright','Off'],0,'what velocity changes',{q:[1]}),
   int('tune','Tune',-24,24,0,ST,'±24 st','coarse transpose · moves the sympathetic strings’ reference',{q:[1]}),
@@ -697,15 +734,15 @@ function modelNotes(m){
   return [];
 }
 const PL={
-  P:{code:'P-Voice',kind:'instrument · Plaits',params:P_PARAMS,
+  P:{code:'Plaits',kind:'instrument',params:P_PARAMS,
      p1:['engine','harm','timbre','morph','mode','decay','tenv','menv'],
      line:'Left half is the sound (the big knobs). Right half is how it moves (what CV used to do).',
      fb:{slot:7,repl:'menv'}},
-  R:{code:'R-Res',kind:'instrument · Rings',params:R_PARAMS,
+  R:{code:'Rings',kind:'instrument',params:R_PARAMS,
      p1:['model','struct','bright','damp','pos','voices','vel','press'],
      line:'The module’s 5 knobs and 2 buttons, plus velocity and pressure.',
      fb:{slot:7,repl:'press'}},
-  F:{code:'R-Res FX',kind:'effect · Rings with IN patched',params:F_PARAMS,
+  F:{code:'Rings FX',kind:'effect · Rings with IN patched',params:F_PARAMS,
      p1:['model','struct','bright','damp','pos','note','input','mix'],
      line:'Audio in rings the strings. No easter egg: those models ignore the input.',
      fb:{slot:6,repl:'input'}}
@@ -878,7 +915,7 @@ function wiresDef(){
     ],outs:[
       {id:'o_strum',t:'Strum next resonator',v:`${midiName(PLAY.note)} → its own pitch`+(LASTSTRUM.R!=null?` · voice ${LASTSTRUM.R+1}`:'')},
       {id:'o_none',t:'Nothing',v:'Damping decides the ring',faint:true},
-      {id:'o_strike',t:'Strike click',v:vt===0?`this voice only · ${PLAY.vel}`:'not selected',faint:vt!==0},
+      {id:'o_strike',t:'Strike click',v:vt!==0?'not selected':isPeace(st)?'off on Peace models':`this voice only · ${PLAY.vel}`,faint:vt!==0||isPeace(st)},
       {id:'o_bri',t:'Brightness',v:(vt===1?`all voices · vel ${PLAY.vel} · `:'')+PCT(st.bright)+(wp?` ± ${Math.round(wp*15)}%`:'')},
       {id:'o_damp',t:'Damping',v:`${PCT(st.damp)} → ${PCT(dp)}`},
       {id:'o_pitch',t:'Pitch (all voices)',v:`bend ${(PLAY.bend*st.bend).toFixed(1)} st`},
@@ -952,7 +989,7 @@ function updWires(){
   box.querySelectorAll('.node').forEach(n=>{n.classList.toggle('sel',n.dataset.id===sel);n.classList.toggle('lit',lit.has(n.dataset.id))});
 }
 
-/* ================= modes (P-Voice) ================= */
+/* ================= modes (Plaits) ================= */
 let MPLAY=null; // {t0}
 function drawModes(ph){
   const svg=$('#modes');const W=svg.parentNode.clientWidth-20;if(W<=40)return;svg.setAttribute('width',W);
@@ -1019,7 +1056,7 @@ function buildEgrid(){
 }
 function updEgrid(){$('#egrid').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('sel',i===STATE.P.engine))}
 
-/* ================= voices (P-Voice) ================= */
+/* ================= voices (Plaits) ================= */
 const KEYS=[48,50,52,53,55,57,59,60];
 let VEV=[],VHELD=new Set();
 function vCount(){const v=STATE.P.voices;return v<2?1:[0,0,2,4,6,8][v]}
@@ -1084,7 +1121,7 @@ function vDemo(){
   if(reduced){while(i<seq.length)go();return}go();vDemoT=setInterval(go,450);
 }
 
-/* ================= R-Res strum ================= */
+/* ================= Rings strum ================= */
 const PING=[1,0,2,1,0,2,1,0];
 let REV=[];
 function rSim(){
@@ -1135,7 +1172,7 @@ function drawSV(){
       }});
   });
   $('#sv-cap').textContent=(HIT?'After a hit on voice 2.':'Before the hit: voices 1–3 ringing.')+' Line height = loudness; jaggedness = brightness.';
-  $('#sv-gap').innerHTML=isPeace(st)?'<span class="gapm">Spec gap</span> Peace models ignore the input, so Strike may do nothing here.':'';
+  $('#sv-gap').innerHTML=isPeace(st)&&st.veldst===0?'<span class="ink2">Peace models ignore the input, so Strike does nothing here: Velocity has no effect.</span>':'';
 }
 
 /* ================= FX chain ================= */
@@ -1280,7 +1317,7 @@ const ROLEMAP={
   F:['model','struct','bright','damp','pos','voices',null,null,null,null,'bend','note','input','mix','fine','wamt','wclk','wdiv','wrate','wsteps','clip']};
 const ROLEDEF={R:{11:36,12:0,13:1,14:0},F:{6:.6,7:.4,8:2,9:0}};   // roles with no knob: the engines' defaults
 const COARSE=matchMedia('(pointer: coarse)').matches;
-let VOICECAP=COARSE?4:8;   // phones: at most 4 P-Voice voices unless lifted
+let VOICECAP=COARSE?4:8;   // phones: at most 4 Plaits voices unless lifted
 const VCOUNT=[1,1,2,4,6,8];
 function rolesOf(pl){
   const st=STATE[pl];
@@ -1304,6 +1341,10 @@ const LASTSTRUM={R:null,F:null};const PENDING={R:[],F:[]};
 function padBase(){return 48+12*OCT}
 function noteOn(src,pitch,vel,pad){
   if(HELD.has(src))return;
+  if(CUR==='F'&&AUD.src==='samples'){   // pads play samples into Rings FX; no notes to the effect
+    const i=Math.round(pitch)-padBase();if(i<0||i>15)return;
+    HELD.set(src,{pitch,id:0,pl:'S',pad:i,p:0});smpPad(i,Math.max(1/127,Math.min(1,vel)));lightPads();return;
+  }
   pitch=Math.max(0,Math.min(127,pitch));vel=Math.max(1/127,Math.min(1,vel));
   const pl=target(),id=NID++;
   HELD.set(src,{pitch,id,pl,pad,p:0});
@@ -1316,13 +1357,14 @@ function noteOn(src,pitch,vel,pad){
 }
 function noteOff(src){
   const h=HELD.get(src);if(!h)return;HELD.delete(src);
+  if(h.pl==='S'){lightPads();return}   // one-shots play out; loops stop on the next tap
   post({t:'off',pl:h.pl,pitch:h.pitch,id:h.id});
   if(h.pl==='P'){if(![...HELD.values()].some(o=>o.pitch===h.pitch&&o.pl==='P'))VHELD.delete(h.pitch);VEV.push({on:false,note:h.pitch,id:h.id});if(VEV.length>16)VEV=VEV.slice(-16);if(CUR==='P')drawVroll();if(![...HELD.values()].some(o=>o.pl==='P'))liveMode(false)}
   PLAY.gate=HELD.size>0;if(!PLAY.gate)PLAY.press=Math.round(PLAY.chp);
   lightPads();scheduleWires();
 }
 function notePress(src,p){
-  const h=HELD.get(src);if(!h)return;p=clamp(p);if(Math.abs(p-h.p)<1/254)return;h.p=p;
+  const h=HELD.get(src);if(!h||h.pl==='S')return;p=clamp(p);if(Math.abs(p-h.p)<1/254)return;h.p=p;
   post({t:'press',pl:h.pl,pitch:h.pitch,id:h.id,p});
   PLAY.press=Math.round(Math.max(p*127,PLAY.chp));lightPads();scheduleWires();
 }
@@ -1380,10 +1422,11 @@ function attachPad(b,i){
 function lightPads(){
   const lit=new Map();
   for(const h of HELD.values()){const i=h.pitch-padBase();if(i>=0&&i<16)lit.set(i,Math.max(lit.get(i)||0,h.p))}
+  if(CUR==='F'&&AUD.src==='samples')SMP.playing.forEach((p,i)=>{if(p&&SMP.loop[i])lit.set(i,0)});
   $('#pads').querySelectorAll('.pd').forEach(b=>{const i=+b.dataset.i;b.classList.toggle('on',lit.has(i));b.querySelector('.pr').style.height=lit.has(i)?Math.round(lit.get(i)*100)+'%':'0'});
 }
 function flashPad(pitch){const i=pitch-padBase();if(i<0||i>15)return;const b=$('#pads').querySelector(`.pd[data-i="${i}"]`);if(!b)return;b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),120)}
-function setOct(d){allOff();OCT=Math.max(-3,Math.min(3,OCT+d));labelPads()}
+function setOct(d){allOff();OCT=Math.max(-3,Math.min(3,OCT+d));labelPads();smpLabels()}
 
 /* ---- strips ---- */
 function attachStrip(el,spring,set){
@@ -1416,18 +1459,21 @@ function setTempo(b){TR.bpm=WS.bpm=b;$('#dk-bpm').value=b;$('#dk-bpmv').textCont
 function updSrc(){
   const box=$('#dk-src');box.hidden=CUR!=='F';if(CUR!=='F')return;
   $('#dk-srcsel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===AUD.src));
-  const n={loop:TR.playing?'Drum loop playing (built in, follows Tempo). Pads send notes to R-Res FX: they strum and set the pitch.':'Drum loop: press Play. Pads send notes to R-Res FX.',
-    pv:'P-Voice plays into R-Res FX. Pads play P-Voice (its knobs as set on the P-Voice tab).',
-    mic:AUD.mic?'Microphone in. Use headphones, or it will feed back.':'Microphone: allow access when asked. Use headphones.'}[AUD.src];
-  $('#dk-srcnote').innerHTML=n+(FXMIDI&&AUD.src!=='pv'?' · <b>A note arrived:</b> onset strums are off until <a class="u" href="#" id="dk-fxreset">reset</a>.':'');
+  const n={loop:TR.playing?'Drum loop playing (built in, follows Tempo). Pads send notes to Rings FX: they strum and set the pitch.':'Drum loop: press Play. Pads send notes to Rings FX.',
+    pv:'Plaits plays into Rings FX. Pads play Plaits (its knobs as set on the Plaits tab).',
+    mic:AUD.mic?'Microphone in. Use headphones, or it will feed back.':'Microphone: allow access when asked. Use headphones.',
+    samples:'Your samples into Rings FX, like the plug-in inserted on a Sound. Pads play their sample; Rings FX strums on the hits in the audio (whether the unit also passes pad notes to an effect is unknown <a class="q" href="#u3">?3</a>).'}[AUD.src];
+  $('#smp').hidden=AUD.src!=='samples';smpLabels();
+  $('#dk-srcnote').innerHTML=n+(FXMIDI&&AUD.src!=='pv'&&AUD.src!=='samples'?' · <b>A note arrived:</b> onset strums are off until <a class="u" href="#" id="dk-fxreset">reset</a>.':'');
   const r=$('#dk-fxreset');if(r)r.onclick=e=>{e.preventDefault();FXMIDI=false;post({t:'reset',pl:'F'});updSrc();updWires()};
 }
 async function setSrc(s){
-  allOff();AUD.src=s;post({t:'source',src:s});
+  allOff();smpStopAll();AUD.src=s;post({t:'source',src:s});
   if(s==='mic'&&AUD.ctx&&!AUD.mic){
-    try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});AUD.mic=st;AUD.micNode=AUD.ctx.createMediaStreamSource(st);AUD.micNode.connect(AUD.node)}
+    try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});AUD.mic=st;AUD.micNode=AUD.ctx.createMediaStreamSource(st)}
     catch(e){AUD.err='Microphone not available';}
   }
+  routeInputs();
   if(s==='loop'&&!TR.playing)setTransport(true);
   updSrc();updStat();
 }
@@ -1435,18 +1481,18 @@ async function setSrc(s){
 /* ---- sound ---- */
 async function soundOn(){
   const btn=$('#dk-snd');
-  if(AUD.ctx){ // toggle
+  if(AUD.node){ // toggle
     if(AUD.on){await AUD.ctx.suspend();AUD.on=false}else{await AUD.ctx.resume();AUD.on=true}
     btn.classList.toggle('on',AUD.on);btn.setAttribute('aria-pressed',AUD.on);btn.querySelector('span').textContent=AUD.on?'Sound off':'Sound on';updStat();return;
   }
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC||!('AudioWorkletNode' in window)){AUD.err='This browser can’t run the engines (no AudioWorklet).';updStat();return}
-  const ctx=new AC({latencyHint:'interactive'});AUD.ctx=ctx;ctx.resume();
+  const ctx=ensureCtx();ctx.resume();
   btn.querySelector('span').textContent='Starting…';
   try{
     const [bytes]=await Promise.all([fetch('mi.wasm').then(r=>{if(!r.ok)throw new Error('mi.wasm '+r.status);return r.arrayBuffer()}),ctx.audioWorklet.addModule('engine-worklet.js')]);
     const node=new AudioWorkletNode(ctx,'mi-engines',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});
-    AUD.node=node;node.connect(ctx.destination);
+    AUD.node=node;node.connect(ctx.destination);routeInputs();
     node.port.onmessage=ev=>onEngine(ev.data);
     node.port.postMessage({t:'init',wasm:bytes},[bytes]);
     for(const pl of ['P','R','F'])pushRoles(pl);
@@ -1524,12 +1570,154 @@ addEventListener('keyup',ev=>{
 });
 addEventListener('blur',()=>{allOff();ACCENT=false;GPRESS=false});
 
+/* ---- Samples: your own files into Rings FX (all local: nothing is uploaded) ---- */
+const SMP_EXT=/\.(wav|wave|aif|aiff|aifc|mp3|m4a|flac)$/i;
+const SMP_MAX=20, SMP_CAP=120;   // seconds: one sample is cut at 20 s; at most 120 s decoded in memory
+const SMP={files:[],folders:[],folder:'',q:'',skipped:0,pads:Array(16).fill(null),loop:Array(16).fill(false),
+  cache:new Map(),mem:0,pick:null,open:true,sel:null,playing:Array(16).fill(null),bus:null,prev:null,nextId:1};
+function ensureCtx(){
+  if(!AUD.ctx){const AC=window.AudioContext||window.webkitAudioContext;AUD.ctx=new AC({latencyHint:'interactive'})}
+  return AUD.ctx;
+}
+function smpBus(){if(!AUD.ctx)return null;if(!SMP.bus){SMP.bus=AUD.ctx.createGain();routeInputs()}return SMP.bus}
+function routeInputs(){
+  if(!AUD.node)return;
+  for(const n of [AUD.micNode,SMP.bus])if(n)try{n.disconnect()}catch(e){}
+  if(CUR==='F'&&AUD.src==='mic'&&AUD.micNode)AUD.micNode.connect(AUD.node);
+  if(CUR==='F'&&AUD.src==='samples'&&SMP.bus)SMP.bus.connect(AUD.node);
+}
+const dirOf=f=>{const p=f.path;const i=p.lastIndexOf('/');return i<0?'':p.slice(0,i)};
+function smpAdd(list){   // list of {file, path}
+  let added=0;const seen=new Set(SMP.files.map(r=>r.path+'|'+r.file.size));
+  for(const {file,path} of list){
+    if(!SMP_EXT.test(file.name)){SMP.skipped++;continue}
+    const key=path+'|'+file.size;if(seen.has(key))continue;seen.add(key);
+    SMP.files.push({id:SMP.nextId++,file,path,name:file.name,bad:false,cut:false});added++;
+  }
+  SMP.files.sort((a,b)=>a.path.localeCompare(b.path,undefined,{numeric:true,sensitivity:'base'}));
+  const counts=new Map();for(const r of SMP.files){const d=dirOf(r);counts.set(d,(counts.get(d)||0)+1)}
+  SMP.folders=[...counts.entries()].sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}));
+  if(added&&(!SMP.folder||!counts.has(SMP.folder))){SMP.folder=SMP.folders.length?SMP.folders[0][0]:''}
+  if(added)smpKit();
+  smpRender();
+}
+function smpInFolder(){return SMP.files.filter(r=>SMP.folder==='*'||dirOf(r)===SMP.folder)}
+function smpKit(){   // like loading a kit: the folder's first 16 files (sorted) on pads 1-16
+  if(SMP.folder==='*')return;
+  smpStopAll();const fs=smpInFolder();
+  for(let i=0;i<16;i++){SMP.pads[i]=fs[i]||null;SMP.loop[i]=false}
+  smpLabels();smpPreload();
+}
+async function smpPreload(){for(const r of SMP.pads)if(r&&!r.bad)try{await smpDecode(r)}catch(e){}smpRender()}
+async function smpDecode(r){
+  const c=SMP.cache.get(r.id);if(c){c.t=performance.now();return c.buf}
+  const ctx=ensureCtx();
+  let buf;try{buf=await ctx.decodeAudioData(await r.file.arrayBuffer())}   // decoded at the context's rate
+  catch(e){r.bad=true;smpRender();throw e}
+  const max=Math.floor(SMP_MAX*buf.sampleRate);
+  if(buf.length>max){const b=ctx.createBuffer(buf.numberOfChannels,max,buf.sampleRate);for(let ch=0;ch<buf.numberOfChannels;ch++)b.copyToChannel(buf.getChannelData(ch).subarray(0,max),ch);buf=b;r.cut=true}
+  SMP.cache.set(r.id,{buf,t:performance.now()});SMP.mem+=buf.duration;smpEvict(r.id);smpInfo();return buf;
+}
+function smpEvict(keep){   // least recently used first, samples not on a pad before those on one
+  const onPad=new Set(SMP.pads.filter(Boolean).map(r=>r.id));
+  while(SMP.mem>SMP_CAP&&SMP.cache.size>1){
+    let victim=null;
+    for(const [id,c] of SMP.cache){if(id===keep)continue;const k=[onPad.has(id)?1:0,c.t];if(!victim||k[0]<victim.k[0]||(k[0]===victim.k[0]&&k[1]<victim.k[1]))victim={id,k,c}}
+    if(!victim)break;SMP.cache.delete(victim.id);SMP.mem-=victim.c.buf.duration;
+  }
+}
+function smpStop(i){const p=SMP.playing[i];if(p){try{p.s.stop()}catch(e){}SMP.playing[i]=null}}
+function smpStopAll(){for(let i=0;i<16;i++)smpStop(i);if(SMP.prev){try{SMP.prev.stop()}catch(e){}SMP.prev=null}}
+async function smpPad(i,vel){
+  if(SMP.pick){SMP.pads[i]=SMP.pick;SMP.loop[i]=false;SMP.pick=null;SMP.sel=i;smpLabels();smpRender();smpPreload();return}
+  SMP.sel=i;smpPadRow();
+  const r=SMP.pads[i];if(!r||r.bad)return;
+  if(SMP.loop[i]&&SMP.playing[i]){smpStop(i);lightPads();return}   // a loop stops on the next tap
+  smpStop(i);   // one-shot: a new hit restarts the pad
+  let buf;try{buf=await smpDecode(r)}catch(e){return}
+  const bus=smpBus();if(!bus)return;
+  const g=AUD.ctx.createGain();g.gain.value=vel;   // velocity -> level
+  const src=AUD.ctx.createBufferSource();src.buffer=buf;src.loop=SMP.loop[i];src.connect(g);g.connect(bus);src.start();
+  SMP.playing[i]={s:src};src.onended=()=>{if(SMP.playing[i]&&SMP.playing[i].s===src){SMP.playing[i]=null;lightPads()}};
+  lightPads();
+}
+async function smpPreview(r){
+  const ctx=ensureCtx();ctx.resume();
+  if(SMP.prev){try{SMP.prev.stop()}catch(e){}SMP.prev=null}
+  let buf;try{buf=await smpDecode(r)}catch(e){return}
+  const g=ctx.createGain();g.gain.value=.8;const s=ctx.createBufferSource();s.buffer=buf;s.connect(g);g.connect(ctx.destination);s.start();SMP.prev=s;   // dry, straight out
+}
+function smpLabels(){
+  const on=CUR==='F'&&AUD.src==='samples';
+  $('#pads').querySelectorAll('.pd').forEach(b=>{
+    const i=+b.dataset.i;b.classList.toggle('smpmode',on);b.classList.toggle('picking',on&&!!SMP.pick);
+    let lp=b.querySelector('.lp');if(!lp){lp=document.createElement('span');lp.className='lp';b.appendChild(lp)}
+    const r=SMP.pads[i];
+    b.querySelector('.nn').textContent=on?(r?r.name.replace(/\.[^.]+$/,''):'—'):midiName(padBase()+i);
+    lp.textContent=on&&SMP.loop[i]?'loop':'';
+  });
+}
+function smpInfo(){
+  const n=SMP.files.length;
+  $('#smp-info').innerHTML=(n?`<b>${n}</b> audio file${n>1?'s':''} found`+(SMP.skipped?` · ${SMP.skipped} other file${SMP.skipped>1?'s':''} skipped`:'')+` · in memory ${Math.round(SMP.mem)} s of ${SMP_CAP} s (each sample up to ${SMP_MAX} s) · `:'Open your sample folder or SD card, pick files, or drop them here · ')+'nothing is uploaded: files are read on this device only.';
+}
+function smpPadRow(){
+  const i=SMP.sel,box=$('#smp-pad');
+  if(SMP.pick){box.innerHTML=`<span>Tap a pad to put <b>${esc(SMP.pick.name)}</b> on it</span><button class="btn ghost" id="smp-cancel">Cancel</button>`;$('#smp-cancel').onclick=()=>{SMP.pick=null;smpLabels();smpRender()};return}
+  if(i==null||!SMP.pads[i]){box.innerHTML=SMP.files.length?'<span class="ink2">Tap a file to hear it and put it on a pad.</span>':'';return}
+  const r=SMP.pads[i];
+  box.innerHTML=`<span>Pad ${i+1} · <b>${esc(r.name)}</b>${r.cut?' · cut at 20 s':''}${r.bad?' · can’t be decoded here':''}</span><label class="swrow" id="smp-looprow"><span class="sw${SMP.loop[i]?' on':''}" role="switch" aria-checked="${SMP.loop[i]}" tabindex="0"></span><span>Loop</span></label><button class="btn ghost" id="smp-clear">Clear pad</button>`;
+  const tog=()=>{SMP.loop[i]=!SMP.loop[i];if(!SMP.loop[i])smpStop(i);smpLabels();smpPadRow();lightPads()};
+  $('#smp-looprow').onclick=e=>{e.preventDefault();tog()};$('#smp-looprow .sw').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tog()}};
+  $('#smp-clear').onclick=()=>{smpStop(i);SMP.pads[i]=null;SMP.loop[i]=false;smpLabels();smpPadRow();lightPads()};
+}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function smpRender(){
+  smpInfo();smpPadRow();smpLabels();
+  const sel=$('#smp-folder');
+  sel.innerHTML=SMP.folders.map(([d,n])=>`<option value="${esc(d)}">${esc(d||'(top level)')} · ${n}</option>`).join('')+(SMP.files.length?`<option value="*">All files · ${SMP.files.length}</option>`:'');
+  sel.value=SMP.folder;sel.disabled=!SMP.files.length;$('#smp-q').disabled=!SMP.files.length;
+  const q=SMP.q.trim().toLowerCase();
+  const rows=(q?SMP.files.filter(r=>r.path.toLowerCase().includes(q)):smpInFolder());
+  const onPad=new Map();SMP.pads.forEach((r,i)=>{if(r)onPad.set(r.id,(onPad.get(r.id)||[]).concat(i+1))});
+  const list=$('#smp-list');list.hidden=!SMP.files.length;
+  const LIMIT=300;
+  list.innerHTML=rows.slice(0,LIMIT).map(r=>`<button data-id="${r.id}" class="${SMP.pick===r?'pick':''}${r.bad?' bad':''}" role="listitem"><span class="fn">${esc(q?r.path:r.name)}</span><span class="tg">${onPad.has(r.id)?'pad '+onPad.get(r.id).join(', '):''}${r.bad?' can’t decode':''}${r.cut?' 20 s':''}</span></button>`).join('')
+    +(rows.length>LIMIT?`<div class="more">${rows.length-LIMIT} more · type to filter</div>`:'')+(!rows.length&&SMP.files.length?'<div class="more">No match</div>':'');
+  $('#smp-body').hidden=!SMP.open||!SMP.files.length;
+  $('#smp-tog').hidden=!SMP.files.length;$('#smp-tog').textContent=SMP.open?'Hide list':'Show list';$('#smp-tog').setAttribute('aria-expanded',SMP.open);
+}
+async function smpFromDrop(dt){
+  const out=[];const walk=(entry,base)=>new Promise(res=>{
+    if(entry.isFile)entry.file(f=>{out.push({file:f,path:(base+entry.name).replace(/^\//,'')});res()},()=>res());
+    else if(entry.isDirectory){const rd=entry.createReader();const all=[];const read=()=>rd.readEntries(async es=>{if(!es.length){for(const e of all)await walk(e,base+entry.name+'/');res()}else{all.push(...es);read()}},()=>res());read()}
+    else res();});
+  const items=[...(dt.items||[])].map(it=>it.webkitGetAsEntry&&it.webkitGetAsEntry()).filter(Boolean);
+  if(items.length){for(const e of items)await walk(e,'')}else for(const f of dt.files)out.push({file:f,path:f.name});
+  return out;
+}
+function buildSamples(){
+  $('#smp-dir').addEventListener('change',e=>{smpAdd([...e.target.files].map(f=>({file:f,path:f.webkitRelativePath||f.name})));e.target.value=''});
+  $('#smp-files').addEventListener('change',e=>{smpAdd([...e.target.files].map(f=>({file:f,path:f.name})));e.target.value=''});
+  $('#smp-tog').onclick=()=>{SMP.open=!SMP.open;smpRender()};
+  $('#smp-folder').addEventListener('change',e=>{SMP.folder=e.target.value;smpKit();smpRender()});
+  $('#smp-q').addEventListener('input',e=>{SMP.q=e.target.value;smpRender()});
+  $('#smp-list').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const r=SMP.files.find(x=>x.id===+b.dataset.id);if(!r)return;
+    SMP.pick=SMP.pick===r?null:r;if(SMP.pick)smpPreview(r);smpRender()});
+  const deck=$('#deck');
+  deck.addEventListener('dragover',e=>{if(![...(e.dataTransfer.types||[])].includes('Files'))return;e.preventDefault();deck.classList.add('drop')});
+  deck.addEventListener('dragleave',e=>{if(e.target===deck)deck.classList.remove('drop')});
+  deck.addEventListener('drop',async e=>{e.preventDefault();deck.classList.remove('drop');const list=await smpFromDrop(e.dataTransfer);
+    if(CUR!=='F')setPlugin('F');if(AUD.src!=='samples')await setSrc('samples');smpAdd(list)});
+  smpRender();
+}
+
 /* ---- deck wiring ---- */
 let VELMODE='pos';
 function buildDeck(){
   const s=$('#dk-pl');s.innerHTML='';
   for(const k of ['P','R','F']){const b=document.createElement('button');b.textContent=PL[k].code;b.dataset.pl=k;b.setAttribute('role','tab');b.onclick=()=>setPlugin(k);s.appendChild(b)}
-  const ss=$('#dk-srcsel');[['loop','Drum loop'],['pv','P-Voice'],['mic','Microphone']].forEach(([k,w])=>{const b=document.createElement('button');b.textContent=w;b.dataset.s=k;b.onclick=()=>setSrc(k);ss.appendChild(b)});
+  const ss=$('#dk-srcsel');[['loop','Drum loop'],['pv','Plaits'],['mic','Microphone'],['samples','Samples']].forEach(([k,w])=>{const b=document.createElement('button');b.textContent=w;b.dataset.s=k;b.onclick=()=>setSrc(k);ss.appendChild(b)});
   $('#dk-snd').onclick=soundOn;
   $('#dk-pgl').onclick=()=>goPage(PAGE-1);$('#dk-pgr').onclick=()=>goPage(PAGE+1);
   $('#dk-play').onclick=()=>setTransport(!TR.playing);
@@ -1540,13 +1728,13 @@ function buildDeck(){
   $('#dk-bend').classList.add('ctr');
   attachStrip($('#dk-bend'),true,n=>{PLAY.bend=Math.round((n*2-1)*100)/100;perfChanged();scheduleWires()});
   attachStrip($('#dk-strip'),false,n=>{PLAY.strip=Math.round(n*127);perfChanged();scheduleWires()});
-  buildPads();updStrips();updStat();
+  buildPads();updStrips();updStat();buildSamples();
 }
 function deckPlugin(k){
   allOff();
   $('#dk-pl').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.pl===k);b.setAttribute('aria-selected',b.dataset.pl===k)});
   $('#dk-jhow').textContent=k==='P'?'modes and voices':k==='R'?'strum':'effect chain';
-  post({t:'active',pl:k});
+  post({t:'active',pl:k});if(k!=='F')smpStopAll();routeInputs();
   if(k==='F'&&AUD.on&&AUD.src==='loop'&&!TR.playing)setTransport(true);
   updSrc();updStat();
 }
@@ -1560,7 +1748,7 @@ function setPlugin(k){
   $('#jhow').textContent=k==='P'?'modes':k==='R'?'strum':'chain';
   buildScreens();buildInsp();buildWires();buildWctl();deckPlugin(k);
   requestAnimationFrame(()=>{drawHow();updWires()});
-  history.replaceState(null,'','#'+({P:'p-voice',R:'r-res',F:'r-res-fx'}[k]));
+  history.replaceState(null,'','#'+({P:'plaits',R:'rings',F:'rings-fx'}[k]));
 }
 function drawHow(){
   if(CUR==='P'){modesSeg();drawModes();updEgrid();updVoicesSeg();drawVroll()}
@@ -1596,7 +1784,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{updWir
 
 /* boot */
 buildDeck();buildEgrid();buildVoices();buildStrum();
-const h=location.hash;setPlugin(h==='#r-res'?'R':h==='#r-res-fx'?'F':'P');
+const h=location.hash;setPlugin(h==='#r-res'||h==='#rings'?'R':h==='#r-res-fx'||h==='#rings-fx'?'F':'P');
 drawWander();requestAnimationFrame(loop);
 document.fonts&&document.fonts.ready.then(()=>{updWires();drawHow()});
 window.__M={STATE,PLAY,setPlugin,emit,WS,fbToggle,vDemo,rDemo,get HIT(){return HIT},hit:()=>$('#sv-hit').click(),setPage:p=>{PAGE=p;buildScreens()},sel:id=>{SEL=id;buildInsp();updScreens()},noRedraw:v=>{NO_REDRAW=v;updScreens()}};
