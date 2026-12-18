@@ -216,6 +216,69 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .gaps li{border-top:1px solid var(--rule);padding:8px 0;font-size:13.5px}
 .gaps li span{color:var(--ink2)}
 footer{font-size:12px;color:var(--ink2);padding-top:32px}
+
+/* ---------- deck (the playable panel: a functional stand-in for the unit, our own drawing) ---------- */
+.deck{background:var(--paper);border:1.5px solid var(--ink);padding:12px;display:grid;gap:12px;min-width:0}
+.dk-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.dk-head .sp,.dk-row .sp{flex:1}
+#dk-snd{display:inline-flex;align-items:center;gap:8px}
+#dk-snd.on{background:var(--ink);color:var(--paper)}
+#dk-snd.on .lamp{background:var(--on);border:0}
+.dk-stat{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums;min-height:19px}
+.dk-stat b{color:var(--ink);font-weight:600}
+.dk-wins{display:grid;gap:12px}
+@media(min-width:1024px){.dk-wins{grid-template-columns:1fr 1fr;gap:16px}}
+.win{background:var(--ink);color:var(--paper);padding:6px 4px 8px}
+.win .wh{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#B9B6AF;padding:0 6px 4px;border-bottom:1px solid #4A4945}
+.win .wc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.wcell{padding:6px 6px 2px;min-width:0;border-left:1px solid #4A4945;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+.wcell:first-child{border-left:0}
+.wcell .nm{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;line-height:1.3}
+.wcell .vl{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;line-height:1.35;font-variant-numeric:tabular-nums}
+.wcell.sel{background:#34332F}
+.wcell.dim .vl{opacity:.45}
+.wcell.empty{cursor:default}.wcell.empty .nm{color:#6E6C66;font-weight:500}
+.wcell.moved .nm::after{content:" ·";color:#B9B6AF}
+.knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-top:6px}
+.knobs .kc{padding:2px 0;border:0}
+.knobs .kc svg{margin:0}
+.knobs .kc.sel svg circle:first-child{stroke-width:2.5}
+.dk-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.btn.sq{min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+#dk-play.on{background:var(--ink);color:var(--paper)}
+.dk-pg{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;min-width:86px;text-align:center}
+.dk-bpm{grid-template-columns:auto minmax(90px,140px) 34px;gap:8px}
+.dk-src{display:grid;gap:4px}
+.dk-note{font-size:12.5px;color:var(--ink2)}
+.dk-play{display:grid;gap:12px}
+@media(min-width:1024px){.dk-play{grid-template-columns:minmax(240px,300px) minmax(0,1fr);align-items:start;gap:20px}}
+.dk-side{display:grid;gap:10px}
+@media(max-width:1023px){.dk-side{order:2}.dk-padwrap{order:1}}
+.dk-strip .n{font-size:12.5px;font-weight:600;display:block;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.strip{height:44px;border:1.5px solid var(--ink);background:var(--cell);position:relative;touch-action:none;cursor:ew-resize}
+.strip i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--ink);left:0}
+.strip.ctr::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:var(--rule)}
+.dk-opts{display:grid;gap:6px}
+.dk-oct{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pd{position:relative;height:72px;border:1.5px solid var(--ink);background:var(--cell);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden;cursor:pointer}
+@media(min-width:1024px){.pd{height:84px}}
+.pd .nn{position:absolute;left:7px;bottom:5px;font-size:12px;font-weight:600}
+.pd .ky{position:absolute;right:7px;top:4px;font-size:11px;color:var(--ink2);font-weight:500}
+.pd .ix{position:absolute;left:7px;top:4px;font-size:10.5px;color:var(--ink2)}
+.pd .pr{left:0;right:0;bottom:0;height:0}
+.pd.on{background:var(--ink);color:var(--paper)}
+.pd.on .ky,.pd.on .ix{color:#B9B6AF}
+.pd.flash{background:var(--paper);outline:2px solid var(--ink);outline-offset:-4px}
+.dk-keys{font-size:11.5px;color:var(--ink2);margin-top:6px;line-height:1.6}
+.dk-keys b{color:var(--ink);font-weight:600}
+@media(pointer:coarse){.dk-keys{display:none}}
+[hidden]{display:none!important}
+#knobs .sgrid>.label{order:2}
+.pd span{position:absolute;z-index:1}
+.pd .pr{z-index:0;background:#5F5D58;opacity:1}
+.pd:not(.on) .pr{background:var(--rule)}
+.dk-jump{font-size:12.5px;color:var(--ink2);border-top:1px solid var(--rule);padding-top:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -224,9 +287,9 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 <header class="band">
   <div class="hgrid">
     <div>
-      <div class="lampline"><i class="lamp snapshot" aria-hidden="true"></i><span class="cap">Spec v1.1 · 18 Dec · not on the unit yet</span></div>
+      <div class="lampline"><i class="lamp snapshot" aria-hidden="true"></i><span class="cap">Spec v1.2 · 18 Dec · not on the unit yet</span></div>
       <div class="name">Maschine+ plug-ins</div>
-      <div class="sub">Plaits and Rings as three plug-ins · working names · a model to play with</div>
+      <div class="sub">Plaits and Rings as three plug-ins · working names · playable here with the real engine code</div>
     </div>
     <div class="waiting"><span class="cap">Waiting on you</span><b>Real names for the three</b></div>
   </div>
@@ -248,20 +311,59 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 
 <main class="wrap">
 
-<!-- ========== KNOBS ========== -->
+<!-- ========== DECK: the playable panel ========== -->
 <section class="s" id="knobs">
   <div class="sgrid">
     <div class="label">
-      <h2 class="sec">On the Maschine+ screens</h2>
+      <h2 class="sec">Play it</h2>
       <div class="lh"><b id="k-code">P-Voice</b><span id="k-kind" class="ink2">instrument</span></div>
-      <div class="lf">8 knobs a page · names and values as the unit shows them</div>
-      <div class="slip top"><b>Drag</b>a knob up or down</div>
-      <div class="slip"><b>Tap</b>a knob for its details</div>
-      <div class="slip"><b>Page 2+</b>may not show on the unit <a class="q" href="#u1">?1</a></div>
+      <div class="lf">The real Plaits and Rings code, running in this page · laid out like the unit: two screens, 8 knobs, pads</div>
+      <div class="slip top"><b>Sound on</b>tap first · no sound on iPhone? flip the silent switch</div>
+      <div class="slip"><b>Pads</b>tap higher on a pad = louder</div>
+      <div class="slip"><b>Pressure</b>hold a pad, slide up</div>
+      <div class="slip"><b>Knobs</b>drag up or down · tap a screen value for details</div>
+      <div class="slip"><b>Keys</b>1–4 · Q–R · A–F · Z–V play the pads</div>
+      <div class="slip"><b>MIDI</b>a controller plays it too, with real velocity and pressure</div>
       <p class="oneline" id="k-line"></p>
     </div>
     <div class="work">
-      <div class="screens" id="screens"></div>
+      <div class="deck" id="deck">
+        <div class="dk-head">
+          <div class="seg" id="dk-pl" role="tablist" aria-label="Plug-in"></div>
+          <span class="sp"></span>
+          <button class="btn" id="dk-snd" aria-pressed="false"><i class="lamp standby" aria-hidden="true"></i><span>Sound on</span></button>
+        </div>
+        <div class="dk-stat" id="dk-stat" aria-live="polite">Sound is off · the pads still move the diagrams below</div>
+        <div class="dk-wins" id="screens"></div>
+        <div class="dk-row">
+          <button class="btn sq" id="dk-pgl" aria-label="Previous page">&#9664;</button>
+          <span class="dk-pg" id="dk-pg">Page 1 of 3</span>
+          <button class="btn sq" id="dk-pgr" aria-label="Next page">&#9654;</button>
+          <span class="sp"></span>
+          <button class="btn" id="dk-play" aria-pressed="false">&#9654; Play</button>
+          <div class="ctl dk-bpm"><span class="n">Tempo</span><input type="range" min="60" max="180" value="120" id="dk-bpm" aria-label="Tempo, BPM"><span class="v" id="dk-bpmv">120</span></div>
+        </div>
+        <div class="dk-src" id="dk-src" hidden>
+          <div class="seg" id="dk-srcsel"><span class="k">Into R-Res FX</span></div>
+          <div class="dk-note" id="dk-srcnote"></div>
+        </div>
+        <div class="dk-play">
+          <div class="dk-side">
+            <div class="dk-strip"><span class="n">Pitch bend <span class="ink2" id="dk-bendv">0</span></span><div class="strip" id="dk-bend" role="slider" aria-label="Pitch bend" aria-valuemin="-1" aria-valuemax="1" tabindex="0"><i></i></div></div>
+            <div class="dk-strip"><span class="n">Touch strip <span class="ink2" id="dk-stripv">0</span></span><div class="strip" id="dk-strip" role="slider" aria-label="Touch strip" aria-valuemin="0" aria-valuemax="127" tabindex="0"><i></i></div></div>
+            <div class="dk-opts">
+              <div class="dk-oct"><button class="btn sq" id="dk-octd" aria-label="Octave down">&minus;</button><span id="dk-octv">C3–D♯4</span><button class="btn sq" id="dk-octu" aria-label="Octave up">+</button></div>
+              <div class="seg" id="dk-velm"><span class="k">Velocity</span><button data-m="pos" class="on">tap height</button><button data-m="fix">fixed</button></div>
+              <div class="ctl"><span class="n">Fixed vel.</span><input type="range" min="1" max="127" value="100" id="dk-vel" aria-label="Fixed velocity"><span class="v" id="dk-velv">100</span></div>
+            </div>
+          </div>
+          <div class="dk-padwrap">
+            <div class="pads" id="pads" aria-label="Pads"></div>
+            <div class="dk-keys" id="dk-keys">Keys · pads: <b>Z X C V</b> (bottom) <b>A S D F</b> <b>Q W E R</b> <b>1 2 3 4</b> (top) · <b>Shift</b> accent · hold <b>G</b> pressure · <b>&minus; =</b> octave · <b>[ ]</b> page · <b>Space</b> play/stop</div>
+          </div>
+        </div>
+        <div class="dk-jump">Diagrams below follow what you play: <a class="u" href="#play">wiring</a> · <a class="u" href="#how" id="dk-jhow">modes</a> · <a class="u" href="#wander">wander</a></div>
+      </div>
       <div class="pagebar">
         <div class="seg" id="pages" role="tablist" aria-label="Knob page"></div>
         <span class="sp" style="flex:1"></span>
@@ -397,6 +499,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
             <div class="figrow" style="margin-top:8px"><div class="seg" id="f-sel"></div><span style="flex:1"></span><button class="btn ghost" id="f-run">Pause</button></div>
             <div class="fig"><svg id="onsets" height="10" role="img" aria-label="Input hits, detected onsets and voices"></svg></div>
             <div class="cap2">A drum loop in · each hit over the gate strums the next voice</div>
+            <div class="log" id="f-live"><span class="ink2">With sound on, the real strums show here.</span></div>
           </div>
         </div>
       </div>
@@ -463,7 +566,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   </div>
 </section>
 
-<footer>Content from params-spec v1.1 and jobs.md, 18 Dec 2026. Names, chord and DX7 patch lists from the Plaits and Rings source. Inter, SIL OFL.</footer>
+<footer>Content from params-spec v1.2 and jobs.md, 18 Dec 2026. Sound: the open-source Plaits, Rings and Marbles code by Émilie Gillet (MIT, unmodified) and SpeexDSP’s resampler (BSD), compiled to WebAssembly · <a class="u" href="LICENSES.txt">licenses</a>. The panel is a functional stand-in for the unit, drawn in this page’s own style. Names, chord and DX7 patch lists from the Plaits and Rings source. Inter, SIL OFL.</footer>
 </main>
 
 <script>
@@ -546,7 +649,8 @@ const R_PARAMS=[
   en('veldst','Vel Target',['Strike','Bright','Off'],0,'what velocity changes',{q:[1]}),
   int('tune','Tune',-24,24,0,ST,'±24 st','coarse transpose · moves the sympathetic strings’ reference',{q:[1]}),
   int('bend','Bend',0,24,2,v=>v+' st','0–24 st','→ performance_state.fm',{q:[1]}),
-  ...wander('Position and Brightness')
+  ...wander('Position and Brightness'),
+  en('clip','Clip',['Off','On'],1,'hard clip at full scale, like the module’s 16-bit output',{note:S=>S.clip?['On: peaks are cut where the module cuts them.']:['Off: can go over full scale.']}),
 ];
 const F_PARAMS=[
   en('model','Model',MODELS.slice(0,6),0,'set_model · no Peace: it ignores the input'),
@@ -560,7 +664,8 @@ const F_PARAMS=[
   en('voices','Polyphony',['1','2','3','4'],0,'set_polyphony',{q:[1]}),
   int('fine','Fine',-100,100,0,v=>(v>0?'+':v<0?MINUS:'')+Math.abs(v)+' ct','±100 ct','fine tune',{q:[1]}),
   int('bend','Bend',0,24,2,v=>v+' st','0–24 st (not in spec)','only does something if MIDI arrives',{q:[1,3],dim:()=>'only if MIDI arrives'}),
-  ...wander('Position and Brightness')
+  ...wander('Position and Brightness'),
+  en('clip','Clip',['Off','On'],1,'hard clip at full scale, like the module’s 16-bit output',{note:S=>S.clip?['On: peaks are cut where the module cuts them.']:['Off: can go over full scale.']}),
 ];
 function structFmt(pl,v,S){
   const shown=v>=.9995?'99.95%':PCT(v);
@@ -654,46 +759,56 @@ function buildScreens(){
   const pages=pagesFor(CUR);if(PAGE>=pages.length)PAGE=pages.length-1;
   const ids=pages[PAGE];const box=$('#screens');box.innerHTML='';cells=[];
   for(let sc=0;sc<2;sc++){
-    const scr=document.createElement('div');scr.className='screen';
+    const wg=document.createElement('div');wg.className='wg';
+    const win=document.createElement('div');win.className='win';
+    win.innerHTML=`<div class="wh"><span>${sc===0?PL[CUR].code:''}</span><span>${sc===1?'page '+(PAGE+1)+' / '+pages.length:''}</span></div>`;
+    const wc=document.createElement('div');wc.className='wc';win.appendChild(wc);
+    const kr=document.createElement('div');kr.className='knobs';
     for(let i=0;i<4;i++){
-      const id=ids[sc*4+i];const c=document.createElement('div');c.className='kc';
-      if(!id){c.classList.add('empty');c.innerHTML='<div class="nm">empty</div><div class="vl"></div>';scr.appendChild(c);continue}
+      const id=ids[sc*4+i];const w=document.createElement('div');w.className='wcell';
+      const c=document.createElement('div');c.className='kc';
+      if(!id){w.classList.add('empty');w.innerHTML='<div class="nm">—</div><div class="vl">&nbsp;</div>';c.classList.add('empty');c.style.visibility='hidden';c.appendChild(knobSVG());wc.appendChild(w);kr.appendChild(c);continue}
       const p=prm(id);
-      c.innerHTML=`<div class="nm">${p.name}</div><div class="vl"></div>`;
+      w.innerHTML=`<div class="nm">${p.name}</div><div class="vl"></div>`;
       c.appendChild(knobSVG());
       c.tabIndex=0;c.setAttribute('role','slider');c.setAttribute('aria-label',p.name);
       const moved=FB&&((PAGE===0&&sc*4+i===PL[CUR].fb.slot)||(PAGE===1&&sc*4+i===0));
-      if(moved){c.classList.add('moved');const t=document.createElement('span');t.className='tag';t.textContent=PAGE===0?'moved here':'moved from p1';c.appendChild(t)}
-      attachKnob(c,p);scr.appendChild(c);cells.push({c,p});
+      if(moved)w.classList.add('moved');
+      attachKnob(c,p);attachKnob(w,p,true);wc.appendChild(w);kr.appendChild(c);cells.push({c,w,p});
     }
-    box.appendChild(scr);
+    wg.appendChild(win);wg.appendChild(kr);box.appendChild(wg);
   }
-  // page tabs
+  // page tabs (below the deck) + the deck's page buttons
   const pg=$('#pages');pg.innerHTML='<span class="k">Page</span>';
-  pages.forEach((_,i)=>{const b=document.createElement('button');b.textContent=(i+1);b.setAttribute('role','tab');if(i===PAGE)b.className='on';b.onclick=()=>{PAGE=i;if(!pages[i].includes(SEL))SEL=pages[i][0];buildScreens();buildInsp()};pg.appendChild(b)});
+  pages.forEach((_,i)=>{const b=document.createElement('button');b.textContent=(i+1);b.setAttribute('role','tab');if(i===PAGE)b.className='on';b.onclick=()=>goPage(i);pg.appendChild(b)});
   const n=pages.length;
+  $('#dk-pg').textContent=`Page ${PAGE+1} of ${n}`;
+  $('#dk-pgl').disabled=PAGE===0;$('#dk-pgr').disabled=PAGE===n-1;
   $('#pagenote').innerHTML=PAGE===0
     ?(FB?`Page 1 with Wander swapped in. ${prm(PL[CUR].fb.repl).name} moves to the front of page 2.`:`Page 1 always shows. Page${n>2?'s 2–'+n:' 2'} may not <a class="q" href="#u1">?1</a>`)
     :(FB?`<b>Not on the unit</b> in this case: reachable only by automation <a class="q" href="#u1">?1</a>`:`May not show on the unit <a class="q" href="#u1">?1</a> · nothing here is essential`);
   updScreens();
 }
+function goPage(i){const pages=pagesFor(CUR);PAGE=Math.max(0,Math.min(pages.length-1,i));if(!pages[PAGE].includes(SEL))SEL=pages[PAGE][0];buildScreens();buildInsp()}
 function updScreens(){
   const st=S();
-  for(const {c,p} of cells){
-    const v=st[p.id];c.querySelector('.vl').textContent=p.fmt(v,st);updKnob(c.querySelector('svg'),p,v);
-    const d=p.dim&&p.dim(st);c.classList.toggle('dim',!!d);c.classList.toggle('sel',p.id===SEL);
-    c.setAttribute('aria-valuetext',p.fmt(v,st));
+  for(const {c,w,p} of cells){
+    const v=st[p.id];const t=p.fmt(v,st);w.querySelector('.vl').textContent=t;updKnob(c.querySelector('svg'),p,v);
+    const d=p.dim&&p.dim(st);w.classList.toggle('dim',!!d);c.classList.toggle('dim',!!d);
+    w.classList.toggle('sel',p.id===SEL);c.classList.toggle('sel',p.id===SEL);
+    c.setAttribute('aria-valuetext',t);
   }
   const e=$('#engline');
   if(CUR==='P'){e.innerHTML=`<b>${ENG[st.engine]}</b> · `+(engNotes(st.engine).join(' ')||'Uses the LPG. Nothing else changes.')}
   else{const m=PL[CUR].byId.model.list[st.model];e.innerHTML=`<b>${m}</b> · `+(modelNotes(st.model).join(' ')||'Nothing else changes.')}
 }
-function attachKnob(c,p){
+function attachKnob(c,p,isCell){
   let y0=0,n0=0,moved=false,id=null;
   c.addEventListener('pointerdown',ev=>{id=ev.pointerId;c.setPointerCapture(id);y0=ev.clientY;n0=norm(p,S()[p.id]);moved=false;if(SEL!==p.id){SEL=p.id;buildInsp();updScreens()}});
   c.addEventListener('pointermove',ev=>{if(id!==ev.pointerId)return;const dy=y0-ev.clientY;if(Math.abs(dy)>3)moved=true;if(!moved)return;const v=fromNorm(p,n0+dy/160);if(v!==S()[p.id])setVal(p.id,v,'knob')});
   const end=ev=>{if(id!==ev.pointerId)return;id=null};
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+  if(isCell)return;
   c.addEventListener('keydown',ev=>{const step=p.t==='e'||p.t==='i'?1/((p.list?p.list.length:p.max-p.min+1)-1):0.01;let n=norm(p,S()[p.id]);if(ev.key==='ArrowUp'||ev.key==='ArrowRight')n+=step;else if(ev.key==='ArrowDown'||ev.key==='ArrowLeft')n-=step;else return;ev.preventDefault();SEL=p.id;setVal(p.id,fromNorm(p,n),'key');buildInsp()});
   c.addEventListener('focus',()=>{if(SEL!==p.id){SEL=p.id;buildInsp();updScreens()}});
 }
@@ -722,7 +837,7 @@ function updInsp(){
 }
 
 /* ================= wires ================= */
-const PLAY={gate:false,vel:100,press:0,bend:0,strip:0,note:48,sel:null};
+const PLAY={gate:false,vel:100,press:0,chp:0,bend:0,strip:0,note:48,sel:null};
 function wiresDef(){
   const st=S();
   if(CUR==='P'){
@@ -741,7 +856,7 @@ function wiresDef(){
     ],outs:[
       {id:'o_mode',t:'Mode · '+modeW,v:st.mode===2?(PLAY.gate?'VCA open':'VCA closed'):(PLAY.gate?(st.mode===0?'pinged · LPG + envelope':'LPG open while held'):'waiting for a note')},
       {id:'o_acc',t:'Accent + LPG peak',v:st.mode===2?'VCA follows velocity':`vel ${PLAY.vel} × Velocity ${PCT(st.vel)}`},
-      {id:'o_pitch',t:'Pitch',v:`${noteName(PLAY.note)} ${pitch>=0?'+':MINUS}${Math.abs(pitch).toFixed(1)} st`},
+      {id:'o_pitch',t:'Pitch',v:`${midiName(PLAY.note)} ${pitch>=0?'+':MINUS}${Math.abs(pitch).toFixed(1)} st`},
       {id:'o_tim',t:'Timbre',v:`${PCT(st.timbre)} → ${PCT(tb)}`+(wa?` ± ${Math.round(wa*100)}%`:'')},
       {id:'o_mor',t:'Morph',v:`${PCT(st.morph)} + strip ${PLAY.strip}`+(wa?` ± ${Math.round(wa*100)}%`:'')},
       {id:'o_any',t:'Any knob',v:'mod recording, automation'}
@@ -761,7 +876,7 @@ function wiresDef(){
       {id:'wan',t:'Wander',r:'rack: LFO / Marbles',v:st.wamt?PCT(st.wamt):'0% · off'},
       {id:'auto',t:'Automation',r:'rack: hand-turned CV',v:'any knob'}
     ],outs:[
-      {id:'o_strum',t:'Strum next resonator',v:`${noteName(PLAY.note)} → its own pitch`},
+      {id:'o_strum',t:'Strum next resonator',v:`${midiName(PLAY.note)} → its own pitch`+(LASTSTRUM.R!=null?` · voice ${LASTSTRUM.R+1}`:'')},
       {id:'o_none',t:'Nothing',v:'Damping decides the ring',faint:true},
       {id:'o_strike',t:'Strike click',v:vt===0?`this voice only · ${PLAY.vel}`:'not selected',faint:vt!==0},
       {id:'o_bri',t:'Brightness',v:(vt===1?`all voices · vel ${PLAY.vel} · `:'')+PCT(st.bright)+(wp?` ± ${Math.round(wp*15)}%`:'')},
@@ -781,8 +896,8 @@ function wiresDef(){
     {id:'auto',t:'Automation',r:'rack: hand-turned CV',v:'any knob'}
   ],outs:[
     {id:'o_res',t:'Resonator',v:'via gate · exciter off'},
-    {id:'o_strum',t:'Strum next voice',v:`Polyphony ${st.voices+1}`},
-    {id:'o_pitch',t:'Pitch',v:PLAY.gate?`${noteName(PLAY.note)} (overrides Note)`:`Note knob ${noteName(st.note)}`},
+    {id:'o_strum',t:'Strum next voice',v:`Polyphony ${st.voices+1}`+(LASTSTRUM.F!=null?` · last: voice ${LASTSTRUM.F+1}`:'')},
+    {id:'o_pitch',t:'Pitch',v:FXMIDI?`${midiName(PLAY.note)} (a note arrived: overrides Note)`:`Note knob ${noteName(st.note)}`},
     {id:'o_bri',t:'Brightness',v:PCT(st.bright)+(wp?` ± ${Math.round(wp*15)}%`:'')},
     {id:'o_pos',t:'Position',v:PCT(st.pos)+(wp?` ± ${Math.round(wp*25)}%`:'')},
     {id:'o_any',t:'Any knob',v:'mod recording, automation'}
@@ -799,12 +914,12 @@ function buildWires(){
     b.innerHTML=`<div class="t">${n.t}${n.q?` <a class="q" href="#u${n.q}">?${n.q}</a>`:''}</div><div class="r">${n.r}</div>`;
     if(n.v!=null)b.insertAdjacentHTML('beforeend',`<div class="val" data-v>${n.v}</div>`);
     if(n.sl){const [k,mn,mx,stp]=n.sl;b.insertAdjacentHTML('beforeend',`<div class="val"><span data-sv></span></div><input type="range" min="${mn}" max="${mx}" step="${stp||1}" value="${PLAY[k]}" aria-label="${n.t}">`);
-      const r=b.querySelector('input');r.addEventListener('input',()=>{PLAY[k]=+r.value;PLAY.sel=n.id;updWires()});
+      const r=b.querySelector('input');r.addEventListener('input',()=>{PLAY[k]=+r.value;if(k==='press')PLAY.chp=+r.value;PLAY.sel=n.id;perfChanged();updWires()});
       r.addEventListener('change',()=>{if(k==='bend'){}})}
-    if(n.pad){b.insertAdjacentHTML('beforeend',`<button class="pad" aria-label="Pad: hold to play"><i class="lamp standby"></i><span>Hold pad · ${noteName(PLAY.note)}</span></button>`);
+    if(n.pad){b.insertAdjacentHTML('beforeend',`<button class="pad" aria-label="Pad: hold to play"><i class="lamp standby"></i><span>Hold pad · ${midiName(PLAY.note)}</span></button>`);
       const pad=b.querySelector('.pad');
-      const on=ev=>{ev.preventDefault();pad.setPointerCapture&&ev.pointerId!=null&&pad.setPointerCapture(ev.pointerId);PLAY.gate=true;PLAY.sel=n.id;pad.classList.add('down');updWires()};
-      const off=()=>{if(!PLAY.gate)return;PLAY.gate=false;pad.classList.remove('down');updWires()};
+      const on=ev=>{ev.preventDefault();pad.setPointerCapture&&ev.pointerId!=null&&pad.setPointerCapture(ev.pointerId);PLAY.sel=n.id;pad.classList.add('down');noteOn('wires',PLAY.note,PLAY.vel/127)};
+      const off=()=>{if(!HELD.has('wires'))return;pad.classList.remove('down');noteOff('wires')};
       pad.addEventListener('pointerdown',on);pad.addEventListener('pointerup',off);pad.addEventListener('pointercancel',off);pad.addEventListener('lostpointercapture',off);
       pad.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){if(!PLAY.gate)on(e)}});pad.addEventListener('keyup',off);}
     b.addEventListener('click',e=>{if(e.target.closest('input,.pad,a'))return;PLAY.sel=PLAY.sel===n.id?null:n.id;updWires()});
@@ -887,7 +1002,8 @@ function drawModes(ph){
 }
 function modesSeg(){const s=$('#m-sel');s.innerHTML='';['Ping','Gate','Drone'].forEach((w,i)=>{const b=document.createElement('button');b.textContent=w;if(STATE.P.mode===i)b.className='on';b.onclick=()=>{STATE.P.mode=i;emit('mode')};s.appendChild(b)})}
 function playNote(){
-  if(MPLAY)return;const dur=2400;const start=performance.now();MPLAY=true;
+  if(MPLAY||MLIVE)return;const dur=2400;const start=performance.now();MPLAY=true;
+  setTimeout(()=>noteOn('mdemo',48,PLAY.vel/127),dur*.12);setTimeout(()=>noteOff('mdemo'),dur*.62);
   const lamp=$('#m-lamp'),lt=$('#m-lampt');
   const step=now=>{const p=(now-start)/dur;if(p>=1){MPLAY=null;drawModes();lamp.className='lamp standby';lt.textContent='note off';return}
     const held=p>=.12&&p<.62;lamp.className='lamp '+(held?'on':'standby');lt.textContent=held?'note held':'note off';drawModes(p);requestAnimationFrame(step)};
@@ -918,18 +1034,19 @@ function vSim(){
         if(v.on){bars.find(b=>b.v===0&&b.end==null).end=i}
         const retrig=mode===0||!overlapping;
         bars.push({v:0,note:e.note,start:i,end:null,retrig});v.note=e.note;v.on=true;v.since=i;
-        logs[i]=`${noteName(e.note)} → voice 1 · ${retrig?'retriggers':'no retrigger (legato)'}`;
+        logs[i]=`${midiName(e.note)} → voice 1 · ${retrig?'retriggers':'no retrigger (legato)'}`;
       }else{
         let free=voices.map((v,k)=>[v,k]).filter(([v])=>!v.on);let k,stole=false;
-        if(free.length){free.sort((a,b)=>a[0].freed-b[0].freed);k=free[0][1]}
+        if(e.v!=null&&e.v>=0&&e.v<N){k=e.v;if(voices[k].on){stole=true;const ob=bars.find(b=>b.v===k&&b.end==null);if(ob)ob.end=i}}
+        else if(free.length){free.sort((a,b)=>a[0].freed-b[0].freed);k=free[0][1]}
         else{k=voices.map((v,k)=>[v,k]).sort((a,b)=>a[0].since-b[0].since)[0][1];stole=true;bars.find(b=>b.v===k&&b.end==null).end=i}
         const v=voices[k];v.note=e.note;v.on=true;v.since=i;bars.push({v:k,note:e.note,start:i,end:null,retrig:true,stole});
-        logs[i]=`${noteName(e.note)} → voice ${k+1}`+(stole?' · all busy: the oldest note gives way':'');
+        logs[i]=`${midiName(e.note)} → voice ${k+1}`+(stole?' · all busy: the oldest note gives way':'');
       }
     }else{
-      const k=voices.findIndex(v=>v.on&&v.note===e.note);
-      if(k>=0){voices[k].on=false;voices[k].freed=i;const b=bars.find(b=>b.v===k&&b.end==null);if(b)b.end=i;logs[i]=`${noteName(e.note)} off → voice ${k+1} free`}
-      else logs[i]=`${noteName(e.note)} off · already replaced`;
+      const k=e.id!=null&&VEV.find(o=>o.on&&o.id===e.id&&o.v!=null)?VEV.find(o=>o.on&&o.id===e.id).v:voices.findIndex(v=>v.on&&v.note===e.note);
+      if(k>=0){voices[k].on=false;voices[k].freed=i;const b=bars.find(b=>b.v===k&&b.end==null);if(b)b.end=i;logs[i]=`${midiName(e.note)} off → voice ${k+1} free`}
+      else logs[i]=`${midiName(e.note)} off · already replaced`;
     }
   });
   return {N,bars,logs};
@@ -939,31 +1056,31 @@ function drawVroll(){
   const {N,bars,logs}=vSim();const LH=26,G=58;const cols=Math.max(10,VEV.length+1);const CW=(W-G)/cols;
   svg.setAttribute('height',N*LH+24);
   for(let k=0;k<N;k++){const y=k*LH+LH/2+2;txt(svg,0,y+4,'Voice '+(k+1),{size:11.5});el('line',{x1:G,y1:y,x2:W,y2:y,stroke:RULE,'stroke-width':1},svg)}
-  VEV.forEach((e,i)=>{txt(svg,G+i*CW+2,N*LH+18,(e.on?'':'×')+noteName(e.note),{size:10.5,fill:e.on?INK:INK2})});
+  VEV.forEach((e,i)=>{txt(svg,G+i*CW+2,N*LH+18,(e.on?'':'×')+midiName(e.note),{size:10.5,fill:e.on?INK:INK2})});
   for(const b of bars){
     const y=b.v*LH+LH/2+2;const x1=G+b.start*CW+1,x2=G+(b.end==null?VEV.length:b.end)*CW-1;
     el('line',{x1,y1:y,x2:Math.max(x1+6,x2),y2:y,stroke:INK,'stroke-width':4},svg);
     if(b.retrig)el('line',{x1,y1:y-8,x2:x1,y2:y+8,stroke:INK,'stroke-width':1.5},svg);
-    txt(svg,x1+4,y-6,noteName(b.note),{size:10.5,fill:INK,w:600});
+    txt(svg,x1+4,y-6,midiName(b.note),{size:10.5,fill:INK,w:600});
     if(b.end==null&&b.start<VEV.length)el('path',{d:`M${x2} ${y-4} L${x2+5} ${y} L${x2} ${y+4}`,fill:'none',stroke:INK,'stroke-width':1.2},svg);
   }
   const last=logs[VEV.length-1];
   $('#v-log').innerHTML=VEV.length?`<b>Last:</b> ${last}`:'<span class="ink2">Tap keys above. Tick = retrigger · × = note off.</span>';
   $('#v-keys').querySelectorAll('button').forEach(b=>b.classList.toggle('held',VHELD.has(+b.dataset.n)));
 }
-function vKey(n){if(VHELD.has(n)){VHELD.delete(n);VEV.push({on:false,note:n})}else{VHELD.add(n);VEV.push({on:true,note:n})}if(VEV.length>16)VEV=VEV.slice(-16);drawVroll()}
+function vKey(n){if(VHELD.has(n))noteOff('vk'+n);else noteOn('vk'+n,n,PLAY.vel/127)}
 function buildVoices(){
   const s=$('#v-sel');s.innerHTML='<span class="k">Voices</span>';
   ['Mono','Legato','2','4','6','8'].forEach((w,i)=>{const b=document.createElement('button');b.textContent=w;b.onclick=()=>{STATE.P.voices=i;vClear();emit('voices')};s.appendChild(b)});
-  const k=$('#v-keys');k.innerHTML='';KEYS.forEach(n=>{const b=document.createElement('button');b.dataset.n=n;b.textContent=noteName(n);b.onclick=()=>vKey(n);k.appendChild(b)});
+  const k=$('#v-keys');k.innerHTML='';KEYS.forEach(n=>{const b=document.createElement('button');b.dataset.n=n;b.textContent=midiName(n);b.onclick=()=>vKey(n);k.appendChild(b)});
 }
 function updVoicesSeg(){$('#v-sel').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===STATE.P.voices))}
-function vClear(){VEV=[];VHELD.clear();drawVroll()}
+function vClear(){for(const n of [...VHELD])noteOff('vk'+n);VEV=[];VHELD.clear();drawVroll()}
 let vDemoT=null;
 function vDemo(){
   vClear();const seq=[[48,1],[52,1],[55,1],[59,1],[62,1],[52,0],[53,1],[48,0]];
   if(STATE.P.voices<2){seq.splice(0,seq.length,[48,1],[52,1],[48,0],[55,1],[52,0],[55,0],[59,1])}
-  clearInterval(vDemoT);let i=0;const go=()=>{if(i>=seq.length){clearInterval(vDemoT);return}const [n,on]=seq[i++];if(on){VHELD.add(n)}else VHELD.delete(n);VEV.push({on:!!on,note:n});drawVroll()};
+  clearInterval(vDemoT);let i=0;const go=()=>{if(i>=seq.length){clearInterval(vDemoT);return}const [n,on]=seq[i++];if(on)noteOn('vk'+n,n,PLAY.vel/127);else noteOff('vk'+n)};
   if(reduced){while(i<seq.length)go();return}go();vDemoT=setInterval(go,450);
 }
 
@@ -972,7 +1089,7 @@ const PING=[1,0,2,1,0,2,1,0];
 let REV=[];
 function rSim(){
   const N=STATE.R.voices+1;let active=0,step=0;const out=[];
-  REV.forEach(n=>{if(N>1&&(N&1)){active=PING[step%8];step=(step+1)%8}else active=(active+1)%N;out.push({v:active,note:n})});
+  REV.forEach(e=>{if(N>1&&(N&1)){active=PING[step%8];step=(step+1)%8}else active=(active+1)%N;if(e.v!=null){active=e.v%N}out.push({v:active,note:e.n,real:e.v!=null})});
   return {N,out};
 }
 function drawRroll(){
@@ -988,18 +1105,18 @@ function drawRroll(){
     for(let j=0;j<=M;j++){const x=x0+j/M*len;const a=Math.exp(-(x-x0)/ring);d+=(j?'L':'M')+x.toFixed(1)+' '+(y-11*a*Math.sin(j*1.7)).toFixed(1)}
     el('path',{d,fill:'none',stroke:INK,'stroke-width':1},svg);
     el('line',{x1:x0,y1:y-12,x2:x0,y2:y+12,stroke:INK,'stroke-width':1.5},svg);
-    txt(svg,x0+3,N*LH+16,noteName(e.note),{size:10.5,fill:INK});
+    txt(svg,x0+3,N*LH+16,midiName(e.note),{size:10.5,fill:INK});
   });
   const last=out[out.length-1];
-  $('#r-log').innerHTML=last?`<b>Last:</b> ${noteName(last.note)} → resonator ${last.v+1}. Letting go of the key does nothing.`:'<span class="ink2">Tap keys. Each tap is a strum; there is no release.</span>';
+  $('#r-log').innerHTML=last?`<b>Last:</b> ${midiName(last.note)} → resonator ${last.v+1}${last.real?' (from the engine)':''}. Letting go of the key does nothing.`:'<span class="ink2">Tap keys. Each tap is a strum; there is no release.</span>';
 }
 function buildStrum(){
   const s=$('#r-sel');s.innerHTML='<span class="k">Polyphony</span>';
   ['1','2','3','4'].forEach((w,i)=>{const b=document.createElement('button');b.textContent=w;b.onclick=()=>{STATE.R.voices=i;emit('poly')};s.appendChild(b)});
-  const k=$('#r-keys');k.innerHTML='';KEYS.forEach(n=>{const b=document.createElement('button');b.textContent=noteName(n);b.onclick=()=>{REV.push(n);if(REV.length>14)REV=REV.slice(-14);drawRroll();b.classList.add('held');setTimeout(()=>b.classList.remove('held'),140)};k.appendChild(b)});
+  const k=$('#r-keys');k.innerHTML='';KEYS.forEach(n=>{const b=document.createElement('button');b.textContent=midiName(n);b.onclick=()=>{tapNote('rk'+n,n,PLAY.vel/127);b.classList.add('held');setTimeout(()=>b.classList.remove('held'),140)};k.appendChild(b)});
 }
 let rDemoT=null;
-function rDemo(){REV=[];drawRroll();clearInterval(rDemoT);const seq=[48,52,55,59,60,55,52,48];let i=0;const go=()=>{if(i>=seq.length){clearInterval(rDemoT);return}REV.push(seq[i++]);drawRroll()};if(reduced){while(i<seq.length)go();return}go();rDemoT=setInterval(go,380)}
+function rDemo(){REV=[];drawRroll();clearInterval(rDemoT);const seq=[48,52,55,59,60,55,52,48];let i=0;const go=()=>{if(i>=seq.length){clearInterval(rDemoT);return}const n=seq[i++];tapNote('rd'+n+'_'+i,n,PLAY.vel/127)};if(reduced){while(i<seq.length)go();return}go();rDemoT=setInterval(go,380)}
 
 /* strike vs bright */
 let HIT=false;
@@ -1062,7 +1179,7 @@ function drawOnsets(){
 }
 
 /* ================= Wander ================= */
-const WS={bpm:120,playing:true,startT:performance.now()/1000,notes:[]};
+const WS={bpm:120,playing:false,startT:performance.now()/1000,notes:[]};
 function hash(s,k){let x=(s*374761393+k*668265263)|0;x=(x^(x>>>13))*1274126177|0;x=x^(x>>>16);return (x>>>0)/4294967296}
 function rnd2(s,k){return hash(s,2*k)+hash(s,2*k+1)-1}
 function wPeriod(st){if(st.wclk===0){const bpm=WS.bpm;return DIVQ[st.wdiv]*60/bpm}return 1/wrateHz(st.wrate)}
@@ -1133,7 +1250,7 @@ function buildWctl(){
     const steps=p.t==='e'?p.list.length-1:1000;
     const r=document.createElement('div');r.className='ctl';r.dataset.id=id;r.innerHTML=`<span class="n">${p.name}</span><input type="range" min="0" max="${steps}" aria-label="${p.name}"><span class="v"></span>`;
     const inp=r.querySelector('input');inp.addEventListener('input',()=>setVal(id,fromNorm(p,inp.value/steps),'w'));box.appendChild(r)});
-  const tr=$('#w-tr');tr.innerHTML='<span class="k">Transport</span>';['playing','stopped'].forEach((w,i)=>{const b=document.createElement('button');b.textContent=w;b.onclick=()=>{WS.playing=i===0;if(WS.playing)WS.startT=performance.now()/1000;updWctl()};tr.appendChild(b)});
+  const tr=$('#w-tr');tr.innerHTML='<span class="k">Transport</span>';['playing','stopped'].forEach((w,i)=>{const b=document.createElement('button');b.textContent=w;b.onclick=()=>setTransport(i===0);tr.appendChild(b)});
   updWctl();
 }
 function updWctl(){
@@ -1147,8 +1264,292 @@ function updWctl(){
   $('#w-dest').textContent=dest;
   $('#w-code').textContent=PL[CUR].code+' · end of page 2';
 }
-$('#w-bpm').addEventListener('input',e=>{WS.bpm=+e.target.value;$('#w-bpmv').textContent=WS.bpm});
-$('#w-note').addEventListener('click',()=>{const t=performance.now()/1000;const st=S();WS.noteStart=WS.noteStart||{};const idx=WS.notes.length;for(const s of wStreams()){WS.noteStart[s.seed+'_'+idx]=wVal(st,s.seed,t)}WS.notes.push(t)});
+$('#w-bpm').addEventListener('input',e=>setTempo(+e.target.value));
+$('#w-note').addEventListener('click',()=>{wanderNote()});
+function wanderNote(){const t=performance.now()/1000;const st=S();WS.noteStart=WS.noteStart||{};const idx=WS.notes.length;for(const s of wStreams()){WS.noteStart[s.seed+'_'+idx]=wVal(st,s.seed,t)}WS.notes.push(t);if(WS.notes.length>64)WS.notes=WS.notes.slice(-64)}
+
+/* ================= deck: sound, pads, strips, keys, MIDI ================= */
+// Everything that plays goes through noteOn /
+// noteOff / notePress / perfChanged, which also drive the diagrams.
+const NN2=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function midiName(n){return NN2[((n%12)+12)%12]+(Math.floor(n/12)-1)}
+// Engine roles in the plug-ins' order (PVoiceEngine.h / ResonatorEngine.h Role enums).
+const ROLEMAP={
+  P:['engine','harm','timbre','morph','mode','decay','tenv','menv','colour','penv','voices','vel','press','outaux','tune','bend','glide','wamt','wclk','wdiv','wrate','wsteps'],
+  R:['model','struct','bright','damp','pos','voices','vel','press','veldst','tune','bend',null,null,null,null,'wamt','wclk','wdiv','wrate','wsteps','clip'],
+  F:['model','struct','bright','damp','pos','voices',null,null,null,null,'bend','note','input','mix','fine','wamt','wclk','wdiv','wrate','wsteps','clip']};
+const ROLEDEF={R:{11:36,12:0,13:1,14:0},F:{6:.6,7:.4,8:2,9:0}};   // roles with no knob: the engines' defaults
+const COARSE=matchMedia('(pointer: coarse)').matches;
+let VOICECAP=COARSE?4:8;   // phones: at most 4 P-Voice voices unless lifted
+const VCOUNT=[1,1,2,4,6,8];
+function rolesOf(pl){
+  const st=STATE[pl];
+  return ROLEMAP[pl].map((id,i)=>{
+    if(id==null)return ROLEDEF[pl][i];
+    let v=st[id];
+    if(id==='voices')v=pl==='P'?(VCOUNT[v]>VOICECAP?VCOUNT.indexOf(VOICECAP):v):v+1;
+    else if(id==='note')v=v+12;
+    else if(id==='wrate')v=wrateHz(v);
+    return v;
+  });
+}
+const AUD={ctx:null,node:null,ready:false,on:false,rate:0,load:0,peak:0,src:'loop',mic:null,micNode:null,midi:null,midiNames:[],err:''};
+function post(m){if(AUD.node)AUD.node.port.postMessage(m)}
+function pushRoles(pl){post({t:'roles',pl,values:rolesOf(pl)})}
+function target(){return CUR==='F'&&AUD.src==='pv'?'P':CUR}
+
+/* ---- notes ---- */
+let NID=1;const HELD=new Map();let OCT=0,ACCENT=false,GPRESS=false;let FXMIDI=false;
+const LASTSTRUM={R:null,F:null};const PENDING={R:[],F:[]};
+function padBase(){return 48+12*OCT}
+function noteOn(src,pitch,vel,pad){
+  if(HELD.has(src))return;
+  pitch=Math.max(0,Math.min(127,pitch));vel=Math.max(1/127,Math.min(1,vel));
+  const pl=target(),id=NID++;
+  HELD.set(src,{pitch,id,pl,pad,p:0});
+  post({t:'on',pl,pitch,id,vel});
+  PLAY.gate=true;PLAY.note=pitch;PLAY.vel=Math.round(vel*127);
+  if(pl==='P'){VHELD.add(pitch);VEV.push({on:true,note:pitch,id});if(VEV.length>16)VEV=VEV.slice(-16);if(CUR==='P')drawVroll();liveMode(true)}
+  else{const e={n:pitch,id};if(!AUD.on)PENDING[pl].length=0;if(PENDING[pl].length>16)PENDING[pl].shift();if(pl==='R'){REV.push(e);if(REV.length>14)REV=REV.slice(-14);drawRroll()}PENDING[pl].push(e);if(pl==='F'){FXMIDI=true}}
+  if(STATE[CUR].wclk===2)wanderNote();
+  lightPads();scheduleWires();
+}
+function noteOff(src){
+  const h=HELD.get(src);if(!h)return;HELD.delete(src);
+  post({t:'off',pl:h.pl,pitch:h.pitch,id:h.id});
+  if(h.pl==='P'){if(![...HELD.values()].some(o=>o.pitch===h.pitch&&o.pl==='P'))VHELD.delete(h.pitch);VEV.push({on:false,note:h.pitch,id:h.id});if(VEV.length>16)VEV=VEV.slice(-16);if(CUR==='P')drawVroll();if(![...HELD.values()].some(o=>o.pl==='P'))liveMode(false)}
+  PLAY.gate=HELD.size>0;if(!PLAY.gate)PLAY.press=Math.round(PLAY.chp);
+  lightPads();scheduleWires();
+}
+function notePress(src,p){
+  const h=HELD.get(src);if(!h)return;p=clamp(p);if(Math.abs(p-h.p)<1/254)return;h.p=p;
+  post({t:'press',pl:h.pl,pitch:h.pitch,id:h.id,p});
+  PLAY.press=Math.round(Math.max(p*127,PLAY.chp));lightPads();scheduleWires();
+}
+function tapNote(src,pitch,vel){noteOn(src,pitch,vel);setTimeout(()=>noteOff(src),160)}
+function allOff(){for(const k of [...HELD.keys()])noteOff(k)}
+function perfChanged(){
+  const m={bend:PLAY.bend,mod:PLAY.strip/127,chp:PLAY.chp/127};
+  for(const pl of ['P','R','F'])post(Object.assign({t:'perf',pl},m));
+  updStrips();
+}
+let wiresQ=false;function scheduleWires(){if(wiresQ)return;wiresQ=true;requestAnimationFrame(()=>{wiresQ=false;updWires()})}
+
+/* ---- live Mode diagram: the playhead follows the pad ---- */
+let MLIVE=null;
+function liveMode(on){
+  const now=performance.now();
+  if(on){MLIVE={t0:now,rel:null}}else if(MLIVE){MLIVE.rel=now}
+}
+function liveModePhase(now){
+  if(!MLIVE)return null;const dur=2400;
+  if(MLIVE.rel==null)return Math.min(.6,.12+(now-MLIVE.t0)/dur);
+  const ph=.62+(now-MLIVE.rel)/dur;if(ph>=1){MLIVE=null;return null}return ph;
+}
+
+/* ---- pads ---- */
+const PADKEYS=['KeyZ','KeyX','KeyC','KeyV','KeyA','KeyS','KeyD','KeyF','KeyQ','KeyW','KeyE','KeyR','Digit1','Digit2','Digit3','Digit4'];
+const KEYLBL=c=>c.replace(/^Key|^Digit/,'');
+function buildPads(){
+  const box=$('#pads');box.innerHTML='';
+  for(let r=3;r>=0;r--)for(let c=0;c<4;c++){
+    const i=r*4+c;const b=document.createElement('div');b.className='pd';b.dataset.i=i;b.setAttribute('role','button');b.setAttribute('aria-label','Pad '+(i+1));
+    b.innerHTML=`<span class="ix">${i+1}</span><span class="ky">${KEYLBL(PADKEYS[i])}</span><span class="nn"></span><span class="pr"></span>`;
+    attachPad(b,i);box.appendChild(b);
+  }
+  labelPads();
+}
+function labelPads(){
+  $('#pads').querySelectorAll('.pd').forEach(b=>{b.querySelector('.nn').textContent=midiName(padBase()+(+b.dataset.i))});
+  $('#dk-octv').textContent=midiName(padBase())+'–'+midiName(padBase()+15);
+}
+function padVel(b,ev){
+  if(VELMODE==='fix')return (ACCENT?127:+$('#dk-vel').value)/127;
+  const r=b.getBoundingClientRect();const y=clamp((ev.clientY-r.top)/r.height);
+  return clamp(1-y*.85,.15,1);   // top of the pad = 127, bottom ≈ 19
+}
+function attachPad(b,i){
+  const ptr=new Map();
+  b.addEventListener('pointerdown',ev=>{ev.preventDefault();b.setPointerCapture(ev.pointerId);
+    const src='pad'+i;if(HELD.has(src))return;ptr.set(ev.pointerId,{y0:ev.clientY});noteOn(src,padBase()+i,padVel(b,ev),i)});
+  b.addEventListener('pointermove',ev=>{const p=ptr.get(ev.pointerId);if(!p)return;notePress('pad'+i,(p.y0-ev.clientY)/70)});
+  const up=ev=>{if(!ptr.has(ev.pointerId))return;ptr.delete(ev.pointerId);noteOff('pad'+i)};
+  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
+  b.addEventListener('contextmenu',ev=>ev.preventDefault());
+}
+function lightPads(){
+  const lit=new Map();
+  for(const h of HELD.values()){const i=h.pitch-padBase();if(i>=0&&i<16)lit.set(i,Math.max(lit.get(i)||0,h.p))}
+  $('#pads').querySelectorAll('.pd').forEach(b=>{const i=+b.dataset.i;b.classList.toggle('on',lit.has(i));b.querySelector('.pr').style.height=lit.has(i)?Math.round(lit.get(i)*100)+'%':'0'});
+}
+function flashPad(pitch){const i=pitch-padBase();if(i<0||i>15)return;const b=$('#pads').querySelector(`.pd[data-i="${i}"]`);if(!b)return;b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),120)}
+function setOct(d){allOff();OCT=Math.max(-3,Math.min(3,OCT+d));labelPads()}
+
+/* ---- strips ---- */
+function attachStrip(el,spring,set){
+  let id=null;
+  const at=ev=>{const r=el.getBoundingClientRect();return clamp((ev.clientX-r.left)/r.width)};
+  el.addEventListener('pointerdown',ev=>{ev.preventDefault();id=ev.pointerId;el.setPointerCapture(id);set(at(ev))});
+  el.addEventListener('pointermove',ev=>{if(ev.pointerId===id)set(at(ev))});
+  const up=ev=>{if(ev.pointerId!==id)return;id=null;if(spring)set(.5)};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('dblclick',()=>set(spring?.5:0));
+  el.addEventListener('keydown',ev=>{const cur=spring?(PLAY.bend+1)/2:PLAY.strip/127;let n=cur;if(ev.key==='ArrowRight'||ev.key==='ArrowUp')n+=.05;else if(ev.key==='ArrowLeft'||ev.key==='ArrowDown')n-=.05;else if(ev.key==='Home')n=spring?.5:0;else return;ev.preventDefault();set(clamp(n))});
+}
+function updStrips(){
+  $('#dk-bend i').style.left=((PLAY.bend+1)/2*100)+'%';$('#dk-bendv').textContent=(PLAY.bend>=0?'+':MINUS)+Math.abs(PLAY.bend).toFixed(2);
+  $('#dk-strip i').style.left=(PLAY.strip/127*100)+'%';$('#dk-stripv').textContent=PLAY.strip;
+  $('#dk-bend').setAttribute('aria-valuenow',PLAY.bend.toFixed(2));$('#dk-strip').setAttribute('aria-valuenow',PLAY.strip);
+}
+
+/* ---- transport ---- */
+const TR={playing:false,bpm:120};
+function setTransport(playing){
+  TR.playing=!!playing;WS.playing=TR.playing;if(TR.playing)WS.startT=performance.now()/1000+(AUD.ctx?AUD.ctx.outputLatency||AUD.ctx.baseLatency||0:0);
+  post({t:'transport',playing:TR.playing,bpm:TR.bpm});
+  $('#dk-play').classList.toggle('on',TR.playing);$('#dk-play').setAttribute('aria-pressed',TR.playing);$('#dk-play').innerHTML=TR.playing?'&#9632; Stop':'&#9654; Play';
+  updWctl();updSrc();
+}
+function setTempo(b){TR.bpm=WS.bpm=b;$('#dk-bpm').value=b;$('#dk-bpmv').textContent=b;$('#w-bpm').value=b;$('#w-bpmv').textContent=b;post({t:'transport',playing:TR.playing,bpm:b})}
+
+/* ---- FX input ---- */
+function updSrc(){
+  const box=$('#dk-src');box.hidden=CUR!=='F';if(CUR!=='F')return;
+  $('#dk-srcsel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===AUD.src));
+  const n={loop:TR.playing?'Drum loop playing (built in, follows Tempo). Pads send notes to R-Res FX: they strum and set the pitch.':'Drum loop: press Play. Pads send notes to R-Res FX.',
+    pv:'P-Voice plays into R-Res FX. Pads play P-Voice (its knobs as set on the P-Voice tab).',
+    mic:AUD.mic?'Microphone in. Use headphones, or it will feed back.':'Microphone: allow access when asked. Use headphones.'}[AUD.src];
+  $('#dk-srcnote').innerHTML=n+(FXMIDI&&AUD.src!=='pv'?' · <b>A note arrived:</b> onset strums are off until <a class="u" href="#" id="dk-fxreset">reset</a>.':'');
+  const r=$('#dk-fxreset');if(r)r.onclick=e=>{e.preventDefault();FXMIDI=false;post({t:'reset',pl:'F'});updSrc();updWires()};
+}
+async function setSrc(s){
+  allOff();AUD.src=s;post({t:'source',src:s});
+  if(s==='mic'&&AUD.ctx&&!AUD.mic){
+    try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});AUD.mic=st;AUD.micNode=AUD.ctx.createMediaStreamSource(st);AUD.micNode.connect(AUD.node)}
+    catch(e){AUD.err='Microphone not available';}
+  }
+  if(s==='loop'&&!TR.playing)setTransport(true);
+  updSrc();updStat();
+}
+
+/* ---- sound ---- */
+async function soundOn(){
+  const btn=$('#dk-snd');
+  if(AUD.ctx){ // toggle
+    if(AUD.on){await AUD.ctx.suspend();AUD.on=false}else{await AUD.ctx.resume();AUD.on=true}
+    btn.classList.toggle('on',AUD.on);btn.setAttribute('aria-pressed',AUD.on);btn.querySelector('span').textContent=AUD.on?'Sound off':'Sound on';updStat();return;
+  }
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC||!('AudioWorkletNode' in window)){AUD.err='This browser can’t run the engines (no AudioWorklet).';updStat();return}
+  const ctx=new AC({latencyHint:'interactive'});AUD.ctx=ctx;ctx.resume();
+  btn.querySelector('span').textContent='Starting…';
+  try{
+    const [bytes]=await Promise.all([fetch('mi.wasm').then(r=>{if(!r.ok)throw new Error('mi.wasm '+r.status);return r.arrayBuffer()}),ctx.audioWorklet.addModule('engine-worklet.js')]);
+    const node=new AudioWorkletNode(ctx,'mi-engines',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});
+    AUD.node=node;node.connect(ctx.destination);
+    node.port.onmessage=ev=>onEngine(ev.data);
+    node.port.postMessage({t:'init',wasm:bytes},[bytes]);
+    for(const pl of ['P','R','F'])pushRoles(pl);
+    post({t:'active',pl:CUR});post({t:'source',src:AUD.src});post({t:'transport',playing:TR.playing,bpm:TR.bpm});perfChanged();
+    AUD.rate=ctx.sampleRate;AUD.on=true;
+    btn.classList.add('on');btn.setAttribute('aria-pressed','true');btn.querySelector('span').textContent='Sound off';
+    if(CUR==='F'&&AUD.src==='loop'&&!TR.playing)setTransport(true);
+  }catch(e){AUD.err='Couldn’t start: '+e.message;btn.querySelector('span').textContent='Sound on'}
+  updStat();startMidi();
+}
+function onEngine(m){
+  if(m.t==='ready'){AUD.ready=true;updStat()}
+  else if(m.t==='error'){AUD.err='Engine stopped: '+m.msg;updStat()}
+  else if(m.t==='stats'){AUD.load=m.load;AUD.peak=m.peak;updStat()}
+  else if(m.t==='voice'){const e=VEV.find(o=>o.on&&o.id===m.id);if(e&&m.voice>=0){e.v=m.voice;if(CUR==='P')drawVroll()}}
+  else if(m.t==='strum'){
+    const e=PENDING[m.pl].shift();LASTSTRUM[m.pl]=m.voice;
+    if(e){e.v=m.voice;if(m.pl==='R')drawRroll()}
+    if(m.pl==='F'){FXHITS.push({t:performance.now(),v:m.voice,note:!!e});if(FXHITS.length>24)FXHITS.shift();$('#f-live').innerHTML=`<b>Last strum:</b> voice ${m.voice+1} of ${m.poly} · ${e?'from a note':'from a hit in the audio'}`}
+    scheduleWires();
+  }
+}
+const FXHITS=[];
+function updStat(){
+  const s=$('#dk-stat');
+  if(AUD.err){s.innerHTML=`<b>${AUD.err}</b>`;return}
+  if(!AUD.ctx){s.textContent=COARSE?'Sound is off · tap Sound on · no sound on iPhone? flip the silent switch':'Sound is off · tap Sound on · the pads still move the diagrams below';return}
+  if(!AUD.ready){s.textContent='Starting the engines…';return}
+  if(!AUD.on){s.textContent='Sound off (paused)';return}
+  const pk=AUD.peak>1e-6?(20*Math.log10(AUD.peak)).toFixed(0)+' dB':'silent';
+  const cap=CUR==='P'&&VCOUNT[STATE.P.voices]>VOICECAP?` · <b>phone cap: playing ${VOICECAP} voices</b> <a class="u" href="#" id="dk-lift">lift</a>`:'';
+  s.innerHTML=`<b>Sound on</b> · ${(AUD.rate/1000).toFixed(1)} kHz · engine load <b>${AUD.load<.1?(AUD.load*100).toFixed(1):Math.round(AUD.load*100)}%</b> of the audio thread · peak ${pk}`+(AUD.midiNames.length?` · MIDI: ${AUD.midiNames.join(', ')}`:'')+cap;
+  const l=$('#dk-lift');if(l)l.onclick=e=>{e.preventDefault();VOICECAP=8;pushRoles('P');updStat()};
+}
+
+/* ---- MIDI (desktop browsers with Web MIDI; Safari has none) ---- */
+function startMidi(){
+  if(!navigator.requestMIDIAccess||AUD.midi)return;
+  navigator.requestMIDIAccess().then(acc=>{AUD.midi=acc;const hook=()=>{AUD.midiNames=[];acc.inputs.forEach(inp=>{inp.onmidimessage=onMidi;AUD.midiNames.push(inp.name)});updStat()};hook();acc.onstatechange=hook}).catch(()=>{});
+}
+function onMidi(ev){
+  const [st,d1=0,d2=0]=ev.data;const t=st&0xf0;
+  if(t===0x90&&d2>0){noteOn('midi'+d1,d1,d2/127);flashPad(d1)}
+  else if(t===0x80||(t===0x90&&d2===0))noteOff('midi'+d1);
+  else if(t===0xA0)notePress('midi'+d1,d2/127);
+  else if(t===0xD0){PLAY.chp=d1;PLAY.press=Math.max(PLAY.press,d1);perfChanged();scheduleWires()}
+  else if(t===0xE0){PLAY.bend=((d2<<7|d1)-8192)/8192;perfChanged();scheduleWires()}
+  else if(t===0xB0&&d1===1){PLAY.strip=d2;perfChanged();scheduleWires()}
+  else if(t===0xB0&&(d1===123||d1===120))allOff();
+}
+
+/* ---- computer keyboard (physical positions: event.code) ---- */
+function typing(t){return t&&t.closest&&t.closest('input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]),textarea,select,[contenteditable="true"],[contenteditable=""]')}
+let gTimer=null;
+function gRamp(){ // hold G: pressure on held notes rises; let go: falls
+  clearInterval(gTimer);gTimer=setInterval(()=>{let any=false;for(const [src,h] of HELD){const p=clamp(h.p+(GPRESS?.06:-.08));if(p!==h.p){notePress(src,p);any=true}}if(!any&&!GPRESS)clearInterval(gTimer)},30);
+}
+addEventListener('keydown',ev=>{
+  if(ev.ctrlKey||ev.metaKey||ev.altKey||typing(ev.target))return;
+  if(ev.code==='ShiftLeft'||ev.code==='ShiftRight'){ACCENT=true;return}
+  const i=PADKEYS.indexOf(ev.code);
+  if(i>=0){ev.preventDefault();if(ev.repeat)return;const v=(ACCENT||ev.shiftKey?127:+$('#dk-vel').value)/127;noteOn('pad'+i,padBase()+i,v,i);return}
+  if(ev.repeat)return;
+  if(ev.code==='KeyG'){GPRESS=true;gRamp();return}
+  if(ev.code==='Minus'){setOct(-1);return}
+  if(ev.code==='Equal'){setOct(1);return}
+  if(ev.code==='BracketLeft'){goPage(PAGE-1);return}
+  if(ev.code==='BracketRight'){goPage(PAGE+1);return}
+  if(ev.code==='Space'&&!(ev.target.closest&&ev.target.closest('button,a,input,[role=switch],[role=button],[role=slider],[role=tab]'))){ev.preventDefault();setTransport(!TR.playing)}
+});
+addEventListener('keyup',ev=>{
+  if(ev.code==='ShiftLeft'||ev.code==='ShiftRight'){ACCENT=false;return}
+  if(ev.code==='KeyG'){GPRESS=false;gRamp();return}
+  const i=PADKEYS.indexOf(ev.code);if(i>=0)noteOff('pad'+i);
+});
+addEventListener('blur',()=>{allOff();ACCENT=false;GPRESS=false});
+
+/* ---- deck wiring ---- */
+let VELMODE='pos';
+function buildDeck(){
+  const s=$('#dk-pl');s.innerHTML='';
+  for(const k of ['P','R','F']){const b=document.createElement('button');b.textContent=PL[k].code;b.dataset.pl=k;b.setAttribute('role','tab');b.onclick=()=>setPlugin(k);s.appendChild(b)}
+  const ss=$('#dk-srcsel');[['loop','Drum loop'],['pv','P-Voice'],['mic','Microphone']].forEach(([k,w])=>{const b=document.createElement('button');b.textContent=w;b.dataset.s=k;b.onclick=()=>setSrc(k);ss.appendChild(b)});
+  $('#dk-snd').onclick=soundOn;
+  $('#dk-pgl').onclick=()=>goPage(PAGE-1);$('#dk-pgr').onclick=()=>goPage(PAGE+1);
+  $('#dk-play').onclick=()=>setTransport(!TR.playing);
+  $('#dk-bpm').addEventListener('input',e=>setTempo(+e.target.value));
+  $('#dk-octd').onclick=()=>setOct(-1);$('#dk-octu').onclick=()=>setOct(1);
+  $('#dk-vel').addEventListener('input',e=>{$('#dk-velv').textContent=e.target.value});
+  $('#dk-velm').querySelectorAll('button').forEach(b=>b.onclick=()=>{VELMODE=b.dataset.m;$('#dk-velm').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#dk-bend').classList.add('ctr');
+  attachStrip($('#dk-bend'),true,n=>{PLAY.bend=Math.round((n*2-1)*100)/100;perfChanged();scheduleWires()});
+  attachStrip($('#dk-strip'),false,n=>{PLAY.strip=Math.round(n*127);perfChanged();scheduleWires()});
+  buildPads();updStrips();updStat();
+}
+function deckPlugin(k){
+  allOff();
+  $('#dk-pl').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.pl===k);b.setAttribute('aria-selected',b.dataset.pl===k)});
+  $('#dk-jhow').textContent=k==='P'?'modes and voices':k==='R'?'strum':'effect chain';
+  post({t:'active',pl:k});
+  if(k==='F'&&AUD.on&&AUD.src==='loop'&&!TR.playing)setTransport(true);
+  updSrc();updStat();
+}
 
 /* ================= plug-in switching + wiring ================= */
 function setPlugin(k){
@@ -1157,7 +1558,7 @@ function setPlugin(k){
   $('#k-code').textContent=PL[k].code;$('#k-kind').textContent=PL[k].kind;$('#k-line').textContent=PL[k].line;$('#p-code').textContent=PL[k].code;
   $('#howP').hidden=k!=='P';$('#howR').hidden=k!=='R';$('#howF').hidden=k!=='F';
   $('#jhow').textContent=k==='P'?'modes':k==='R'?'strum':'chain';
-  buildScreens();buildInsp();buildWires();buildWctl();
+  buildScreens();buildInsp();buildWires();buildWctl();deckPlugin(k);
   requestAnimationFrame(()=>{drawHow();updWires()});
   history.replaceState(null,'','#'+({P:'p-voice',R:'r-res',F:'r-res-fx'}[k]));
 }
@@ -1166,7 +1567,7 @@ function drawHow(){
   if(CUR==='R'){$('#r-sel').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===STATE.R.voices));drawRroll();drawSV()}
   if(CUR==='F'){buildChain();drawOnsets()}
 }
-listeners.push(src=>{updScreens();updInsp();updWires();updWctl();drawHow();if(src==='mode'||src==='egrid'||src==='voices'||src==='poly'||src==='fpoly'){/* keep inspector on the knob */}});
+listeners.push(src=>{pushRoles(CUR);if(CUR==='P')updStat();updScreens();updInsp();updWires();updWctl();drawHow();if(src==='mode'||src==='egrid'||src==='voices'||src==='poly'||src==='fpoly'){/* keep inspector on the knob */}});
 document.querySelectorAll('nav [data-pl]').forEach(b=>b.addEventListener('click',()=>{setPlugin(b.dataset.pl)}));
 const fbToggle=()=>{FB=!FB;$('#fbsw').classList.toggle('on',FB);$('#fbsw').setAttribute('aria-checked',FB);if(!pagesFor(CUR)[PAGE].includes(SEL))SEL=pagesFor(CUR)[PAGE][0];buildScreens();buildInsp()};
 $('#fbrow').addEventListener('click',e=>{e.preventDefault();fbToggle()});
@@ -1184,16 +1585,17 @@ document.addEventListener('click',e=>{const a=e.target.closest('a.q');if(a){cons
 /* animation loop (only what is on screen) */
 const vis=new Set();
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target.id):vis.delete(e.target.id)));
-['wplot','onsets'].forEach(id=>io.observe($('#'+id)));
+['wplot','onsets','modes'].forEach(id=>io.observe($('#'+id)));let MLIVE_DRAWN=false;
 function loop(now){
   if(vis.has('wplot'))drawWander();
+  if(CUR==='P'&&vis.has('modes')&&!MPLAY){const ph=liveModePhase(now);if(ph!=null||MLIVE_DRAWN){drawModes(ph==null?undefined:ph);MLIVE_DRAWN=ph!=null;const held=ph!=null&&ph<.62;$('#m-lamp').className='lamp '+(held?'on':'standby');$('#m-lampt').textContent=held?'note held':'note off'}}
   if(vis.has('onsets')&&CUR==='F'){const dt=(now-FLAST)/1000;FLAST=now;if(FRUN&&!reduced){FT=(FT+dt/4)%1;drawOnsets()}}else FLAST=now;
   requestAnimationFrame(loop);
 }
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{updWires();drawHow();drawWander()},80)});
 
 /* boot */
-buildEgrid();buildVoices();buildStrum();
+buildDeck();buildEgrid();buildVoices();buildStrum();
 const h=location.hash;setPlugin(h==='#r-res'?'R':h==='#r-res-fx'?'F':'P');
 drawWander();requestAnimationFrame(loop);
 document.fonts&&document.fonts.ready.then(()=>{updWires();drawHow()});

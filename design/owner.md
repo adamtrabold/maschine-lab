@@ -8,3 +8,4 @@
 - 2026-12-18: "make me a visual model of this too i want to make sure all the functionality makes sense and text is hard. use the template / system we've been using for other project sites" / "lets put it on git" / "i want to make it a page"
 - 2026-12-18: new repo → adamtrabold/maschine-lab
 - 2026-12-18 (R-Res Peace models peaking +0.4 dBFS, A: lower 1 dB / B: leave): "yea let em clip clipping isnt always bad. that can be controlled right?" → B, no headroom change
+- 2026-12-18 (chords into R-Res: A auto 10 ms strum / B module one-strike rule): "i think it should just not block multiple strikes at once. i dont want a programmed distance" → neither; simultaneous notes all strike together, no added spacing

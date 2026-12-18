@@ -31,3 +31,11 @@ Single static page: `index.html` (inline CSS/JS) + `fonts/` (Inter subset, self-
 - Playwright, 390×844 (touch, DPR 2) and 1440×900 (DPR 2): no console errors or warnings, no horizontal scroll (scrollWidth = 390 / 1440). Real mouse drag on a knob changes its value.
 - Shots in `shots/` (phone-* and desk-*): top, knobs (default, 6-Op patch name, Chords + Drone, pages 2/3, fallback), wiring (P-Voice, R-Res, FX), modes + LPG grid, voices (poly 4, legato), Wander (tempo, stepped 1/4, note), unknowns, R-Res knobs (Sym Chord, Peace), strum poly 2 / 3, velocity hit, FX knobs + chain, full page.
 - Not done: design gate / Impeccable (none provided); no fresh review; not committed to git.
+
+# Playable panel (2026-12-18, web build)
+
+The page now plays sound: the P-Voice / R-Res / R-Res FX engines, compiled to WebAssembly from the
+same source as the plug-ins, run in an AudioWorklet (`engine-worklet.js` + `mi.wasm`). The deck at
+the top is a functional stand-in for the unit (two windows, 8 knobs, pads, strips, transport) in
+this site's own style, not a replica. Build, fidelity numbers and decisions:
+`/home/claude/mplus/web/NOTES.md`. Licenses for the code in `mi.wasm`: `LICENSES.txt`.
