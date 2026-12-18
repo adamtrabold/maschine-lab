@@ -27,8 +27,11 @@ Not used: upstream's desktop test drivers `plaits/test/plaits_test.cc` and `ring
 > The name "Mutable Instruments" should not be used on any of the derivative works you create from these files.
 > We do not recommend you to keep the original name of the Mutable Instruments module for your derivative works.
 
-The plug-ins therefore carry neutral working names ("P-Voice", "R-Res", "R-Res FX", vendor
-"WIP Lab"). Final names are the owner's decision.
+Owner decision (2026-12-18, verbatim): "lets name these rings and plaits direclty instead of these
+new names. mutable is open source and ill change before i actually put it on the maschine or
+publish it". So these private test builds are called "Plaits", "Rings" and "Rings FX" (vendor
+"WIP Lab"), which goes against the recommendation above; the names must change before the
+plug-ins are published. "Mutable Instruments" itself is not used.
 
 ## Notices that ship with the binaries
 

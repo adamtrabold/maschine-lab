@@ -219,7 +219,7 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
     p.chord = std::clamp(static_cast<int32_t>(chord + chordHysteresis + 0.5f), 0, rings::kNumChords - 1);
     ps.chord = p.chord;
 
-    // rings.cc FillBuffer: the strummer first. With STRUM unpatched (R-Res FX without MIDI) it is
+    // rings.cc FillBuffer: the strummer first. With STRUM unpatched (Rings FX without MIDI) it is
     // the firmware's onset detector, 10 ms inhibit included. MIDI strums don't go through it: the
     // owner asked that notes played together all strike (no 10 ms lockout between them).
     if (p.easterEgg)

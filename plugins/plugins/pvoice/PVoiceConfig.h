@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Build-time choices for P-Voice (the Plaits instrument). The parameter list itself is in
+// Build-time choices for Plaits (the Plaits instrument). The parameter list itself is in
 // PVoiceParams.h (from design/params-spec.md v1). What is here is either fixed by the spec or a
 // builder choice the spec left open; each one is listed in NOTES.md.
 
@@ -17,10 +17,11 @@ namespace pvoice {
 
 constexpr int kMaxVoices = PVOICE_MAX_VOICES;
 
-// Working names (spec v1). Owner decision pending. Mutable Instruments asks derivatives not to
+// Test-build names, owner decision 2026-12-18: the module names, to be changed before publishing
+// (NOTES.md, "Names"). Mutable Instruments asks derivatives not to
 // use its name or module names.
 constexpr const char *kVendor = "WIP Lab";
-constexpr const char *kName = "P-Voice";
+constexpr const char *kName = "Plaits";
 
 // Output level, builder's choice (coordinator: "8 voices at full velocity can't clip").
 // Each voice's DSP output is 16-bit, |x| <= 32767/32768. Out > Aux is a crossfade (|x| stays

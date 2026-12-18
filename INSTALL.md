@@ -1,10 +1,10 @@
-# Installing P-Voice, R-Res and R-Res FX on your Maschine+
+# Installing Plaits, Rings and Rings FX on your Maschine+
 
 These are test builds. Nothing here can damage your sounds or projects, but the one-time unlock
 in step 2 is NI's own warning-protected setting, so read its notice.
 
 You need: the Maschine+, its SD card, a computer with a card reader, and the file
-`p-voice-r-res-wip.tar.gz` (or the `dist/VST` folder).
+`plaits-rings-wip.tar.gz` (or the `dist/VST` folder).
 
 ## 1. Update to OS 2.4
 1. On the Maschine+, press **SETTINGS**, open the **SYSTEM** tab and check the version.
@@ -19,7 +19,7 @@ You need: the Maschine+, its SD card, a computer with a card reader, and the fil
 ## 3. Copy the plug-ins
 1. Unpack the archive on your computer. On a Mac, double-click it. On Windows, use 7-Zip (free)
    or open it with "Extract all" on Windows 11 (`.tar.gz` files may need opening twice). You get a
-   folder `VST` with three folders inside: `PVoice.vst3`, `RRes.vst3`, `RResFX.vst3`.
+   folder `VST` with three folders inside: `Plaits.vst3`, `Rings.vst3`, `RingsFX.vst3`.
 2. Put the Maschine+ SD card in your computer. Open `Native Instruments`, then `VST` (create the
    `VST` folder if it isn't there).
 3. Copy the three `.vst3` folders into it, as they are. Don't open or rename anything inside them.
@@ -32,21 +32,21 @@ You need: the Maschine+, its SD card, a computer with a card reader, and the fil
 3. Press **LIST** (Button 7). You should see the three plug-ins from **WIP Lab**. If one says it
    couldn't be scanned, write down (or photograph) the reason — that's what I need.
 
-P-Voice and R-Res are in a Sound's plug-in menu with the **instruments**; R-Res FX is with the
+Plaits and Rings are in a Sound's plug-in menu with the **instruments**; Rings FX is with the
 **effects**.
 
 ## 5. Ten-minute test
 Please note the answer to each question (a phone photo of the screen is perfect).
 
-**A. Do they load? (1 min)** — LIST shows all three without an error? Load P-Voice on a Sound and
+**A. Do they load? (1 min)** — LIST shows all three without an error? Load Plaits on a Sound and
 play a pad: do you hear it?
 
-**B. Page 2 (spec question 1, 1 min)** — On P-Voice, the first knob page shows Engine, Harmonics,
+**B. Page 2 (spec question 1, 1 min)** — On Plaits, the first knob page shows Engine, Harmonics,
 Timbre, Morph, Mode, Decay, Timbre Env, Morph Env. Can you get to a **second page** (LPG Colour,
 Pitch Env, Voices…)? Is there a third (Wander, W Clock…)? Do you see any knob called "Pitch Bend",
 "Mod Wheel" or "Channel Pressure"? (You shouldn't.)
 
-**C. Pressure (question 2, 2 min)** — P-Voice, Engine **VA**, Mode **Gate**. Hold two pads and press
+**C. Pressure (question 2, 2 min)** — Plaits, Engine **VA**, Mode **Gate**. Hold two pads and press
 harder on **one** of them only. Does just that note get brighter (per-note pressure), or both
 (one pressure for all)? Or nothing?
 
@@ -55,19 +55,24 @@ show a name like "SOLID BASS" instead of a %? Turn Engine to **Chords**: does Ha
 name ("m9")? Set Mode to **Drone**: do Timbre Env and Morph Env read "off"? If the text only
 changes after you touch the Harmonics knob, say so.
 
-**E. Effect gets MIDI? (question 3, 2 min)** — Put **R-Res FX** on a drum Sound and play: you
+**E. Effect gets MIDI? (question 3, 2 min)** — Put **Rings FX** on a drum Sound and play: you
 should hear the drums ring through the resonator. Then play pads on that Sound with a melodic
 pattern: does the ringing pitch follow the pads (MIDI reaches the effect) or stay on "Note" (it
 doesn't)?
 
-**F. Tempo (question 5, 2 min)** — P-Voice, Mode **Drone**, Engine **VA**. On page 2/3 set
+**F. Tempo (question 5, 2 min)** — Plaits, Mode **Drone**, Engine **VA**. On page 2/3 set
 **Wander 100 %**, **W Steps** to **Steps**, **W Div 1/4**. Hold a pad with the transport **stopped**:
 does the sound change in steps? Then press **PLAY** with the metronome on: do the steps land on the
 clicks? Change the tempo: do they follow?
 
-**G. CPU (1 min)** — P-Voice, Voices **8**, Engine **2-Op FM**, Mode **Gate**. Hold 8 pads (or a
+**G. CPU (1 min)** — Plaits, Voices **8**, Engine **2-Op FM**, Mode **Gate**. Hold 8 pads (or a
 chord on a keyboard). Any crackles or dropouts? If your Maschine+ shows a CPU meter, note the
-value with and without the 8 notes held. Then the same with R-Res, Polyphony 4, Model Modal.
+value with and without the 8 notes held. Then the same with Rings, Polyphony 4, Model Modal.
+
+**H. Chords and transport on Rings (1 min)** — Rings plays as many notes at once as its
+**Polyphony** (default **2**): a three-pad chord sounds its last two notes; set Polyphony to 4 for
+triads. Then hold a long ringing note (Damping high) and press **PLAY** and **STOP**: does the
+ringing cut off when the transport starts or stops? Write down yes or no.
 
 If anything crashes or misbehaves, note what you did just before. Everything goes back to normal by
 switching **Custom VSTs** off.

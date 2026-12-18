@@ -2,10 +2,10 @@
 
 Mutable Instruments Plaits and Rings as Linux VST3 plug-ins for the Maschine+ (OS 2.4 Custom VSTs), built by agents from the unmodified, MIT-licensed upstream DSP.
 
-Plug-ins (working names until named):
-- **P-Voice** — Plaits, instrument
-- **R-Res** — Rings, instrument
-- **R-Res FX** — Rings, effect
+Plug-ins (module names for now; to be renamed before sharing — see plugins/NOTES.md):
+- **Plaits** — instrument
+- **Rings** — instrument
+- **Rings FX** — effect
 
 Status: in progress, not yet tested on a Maschine+.
 

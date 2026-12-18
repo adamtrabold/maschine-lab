@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The parameter tables of R-Res and R-Res FX: design/params-spec.md v1.2, sections 2 and 3, rows in
+// The parameter tables of Rings and Rings FX: design/params-spec.md v1.2, sections 2 and 3, rows in
 // the spec's order (page 1, then page 2).
 // Row index = VST3 parameter ID = what saved projects refer to: append rows, never reorder.
 // Each row's `role` names the engine input it drives (ResonatorEngine.h). Model is a List row

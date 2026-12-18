@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The parameter table of P-Voice: design/params-spec.md v1.1, section 1, rows 1-22 in order
+// The parameter table of Plaits: design/params-spec.md v1.1, section 1, rows 1-22 in order
 // (18-22: the Wander block).
 // Row index = VST3 parameter ID = what saved projects refer to: append rows, never reorder.
 // Each row's `role` names the engine input it drives (PVoiceEngine.h).

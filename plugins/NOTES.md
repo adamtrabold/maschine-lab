@@ -1,26 +1,26 @@
-# P-Voice / R-Res / R-Res FX for Maschine+ — builder notes
+# Plaits / Rings / Rings FX for Maschine+ — builder notes
 
-Updated 2026-12-18 (review round). Status: **spec v1.2 (Wander + Clip) implemented; review
-REVIEW.md blockers fixed (B1) or built per the owner's decision (B2); all checks pass 10/10 on
-the build machine.** Nothing has run on a Maschine+ yet —
+Updated 2026-12-18 (review 2 round). Status: **spec v1.2 (Wander + Clip) implemented; REVIEW.md
+and REVIEW2.md addressed; renamed to Plaits / Rings / Rings FX (owner); all checks pass on the
+build machine.** Nothing has run on a Maschine+ yet —
 "verified" below means verified on the build machine (x86-64 Linux, glibc 2.39). The owner's
 on-device test is in INSTALL.md.
 
 ## What's built
 
-| Bundle | Name (working) | What | Buses | Rows |
+| Bundle | Name (test build) | What | Buses | Rows |
 |---|---|---|---|---|
-| `PVoice.vst3` | P-Voice | Plaits instrument, Mono/Legato/2/4/6/8 voices | events in → stereo out | 22 |
-| `RRes.vst3` | R-Res | Rings instrument, one Rings with its own polyphony 1–4, incl. the 6 Peace models | events in → stereo out | 17 |
-| `RResFX.vst3` | R-Res FX | Rings effect, host audio = exciter, dry/wet | stereo/mono in + events in → stereo out | 17 |
+| `Plaits.vst3` | Plaits | Plaits instrument, Mono/Legato/2/4/6/8 voices | events in → stereo out | 22 |
+| `Rings.vst3` | Rings | Rings instrument, one Rings with its own polyphony 1–4, incl. the 6 Peace models | events in → stereo out | 17 |
+| `RingsFX.vst3` | Rings FX | Rings effect, host audio = exciter, dry/wet | stereo/mono in + events in → stereo out | 17 |
 
-- Ready to copy: `dist/VST/*.vst3`, archive `dist/p-voice-r-res-wip.tar.gz` (833 KB, rebuilt: the previous one had the B1 bug). Each bundle
+- Ready to copy: `dist/VST/*.vst3`, archive `dist/plaits-rings-wip.tar.gz` (rebuilt after the rename). Each bundle
   carries LICENSES.md and the full third-party license texts in `Contents/Resources/`.
 - Vendor "WIP Lab". Names, class IDs: **not frozen** (owner decision pending; class IDs and state
   magics changed from the provisional build, so nothing saved with that build loads).
 - Owner decisions built in, each switchable in one place:
   - Wander IN (all three) — to remove, delete the 5 rows from the tables.
-  - Peace models in R-Res — `ResonatorConfig.h kPeaceInInstrument` (confirmed yes).
+  - Peace models in Rings — `ResonatorConfig.h kPeaceInInstrument` (confirmed yes).
   - Names/vendor — `PVoiceConfig.h`, `ResonatorConfig.h`.
 
 ## Layout (`/home/claude/mplus/build/`)
@@ -54,7 +54,7 @@ export map + `-Bsymbolic` (only the 3 VST3 entry points visible). Also `--gc-sec
 
 Checks on the current binaries (`tools/check_so.sh`, every run of `tests/plugin_checks.sh`):
 
-| | PVoice.so | RRes.so | RResFX.so |
+| | Plaits.so | Rings.so | RingsFX.so |
 |---|---|---|---|
 | newest GLIBC symbol | 2.34 (≤ 2.35 ✔) | 2.34 | 2.34 |
 | VEX/EVEX, ymm/zmm, BMI/LZCNT/ADX | 0 / 0 / 0 of 117 478 | 0 / 0 / 0 of 98 705 | 0 / 0 / 0 of 99 361 |
@@ -63,19 +63,61 @@ Checks on the current binaries (`tools/check_so.sh`, every run of `tests/plugin_
 | exports | GetPluginFactory, ModuleEntry, ModuleExit | same | same |
 | Steinberg validator | 47 passed / 0 failed | 47 / 0 | 47 / 0 |
 
-sha256 (first 16 hex): PVoice `9815657c2eb19147`, RRes `6929136f50310fe9`, RResFX `3146dac84141c840`.
+sha256 (first 16 hex): Plaits `fbb84c52bea72a22`, Rings `bf33de5eab1dcf7d`, RingsFX `b0fd1e81b06232e2`.
+
+## Review 2 round (REVIEW2.md)
+- Passed with no blockers. Owner decision on chords (verbatim): "just do it like the actual
+  module does whatever that is." → kept as built: one Rings, notes played together each strum
+  their own voice 9 samples apart, no 3 ms spacing (`RESONATOR_CHORD_SPACING` stays 0; the
+  switch and `tests/chord_spacing_variant.sh` remain for reference). Chord levels stay uneven
+  (Modal/Sympathetic up to ~8 dB), as measured.
+- Rings FX Clip test (REVIEW2 nit) now drives past full scale: clicks of +24 dB into Modal take
+  the DSP to +0.23 dBFS; Clip On == the DSP clipped at ±1.0 then DC-blocked (`mi_render
+  --clip --dc-block`), sample for sample after the 24-sample latency; Off is not clipped; at Mix
+  50 % the dry clicks pass unclipped (wet only).
+- Renamed (see "Names"). Rebuilt dist; `plugin_checks.sh` passes, and two runs gave
+  byte-identical logs.
+- Not done here (for the designers/owner, from REVIEW2): spec v1.2's Clip rationale rests on the
+  Peace overs that turned out to be the Strike click (finding 2); velocity does nothing on the
+  Peace models at Vel Target Strike (finding 3); `setProcessing(true)` also resets the DSP, which
+  would cut tails if Maschine+ toggles processing on transport start/stop (finding 4: added to
+  INSTALL.md's test); default Polyphony 2 plays 2 notes of a triad (finding 5: added to INSTALL.md).
+- Files changed this round: `plugins/pvoice/PVoiceConfig.h`, `plugins/pvoice/CMakeLists.txt`,
+  `plugins/resonator/ResonatorConfig.h`, `plugins/resonator/CMakeLists.txt` (names and targets);
+  comments only in other `plugins/*` and `common/mi/VoiceAllocator.h`, `tools/mi_render`;
+  `tests/plugin_checks.sh`, `tests/chord_spacing_variant.sh`, `tools/package.sh`, INSTALL.md,
+  NOTES.md, LICENSES.md.
+
+## Names (owner decision, 2026-12-18)
+
+Verbatim: "lets name these rings and plaits direclty instead of these new names. mutable is open
+source and ill change before i actually put it on the maschine or publish it". Mutable's README
+asks derivatives not to keep the module names; the owner knows and will rename before publishing.
+Vendor stays "WIP Lab"; class IDs stay unfrozen.
+
+| Was (spec v1–v1.2) | Now: display name | Bundle folder / CMake target | Where to change it |
+|---|---|---|---|
+| P-Voice | Plaits | `Plaits.vst3` / `Plaits` | `PVoiceConfig.h kName`; `plugins/pvoice/CMakeLists.txt` |
+| R-Res | Rings | `Rings.vst3` / `Rings` | `ResonatorConfig.h kInstrumentName`; `plugins/resonator/CMakeLists.txt` |
+| R-Res FX | Rings FX | `RingsFX.vst3` / `RingsFX` (no space in a folder name) | `ResonatorConfig.h kEffectName`; `plugins/resonator/CMakeLists.txt` |
+
+Also: `tools/package.sh` (bundle list, archive `plaits-rings-wip.tar.gz`), `tests/plugin_checks.sh`
+(`PV=`/`RR=`/`FX=` and the name loops), `tests/chord_spacing_variant.sh`, INSTALL.md.
+Source files, folders and C++ namespaces keep their old names (`plugins/pvoice/PVoice*`,
+`plugins/resonator/Resonator*`, `namespace pvoice`/`resonator`), so the web build's file layout
+is unchanged. In this file, older sections now say Plaits/Rings/Rings FX too.
 
 ## Review round (REVIEW.md) — what changed
 
 **B1, uninitialised DSP state — fixed.** Reproduced first, exactly as the reviewer did
-(`MALLOC_MMAP_THRESHOLD_=200000000 MALLOC_PERTURB_=165`): R-Res Peace segfaulted (exit 139),
-P-Voice Drone/Chiptune hung (killed by timeout). Fix: `new VoiceState[kMaxVoices]()` and
+(`MALLOC_MMAP_THRESHOLD_=200000000 MALLOC_PERTURB_=165`): Rings Peace segfaulted (exit 139),
+Plaits Drone/Chiptune hung (killed by timeout). Fix: `new VoiceState[kMaxVoices]()` and
 `new PartState()` (value-initialised = zero bytes first, as the firmware's static globals). Audit:
 those were the only DSP-state allocations in the plug-ins; `mi_render` had the same flaw
 (`make_unique<plaits::Voice>()` does NOT zero a class with a user-provided constructor) and now
 uses static objects like the firmware. After the fix, the same renders finish and are
 bit-identical to the clean-heap renders. Permanent test: `plugin_checks.sh` section 0 — perturbed
-heap on P-Voice 8 engines × 3 modes, R-Res 12 models, R-Res FX 6 models (each must finish within
+heap on Plaits 8 engines × 3 modes, Rings 12 models, Rings FX 6 models (each must finish within
 120 s and equal the clean render), plus valgrind memcheck (5 risky configurations, must be clean).
 
 **Deterministic tests.** `LAB_TEST_WANDER_SEED` (read once per instance in the constructor; only
@@ -85,7 +127,7 @@ the test script sets it) fixes Wander's sequence. The Note-mode check now covers
 **Stuck notes.** `process()` with 0 samples (a flush) now handles its events (all three plug-ins).
 Test: vst3render `--flush-events`; the note-off arrives and the tail matches the normal render.
 
-**R-Res FX, oversize blocks.** Processed in pieces that fit the buffers sized in
+**Rings FX, oversize blocks.** Processed in pieces that fit the buffers sized in
 `setupProcessing` (≤ 4096); no allocation on the audio thread. Test: `--block 1000 --announce 128`
 gives the same output as blocks of 128.
 
@@ -93,7 +135,7 @@ gives the same output as blocks of 128.
 (placement into the same memory, no allocation). Test: vst3render `--reactivate` — the tail is
 gone after the reset (−240 dB) for all three.
 
-**Clip (spec v1.2).** R-Res and R-Res FX row 17, Off/On, default On: hard clip of OUT/AUX at ±1.0
+**Clip (spec v1.2).** Rings and Rings FX row 17, Off/On, default On: hard clip of OUT/AUX at ±1.0
 after the voices, before the DC removal; FX: wet only. Verified: a hot Strike that takes Rings to
 +0.5 dBFS: Clip On output == the DSP clipped and DC-blocked (`mi_render --clip --dc-block`),
 sample for sample; Off differs. All fidelity tests now run with Clip On (no difference below full
@@ -110,7 +152,7 @@ they ignore the input; Bright still works). Peace peaks now: −4.5 to −12.4 d
 shows "0 ms". `check_so.sh`'s TZCNT comment now says what LLVM really relies on (BSF leaving the
 destination unchanged for zero, with the width preloaded). INSTALL.md: unpacking on Windows.
 
-**B2, notes played together on R-Res — built per the owner ("just not block multiple strikes at
+**B2, notes played together on Rings — built per the owner ("just not block multiple strikes at
 once … i dont want a programmed distance").**
 - MIDI note-ons are queued; each gets its own strum (Rings' own round-robin and Polyphony are
   unchanged). MIDI strums no longer pass through the strummer's 10 ms inhibit; the effect's
@@ -144,8 +186,8 @@ once … i dont want a programmed distance").**
 - Plugin_checks section 14 checks presence and pitch, and prints the levels (not checked against
   1 dB on the default build).
 
-**Not changed (owner decisions pending):** P-Voice level (1/8 per voice, −18 dB; one constant,
-`PVoiceConfig.h kVoiceGain`); R-Res FX category `Fx|Modulation` (one line, `ResonatorPlugin.cpp
+**Not changed (owner decisions pending):** Plaits level (1/8 per voice, −18 dB; one constant,
+`PVoiceConfig.h kVoiceGain`); Rings FX category `Fx|Modulation` (one line, `ResonatorPlugin.cpp
 kCategory`); no bypass parameter (the validator notes it; fine if Maschine+ bypasses itself).
 
 **Observation, not a bug:** Rings' String model at Structure 0.4 sounds ~1.4 semitones sharp of
@@ -170,7 +212,7 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
 
 ## How the spec was built
 
-### P-Voice
+### Plaits
 - Rows 1–22 exactly as spec v1.1 (names, order, ranges, defaults; Engine/Mode/Voices/W Clock/W Div
   lists with the spec's texts). Engine is saved by stable ID = Plaits engine index.
 - **Modes** (per voice, `PVoiceEngine.cpp`):
@@ -196,7 +238,7 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
   (read from Plaits' own banks, same quantization as six_op_engine.cc) and the chord name on
   Chords; Timbre/Morph Env show "off" in Drone.
 
-### R-Res
+### Rings
 - Rows 1–17 as spec v1.2 (17 = Clip). Model 12 entries: 6 resonator models + 6 Peace (easter egg + FX type),
   saved by stable ID 0–11.
 - **Pitch = V/OCT patched** (checked against rings/cv_scaler.cc): `tonic = 60 + Tune` (whole
@@ -218,12 +260,12 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
   The earlier text here ("only its first note") was wrong: before the fix only the *last* note of
   a chord sounded, because each note-on overwrote the previous one before anything rendered.
 
-### R-Res FX
+### Rings FX
 - Rows 1–17 as spec v1.2 (17 = Clip, wet only). Note C0–C5 shows note names ("C2"); Input ±24 dB before the firmware
   noise gate; Mix with the dry signal delayed by the plug-in's latency (Mix 0 % = the input delayed
   by exactly 24 samples at 48 kHz / 110 at 44.1 kHz, verified sample-identical).
 - No MIDI: V/OCT and STRUM unpatched, tonic = Note (+ Fine), onset-detector strums. Verified
-  sample-identical to the DSP (6 models). Once a MIDI note arrives: V/OCT + STRUM patched as R-Res,
+  sample-identical to the DSP (6 models). Once a MIDI note arrives: V/OCT + STRUM patched as Rings,
   with Note as the tonic reference (so the played pitch is the MIDI note).
 
 ### Wander (spec v1.1, all three)
@@ -231,7 +273,7 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
   0.02–20 Hz log ("0.50 Hz"), W Steps ("Smooth"…%…"Steps").
 - Shape: **Marbles' own LagProcessor**, compiled unmodified from `marbles/random/lag_processor.cc`,
   with smoothness = 1 − W Steps (the left half of Marbles' STEPS). Values: average of two uniform
-  draws, centred. Depths at 100 %: P-Voice Timbre ±30 %, Morph ±30 % (2 streams per voice); Rings
+  draws, centred. Depths at 100 %: Plaits Timbre ±30 %, Morph ±30 % (2 streams per voice); Rings
   Position ±25 %, Brightness ±15 % (one shared pair). Added to the knobs like pressure, clamped.
 - Clock (`common/mi/Wander.h`), updated once per DSP block:
   - Tempo: at each host block the position in cycles is taken from `projectTimeMusic` ÷ division
@@ -239,7 +281,7 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
     host blocks it runs at the tempo. Transport start → a new value. Small drift between our
     block clock and the host's position never makes a double step.
   - Transport stopped with tempo / tempo without position: own phase at that tempo. No tempo: 120 BPM.
-  - Free: W Rate. Note: new value + phase restart per note (P-Voice per voice; R-Res every strum;
+  - Free: W Rate. Note: new value + phase restart per note (Plaits per voice; Rings every strum;
     FX every strum, detected hit or note), then W Rate.
 - The plug-ins ask the host for tempo, song position, transport state and time signature
   (VST3 IProcessContextRequirements).
@@ -252,15 +294,15 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
 
 ### Shared
 - Sample rate: DSP at 48 kHz, SpeexDSP resampler to the host rate (bypassed at 48 kHz). Pitch
-  verified at 44.1 and 48 kHz (P-Voice −0.08 ct incl. the 47872 Hz correction, R-Res −0.01 ct).
-- Host block size: 17/128/1000-frame renders identical (P-Voice, R-Res FX, 48 and 44.1 kHz).
+  verified at 44.1 and 48 kHz (Plaits −0.08 ct incl. the 47872 Hz correction, Rings −0.01 ct).
+- Host block size: 17/128/1000-frame renders identical (Plaits, Rings FX, 48 and 44.1 kHz).
 - State: save → reload → identical render for all three; lists stored by stable ID (checked in
   the state bytes).
 - Hidden parameters (not on the table, not saved): pitch bend, CC1, channel pressure via
   IMidiMapping.
 
 ## Builder choices the spec left open (flagged, not design decisions — please confirm)
-1. **Velocity amount between 0 and 100 %** (P-Voice): LEVEL = (1 − amount) + amount × velocity.
+1. **Velocity amount between 0 and 100 %** (Plaits): LEVEL = (1 − amount) + amount × velocity.
    The spec fixes only 0 % (module ping) and the meaning of 100 %.
 2. **Gate mode keeps TRIG patched** (note = gate) as well as LEVEL. Otherwise Timbre/Morph Env
    would do nothing in Gate, and the spec only says they're off in Drone.
@@ -268,16 +310,16 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
 4. Mono: releasing a note while another is held returns to it without a retrigger; a legato note
    takes the new note's velocity.
 5. Pressure: poly and channel pressure are combined as the larger of the two (per voice);
-   smoothed like a pot (0.01 per block). R-Res: the largest held-note pressure or channel pressure.
-6. P-Voice **Tune is continuous** (±12.0 st). R-Res Tune and FX Note are whole semitones.
-7. R-Res **tonic reference at Tune 0 = C4** (`ResonatorConfig.h kTonicBase`): where the
+   smoothed like a pot (0.01 per block). Rings: the largest held-note pressure or channel pressure.
+6. Plaits **Tune is continuous** (±12.0 st). Rings Tune and FX Note are whole semitones.
+7. Rings **tonic reference at Tune 0 = C4** (`ResonatorConfig.h kTonicBase`): where the
    sympathetic drone string sits. The spec doesn't say.
 8. **Strike click**: one sample of height Velocity × velocity × 20 (`kStrikeGain`), not through
    the noise gate. 20 gives a graded response (vel 1 ≈ +4–6 dB over Off, vel 0.3 ≈ +1–2 dB); 50
    saturated the limiter even at low velocities.
 9. Bright: Brightness + Velocity × velocity, unsmoothed, held until the next strum.
-10. DC blocker 10 Hz; also applied to R-Res FX's wet signal (same models carry DC).
-11. R-Res FX: once a MIDI note has arrived, V/OCT/STRUM stay "patched" (onset strums off, as the
+10. DC blocker 10 Hz; also applied to Rings FX's wet signal (same models carry DC).
+11. Rings FX: once a MIDI note has arrived, V/OCT/STRUM stay "patched" (onset strums off, as the
     firmware does with V/OCT patched) until the plug-in is reset (re-activated). Fine and Bend go
     to `fm`. Mix is a linear crossfade, smoothed 10 ms.
 12. Wander in Note mode keeps running at W Rate after the note (spec: "carries on at W Rate").
@@ -296,7 +338,7 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
 
 ## Removed since the provisional build
 - Plug-in-level multi-Part polyphony for Rings (`RESONATOR_MAX_PARTS`): the spec's Polyphony is
-  Rings' own. The Rings "pitch feed" switch: R-Res is V/OCT-patched by spec.
+  Rings' own. The Rings "pitch feed" switch: Rings is V/OCT-patched by spec.
 
 ## Unverified (needs the device — INSTALL.md has the test)
 - Loading on OS 2.4 (RESCAN/LIST). Load-bearing: glibc ≥ 2.34 symbols (device has 2.35),
@@ -304,9 +346,9 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
 - Spec questions 1–5: page 2; per-note pressure; MIDI into an insert effect; display redraw;
   tempo/song position (incl. stopped transport).
 - Hidden parameters kept off the knobs; IMidiMapping used for bend/CC1/aftertouch.
-- CPU on the Atom. Build machine (Xeon 2.3 GHz, 44.1 kHz, 128-frame blocks): P-Voice 8 voices
-  held, 2-Op FM 4.2 %, Chords 2.5 %, 6-Op 1.6 %; 4 voices 2-Op FM 2.3 %; R-Res modal poly 4 1.2 %;
-  R-Res FX 1.6 %. The spec's estimate for the Atom (4 voices FM ≈ 8 %) implies ~3.5× slower.
+- CPU on the Atom. Build machine (Xeon 2.3 GHz, 44.1 kHz, 128-frame blocks): Plaits 8 voices
+  held, 2-Op FM 4.2 %, Chords 2.5 %, 6-Op 1.6 %; 4 voices 2-Op FM 2.3 %; Rings modal poly 4 1.2 %;
+  Rings FX 1.6 %. The spec's estimate for the Atom (4 voices FM ≈ 8 %) implies ~3.5× slower.
 
 ## Rebuild / re-check
 ```
@@ -321,11 +363,11 @@ Last run (2026-12-18): build OK, ctest 2/2, `plugin_checks.sh` 10/10 passed with
 logs (`out/plugin_checks.log`), `chord_spacing_variant.sh` passed, dist rebuilt and validated.
 
 ## Backlog
-- **Open tasks:** R-Res FX has no bypass parameter (validator note); add one if Maschine+ needs it.
+- **Open tasks:** Rings FX has no bypass parameter (validator note); add one if Maschine+ needs it.
 - **Open tasks:** stmlib `Random` is one static state shared by all Plaits/Rings instances (noise,
   drums); a benign data race if the host runs instances on parallel threads. Wander does not use it.
 - **Open tasks:** if the display doesn't redraw (question 4), consider sending
   `restartComponent(kParamValuesChanged)` from the UI thread on Engine/Model changes.
 - **Next up:** after the device test — freeze names, class IDs and row order; apply the Wander
-  page-1 swap if page 2 doesn't exist; B2 chord spacing (0 or 3 ms); P-Voice level.
+  page-1 swap if page 2 doesn't exist; B2 chord spacing (0 or 3 ms); Plaits level.
 - **Open tasks:** build once with NI's SDK (`maschine-plus` preset) if its host becomes reachable.

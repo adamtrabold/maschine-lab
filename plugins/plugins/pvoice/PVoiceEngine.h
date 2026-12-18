@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// P-Voice: polyphonic host for the unmodified plaits::Voice, at 48 kHz in blocks of 12 samples,
+// Plaits: polyphonic host for the unmodified plaits::Voice, at 48 kHz in blocks of 12 samples,
 // played the way design/params-spec.md (v1) replaces the module's CV with MIDI:
 //
 //   module                              here

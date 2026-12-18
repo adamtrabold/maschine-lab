@@ -14,3 +14,5 @@
 - 2026-12-18 (page): "it doesnt have to be a replica, just make it the same general form with this visual style"; "with the diagrams as well somehow, because the visual is helpful"; "make the maschine pads correlate with keyboard where it makes sense so that it can be played by a laptop or computerkeyboard." "(on the replica i mean, not in the real one)"; "yeah put it in the browser i want to test it"
 - 2026-12-18 (chord levels, A one Rings / B 3 ms gap): "re a or b wouldnt we instead want them to just strike on top of each other" → offered C (one Rings per note), pending
 - Note 2026-12-18: the "let em clip" decision rested on a +0.37 dBFS measurement that was a Strike-click leak (fixed); Peace models actually peak −4.8 to −10.3 dBFS. Clip stays On per "yeah add the clip switch".
+- 2026-12-18 (chords: A one Rings / C one Rings per note): "just do it like the actual module does whatever that is." → A, one Rings engine
+- 2026-12-18 (names): "lets name these rings and plaits direclty instead of these new names. mutable is open source and ill change before i actually put it on the maschine or publish it"

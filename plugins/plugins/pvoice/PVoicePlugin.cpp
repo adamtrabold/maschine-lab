@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// P-Voice (Plaits instrument) as a VST3 plug-in: buses, note and pressure events, pitch bend /
+// Plaits (Plaits instrument) as a VST3 plug-in: buses, note and pressure events, pitch bend /
 // mod wheel / channel pressure, sample-rate and block adaptation, the display texts that depend
 // on other parameters, and the factory. The sound is in PVoiceEngine (around the unmodified
 // plaits::Voice); the parameters and the state come from PVoiceParams.h via lab::vst::ParamEffect.

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 //
-// R-Res (Rings instrument) and R-Res FX (Rings effect) as VST3 plug-ins. One source, built twice:
-//   RESONATOR_EFFECT=0: R-Res. MIDI in, stereo out; notes strum.
-//   RESONATOR_EFFECT=1: R-Res FX. Stereo (or mono) audio in as the external exciter, stereo out,
+// Rings (Rings instrument) and Rings FX (Rings effect) as VST3 plug-ins. One source, built twice:
+//   RESONATOR_EFFECT=0: Rings. MIDI in, stereo out; notes strum.
+//   RESONATOR_EFFECT=1: Rings FX. Stereo (or mono) audio in as the external exciter, stereo out,
 //                       dry/wet Mix with the dry delayed by the reported latency; an event input
 //                       too, so MIDI (if the host sends any to an effect) can strum and set pitch.
 // The sound is in ResonatorEngine (around the unmodified rings::Part); the parameters and the

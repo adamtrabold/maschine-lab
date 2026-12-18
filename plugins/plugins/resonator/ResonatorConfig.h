@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Build-time choices for R-Res (Rings instrument) and R-Res FX (Rings effect). The parameter
+// Build-time choices for Rings (Rings instrument) and Rings FX (Rings effect). The parameter
 // lists are in ResonatorParams.h (design/params-spec.md v1). What is here is either an owner
 // decision still pending (kept switchable here, in one place) or a builder choice the spec left
 // open; each is listed in NOTES.md.
@@ -9,17 +9,18 @@
 
 namespace resonator {
 
-// Working names (spec v1). Owner decision pending.
+// Test-build names, owner decision 2026-12-18: the module names, to be changed before publishing
+// (NOTES.md, "Names").
 constexpr const char *kVendor = "WIP Lab";
-constexpr const char *kInstrumentName = "R-Res";
-constexpr const char *kEffectName = "R-Res FX";
+constexpr const char *kInstrumentName = "Rings";
+constexpr const char *kEffectName = "Rings FX";
 
 // OWNER DECISION PENDING (spec "Your calls" 2): the six Disastrous Peace (easter egg) models in
-// R-Res's Model list. true = included (the spec's recommendation, built this way for now).
-// R-Res FX never has them (they ignore the audio input).
+// Rings's Model list. true = included (the spec's recommendation, built this way for now).
+// Rings FX never has them (they ignore the audio input).
 constexpr bool kPeaceInInstrument = true;
 
-// R-Res plays MIDI as if V/OCT were patched (spec): tonic = kTonicBase + Tune (whole semitones,
+// Rings plays MIDI as if V/OCT were patched (spec): tonic = kTonicBase + Tune (whole semitones,
 // with cv_scaler.cc's +-0.3 hysteresis), note = MIDI note - tonic, so the played pitch is always
 // the MIDI note and Tune only moves the reference pitch of the sympathetic strings.
 // kTonicBase is a BUILDER CHOICE (the spec doesn't say where the reference sits at Tune 0): C4.
@@ -45,11 +46,11 @@ constexpr float kStrikeGain = 20.f;
 #endif
 constexpr int kChordStrumSpacingSamples = RESONATOR_CHORD_SPACING;
 
-// DC removal after the output (spec, R-Res "Out"; applied to R-Res FX's wet signal too):
+// DC removal after the output (spec, Rings "Out"; applied to Rings FX's wet signal too):
 // first-order high-pass at this corner, the same as Rings' own input DC blocker (part.cc, 10 Hz).
 constexpr float kDcBlockHz = 10.f;
 
-// R-Res FX Mix: the dry signal is delayed by the effect's latency so dry and wet line up; the mix
+// Rings FX Mix: the dry signal is delayed by the effect's latency so dry and wet line up; the mix
 // value is smoothed with this time constant (builder choice).
 constexpr float kMixSmoothingSeconds = 0.01f;
 

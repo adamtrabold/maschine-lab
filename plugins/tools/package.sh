@@ -7,7 +7,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 B=${1:-$here/out/maschine-plus}
 rm -rf "$here/dist"
 mkdir -p "$here/dist/VST"
-for b in PVoice RRes RResFX; do
+for b in Plaits Rings RingsFX; do
     cp -r "$B/VST3/Release/$b.vst3" "$here/dist/VST/"
 done
 tp="$here/third_party"
@@ -24,5 +24,5 @@ for b in "$here"/dist/VST/*.vst3; do
     cp "$here/LICENSES.md" "$here/dist/THIRD-PARTY-LICENSES.txt" "$b/Contents/Resources/"
 done
 rm "$here/dist/THIRD-PARTY-LICENSES.txt"
-(cd "$here/dist" && tar -czf p-voice-r-res-wip.tar.gz VST)
+(cd "$here/dist" && tar -czf plaits-rings-wip.tar.gz VST)
 ls -la "$here/dist" "$here/dist/VST"
