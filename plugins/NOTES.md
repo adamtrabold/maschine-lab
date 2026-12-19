@@ -1,6 +1,6 @@
 # Plaits / Rings / Rings FX for Maschine+ — builder notes
 
-Updated 2026-12-18 (review 2 round). Status: **spec v1.2 (Wander + Clip) implemented; REVIEW.md
+Updated 2026-12-18 (review 2 round). Status: **spec v1.2 (Random Mod + Clip) implemented; REVIEW.md
 and REVIEW2.md addressed; renamed to Plaits / Rings / Rings FX (owner); all checks pass on the
 build machine.** Nothing has run on a Maschine+ yet —
 "verified" below means verified on the build machine (x86-64 Linux, glibc 2.39). The owner's
@@ -19,7 +19,7 @@ on-device test is in INSTALL.md.
 - Vendor "WIP Lab". Names, class IDs: **not frozen** (owner decision pending; class IDs and state
   magics changed from the provisional build, so nothing saved with that build loads).
 - Owner decisions built in, each switchable in one place:
-  - Wander IN (all three) — to remove, delete the 5 rows from the tables.
+  - Random Mod IN (all three) — to remove, delete the 5 rows from the tables.
   - Peace models in Rings — `ResonatorConfig.h kPeaceInInstrument` (confirmed yes).
   - Names/vendor — `PVoiceConfig.h`, `ResonatorConfig.h`.
 
@@ -63,7 +63,7 @@ Checks on the current binaries (`tools/check_so.sh`, every run of `tests/plugin_
 | exports | GetPluginFactory, ModuleEntry, ModuleExit | same | same |
 | Steinberg validator | 47 passed / 0 failed | 47 / 0 | 47 / 0 |
 
-sha256 (first 16 hex): Plaits `fbb84c52bea72a22`, Rings `bf33de5eab1dcf7d`, RingsFX `b0fd1e81b06232e2`.
+sha256 (first 16 hex): Plaits `83d7aeb61e208f39`, Rings `2056685121698452`, RingsFX `d0492d015e063479`.
 
 ## Review 2 round (REVIEW2.md)
 - Passed with no blockers. Owner decision on chords (verbatim): "just do it like the actual
@@ -101,6 +101,12 @@ Vendor stays "WIP Lab"; class IDs stay unfrozen.
 | R-Res | Rings | `Rings.vst3` / `Rings` | `ResonatorConfig.h kInstrumentName`; `plugins/resonator/CMakeLists.txt` |
 | R-Res FX | Rings FX | `RingsFX.vst3` / `RingsFX` (no space in a folder name) | `ResonatorConfig.h kEffectName`; `plugins/resonator/CMakeLists.txt` |
 
+Control labels (owner, 2026-12-19, after asking what "wander" means: "maybe random mod?" … "yeah"):
+Wander → **Random Mod**, W Clock → **Rnd Clock**, W Div → **Rnd Div**, W Rate → **Rnd Rate**,
+W Steps → **Rnd Steps** — the labels only (`PVoiceParams.h`, `ResonatorParams.h`). Parameter IDs,
+row order, the saved state and the code (`Wander.h`, `kRoleWander*`, `LAB_TEST_WANDER_SEED`) keep
+the old name, so nothing saved breaks. The spec still calls the feature "Wander".
+
 Also: `tools/package.sh` (bundle list, archive `plaits-rings-wip.tar.gz`), `tests/plugin_checks.sh`
 (`PV=`/`RR=`/`FX=` and the name loops), `tests/chord_spacing_variant.sh`, INSTALL.md.
 Source files, folders and C++ namespaces keep their old names (`plugins/pvoice/PVoice*`,
@@ -121,7 +127,7 @@ heap on Plaits 8 engines × 3 modes, Rings 12 models, Rings FX 6 models (each mu
 120 s and equal the clean render), plus valgrind memcheck (5 risky configurations, must be clean).
 
 **Deterministic tests.** `LAB_TEST_WANDER_SEED` (read once per instance in the constructor; only
-the test script sets it) fixes Wander's sequence. The Note-mode check now covers 5 s at 2 Hz.
+the test script sets it) fixes Random Mod's sequence. The Note-mode check now covers 5 s at 2 Hz.
 `plugin_checks.sh` was run 10 times: **10/10 passed, all 10 logs byte-identical.**
 
 **Stuck notes.** `process()` with 0 samples (a flush) now handles its events (all three plug-ins).
@@ -198,7 +204,7 @@ the note (dispersion; the plug-in is sample-identical to upstream fed the same w
 No file was moved or renamed; the engine-wrapper layout is unchanged.
 - Engine wrappers: `plugins/pvoice/PVoiceEngine.cpp` (value-init, reset by re-construction);
   `plugins/resonator/ResonatorEngine.h`, `ResonatorEngine.cpp` (value-init, reset, strum queue +
-  1-sample settle calls, Clip, Strike off on Peace, Wander reordered after the strummer);
+  1-sample settle calls, Clip, Strike off on Peace, Random Mod reordered after the strummer);
   `plugins/resonator/ResonatorConfig.h` (`kChordStrumSpacingSamples` / `RESONATOR_CHORD_SPACING`);
   `plugins/resonator/ResonatorParams.h` (Clip rows, `kClipNames`).
 - Shared: `common/mi/Wander.h` (test seed via `std::getenv`, `<cstdlib>`); `common/mi/VoiceAllocator.h`
@@ -213,7 +219,7 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
 ## How the spec was built
 
 ### Plaits
-- Rows 1–22 exactly as spec v1.1 (names, order, ranges, defaults; Engine/Mode/Voices/W Clock/W Div
+- Rows 1–22 exactly as spec v1.1 (names, order, ranges, defaults; Engine/Mode/Voices/Rnd Clock/Rnd Div
   lists with the spec's texts). Engine is saved by stable ID = Plaits engine index.
 - **Modes** (per voice, `PVoiceEngine.cpp`):
   - Ping: TRIG patched. Velocity 0 % → LEVEL unpatched (the module's own ping, verified
@@ -268,11 +274,11 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
   sample-identical to the DSP (6 models). Once a MIDI note arrives: V/OCT + STRUM patched as Rings,
   with Note as the tonic reference (so the played pitch is the MIDI note).
 
-### Wander (spec v1.1, all three)
-- 5 rows at the end of page 2: Wander (squared), W Clock Tempo/Free/Note, W Div (17), W Rate
-  0.02–20 Hz log ("0.50 Hz"), W Steps ("Smooth"…%…"Steps").
+### Random Mod (spec v1.1, all three)
+- 5 rows at the end of page 2: Random Mod (squared), Rnd Clock Tempo/Free/Note, Rnd Div (17), Rnd Rate
+  0.02–20 Hz log ("0.50 Hz"), Rnd Steps ("Smooth"…%…"Steps").
 - Shape: **Marbles' own LagProcessor**, compiled unmodified from `marbles/random/lag_processor.cc`,
-  with smoothness = 1 − W Steps (the left half of Marbles' STEPS). Values: average of two uniform
+  with smoothness = 1 − Rnd Steps (the left half of Marbles' STEPS). Values: average of two uniform
   draws, centred. Depths at 100 %: Plaits Timbre ±30 %, Morph ±30 % (2 streams per voice); Rings
   Position ±25 %, Brightness ±15 % (one shared pair). Added to the knobs like pressure, clamped.
 - Clock (`common/mi/Wander.h`), updated once per DSP block:
@@ -281,12 +287,12 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
     host blocks it runs at the tempo. Transport start → a new value. Small drift between our
     block clock and the host's position never makes a double step.
   - Transport stopped with tempo / tempo without position: own phase at that tempo. No tempo: 120 BPM.
-  - Free: W Rate. Note: new value + phase restart per note (Plaits per voice; Rings every strum;
-    FX every strum, detected hit or note), then W Rate.
+  - Free: Rnd Rate. Note: new value + phase restart per note (Plaits per voice; Rings every strum;
+    FX every strum, detected hit or note), then Rnd Rate.
 - The plug-ins ask the host for tempo, song position, transport state and time signature
   (VST3 IProcessContextRequirements).
 - Own random generator per instance (not stmlib's shared one), new seed at every load.
-- **Tests:** amount 0 = bit-identical (all three, with the other Wander controls changed and a
+- **Tests:** amount 0 = bit-identical (all three, with the other Random Mod controls changed and a
   running transport); amount 100 % changes the sound; unit tests of the clock (lock at 120 BPM
   from ppq 0 and 0.75, odd host blocks, locate, stopped, no position, no tempo, 3/4, Free, Note);
   in the audio: steps detected on the 1/8 grid of the song position (11 of 12 grid points, none off
@@ -322,7 +328,7 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
 11. Rings FX: once a MIDI note has arrived, V/OCT/STRUM stay "patched" (onset strums off, as the
     firmware does with V/OCT patched) until the plug-in is reset (re-activated). Fine and Bend go
     to `fm`. Mix is a linear crossfade, smoothed 10 ms.
-12. Wander in Note mode keeps running at W Rate after the note (spec: "carries on at W Rate").
+12. Random Mod in Note mode keeps running at Rnd Rate after the note (spec: "carries on at Rnd Rate").
 
 ## Can't be built exactly as written / needs a decision
 1. **Display text depending on another knob** (Harmonics patch/chord names, Structure chord/ratio,
@@ -334,7 +340,7 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
    named chords at every polyphony.
 3. ~~Peace models peak above full scale~~ — void: that was the Strike click leaking through
    (see "Review round").
-4. The Wander "page 1 fallback" swap waits for on-device question 1, as the spec says.
+4. The Random Mod "page 1 fallback" swap waits for on-device question 1, as the spec says.
 
 ## Removed since the provisional build
 - Plug-in-level multi-Part polyphony for Rings (`RESONATOR_MAX_PARTS`): the spec's Polyphony is
@@ -365,9 +371,9 @@ logs (`out/plugin_checks.log`), `chord_spacing_variant.sh` passed, dist rebuilt 
 ## Backlog
 - **Open tasks:** Rings FX has no bypass parameter (validator note); add one if Maschine+ needs it.
 - **Open tasks:** stmlib `Random` is one static state shared by all Plaits/Rings instances (noise,
-  drums); a benign data race if the host runs instances on parallel threads. Wander does not use it.
+  drums); a benign data race if the host runs instances on parallel threads. Random Mod does not use it.
 - **Open tasks:** if the display doesn't redraw (question 4), consider sending
   `restartComponent(kParamValuesChanged)` from the UI thread on Engine/Model changes.
-- **Next up:** after the device test — freeze names, class IDs and row order; apply the Wander
+- **Next up:** after the device test — freeze names, class IDs and row order; apply the Random Mod
   page-1 swap if page 2 doesn't exist; B2 chord spacing (0 or 3 ms); Plaits level.
 - **Open tasks:** build once with NI's SDK (`maschine-plus` preset) if its host becomes reachable.

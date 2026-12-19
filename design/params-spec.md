@@ -13,7 +13,7 @@ ui.cc, part.cc, strummer.h, marbles/random (in `design/ref/`).
   clip (see **Clip**). Headroom is unchanged.
 - **v1.1 (2026-12-18):** you chose Fork A, Wander, and asked for it to sync to
   the clock with clock divisions. Wander is now part of all three plug-ins:
-  5 controls at the end of page 2, described in the new **Wander** section.
+  5 controls at the end of page 2, described in the new **Random Mod** section.
   If page 2 turns out not to exist, Wander moves onto page 1. Amount 0 = exactly
   the module.
 - v1: first spec.
@@ -55,7 +55,7 @@ Here the pads take over from the patch cables, so it works with no setup:
 | a hand on TIMBRE (P-Voice) | **pressure**, added to the knob (per note if the pads send it) |
 | CV into V/OCT, FM | note + **pitch bend** |
 | hand-turned / sequenced CV | Maschine modulation recording / automation on any knob |
-| LFO / random (e.g. Marbles) | **Wander**: built-in random movement that can sync to tempo (end of page 2) |
+| LFO / random (e.g. Marbles) | **Random Mod**: built-in random movement that can sync to tempo (end of page 2) |
 
 The touch strip/mod wheel (CC1) adds to Morph on P-Voice and to Position on
 R-Res. There's no knob for it.
@@ -91,7 +91,7 @@ it moves** (what CV used to do).
 | 15 | tune | Tune | ±12 st | 0 | added to the note |
 | 16 | bend | Bend | 0–24 st | 2 | pitch bend range |
 | 17 | glide | Glide | 0–1 s | 0 | only in Mono and Legato |
-| 18–22 | | Wander block | | | see **Wander**. It moves Timbre and Morph. |
+| 18–22 | | Wander block | | | see **Random Mod**. It moves Timbre and Morph. |
 
 **Engine names (≤10 chars, in module order):**
 VA VCF · PhaseDist · 6-Op FM 1 · 6-Op FM 2 · 6-Op FM 3 · WaveTerrn ·
@@ -168,7 +168,7 @@ host's sample rate (Plaits is tuned to 47872 Hz).
 | 9 | veldst | Vel Target | Strike / Bright / Off | Strike | what velocity changes |
 | 10 | tune | Tune | ±24 st | 0 | Rings' coarse transpose. It moves the reference pitch for the sympathetic strings, played notes stay correct. |
 | 11 | bend | Bend | 0–24 st | 2 | → `performance_state.fm` |
-| 12–16 | | Wander block | | | see **Wander**. It moves Position and Brightness. |
+| 12–16 | | Wander block | | | see **Random Mod**. It moves Position and Brightness. |
 | 17 | clip | Clip | Off / On | On | see **Clip** |
 
 **Model names:** Modal · Sympathet · String · FM Voice · Sym Chord · Str+Verb |
@@ -305,20 +305,20 @@ exactly the module.**
 
 | id | Name | Range | Default | Shows | What it does |
 |---|---|---|---|---|---|
-| wamt | Wander | 0–100% | 0% | % | How far values move. Squared, so low settings stay subtle. |
-| wclk | W Clock | Tempo / Free / Note | Tempo | the word | What triggers each new random value (see below) |
-| wdiv | W Div | 17 steps | 1 bar | label (list below) | The rate when W Clock is Tempo |
-| wrate | W Rate | 0.02–20 Hz, logarithmic | 0.5 Hz | "0.50 Hz" | The rate when W Clock is Free or Note |
-| wsteps | W Steps | 0–100% | 20% | "Smooth" … "Steps" | The shape, like the STEPS knob on Marbles (below) |
+| wamt | Random Mod | 0–100% | 0% | % | How far values move. Squared, so low settings stay subtle. |
+| wclk | Rnd Clock | Tempo / Free / Note | Tempo | the word | What triggers each new random value (see below) |
+| wdiv | Rnd Div | 17 steps | 1 bar | label (list below) | The rate when Rnd Clock is Tempo |
+| wrate | Rnd Rate | 0.02–20 Hz, logarithmic | 0.5 Hz | "0.50 Hz" | The rate when Rnd Clock is Free or Note |
+| wsteps | Rnd Steps | 0–100% | 20% | "Smooth" … "Steps" | The shape, like the STEPS knob on Marbles (below) |
 
-Div and Rate are separate parameters, so switching W Clock keeps both
+Div and Rate are separate parameters, so switching Rnd Clock keeps both
 settings. It also means no label depends on another knob.
 
-**The W Div list (17 steps, slowest first):**
+**The Rnd Div list (17 steps, slowest first):**
 8 bars · 4 bars · 2 bars · 1 bar · 1/2 dot · 1/2 · 1/2 trip · 1/4 dot · 1/4 ·
 1/4 trip · 1/8 dot · 1/8 · 1/8 trip · 1/16 dot · 1/16 · 1/16 trip · 1/32
 
-**What W Clock does:**
+**What Rnd Clock does:**
 - **Tempo:** locks to the Maschine grid.
   - The phase comes from the host's song position (VST3
     `projectTimeMusic`, in quarter notes) ÷ the division length, so Wander
@@ -326,9 +326,9 @@ settings. It also means no label depends on another knob.
     transport starts or jumps.
   - When the transport is stopped but tempo is still sent, Wander keeps
     running at the tempo rate on its own phase, so pads you play still move.
-- **Free:** runs at W Rate in Hz, independent of the song.
+- **Free:** runs at Rnd Rate in Hz, independent of the song.
 - **Note:** every note-on picks a new value and restarts the phase, then
-  Wander carries on at W Rate. Each hit gets its own random variation, like
+  Wander carries on at Rnd Rate. Each hit gets its own random variation, like
   patching a gate into Marbles.
   - P-Voice: per voice.
   - R-Res: on every strum.
@@ -342,7 +342,7 @@ settings. It also means no label depends on another knob.
 - In neither case does it switch modes silently. The test on the unit will
   show whether this ever happens.
 
-**Shape (W Steps):** this copies the left half of the Marbles STEPS knob
+**Shape (Rnd Steps):** this copies the left half of the Marbles STEPS knob
 (marbles/random/lag_processor.cc), so it has the same feel.
 - 0% is the smoothest: a raised-cosine glide between values.
 - Middle settings: a glide whose length follows the clock.
@@ -371,7 +371,7 @@ the same way pressure is, and kept within range.
 load; recall brings back the settings, not the exact sequence. Cost:
 updated once per audio block, so negligible.
 
-**If page 2 doesn't exist:** swap **Wander** (the amount) onto page 1, and
+**If page 2 doesn't exist:** swap **Random Mod** (the amount) onto page 1, and
 move what it replaces to the front of page 2:
 - P-Voice: slot 8, replacing Morph Env.
 - R-Res: slot 8, replacing Pressure.
@@ -389,3 +389,7 @@ déjà vu), and per-destination amounts.
 Folding **Drone** into the top of the Decay knob would leave room for LPG
 Colour on page 1. It's rejected because it would also drop **Gate**. And
 modulation sweeping Decay could flip the mode mid-phrase without warning.
+
+
+## Changelog addendum
+- v1.3 (2026-12-18): owner renamed Wander → **Random Mod** (labels only; parameter ids `wander*` unchanged). Knobs: Random Mod, Rnd Clock, Rnd Div, Rnd Rate, Rnd Steps.

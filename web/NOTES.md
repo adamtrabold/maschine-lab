@@ -258,3 +258,12 @@ underline, `.btn`, `.ctl`, lamp green = note held). New pieces (`.deck`, `.win`,
 `.knobs`, `.pd`, `.strip`) reuse those tokens; the window's dark ground is `--ink` with `--paper`
 text plus two greys (#B9B6AF, #4A4945) — the only new colours. No design gate / Impeccable was
 provided, so none was run.
+
+## 2026-12-19: Wander labels renamed (owner)
+Visible labels only, in `site/index.html`: Wander → **Random Mod** (section heading, nav link text,
+plot label, page text), W Clock/W Div/W Rate/W Steps → **Rnd Clock/Rnd Div/Rnd Rate/Rnd Steps**.
+Element ids, anchors (`#wander`), JS state keys (`wamt`, `wclk`, …) and the engine code are
+unchanged, so no source compiled into `mi.wasm` changed and it was not rebuilt. The `snapshot/`
+copy of `PVoiceParams.h`/`ResonatorParams.h` still has the old labels; those files aren't compiled
+into the wasm, and the next `tools/snapshot.sh` picks up the new ones. `tools/fidelity.py` re-run:
+all cases as before, console errors: none. The rest of this file still says "Wander" for the feature.

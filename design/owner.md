@@ -17,3 +17,4 @@
 - 2026-12-18 (chords: A one Rings / C one Rings per note): "just do it like the actual module does whatever that is." → A, one Rings engine
 - 2026-12-18 (names): "lets name these rings and plaits direclty instead of these new names. mutable is open source and ill change before i actually put it on the maschine or publish it"
 - 2026-12-18 (desktop VST): "lets not do vst straight from this -- id want a different UI for a real vst more like the actual module. dont want to work on that yet" → parked
+- 2026-12-18 (Wander name): "i dont want it predictable -- i just want to know what the word means as wander feels more like drift or something. maybe random mod?" / "yeah" → Wander → Random Mod; W Clock/Div/Rate/Steps → Rnd Clock/Div/Rate/Steps (labels only, IDs unchanged)

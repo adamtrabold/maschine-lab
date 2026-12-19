@@ -36,8 +36,7 @@ svg text{font-family:Inter,system-ui,sans-serif}
 
 /* header */
 header.band{padding:18px var(--m) 14px;max-width:1440px;margin:0 auto}
-.hgrid{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:12px 24px}
-.hgrid>div:first-child{flex:1;min-width:0}
+.hgrid{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px}
 .name{font-size:22px;font-weight:600;line-height:1.2;margin:4px 0 2px}
 .sub{font-size:13px;color:var(--ink2)}
 .waiting{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
@@ -222,13 +221,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 .deck{background:var(--paper);border:1.5px solid var(--ink);padding:12px;display:grid;gap:12px;min-width:0}
 .dk-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .dk-head .sp,.dk-row .sp{flex:1}
-#dk-snd{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-left:auto}
-.snd-ask{border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:20px;width:min(320px,calc(100vw - 32px));margin:auto}
-.snd-ask::backdrop{background:rgba(27,27,25,.35)}
-.snd-ask p{margin:0 0 16px;font-weight:600;font-size:17px}
-.snd-ask .row{display:flex;gap:8px;justify-content:flex-end}
-.snd-ask .ghost{background:transparent}
-#snd-yes{background:var(--ink);color:var(--paper)}
+#dk-snd{display:inline-flex;align-items:center;gap:8px}
 #dk-snd.on{background:var(--ink);color:var(--paper)}
 #dk-snd.on .lamp{background:var(--on);border:0}
 .dk-stat{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums;min-height:19px}
@@ -322,14 +315,8 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <div class="name">Maschine+ plug-ins</div>
       <div class="sub">Plaits, Rings and Rings FX · three plug-ins · playable here with the real engine code</div>
     </div>
-    <button class="btn" id="dk-snd" aria-pressed="false"><i class="lamp standby" aria-hidden="true"></i><span>Sound on</span></button>
   </div>
-
 </header>
-<dialog class="snd-ask" id="snd-ask" aria-labelledby="snd-q">
-  <p id="snd-q">Play sound on this page?</p>
-  <div class="row"><button class="btn ghost" id="snd-no">Not now</button><button class="btn on" id="snd-yes" autofocus>Sound on</button></div>
-</dialog>
 
 <nav class="filters" id="nav" aria-label="Plug-in">
   <div class="navin">
@@ -340,7 +327,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <a class="jump" href="#knobs">knobs</a>
     <a class="jump" href="#play">playing</a>
     <a class="jump" href="#how" id="jhow">modes</a>
-    <a class="jump" href="#wander">wander</a>
+    <a class="jump" href="#wander">random mod</a>
     <a class="qlink" href="#unknowns">5 unknowns</a>
   </div>
 </nav>
@@ -365,8 +352,9 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div class="work">
       <div class="deck" id="deck">
         <div class="dk-head">
-          <div class="seg" id="dk-pl" role="tablist" aria-label="Plug-in" hidden></div>
+          <div class="seg" id="dk-pl" role="tablist" aria-label="Plug-in"></div>
           <span class="sp"></span>
+          <button class="btn" id="dk-snd" aria-pressed="false"><i class="lamp standby" aria-hidden="true"></i><span>Sound on</span></button>
         </div>
         <div class="dk-stat" id="dk-stat" aria-live="polite">Sound is off · the pads still move the diagrams below</div>
         <div class="dk-wins" id="screens"></div>
@@ -411,7 +399,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
             <div class="dk-keys" id="dk-keys">Keys · pads: <b>Z X C V</b> (bottom) <b>A S D F</b> <b>Q W E R</b> <b>1 2 3 4</b> (top) · <b>Shift</b> accent · hold <b>G</b> pressure · <b>&minus; =</b> octave · <b>[ ]</b> page · <b>Space</b> play/stop</div>
           </div>
         </div>
-        <div class="dk-jump">Diagrams below follow what you play: <a class="u" href="#play">wiring</a> · <a class="u" href="#how" id="dk-jhow">modes</a> · <a class="u" href="#wander">wander</a></div>
+        <div class="dk-jump">Diagrams below follow what you play: <a class="u" href="#play">wiring</a> · <a class="u" href="#how" id="dk-jhow">modes</a> · <a class="u" href="#wander">random mod</a></div>
       </div>
       <div class="pagebar">
         <div class="seg" id="pages" role="tablist" aria-label="Knob page"></div>
@@ -560,7 +548,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 <section class="s" id="wander">
   <div class="sgrid">
     <div class="label">
-      <h2 class="sec">Wander</h2>
+      <h2 class="sec">Random Mod</h2>
       <div class="lh"><b>Random movement</b><span class="ink2" id="w-code">all three · end of page 2</span></div>
       <div class="lf">Like a Marbles output into two knobs · replaces the patched LFO</div>
       <div class="slip top"><b>0%</b>adds nothing · exactly the module</div>
@@ -570,7 +558,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <p class="oneline" id="w-dest"></p>
     </div>
     <div class="work">
-      <div class="fig"><svg id="wplot" height="10" role="img" aria-label="Wander plotted over time"></svg></div>
+      <div class="fig"><svg id="wplot" height="10" role="img" aria-label="Random Mod plotted over time"></svg></div>
       <div class="legend" id="w-legend"></div>
       <div style="display:grid;gap:4px;margin-top:10px" id="wctl"></div>
       <div class="figrow" style="margin-top:8px">
@@ -595,7 +583,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     </div>
     <div class="work">
       <div class="ulist">
-        <div class="uitem" id="u1"><span class="num">?1</span><div><h3>Does Maschine+ show page 2 for a plug-in like this?</h3><div class="ifno"><b>If not:</b> Wander moves onto page 1. Everything else still plays. <a class="u" href="#knobs" data-fb="1">See it</a></div></div></div>
+        <div class="uitem" id="u1"><span class="num">?1</span><div><h3>Does Maschine+ show page 2 for a plug-in like this?</h3><div class="ifno"><b>If not:</b> Random Mod moves onto page 1. Everything else still plays. <a class="u" href="#knobs" data-fb="1">See it</a></div></div></div>
         <div class="uitem" id="u2"><span class="num">?2</span><div><h3>Do the pads send pressure per note, or one value for all?</h3><div class="ifno"><b>Either works:</b> per note moves that voice; one value moves all voices.</div></div></div>
         <div class="uitem" id="u3"><span class="num">?3</span><div><h3>Does an insert effect get MIDI notes?</h3><div class="ifno"><b>If not:</b> Rings FX strums from hits in the audio, pitch from the Note knob.</div></div></div>
         <div class="uitem" id="u4"><span class="num">?4</span><div><h3>Does the screen redraw a value when another knob changes it?</h3><div class="ifno"><b>If not:</b> Harmonics and Structure show a % instead of the patch or chord name. <a class="u" href="#knobs" data-noredraw="1">See it</a></div></div></div>
@@ -609,7 +597,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
         <li>Rings FX: touch strip and pressure aren’t mentioned. <span>Left out of its diagram.</span></li>
         <li>Rings FX Bend has no range or default. <span>Drawn like Rings: 0–24 st, 2.</span></li>
         <li>Pitch Env in Drone: “forced to 0” but the display text isn’t given. <span>Shown dimmed, value kept.</span></li>
-        <li>W Steps between Smooth and Steps: text not given. <span>Shown as %.</span></li>
+        <li>Rnd Steps between Smooth and Steps: text not given. <span>Shown as %.</span></li>
       </ul>
     </div>
   </div>
@@ -659,11 +647,11 @@ const bip=(id,name,def,dsp,x={})=>Object.assign({id,name,t:'b',def,fmt:v=>BIP(v)
 const en=(id,name,list,def,dsp,x={})=>Object.assign({id,name,t:'e',list,def,fmt:v=>list[v],range:list.length+' steps',dfmt:list[def],dsp},x);
 const int=(id,name,min,max,def,fmt,range,dsp,x={})=>Object.assign({id,name,t:'i',min,max,def,fmt,range,dfmt:fmt(def),dsp},x);
 function wander(dest){return [
-  pct('wamt','Wander',0,'squared amount · moves '+dest,{q:[1],note:S=>S.wamt===0?['0% adds nothing: exactly the module.']:[]}),
-  en('wclk','W Clock',['Tempo','Free','Note'],0,'what starts each new random value',{q:[1,5]}),
-  en('wdiv','W Div',DIVS,3,'rate when W Clock is Tempo',{q:[1],dim:S=>S.wclk!==0&&'only used when W Clock is Tempo'}),
-  {id:'wrate',name:'W Rate',t:'c',def:Math.log(25)/Math.log(1000),fmt:v=>fmtHz(wrateHz(v)),range:'0.02–20 Hz, log',dfmt:'0.50 Hz',dsp:'rate when W Clock is Free or Note',q:[1],dim:S=>S.wclk===0&&'only used when W Clock is Free or Note'},
-  pct('wsteps','W Steps',.2,'shape: glide → steps (Marbles STEPS, left half)',{fmt:v=>v<=0.004?'Smooth':v>=.996?'Steps':PCT(v),q:[1]})
+  pct('wamt','Random Mod',0,'squared amount · moves '+dest,{q:[1],note:S=>S.wamt===0?['0% adds nothing: exactly the module.']:[]}),
+  en('wclk','Rnd Clock',['Tempo','Free','Note'],0,'what starts each new random value',{q:[1,5]}),
+  en('wdiv','Rnd Div',DIVS,3,'rate when Rnd Clock is Tempo',{q:[1],dim:S=>S.wclk!==0&&'only used when Rnd Clock is Tempo'}),
+  {id:'wrate',name:'Rnd Rate',t:'c',def:Math.log(25)/Math.log(1000),fmt:v=>fmtHz(wrateHz(v)),range:'0.02–20 Hz, log',dfmt:'0.50 Hz',dsp:'rate when Rnd Clock is Free or Note',q:[1],dim:S=>S.wclk===0&&'only used when Rnd Clock is Free or Note'},
+  pct('wsteps','Rnd Steps',.2,'shape: glide → steps (Marbles STEPS, left half)',{fmt:v=>v<=0.004?'Smooth':v>=.996?'Steps':PCT(v),q:[1]})
 ]}
 const P_PARAMS=[
   en('engine','Engine',ENG,8,'patch.engine 0–23 · changing it resets that engine',{note:S=>engNotes(S.engine)}),
@@ -834,7 +822,7 @@ function buildScreens(){
   $('#dk-pg').textContent=`Page ${PAGE+1} of ${n}`;
   $('#dk-pgl').disabled=PAGE===0;$('#dk-pgr').disabled=PAGE===n-1;
   $('#pagenote').innerHTML=PAGE===0
-    ?(FB?`Page 1 with Wander swapped in. ${prm(PL[CUR].fb.repl).name} moves to the front of page 2.`:`Page 1 always shows. Page${n>2?'s 2–'+n:' 2'} may not <a class="q" href="#u1">?1</a>`)
+    ?(FB?`Page 1 with Random Mod swapped in. ${prm(PL[CUR].fb.repl).name} moves to the front of page 2.`:`Page 1 always shows. Page${n>2?'s 2–'+n:' 2'} may not <a class="q" href="#u1">?1</a>`)
     :(FB?`<b>Not on the unit</b> in this case: reachable only by automation <a class="q" href="#u1">?1</a>`:`May not show on the unit <a class="q" href="#u1">?1</a> · nothing here is essential`);
   updScreens();
 }
@@ -900,7 +888,7 @@ function wiresDef(){
       {id:'press',t:'Pressure',r:'rack: a hand on TIMBRE',q:2,sl:['press',0,127]},
       {id:'bend',t:'Pitch bend',r:'rack: FM / V/OCT',sl:['bend',-1,1,.01]},
       {id:'strip',t:'Touch strip',r:'no knob for it',sl:['strip',0,127]},
-      {id:'wan',t:'Wander',r:'rack: LFO / Marbles',v:st.wamt?PCT(st.wamt):'0% · off'},
+      {id:'wan',t:'Random Mod',r:'rack: LFO / Marbles',v:st.wamt?PCT(st.wamt):'0% · off'},
       {id:'auto',t:'Automation',r:'rack: hand-turned CV',v:'any knob'}
     ],outs:[
       {id:'o_mode',t:'Mode · '+modeW,v:st.mode===2?(PLAY.gate?'VCA open':'VCA closed'):(PLAY.gate?(st.mode===0?'pinged · LPG + envelope':'LPG open while held'):'waiting for a note')},
@@ -922,7 +910,7 @@ function wiresDef(){
       {id:'press',t:'Pressure',r:'like a sustain pedal',q:2,sl:['press',0,127]},
       {id:'bend',t:'Pitch bend',r:'rack: FM',sl:['bend',-1,1,.01]},
       {id:'strip',t:'Touch strip',r:'no knob for it',sl:['strip',0,127]},
-      {id:'wan',t:'Wander',r:'rack: LFO / Marbles',v:st.wamt?PCT(st.wamt):'0% · off'},
+      {id:'wan',t:'Random Mod',r:'rack: LFO / Marbles',v:st.wamt?PCT(st.wamt):'0% · off'},
       {id:'auto',t:'Automation',r:'rack: hand-turned CV',v:'any knob'}
     ],outs:[
       {id:'o_strum',t:'Strum next resonator',v:`${midiName(PLAY.note)} → its own pitch`+(LASTSTRUM.R!=null?` · voice ${LASTSTRUM.R+1}`:'')},
@@ -941,7 +929,7 @@ function wiresDef(){
     {id:'hit',t:'Hits in the audio',r:'onset detector',v:'no MIDI needed'},
     {id:'gate',t:'MIDI note',r:'rack: STRUM + V/OCT',q:3,pad:true},
     {id:'bend',t:'Pitch bend',r:'rack: FM',q:3,sl:['bend',-1,1,.01]},
-    {id:'wan',t:'Wander',r:'rack: LFO / Marbles',v:st.wamt?PCT(st.wamt):'0% · off'},
+    {id:'wan',t:'Random Mod',r:'rack: LFO / Marbles',v:st.wamt?PCT(st.wamt):'0% · off'},
     {id:'auto',t:'Automation',r:'rack: hand-turned CV',v:'any knob'}
   ],outs:[
     {id:'o_res',t:'Resonator',v:'via gate · exciter off'},
@@ -1227,7 +1215,7 @@ function drawOnsets(){
   txt(svg,G,H-2,'quiet hits stay under the gate: no strum',{size:10.5});
 }
 
-/* ================= Wander ================= */
+/* ================= Random Mod ================= */
 const WS={bpm:120,playing:false,startT:performance.now()/1000,notes:[]};
 function hash(s,k){let x=(s*374761393+k*668265263)|0;x=(x^(x>>>13))*1274126177|0;x=x^(x>>>16);return (x>>>0)/4294967296}
 function rnd2(s,k){return hash(s,2*k)+hash(s,2*k+1)-1}
@@ -1491,23 +1479,11 @@ async function setSrc(s){
 }
 
 /* ---- sound ---- */
-function sndPref(v){try{if(v===undefined)return localStorage.getItem('ml-sound');localStorage.setItem('ml-sound',v)}catch(e){return null}}
-function sndAsk(){
-  const ask=$('#snd-ask'),pref=sndPref();
-  $('#snd-yes').onclick=()=>{ask.close();soundOn()};
-  $('#snd-no').onclick=()=>{ask.close();sndPref('off')};
-  ask.addEventListener('cancel',()=>sndPref('off'));
-  if(pref==='on'){ // browsers only start audio from a tap or key, so start on the first one
-    const go=e=>{if(e.target.closest&&e.target.closest('#dk-snd'))return;removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(!AUD.node)soundOn()};
-    addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);
-    AUD.armed=true;
-  }else if(pref!=='off'){try{ask.showModal()}catch(e){}}
-}
 async function soundOn(){
   const btn=$('#dk-snd');
   if(AUD.node){ // toggle
     if(AUD.on){await AUD.ctx.suspend();AUD.on=false}else{await AUD.ctx.resume();AUD.on=true}
-    btn.classList.toggle('on',AUD.on);btn.setAttribute('aria-pressed',AUD.on);btn.querySelector('span').textContent=AUD.on?'Sound off':'Sound on';sndPref(AUD.on?'on':'off');updStat();return;
+    btn.classList.toggle('on',AUD.on);btn.setAttribute('aria-pressed',AUD.on);btn.querySelector('span').textContent=AUD.on?'Sound off':'Sound on';updStat();return;
   }
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC||!('AudioWorkletNode' in window)){AUD.err='This browser can’t run the engines (no AudioWorklet).';updStat();return}
@@ -1521,7 +1497,7 @@ async function soundOn(){
     node.port.postMessage({t:'init',wasm:bytes},[bytes]);
     for(const pl of ['P','R','F'])pushRoles(pl);
     post({t:'active',pl:CUR});post({t:'source',src:AUD.src});post({t:'transport',playing:TR.playing,bpm:TR.bpm});perfChanged();
-    AUD.rate=ctx.sampleRate;AUD.on=true;sndPref('on');
+    AUD.rate=ctx.sampleRate;AUD.on=true;
     btn.classList.add('on');btn.setAttribute('aria-pressed','true');btn.querySelector('span').textContent='Sound off';
     if(CUR==='F'&&AUD.src==='loop'&&!TR.playing)setTransport(true);
   }catch(e){AUD.err='Couldn’t start: '+e.message;btn.querySelector('span').textContent='Sound on'}
@@ -1543,7 +1519,6 @@ const FXHITS=[];
 function updStat(){
   const s=$('#dk-stat');
   if(AUD.err){s.innerHTML=`<b>${AUD.err}</b>`;return}
-  if(!AUD.ctx&&AUD.armed){s.textContent='Sound is on · it starts with your first tap or key';return}
   if(!AUD.ctx){s.textContent=COARSE?'Sound is off · tap Sound on · no sound on iPhone? flip the silent switch':'Sound is off · tap Sound on · the pads still move the diagrams below';return}
   if(!AUD.ready){s.textContent='Starting the engines…';return}
   if(!AUD.on){s.textContent='Sound off (paused)';return}
@@ -1743,7 +1718,7 @@ function buildDeck(){
   const s=$('#dk-pl');s.innerHTML='';
   for(const k of ['P','R','F']){const b=document.createElement('button');b.textContent=PL[k].code;b.dataset.pl=k;b.setAttribute('role','tab');b.onclick=()=>setPlugin(k);s.appendChild(b)}
   const ss=$('#dk-srcsel');[['loop','Drum loop'],['pv','Plaits'],['mic','Microphone'],['samples','Samples']].forEach(([k,w])=>{const b=document.createElement('button');b.textContent=w;b.dataset.s=k;b.onclick=()=>setSrc(k);ss.appendChild(b)});
-  $('#dk-snd').onclick=soundOn;sndAsk();
+  $('#dk-snd').onclick=soundOn;
   $('#dk-pgl').onclick=()=>goPage(PAGE-1);$('#dk-pgr').onclick=()=>goPage(PAGE+1);
   $('#dk-play').onclick=()=>setTransport(!TR.playing);
   $('#dk-bpm').addEventListener('input',e=>setTempo(+e.target.value));

@@ -43,7 +43,7 @@ play a pad: do you hear it?
 
 **B. Page 2 (spec question 1, 1 min)** — On Plaits, the first knob page shows Engine, Harmonics,
 Timbre, Morph, Mode, Decay, Timbre Env, Morph Env. Can you get to a **second page** (LPG Colour,
-Pitch Env, Voices…)? Is there a third (Wander, W Clock…)? Do you see any knob called "Pitch Bend",
+Pitch Env, Voices…)? Is there a third (Random Mod, Rnd Clock…)? Do you see any knob called "Pitch Bend",
 "Mod Wheel" or "Channel Pressure"? (You shouldn't.)
 
 **C. Pressure (question 2, 2 min)** — Plaits, Engine **VA**, Mode **Gate**. Hold two pads and press
@@ -61,7 +61,7 @@ pattern: does the ringing pitch follow the pads (MIDI reaches the effect) or sta
 doesn't)?
 
 **F. Tempo (question 5, 2 min)** — Plaits, Mode **Drone**, Engine **VA**. On page 2/3 set
-**Wander 100 %**, **W Steps** to **Steps**, **W Div 1/4**. Hold a pad with the transport **stopped**:
+**Random Mod 100 %**, **Rnd Steps** to **Steps**, **Rnd Div 1/4**. Hold a pad with the transport **stopped**:
 does the sound change in steps? Then press **PLAY** with the metronome on: do the steps land on the
 clicks? Change the tempo: do they follow?
 
