@@ -442,12 +442,13 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div class="sgrid">
       <div class="label">
         <h2 class="sec">Mode: what a note does</h2>
-        <div class="lh"><b>Ping · Gate · Drone</b><span class="ink2">Plaits knob 5</span></div>
+        <div class="lh"><b>Ping · Gate · Drone · ADSR</b><span class="ink2">Plaits knob 5</span></div>
         <div class="lf">Time runs left to right · one note held, then let go</div>
         <div class="slip top"><b>Ping</b>like patching TRIG</div>
         <div class="slip"><b>Gate</b>like an envelope into LEVEL</div>
         <div class="slip"><b>Drone</b>TRIG unpatched · hidden sustains</div>
-        <p class="oneline">Decay and velocity on this page reshape the curves.</p>
+        <div class="slip"><b>ADSR</b>the plug-in’s ADSR into LEVEL · Env knobs, page 3</div>
+        <p class="oneline">Decay, velocity and the Env knobs reshape the curves.</p>
       </div>
       <div class="work">
         <div class="figrow">
@@ -456,7 +457,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
           <span style="flex:1"></span>
           <div class="seg" id="m-sel"></div>
         </div>
-        <div class="fig"><svg id="modes" height="10" role="img" aria-label="Time diagrams of Ping, Gate and Drone modes"></svg></div>
+        <div class="fig"><svg id="modes" height="10" role="img" aria-label="Time diagrams of Ping, Gate, Drone and ADSR modes"></svg></div>
         <div class="mini-h">Engines that skip the LPG <span class="ink2" style="font-weight:500">· tap one to pick it</span></div>
         <div class="egrid" id="egrid"></div>
         <div class="legend"><span><svg width="18" height="12"><rect x=".5" y=".5" width="17" height="11" fill="none" stroke="#1B1B19"/></svg>own envelope, skips the LPG (from voice.cc)</span><span>In Drone the LPG is off for all of them.</span></div>
@@ -544,13 +545,40 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   </div>
 </section>
 
+<!-- ========== JACKS (spec v1.4) ========== -->
+<section class="s" id="jacks">
+  <div class="sgrid">
+    <div class="label">
+      <h2 class="sec">Jacks: patch cables</h2>
+      <div class="lh"><b>Src · Amt · Shape · Rate</b><span class="ink2" id="j-code">Plaits pages 4–6</span></div>
+      <div class="lf">One source per input, like one cable per jack</div>
+      <div class="slip top"><b>Env / Off</b>unpatched · exactly the module</div>
+      <div class="slip"><b>Takeover</b>Plaits Timbre, Morph, FM: a cable stops that Env knob</div>
+      <div class="slip"><b>LFO</b>each jack its own · Phase Free or Note</div>
+      <div class="slip"><b>Note</b>each pad its own value · a kit from one Plaits</div>
+      <p class="oneline" id="j-line"></p>
+    </div>
+    <div class="work">
+      <div class="fig"><svg id="jackview" height="10" role="img" aria-label="Which source is patched into which input"></svg></div>
+      <div class="legend"><span>Lines are cables · the label is Amt · tap a source box, then an input, to patch it; tap an input to unpatch</span></div>
+      <div class="mini-h" style="margin-top:22px">Note as a source <span class="ink2" style="font-weight:500">· pads from Note Base up</span></div>
+      <div class="figrow">
+        <button class="btn" id="kit-load">Load the drum kit (Plaits)</button>
+        <span class="ink2" style="font-size:12.5px" id="kit-t">Engine Kick · Model Src Note 100% · Pitch C2</span>
+      </div>
+      <div class="egrid" id="notepads"></div>
+      <div class="cap2" id="note-cap"></div>
+    </div>
+  </div>
+</section>
+
 <!-- ========== WANDER ========== -->
 <section class="s" id="wander">
   <div class="sgrid">
     <div class="label">
       <h2 class="sec">Random Mod</h2>
       <div class="lh"><b>Random movement</b><span class="ink2" id="w-code">all three · end of page 2</span></div>
-      <div class="lf">Like a Marbles output into two knobs · replaces the patched LFO</div>
+      <div class="lf">Like a Marbles output into two knobs · adds on top of the jacks</div>
       <div class="slip top"><b>0%</b>adds nothing · exactly the module</div>
       <div class="slip"><b>Tempo</b>locks to the bar grid <a class="q" href="#u5">?5</a></div>
       <div class="slip"><b>Note</b>each hit picks a new value</div>
@@ -583,7 +611,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     </div>
     <div class="work">
       <div class="ulist">
-        <div class="uitem" id="u1"><span class="num">?1</span><div><h3>Does Maschine+ show page 2 for a plug-in like this?</h3><div class="ifno"><b>If not:</b> Random Mod moves onto page 1. Everything else still plays. <a class="u" href="#knobs" data-fb="1">See it</a></div></div></div>
+        <div class="uitem" id="u1"><span class="num">?1</span><div><h3>Does Maschine+ show page 2 for a plug-in like this?</h3><div class="ifno"><b>If not:</b> a <b>Patch</b> knob takes slot 8 of page 1 and picks a named patching setup. Everything else still plays. <a class="u" href="#knobs" data-fb="1">See it</a></div></div></div>
         <div class="uitem" id="u2"><span class="num">?2</span><div><h3>Do the pads send pressure per note, or one value for all?</h3><div class="ifno"><b>Either works:</b> per note moves that voice; one value moves all voices.</div></div></div>
         <div class="uitem" id="u3"><span class="num">?3</span><div><h3>Does an insert effect get MIDI notes?</h3><div class="ifno"><b>If not:</b> Rings FX strums from hits in the audio, pitch from the Note knob.</div></div></div>
         <div class="uitem" id="u4"><span class="num">?4</span><div><h3>Does the screen redraw a value when another knob changes it?</h3><div class="ifno"><b>If not:</b> Harmonics and Structure show a % instead of the patch or chord name. <a class="u" href="#knobs" data-noredraw="1">See it</a></div></div></div>
@@ -603,7 +631,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   </div>
 </section>
 
-<footer>Content from params-spec v1.2 and jobs.md, 18 Dec 2026. Sound: the open-source Plaits, Rings and Marbles code by Émilie Gillet (MIT, unmodified) and SpeexDSP’s resampler (BSD), compiled to WebAssembly · <a class="u" href="LICENSES.txt">licenses</a>. The panel is a functional stand-in for the unit, drawn in this page’s own style. Names, chord and DX7 patch lists from the Plaits and Rings source. Inter, SIL OFL.</footer>
+<footer>Content from params-spec v1.4 and jobs.md, 19 Dec 2026. Sound: the open-source Plaits, Rings and Marbles code by Émilie Gillet (MIT, unmodified) and SpeexDSP’s resampler (BSD), compiled to WebAssembly · <a class="u" href="LICENSES.txt">licenses</a>. The panel is a functional stand-in for the unit, drawn in this page’s own style. Names, chord and DX7 patch lists from the Plaits and Rings source. Inter, SIL OFL.</footer>
 </main>
 
 <script>
@@ -612,7 +640,9 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 const ENG=['VA VCF','PhaseDist','6-Op FM 1','6-Op FM 2','6-Op FM 3','WaveTerrn','StringMach','Chiptune','VA','Waveshape','2-Op FM','Formant','Additive','Wavetable','Chords','Speech','Swarm','Noise','Particle','String','Modal','Kick','Snare','Hi-Hat'];
 const BYPASS=new Set([2,3,4,19,20,21,22,23]);         // voice.cc: registered already_enveloped
 const SOMETIMES=new Set([7,15]);                       // Chiptune (clocked), Speech (word replay) set it at run time
-const CHORDS=['OCT','5','sus4','m','m7','m9','m11','69','M9','M7','M'];
+const CHORDS=['OCT','5','sus4','m','m7','m9','m11','69','M9','M7','M'];   // Rings (BRYAN tables)
+const JON=['Octave','Fifth','Minor','Minor 7','Minor 9','Minor 11','Major','Major 7','Major 9','Sus4','6/9','Major 6','Spread M7','Dom 7','Dom 7 b9','Half Dim','Dim 7'];   // Plaits v1.4 (JON_CHORDS)
+const isChordEng=e=>e===6||e===7||e===14;
 const DX=[["SOLID BASS","Mooger Low","LeaderTape","MORHOL TB1","BASS    3","BILL BASS","BASS    1","ELEC BASS","S.BAS 27.7","RESONANCES","SYN-BASS 2","PRC SYNTH1","CROMA 2","ANALOG  4","ANALOG A","ANALOG  6","CS 80","INSERT 1","SPIRAL","DX-TROTT","GASHAUS","RING DING","PAPAGAYO","WINEGLASS","AMYTAL","FAIRLIGHT","*PPG*Vol.1","*PPG*Vol.2","*Fairl. 3","*Vocoder 2","*Sequence","Bounce 4"],["E.PIANO 1","FENDER 1","WINTRHODES","RS-EP C","*Mark III","CLAV-E.PNO","SYN-CLAV","CLAVINET","PIANO   5","GRD PIANO1","STEINWAY","GUIT ACOUS","SITAR","KOTO","HARPSICH 1","CLAV    3","XYLOPHONE","MARIMBA","VIBE    1","GLOKENSPL","BELL C","BELLS","TUB BELLS","GONG    2","KETTLE 6","MID DRM 3","ORI DRUM 1","WOOD 6","LATN DRM 4","CIMBAL","SYNDM 25.8","B.DRM-SNAR"],["CLICK 124","*Hammond 1","E.ORGAN 3","60-S ORGAN","OPTIC 28","PIPES   1","PIPES   3","PIPES   2","JX-33-P","SOUNDTRACK","ICE PAD  2","M1 PADS","CARLOS   2","SOFT TOUCH","*Planets","CIRRUS","ENTRIX","MAL POLY","Textures 6","Etherial5a","'Airy'","BORON A","VANGELIS 1","STRINGS C","STRINGS 3","STRINGS 2","STRINGS 7","FULL STRIN","SYN-ORCH","BRASS   1","BRASS 6 BC","BR TRUMPET"]];
 const MODELS=['Modal','Sympathet','String','FM Voice','Sym Chord','Str+Verb','Peace Frmt','Peace Chor','Peace Verb','Peace Frm2','Peace Ens','Peace Vrb2'];
 const FMLUT=[-12,-12,-12,-11.84,-11.84,-11.84,-11.11,-10.38,-9.65,-8.92,-8.19,-7.46,-6.73,-6,-6,-6,-5.55,-5.09,-4.64,-4.18,-4.18,-4.18,-3.66,-3.14,-2.61,-2.09,-1.57,-1.05,-.52,0,0,0,.16,.16,.16,.89,1.62,2.35,3.08,3.81,4.54,5.27,6,6,6,6.45,6.91,7.36,7.82,7.82,7.82,8.29,8.75,9.22,9.69,9.69,9.69,10.27,10.84,11.42,12,12,12,12.16,12.16,12.16,12.63,13.1,13.57,14.04,14.04,14.04,14.91,15.78,16.64,17.51,17.51,17.51,18,18,18,18.51,19.02,19.02,19.02,19.82,19.82,19.82,20.66,21.51,21.51,21.51,22.13,22.75,23.38,24,24,24,24.51,25.02,25.02,25.02,25.47,25.93,26.38,26.84,26.84,26.84,27.35,27.86,27.86,27.86,28.4,28.93,29.47,30,30,30,30.75,31.5,32.25,33,33.75,34.5,35.25,36,36,36,36];
@@ -646,6 +676,33 @@ const pct=(id,name,def,dsp,x={})=>Object.assign({id,name,t:'c',def,fmt:v=>PCT(v)
 const bip=(id,name,def,dsp,x={})=>Object.assign({id,name,t:'b',def,fmt:v=>BIP(v),range:MINUS+'100…+100%',dfmt:BIP(def),dsp},x);
 const en=(id,name,list,def,dsp,x={})=>Object.assign({id,name,t:'e',list,def,fmt:v=>list[v],range:list.length+' steps',dfmt:list[def],dsp},x);
 const int=(id,name,min,max,def,fmt,range,dsp,x={})=>Object.assign({id,name,t:'i',min,max,def,fmt,range,dfmt:fmt(def),dsp},x);
+/* ---- v1.4: jacks, ADSR, Note, Pitch ---- */
+const SRC_ENV=['Env','ADSR','LFO','Note','Strip','Bend','Velocity','Pressure'];
+const SRC_OFF=['Off',...SRC_ENV.slice(1)];
+const SRC_FX=[...SRC_OFF,'Follower'];
+const SHAPES=['Sine','Triangle','Saw Up','Saw Down','Square','Random','S&H'];
+const rateDecode=v=>v<.5?{sync:true,div:Math.min(16,Math.floor(v*34))}:{sync:false,hz:.02*Math.pow(1000,(v-.5)*2)};
+const rateFmt=v=>{const r=rateDecode(v);return r.sync?DIVS[r.div]:fmtHz(r.hz)};
+const expSec=(v,a,b)=>a*Math.pow(b/a,v), secNorm=(x,a,b)=>Math.log(x/a)/Math.log(b/a);
+const fmtSec=x=>x<1?Math.round(x*1000)+' ms':x.toFixed(2)+' s';
+const PITCHFMT=v=>v===0?'Key':noteName(v-1);   // step 1 = C0 (MIDI 12)
+const MIDIFMT=v=>NN[v%12]+(Math.floor(v/12)-1);
+function envKnobs(){return [
+  {id:'eatk',name:'Env Attack',t:'c',def:secNorm(.002,.0005,10),fmt:v=>fmtSec(expSec(v,.0005,10)),range:'0.5 ms–10 s, log',dfmt:'2 ms',dsp:'the plug-in’s ADSR · linear rise'},
+  {id:'edec',name:'Env Decay',t:'c',def:secNorm(.2,.005,10),fmt:v=>fmtSec(expSec(v,.005,10)),range:'5 ms–10 s, log',dfmt:'200 ms',dsp:'to Sustain, 99% in this time'},
+  pct('esus','Env Sus',.7,'level while held'),
+  {id:'erel',name:'Env Rel',t:'c',def:secNorm(.3,.005,10),fmt:v=>fmtSec(expSec(v,.005,10)),range:'5 ms–10 s, log',dfmt:'300 ms',dsp:'to 0 after the last key, 99% in this time'}]}
+const pitchK=()=>int('pitch','Pitch',0,73,0,PITCHFMT,'Key, C0–C6','Key: notes play their pitch · a note: every note plays it',{note:S=>S.pitch>0?['Fixed: notes still trigger and feed Note.']:[]});
+const nbaseK=()=>int('nbase','Note Base',0,127,48,MIDIFMT,'C-1–G9','the note pad 1 sends (Note source: pad 1 = 0)',{q:[7]});
+const lfophK=()=>en('lfoph','LFO Phase',['Free','Note'],0,'Free: LFOs run on · Note: every note restarts them');
+function jack(key,label,short,srcs,dsp,shp='Shape',rt='Rate'){
+  const isSrc=S=>S[key+'src'];
+  return [
+    en(key+'src',label+' Src',srcs,0,dsp,{note:S=>S[key+'src']===0?[srcs[0]==='Env'?'Env: the internal envelope moves it (unpatched).':'Off: nothing patched.']:['Patched: '+srcs[S[key+'src']]+'.']}),
+    bip(key+'amt',short+' Amt',0,'attenuverter',{dim:S=>!isSrc(S)&&'Src is '+srcs[0]}),
+    en(key+'shp',short+' '+shp,SHAPES,0,'LFO shape',{dim:S=>S[key+'src']!==2&&'only when Src is LFO'}),
+    {id:key+'rate',name:short+' '+rt,t:'c',def:3.5/34,fmt:rateFmt,range:'left: 8 bars–1/32 · right: 0.02–20 Hz',dfmt:'1 bar',dsp:'LFO rate',dim:S=>S[key+'src']!==2&&'only when Src is LFO'}];
+}
 function wander(dest){return [
   pct('wamt','Random Mod',0,'squared amount · moves '+dest,{q:[1],note:S=>S.wamt===0?['0% adds nothing: exactly the module.']:[]}),
   en('wclk','Rnd Clock',['Tempo','Free','Note'],0,'what starts each new random value',{q:[1,5]}),
@@ -653,13 +710,23 @@ function wander(dest){return [
   {id:'wrate',name:'Rnd Rate',t:'c',def:Math.log(25)/Math.log(1000),fmt:v=>fmtHz(wrateHz(v)),range:'0.02–20 Hz, log',dfmt:'0.50 Hz',dsp:'rate when Rnd Clock is Free or Note',q:[1],dim:S=>S.wclk===0&&'only used when Rnd Clock is Free or Note'},
   pct('wsteps','Rnd Steps',.2,'shape: glide → steps (Marbles STEPS, left half)',{fmt:v=>v<=0.004?'Smooth':v>=.996?'Steps':PCT(v),q:[1]})
 ]}
+function RJACKS(srcs){return [
+  ...jack('js','Struct','Struct',srcs,'STRUCTURE jack · adds to the knob','Shp','Rt'),
+  ...jack('jb','Brt','Brt',srcs,'BRIGHTNESS jack · adds to the knob'),
+  ...jack('jd','Damp','Damp',srcs,'DAMPING jack · adds to the knob'),
+  ...jack('jp','Pos','Pos',srcs,'POSITION jack · adds to the knob'),
+  ...jack('jf','FM','FM',srcs,'FM jack · 100% = 24 st'),
+]}
+const PATCH_P=['Unpatched','ADSR Amp','ADSR>Timb','LFO>Timb','LFO>Morph','S&H>Harm','Rnd>Morph','Note>Model','Note>Morph','Note>Harm','Strip>FM','Vel>Timb','Drum Kit'];
+const PATCH_R=['Unpatched','ADSR>Brt','LFO>Pos','S&H>Struc','Note>Struc','Vel>Brt'];
+const PATCH_F=[...PATCH_R,'Follow>Brt','Clk Strum'];
 const P_PARAMS=[
   en('engine','Engine',ENG,8,'patch.engine 0–23 · changing it resets that engine',{note:S=>engNotes(S.engine)}),
-  pct('harm','Harmonics',.5,'patch.harmonics',{q:[4],fmt:(v,S)=>{if(NO_REDRAW)return PCT(v);if(isSixOp(S))return DX[S.engine-2][Math.min(31,Math.floor(v*1.02*32))];if(S.engine===14)return CHORDS[Math.min(10,Math.floor(v*1.02*11))];return PCT(v)},
-    note:S=>isSixOp(S)?['On 6-Op it picks one of 32 DX7 patches.']:S.engine===14?['On Chords it picks the chord.']:[]}),
+  pct('harm','Harmonics',.5,'patch.harmonics',{q:[4],fmt:(v,S)=>{if(NO_REDRAW)return PCT(v);if(isSixOp(S))return DX[S.engine-2][Math.min(31,Math.floor(v*1.02*32))];if(isChordEng(S.engine))return JON[Math.min(16,Math.floor(v*1.02*17))];return PCT(v)},
+    note:S=>isSixOp(S)?['On 6-Op it picks one of 32 DX7 patches.']:isChordEng(S.engine)?['Picks the chord (17). The strip steps up from it; each note takes its chord at note-on.']:[]}),
   pct('timbre','Timbre',.5,'patch.timbre',{note:()=>['Pad pressure adds to it.']}),
   pct('morph','Morph',.5,'patch.morph',{note:()=>['The touch strip adds to it.']}),
-  en('mode','Mode',['Ping','Gate','Drone'],0,'see “Mode: what a note does”'),
+  en('mode','Mode',['Ping','Gate','Drone','ADSR'],0,'see “Mode: what a note does”'),
   pct('decay','Decay',.5,'patch.decay (hidden setting under MORPH)'),
   bip('tenv','Timbre Env',0,'timbre_modulation_amount (TIMBRE attenuverter)',{fmt:(v,S)=>S.mode===2?'off':BIP(v),dim:S=>S.mode===2&&'does nothing in Drone (needs TRIG on the module)',note:S=>S.engine===7?['On Chiptune it picks the envelope shape.']:[]}),
   bip('menv','Morph Env',0,'morph_modulation_amount',{fmt:(v,S)=>S.mode===2?'off':BIP(v),dim:S=>S.mode===2&&'does nothing in Drone (needs TRIG on the module)',note:S=>S.engine===15?['On Speech it sets the speed.']:[]}),
@@ -671,7 +738,14 @@ const P_PARAMS=[
   pct('outaux','Out > Aux',0,'blend OUT → AUX (each engine’s other signal)',{q:[1]}),
   int('tune','Tune',-12,12,0,ST,'±12 st','added to the note',{q:[1]}),
   int('bend','Bend',0,24,2,v=>v+' st','0–24 st','pitch-bend range',{q:[1]}),
+  ...envKnobs(),pitchK(),nbaseK(),lfophK(),
   {id:'glide',name:'Glide',t:'c',def:0,fmt:v=>v===0?'0 s':v.toFixed(2)+' s',range:'0–1 s',dfmt:'0 s',dsp:'portamento',q:[1],dim:S=>S.voices>1&&'only in Mono and Legato'},
+  ...jack('jt','Timb','Timb',SRC_ENV,'TIMBRE jack · not Env = takes over from Timbre Env'),
+  ...jack('jm','Morph','Morph',SRC_ENV,'MORPH jack · not Env = takes over from Morph Env','Shp'),
+  ...jack('jh','Harm','Harm',SRC_OFF,'HARMONICS jack · adds to the knob'),
+  ...jack('jf','FM','FM',SRC_ENV,'FM jack · not Env = takes over from Pitch Env · 100% = 24 st'),
+  ...jack('jo','Model','Model',SRC_OFF,'MODEL jack · read at each note · 100% = 12 engines','Shp'),
+  ...jack('jl','Level','Level',SRC_OFF,'LEVEL jack · scales the volume while a note sounds','Shp'),
   ...wander('Timbre and Morph')
 ];
 const R_PARAMS=[
@@ -688,6 +762,8 @@ const R_PARAMS=[
   int('bend','Bend',0,24,2,v=>v+' st','0–24 st','→ performance_state.fm',{q:[1]}),
   ...wander('Position and Brightness'),
   en('clip','Clip',['Off','On'],1,'hard clip at full scale, like the module’s 16-bit output',{note:S=>S.clip?['On: peaks are cut where the module cuts them.']:['Off: can go over full scale.']}),
+  ...envKnobs(),pitchK(),nbaseK(),lfophK(),
+  ...RJACKS(SRC_OFF)
 ];
 const F_PARAMS=[
   en('model','Model',MODELS.slice(0,6),0,'set_model · no Peace: it ignores the input'),
@@ -703,6 +779,10 @@ const F_PARAMS=[
   int('bend','Bend',0,24,2,v=>v+' st','0–24 st (not in spec)','only does something if MIDI arrives',{q:[1,3],dim:()=>'only if MIDI arrives'}),
   ...wander('Position and Brightness'),
   en('clip','Clip',['Off','On'],1,'hard clip at full scale, like the module’s 16-bit output',{note:S=>S.clip?['On: peaks are cut where the module cuts them.']:['Off: can go over full scale.']}),
+  en('strum','Strum',['Onset','Clock','Off'],0,'what strums: hits in the input · the clock · only MIDI'),
+  {id:'srate',name:'Strum Rate',t:'c',def:8.5/34,fmt:rateFmt,range:'left: 8 bars–1/32 · right: 0.02–20 Hz',dfmt:'1/4',dsp:'clock for Strum Clock',dim:S=>S.strum!==1&&'only when Strum is Clock'},
+  ...envKnobs(),lfophK(),
+  ...RJACKS(SRC_FX)
 ];
 function structFmt(pl,v,S){
   const shown=v>=.9995?'99.95%':PCT(v);
@@ -733,6 +813,9 @@ function modelNotes(m){
   if(m>=6)return['Easter egg (Disastrous Peace).','Ignores the input. Structure = chord, Damping = envelope, Position = FX.'];
   return [];
 }
+P_PARAMS.push(en('patch','Patch',PATCH_P,0,'page-1 fallback: a named patching setup',{fb:true}));
+R_PARAMS.push(en('patch','Patch',PATCH_R,0,'page-1 fallback: a named patching setup',{fb:true}));
+F_PARAMS.push(en('patch','Patch',PATCH_F,0,'page-1 fallback: a named patching setup',{fb:true}));
 const PL={
   P:{code:'Plaits',kind:'instrument',params:P_PARAMS,
      p1:['engine','harm','timbre','morph','mode','decay','tenv','menv'],
@@ -745,7 +828,7 @@ const PL={
   F:{code:'Rings FX',kind:'effect · Rings with IN patched',params:F_PARAMS,
      p1:['model','struct','bright','damp','pos','note','input','mix'],
      line:'Audio in rings the strings. No easter egg: those models ignore the input.',
-     fb:{slot:6,repl:'input'}}
+     fb:{slot:7,repl:'input'}}
 };
 const STATE={};
 for(const k in PL){STATE[k]={};PL[k].byId={};for(const p of PL[k].params){STATE[k][p.id]=p.def;PL[k].byId[p.id]=p;}}
@@ -770,8 +853,9 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ================= knob screens ================= */
 let PAGE=0,FB=false,SEL='engine';
 function pagesFor(k){
-  const d=PL[k];let p1=d.p1.slice();let rest=d.params.map(p=>p.id).filter(id=>!p1.includes(id));
-  if(FB){const r=p1[d.fb.slot];p1[d.fb.slot]='wamt';rest=[r,...rest.filter(id=>id!=='wamt')]}
+  const d=PL[k];let p1=d.p1.slice();let rest=d.params.map(p=>p.id).filter(id=>!p1.includes(id)&&id!=='patch');
+  // v1.4 fallback: Patch takes slot 8; what was there (or Input on the FX) opens page 2.
+  if(FB){const r=d.fb.repl;p1=p1.filter(id=>id!==r);p1.push('patch');rest=[r,...rest]}
   const pages=[p1];for(let i=0;i<rest.length;i+=8)pages.push(rest.slice(i,i+8));
   return pages;
 }
@@ -996,31 +1080,40 @@ function drawModes(ph){
   const st=STATE.P;const vel=PLAY.vel/127*(st.vel)+(1-st.vel);
   const G=W<500?64:92;const PW=W-G-6;
   const lanes=[['Note','note'],['In','gate'],['LPG','lpg'],['Sound','snd']];
-  const LH=26,MH=lanes.length*LH+30;const modes=[0,1,2];
+  const LH=26,MH=lanes.length*LH+30;const modes=[0,1,2,3];
   svg.setAttribute('height',modes.length*MH+4);clear(svg);
   const t0=.12,t1=.62;const X=t=>G+t*PW;
   const tau=.06+st.decay*.5;
+  // ADSR (Mode ADSR), from the Env knobs; the figure spans 2.4 s (the demo note).
+  const SEC=2.4,A=expSec(st.eatk,.0005,10),D=expSec(st.edec,.005,10),SU=st.esus,R=expSec(st.erel,.005,10);
+  const adsrAt=t=>{const s0=(t-t0)*SEC,s1=(t1-t0)*SEC;if(s0<0)return 0;
+    const held=x=>x<A?x/A:SU+(1-SU)*Math.exp(-4.6*(x-A)/D);
+    if(s0<s1)return held(s0);return held(s1)*Math.exp(-4.6*(s0-s1)/R)};
+  const adsrLpg=t=>{let y=0,prev=0;const N=80;for(let i=0;i<=N;i++){const tt=t*i/N;const a=adsrAt(tt);y=a>prev?a:prev+(a-prev)*Math.min(1,(t/N)/(tau*.4));prev=y}return y};
   modes.forEach((m,mi)=>{
     const Y=mi*MH;const sel=st.mode===m;
-    txt(svg,0,Y+14,['Ping','Gate','Drone'][m],{fill:INK,w:sel?700:600,size:13});
+    txt(svg,0,Y+14,['Ping','Gate','Drone','ADSR'][m],{fill:INK,w:sel?700:600,size:13});
     if(sel)el('line',{x1:0,y1:Y+19,x2:Math.min(44,G-8),y2:Y+19,stroke:INK,'stroke-width':2},svg);
-    const sub=W<500?['TRIG · rings past note-off','LEVEL · vactrol tail','no TRIG · always excited'][m]:['like TRIG patched · rings out past note-off','envelope into LEVEL · vactrol tail on release','TRIG unpatched · excited all the time · 5 ms fades'][m];
+    const sub=W<500?['TRIG · rings past note-off','LEVEL · vactrol tail','no TRIG · always excited','ADSR × velocity into LEVEL'][m]:['like TRIG patched · rings out past note-off','envelope into LEVEL · vactrol tail on release','TRIG unpatched · excited all the time · 5 ms fades','the plug-in’s ADSR × velocity into LEVEL · the LPG follows, no faster than Decay'][m];
     txt(svg,G,Y+14,sub,{size:11.5});
     lanes.forEach(([lab,k],li)=>{
       const yb=Y+28+li*LH+LH-6;const top=yb-LH+10;const h=yb-top;
-      let L=lab;if(k==='lpg'&&m===2)L='VCA';if(k==='gate'&&m===0)L='TRIG';if(k==='gate'&&m===1)L='LEVEL';if(k==='gate'&&m===2)L='TRIG';
+      let L=lab;if(k==='lpg'&&m===2)L='VCA';if(k==='gate'&&m===0)L='TRIG';if(k==='gate'&&(m===1||m===3))L='LEVEL';if(k==='gate'&&m===2)L='TRIG';
       txt(svg,0,yb-2,L,{size:11});
       el('line',{x1:G,y1:yb,x2:G+PW,y2:yb,stroke:RULE,'stroke-width':1},svg);
       let d='';const N=Math.max(60,Math.round(PW/2));
       const env=t=>{
         if(m===0){if(t<t0)return 0;const a=Math.min(1,(t-t0)/.012);return vel*a*Math.exp(-(t-t0)/tau)}
         if(m===1){if(t<t0)return 0;if(t<t1)return vel*Math.min(1,(t-t0)/.02);return vel*Math.exp(-(t-t1)/(tau*.8))}
+        if(m===3)return vel*adsrLpg(t);
         if(t<t0||t>t1+.012)return 0;return vel*Math.min(1,(t-t0)/.012,(t1+.012-t)/.012);
       };
       if(k==='note'){el('line',{x1:X(t0),y1:yb-h/2,x2:X(t1),y2:yb-h/2,stroke:INK,'stroke-width':4},svg);txt(svg,X(t0),top-1,'on',{size:10.5});txt(svg,X(t1),top-1,'off',{size:10.5,anchor:'end'});}
       else if(k==='gate'){
         if(m===0){d=`M${X(0)} ${yb} L${X(t0)} ${yb} L${X(t0)} ${yb-h*vel} L${X(t0)+5} ${yb-h*vel} L${X(t0)+5} ${yb} L${X(1)} ${yb}`;txt(svg,X(t0)+10,yb-h*.45,'velocity pulse ≥2 ms',{size:10.5})}
         else if(m===1){d=`M${X(0)} ${yb} L${X(t0)} ${yb} L${X(t0)} ${yb-h*vel} L${X(t1)} ${yb-h*vel} L${X(t1)} ${yb} L${X(1)} ${yb}`}
+        else if(m===3){const N2=Math.max(60,Math.round(PW/2));for(let i=0;i<=N2;i++){const t=i/N2;d+=(i?'L':'M')+X(t).toFixed(1)+' '+(yb-h*vel*adsrAt(t)).toFixed(1)}
+          txt(svg,X(t1)+6,yb-h*.6,'A '+fmtSec(A)+' · D '+fmtSec(D)+' · S '+PCT(SU)+' · R '+fmtSec(R),{size:10.5})}
         else{txt(svg,X(t0),yb-4,'nothing patched',{size:10.5})}
         if(d)el('path',{d,fill:'none',stroke:INK,'stroke-width':1.5},svg);
       }else if(k==='lpg'){
@@ -1034,10 +1127,10 @@ function drawModes(ph){
     });
     if(m===0){const yb=Y+28+2*LH+LH-6;el('path',{d:`M${X(t1)} ${yb-10} L${X(t1)+14} ${yb}`,fill:'none',stroke:INK2,'stroke-width':1,'stroke-dasharray':'3 2'},svg);txt(svg,X(t1)+4,yb-12,'- - 6-Op releases',{size:10.5})}
     if(ph!=null){el('line',{x1:X(ph),y1:Y+20,x2:X(ph),y2:Y+MH-6,stroke:INK,'stroke-width':1},svg)}
-    if(mi<2)el('line',{x1:0,y1:Y+MH-2,x2:W,y2:Y+MH-2,stroke:RULE,'stroke-width':1},svg);
+    if(mi<3)el('line',{x1:0,y1:Y+MH-2,x2:W,y2:Y+MH-2,stroke:RULE,'stroke-width':1},svg);
   });
 }
-function modesSeg(){const s=$('#m-sel');s.innerHTML='';['Ping','Gate','Drone'].forEach((w,i)=>{const b=document.createElement('button');b.textContent=w;if(STATE.P.mode===i)b.className='on';b.onclick=()=>{STATE.P.mode=i;emit('mode')};s.appendChild(b)})}
+function modesSeg(){const s=$('#m-sel');s.innerHTML='';['Ping','Gate','Drone','ADSR'].forEach((w,i)=>{const b=document.createElement('button');b.textContent=w;if(STATE.P.mode===i)b.className='on';b.onclick=()=>{STATE.P.mode=i;emit('mode')};s.appendChild(b)})}
 function playNote(){
   if(MPLAY||MLIVE)return;const dur=2400;const start=performance.now();MPLAY=true;
   setTimeout(()=>noteOn('mdemo',48,PLAY.vel/127),dur*.12);setTimeout(()=>noteOff('mdemo'),dur*.62);
@@ -1299,7 +1392,7 @@ function updWctl(){
   $('#w-note').disabled=st.wclk!==2;$('#w-note').style.opacity=st.wclk===2?1:.45;
   const dest=CUR==='P'?'Moves Timbre ±30% and Morph ±30% at 100%. Not Harmonics, not pitch.':'Moves Position ±25% and Brightness ±15% at 100%. Not Structure, not Damping.';
   $('#w-dest').textContent=dest;
-  $('#w-code').textContent=PL[CUR].code+' · end of page 2';
+  $('#w-code').textContent=PL[CUR].code+(CUR==='P'?' · page 7':' · end of page 2');
 }
 $('#w-bpm').addEventListener('input',e=>setTempo(+e.target.value));
 $('#w-note').addEventListener('click',()=>{wanderNote()});
@@ -1312,10 +1405,13 @@ const NN2=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 function midiName(n){return NN2[((n%12)+12)%12]+(Math.floor(n/12)-1)}
 // Engine roles in the plug-ins' order (PVoiceEngine.h / ResonatorEngine.h Role enums).
 const ROLEMAP={
-  P:['engine','harm','timbre','morph','mode','decay','tenv','menv','colour','penv','voices','vel','press','outaux','tune','bend','glide','wamt','wclk','wdiv','wrate','wsteps'],
-  R:['model','struct','bright','damp','pos','voices','vel','press','veldst','tune','bend',null,null,null,null,'wamt','wclk','wdiv','wrate','wsteps','clip'],
-  F:['model','struct','bright','damp','pos','voices',null,null,null,null,'bend','note','input','mix','fine','wamt','wclk','wdiv','wrate','wsteps','clip']};
-const ROLEDEF={R:{11:36,12:0,13:1,14:0},F:{6:.6,7:.4,8:2,9:0}};   // roles with no knob: the engines' defaults
+  P:['engine','harm','timbre','morph','mode','decay','tenv','menv','colour','penv','voices','vel','press','outaux','tune','bend','glide','wamt','wclk','wdiv','wrate','wsteps',
+     'eatk','edec','esus','erel','pitch','nbase','lfoph','jtsrc','jtamt','jtshp','jtrate','jmsrc','jmamt','jmshp','jmrate','jhsrc','jhamt','jhshp','jhrate','jfsrc','jfamt','jfshp','jfrate','josrc','joamt','joshp','jorate','jlsrc','jlamt','jlshp','jlrate','patch'],
+  R:['model','struct','bright','damp','pos','voices','vel','press','veldst','tune','bend',null,null,null,null,'wamt','wclk','wdiv','wrate','wsteps','clip',
+     'eatk','edec','esus','erel','pitch','nbase','lfoph',null,null,'jssrc','jsamt','jsshp','jsrate','jbsrc','jbamt','jbshp','jbrate','jdsrc','jdamt','jdshp','jdrate','jpsrc','jpamt','jpshp','jprate','jfsrc','jfamt','jfshp','jfrate','patch'],
+  F:['model','struct','bright','damp','pos','voices',null,null,null,null,'bend','note','input','mix','fine','wamt','wclk','wdiv','wrate','wsteps','clip',
+     'eatk','edec','esus','erel',null,null,'lfoph','strum','srate','jssrc','jsamt','jsshp','jsrate','jbsrc','jbamt','jbshp','jbrate','jdsrc','jdamt','jdshp','jdrate','jpsrc','jpamt','jpshp','jprate','jfsrc','jfamt','jfshp','jfrate','patch']};
+const ROLEDEF={R:{11:36,12:0,13:1,14:0,28:0,29:8.5/34},F:{6:.6,7:.4,8:2,9:0,25:0,26:48}};   // roles with no knob: the engines' defaults
 const COARSE=matchMedia('(pointer: coarse)').matches;
 let VOICECAP=COARSE?4:8;   // phones: at most 4 Plaits voices unless lifted
 const VCOUNT=[1,1,2,4,6,8];
@@ -1327,6 +1423,9 @@ function rolesOf(pl){
     if(id==='voices')v=pl==='P'?(VCOUNT[v]>VOICECAP?VCOUNT.indexOf(VOICECAP):v):v+1;
     else if(id==='note')v=v+12;
     else if(id==='wrate')v=wrateHz(v);
+    else if(id==='eatk')v=expSec(v,.0005,10);
+    else if(id==='edec'||id==='erel')v=expSec(v,.005,10);
+    else if(id==='patch'&&!FB)v=0;
     return v;
   });
 }
@@ -1750,6 +1849,53 @@ function setPlugin(k){
   requestAnimationFrame(()=>{drawHow();updWires()});
   history.replaceState(null,'','#'+({P:'plaits',R:'rings',F:'rings-fx'}[k]));
 }
+
+/* ================= jacks view (v1.4) ================= */
+const JKEYS={P:[['jt','Timbre'],['jm','Morph'],['jh','Harmonics'],['jf','FM'],['jo','Model'],['jl','Level']],
+  R:[['js','Structure'],['jb','Brightness'],['jd','Damping'],['jp','Position'],['jf','FM']],
+  F:[['js','Structure'],['jb','Brightness'],['jd','Damping'],['jp','Position'],['jf','FM']]};
+let JPICK=null;
+function drawJacks(){
+  const svg=$('#jackview');if(!svg)return;const W=svg.parentNode.clientWidth-20;if(W<=40)return;svg.setAttribute('width',W);clear(svg);
+  const st=S(),jk=JKEYS[CUR],srcs=prm(jk[0][0]+'src').list.length===9?SRC_FX:SRC_OFF;
+  const names=srcs.slice(1);const RH=28,H=Math.max(names.length,jk.length)*RH+16;svg.setAttribute('height',H);
+  const bw=Math.min(120,W*.28),xL=0,xR=W-bw;
+  const sy=i=>8+i*RH, jy=i=>8+i*RH+(names.length-jk.length)*RH/2;
+  names.forEach((n,i)=>{const g=el('g',{style:'cursor:pointer'},svg);const on=JPICK===i+1;
+    el('rect',{x:xL+.5,y:sy(i)+.5,width:bw,height:RH-8,fill:on?INK:PAPER,stroke:INK,'stroke-width':1},g);
+    txt(g,xL+8,sy(i)+14,n,{fill:on?PAPER:INK,w:600,size:12});g.addEventListener('click',()=>{JPICK=JPICK===i+1?null:i+1;drawJacks()})});
+  jk.forEach(([k,label],i)=>{const g=el('g',{style:'cursor:pointer'},svg);const src=st[k+'src'];
+    el('rect',{x:xR+.5,y:jy(i)+.5,width:bw-1,height:RH-8,fill:PAPER,stroke:INK,'stroke-width':src?2:1},g);
+    txt(g,xR+8,jy(i)+14,bw<110?label.slice(0,5):label,{fill:INK,w:600,size:12});
+    txt(g,xR+bw-8,jy(i)+14,src?'':prm(k+'src').list[0],{size:11,anchor:'end'});
+    g.addEventListener('click',()=>{STATE[CUR][k+'src']=JPICK?JPICK:0;if(JPICK&&STATE[CUR][k+'amt']===0)STATE[CUR][k+'amt']=.5;JPICK=null;emit('jack')});
+    if(src){const y0=sy(src-1)+(RH-8)/2,y1=jy(i)+(RH-8)/2,x0=xL+bw,x1=xR;const mx=(x0+x1)/2;
+      el('path',{d:`M${x0} ${y0} C${mx} ${y0} ${mx} ${y1} ${x1} ${y1}`,fill:'none',stroke:INK,'stroke-width':1.5},svg);
+      let lab=BIP(st[k+'amt']);if(src===2)lab+=' · '+SHAPES[st[k+'shp']]+' '+rateFmt(st[k+'rate']);
+      txt(svg,x1-6,y1-(RH-8)/2-3,lab,{size:10.5,anchor:'end'})}
+  });
+  const take=CUR==='P'?'Timbre, Morph and FM: a cable takes over from that Env knob (voice.cc). Level: a tremolo that only moves a sounding note.':'Each jack adds to its knob, as cv_scaler.cc.';
+  $('#j-line').textContent=take;$('#j-code').textContent=PL[CUR].code+' pages 4–6';
+  drawPads();
+}
+const KIT=['Kick','Snare','Hi-Hat'];
+function drawPads(){
+  const box=$('#notepads');if(!box)return;box.innerHTML='';box.style.gridTemplateColumns='repeat('+(box.clientWidth<600?4:8)+',1fr)';const st=S();const base=CUR==='F'?st.note+12:st.nbase;
+  const jk=JKEYS[CUR].filter(([k])=>st[k+'src']===3);
+  for(let i=0;i<16;i++){const b=document.createElement('button');const n=base+i;
+    let lab='pad '+(i+1)+'<br><span class="ink2">'+MIDIFMT(n)+'</span>';
+    if(jk.length){const parts=jk.map(([k,l])=>{const a=st[k+'amt'];
+      if(CUR==='P'&&k==='jo'){const e=clamp(st.engine+Math.floor(i*a+1e-4),0,23);return ENG[e]}
+      if(k==='jf')return ST(Math.round(i*a));
+      if(CUR==='P'&&k==='jh'&&isChordEng(st.engine))return JON[clamp(Math.floor(st.harm*1.02*17)+Math.floor(i*a+1e-4),0,16)];
+      return l+' '+BIP(a*Math.min(1,i/15))});lab+='<br><b>'+parts.join(' · ')+'</b>'}
+    b.innerHTML=lab;b.style.fontSize='11px';b.onclick=()=>tapNote('pad'+i,n,PLAY.vel/127);box.appendChild(b)}
+  $('#note-cap').textContent=jk.length?(CUR==='F'?'Rings FX: measured from the Note knob, and only if MIDI reaches the effect.':'Pitch '+(st.pitch?PITCHFMT(st.pitch)+' (fixed): every pad plays it.':'Key: pads play their own pitch.'))+' Use Keyboard mode, no scale: in Pad mode every pad sends the same note.':'Pick Note as a source on any jack (tap Note, then an input) to give each pad its own value.';
+}
+$('#kit-load').addEventListener('click',()=>{if(CUR!=='P')setPlugin('P');const st=STATE.P;st.engine=21;st.josrc=3;st.joamt=1;st.pitch=25;emit('jack')});
+listeners.push(()=>drawJacks());
+window.addEventListener('resize',()=>drawJacks());
+
 function drawHow(){
   if(CUR==='P'){modesSeg();drawModes();updEgrid();updVoicesSeg();drawVroll()}
   if(CUR==='R'){$('#r-sel').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===STATE.R.voices));drawRroll();drawSV()}

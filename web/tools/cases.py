@@ -2,10 +2,15 @@
 import json
 def pv(name, engine, mode, notes='48:0:0.7:0.7', seconds=1.5, extra_web=None, extra_nat=None, rate=48000):
     roles={0:engine,1:.3,2:.6,3:.4,4:mode}; roles.update(extra_web or {})
-    params={0:engine/23,1:.3,2:.6,3:.4,4:mode/2}; params.update(extra_nat or {})
+    params={0:engine/23,1:.3,2:.6,3:.4,4:mode/3}; params.update(extra_nat or {})
     return dict(name=name, pl='P', plugin='Plaits', rate=rate, seconds=seconds, roles=roles, params=params, notes=notes)
-def rr(name, model, poly=2, notes='48:0:0.3:0.8,55:0.5:0.3:0.8,60:1.0:0.3:0.8', seconds=2.5, rate=48000):
-    return dict(name=name, pl='R', plugin='Rings', rate=rate, seconds=seconds, roles={0:model,5:poly}, params={0:model/11,5:(poly-1)/3}, notes=notes)
+def rr(name, model, poly=2, notes='48:0:0.3:0.8,55:0.5:0.3:0.8,60:1.0:0.3:0.8', seconds=2.5, rate=48000, extra_web=None, extra_nat=None):
+    roles={0:model,5:poly}; roles.update(extra_web or {}); params={0:model/11,5:(poly-1)/3}; params.update(extra_nat or {})
+    return dict(name=name, pl='R', plugin='Rings', rate=rate, seconds=seconds, roles=roles, params=params, notes=notes)
+import math
+def hz(f): return 0.5 + 0.5 * math.log(f / 0.02) / math.log(1000)   # Rate knob, right half
+# v1.4 jacks. Plaits roles == param IDs: jack j at 29 + 4j (Src, Amt, Shape, Rate); 4 = Mode.
+# Rings roles: jacks at 30 + 4j, Strum 28, Strum Rate 29; params: jacks at 24 + 4j, Strum 17, Rate 18.
 CASES = [
     pv('P Ping VA VCF', 0, 0), pv('P Ping 6-Op FM 1', 2, 0), pv('P Ping Chords', 14, 0),
     pv('P Ping Modal', 20, 0), pv('P Ping Kick', 21, 0),
@@ -14,10 +19,16 @@ CASES = [
     pv('P Ping 2-Op FM, 4 voices, chord', 10, 0, notes='48:0:0.8:0.9,52:0:0.8:0.6,55:0:0.8:0.8,60:0.3:0.6:1'),
     pv('P Wander 0 (Free 20 Hz, Steps 100%)', 8, 0, extra_web={17:0,18:1,20:20,21:1}, extra_nat={17:0,18:.5,20:1,21:1}),
     pv('P Ping VA @44.1k', 8, 0, rate=44100),
+    pv('P v1.4 ADSR mode VA', 8, 3, notes='48:0:0.8:0.9,55:0.4:0.8:0.6'),
+    pv('P v1.4 LFO sine > Timbre, ADSR > Morph', 8, 1, extra_web={29:2,30:.8,32:hz(3),33:1,34:.6}, extra_nat={29:2/7,30:.9,32:hz(3),33:1/7,34:.8}),
+    pv('P v1.4 drum kit (Note > Model, Pitch C2)', 21, 0, notes='48:0:0.3:1,49:0.4:0.3:1,50:0.8:0.3:1', extra_web={45:3,46:1,26:25}, extra_nat={45:3/7,46:1,26:25/73}),
+    pv('P v1.4 Level tremolo (square 4 Hz)', 8, 1, extra_web={5:.05,49:2,50:1,51:4,52:hz(4)}, extra_nat={5:.05,49:2/7,50:1,51:4/6,52:hz(4)}),
+    rr('R v1.4 LFO > Position, Note > Structure (Sym Chord)', 4, extra_web={42:2,43:.6,45:hz(2),30:3,31:1}, extra_nat={36:2/7,37:.8,39:hz(2),24:3/7,25:1}),
     rr('R Modal', 0), rr('R String', 2), rr('R FM Voice', 3), rr('R Sym Chord', 4), rr('R Peace Frmt', 6),
     rr('R Modal @44.1k', 0, rate=44100),
     rr('R Modal, 3-note chord at once', 0, notes='48:0:0.3:0.8,52:0:0.3:0.8,55:0:0.3:0.8'),
     dict(name='FX Modal, noise-burst input', pl='F', plugin='RingsFX', rate=48000, seconds=2.0, roles={0:0}, params={0:0}, notes='', input=True, source='mic'),
+    dict(name='FX v1.4 Strum Clock 4 Hz, Follower > Brightness', pl='F', plugin='RingsFX', rate=48000, seconds=2.0, roles={0:0,5:4,28:1,29:hz(4),34:8,35:1}, params={0:0,8:1,17:.5,18:hz(4),28:1,29:1}, notes='', input=True, source='mic'),
     dict(name='FX String, noise-burst input', pl='F', plugin='RingsFX', rate=48000, seconds=2.0, roles={0:2}, params={0:2/5}, notes='', input=True, source='mic'),
 ]
 if __name__ == '__main__':

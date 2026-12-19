@@ -17,12 +17,17 @@
 // Messages out: {t:'ready'} · {t:'voice', id, voice} · {t:'strum', pl, voice, poly, src} · {t:'stats', load, peak, midi}
 "use strict";
 
-const ROLE_COUNT = { P: 22, R: 21, F: 21 };
+// Role defaults = kRoleDefaults of the snapshot's engines (spec v1.4: + ADSR, Pitch, Note Base, LFO
+// Phase, [Strum, Strum Rate,] the jacks (Src, Amt, Shape, Rate) and Patch).
+const JACK = [0, 0, 0, 3.5 / 34];
+const V14P = [.002, .2, .7, .3, 0, 48, 0, ...[0, 1, 2, 3, 4, 5].flatMap(() => JACK), 0];
+const V14R = [.002, .2, .7, .3, 0, 48, 0, 0, 8.5 / 34, ...[0, 1, 2, 3, 4].flatMap(() => JACK), 0];
 const DEFAULTS = {
-  P: [8, .5, .5, .5, 0, .5, 0, 0, .5, 0, 3, 1, .5, 0, 0, 2, 0, 0, 0, 3, .5, .2],
-  R: [0, .4, .5, .6, .3, 2, .6, .4, 0, 0, 2, 36, 0, 1, 0, 0, 0, 3, .5, .2, 1],
-  F: [0, .4, .5, .6, .3, 1, .6, .4, 0, 0, 2, 36, 0, 1, 0, 0, 0, 3, .5, .2, 1],
+  P: [8, .5, .5, .5, 0, .5, 0, 0, .5, 0, 3, 1, .5, 0, 0, 2, 0, 0, 0, 3, .5, .2, ...V14P],
+  R: [0, .4, .5, .6, .3, 2, .6, .4, 0, 0, 2, 36, 0, 1, 0, 0, 0, 3, .5, .2, 1, ...V14R],
+  F: [0, .4, .5, .6, .3, 1, .6, .4, 0, 0, 2, 36, 0, 1, 0, 0, 0, 3, .5, .2, 1, ...V14R],
 };
+const ROLE_COUNT = { P: DEFAULTS.P.length, R: DEFAULTS.R.length, F: DEFAULTS.F.length };   // 54, 51, 51
 
 class Host {
   constructor(bytes, rate) {

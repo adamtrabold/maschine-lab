@@ -12,7 +12,8 @@ ZIG="python3 -m ziglang"
 T="-target wasm32-wasi"
 # Same flags as the plug-ins' upstream build (-DTEST -O2, no fast-math). wasm has no FMA and no
 # x87, so float arithmetic follows the source as on x86-64-v2.
-CF="-O2 -fno-fast-math -DTEST -w -ffunction-sections -fdata-sections"
+# JON_CHORDS: the 17-chord table (spec v1.4), as the plug-ins' mi_plaits (PUBLIC definition).
+CF="-O2 -fno-fast-math -DTEST -DJON_CHORDS -w -ffunction-sections -fdata-sections"
 INC="-I$W/gen -I$S/plugins/resonator -I$S/plugins/pvoice -I$S/mi -I$MI -I$SPX/include/speex"
 objs=""
 cc() {   # lang src obj extra
@@ -31,7 +32,7 @@ wait
 # re-collect (subshell lost objs)
 objs=$(ls "$O"/u*.o | tr '\n' ' ')
 $ZIG cc $T -O2 -w -DOUTSIDE_SPEEX -DRANDOM_PREFIX=lab -DFLOATING_POINT -DEXPORT= -I$SPX/include/speex -c $SPX/libspeexdsp/resample.c -o "$O/resample.o"
-P="c++ -DOUTSIDE_SPEEX -DRANDOM_PREFIX=lab -DFLOATING_POINT -std=c++17 -fno-exceptions -fno-rtti -O2 -fno-fast-math -DTEST -Wall -Wno-unused"
+P="c++ -DJON_CHORDS -DOUTSIDE_SPEEX -DRANDOM_PREFIX=lab -DFLOATING_POINT -std=c++17 -fno-exceptions -fno-rtti -O2 -fno-fast-math -DTEST -Wall -Wno-unused"
 $ZIG $P $T $INC -c "$W/src/web_pvoice.cpp" -o "$O/PVoiceEngine.o"   # = PVoiceEngine.cpp + webFlushDenormals
 $ZIG $P $T $INC -c "$W/gen/ResonatorEngine.cpp" -o "$O/ResonatorEngine.o"
 $ZIG $P $T $INC -c "$W/src/web_glue.cpp" -o "$O/web_glue.o"

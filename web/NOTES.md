@@ -267,3 +267,22 @@ unchanged, so no source compiled into `mi.wasm` changed and it was not rebuilt. 
 copy of `PVoiceParams.h`/`ResonatorParams.h` still has the old labels; those files aren't compiled
 into the wasm, and the next `tools/snapshot.sh` picks up the new ones. `tools/fidelity.py` re-run:
 all cases as before, console errors: none. The rest of this file still says "Wander" for the feature.
+
+## 2026-12-19 — spec v1.4 (+ owner's Level jack)
+- Snapshot retaken (`tools/snapshot.sh`) after the v1.4 build; `build.sh` now compiles upstream
+  and the engines with `-DJON_CHORDS` (same as the plug-ins' PUBLIC definition on `mi_plaits`);
+  object cache cleared, `site/mi.wasm` rebuilt. No glue change needed (roles are by index).
+- Worklet: role defaults extended to the engines' v1.4 `kRoleDefaults` (Plaits 54, Rings/FX 51).
+- `tools/cases.py`: Mode normalized as index/3 (4 modes); 6 new cases (ADSR mode, LFO>Timbre +
+  ADSR>Morph, drum kit, Level tremolo, Rings LFO>Position + Note>Structure on Sym Chord, FX Strum
+  Clock + Follower). `fidelity.py`: 27 cases, console errors none. All 48 kHz Plaits cases 100 %
+  identical (v1.4 ones too); the Rings LFO case differs by ≤ 2.3e-7 (−123 dB re peak: wasm libm
+  `sinf` vs glibc in the LFO); others as before.
+- Page: v1.4 knobs on the deck in the plug-ins' page order (Plaits 7 pages: page 6 = Model jack |
+  Level jack, page 7 = Random Mod; Rings / FX 6 pages); Mode ADSR; Plaits chord names = the 17
+  JON chords; "If page 2 doesn't show" now shows the v1.4 Patch knob in slot 8 (it drives the
+  engines' Patch role, so the presets really play). New section "Jacks: patch cables": jack view
+  (tap a source, then an input; cables labelled with Amt/shape/rate), Note-source demo (16 pads
+  from Note Base with what each pad selects; "Load the drum kit"). Mode diagram has an ADSR row
+  drawn from the Env knobs. Checked at 390 and 1440 px: no horizontal scroll, no console errors;
+  `smoke.js` passes.
