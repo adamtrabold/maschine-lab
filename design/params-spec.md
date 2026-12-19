@@ -1,395 +1,458 @@
-# Parameter spec — Plaits/Rings plug-ins for Maschine+ (v1.2, 2026-12-18)
+# Parameter spec — Plaits / Rings plug-ins for Maschine+ (v1.4, 2026-12-18)
 
-Working names until you pick real ones: **P-Voice** (Plaits instrument),
-**R-Res** (Rings instrument), **R-Res FX** (Rings effect).
-Source checked: pichenettes/eurorack plaits/ui.cc, voice.cc, rings/cv_scaler.cc,
-ui.cc, part.cc, strummer.h, marbles/random (in `design/ref/`).
+Plug-ins: **Plaits** (instrument), **Rings** (instrument), **Rings FX**
+(effect). These are your names; you'll rename them before publishing.
+Source checked: pichenettes/eurorack plaits/ui.cc, voice.cc, chords/,
+rings/cv_scaler.cc, ui.cc, part.cc, strummer.h, marbles/random (in
+`design/ref/`).
+
+## Your calls (one at a time, most important first)
+1. **Rings touch strip on the chord models.** Today the strip moves
+   Position. On Sym Chord and the Peace models, should it step through the
+   chords instead, like Plaits does on its chord engines? (Recommended: yes.
+   This is written in below as "Auto" and is easy to drop.)
+2. **An LFO on Plaits' volume (tremolo)?** It isn't in v1.4: an LFO patched
+   into LEVEL would stop notes from turning the sound on and off. It can be
+   added as an LFO that's multiplied with the note's envelope, but that isn't
+   how the module works.
+
+## Tests on the unit (the builder runs these)
+1. Does a non-NKS plug-in get pages beyond page 1? Plaits now has 7 pages.
+   If not, see **Page-1 fallback**.
+2. Do the pads send per-note pressure, or one value for all notes?
+3. Does an insert effect receive MIDI notes?
+4. Does the display redraw a value's text when *another* knob changes? This
+   affects chord and patch names, and the "patched" label.
+5. Does Maschine+ send tempo and song position, including when the
+   transport is stopped?
+6. Can **Macros** be assigned to plug-in knobs beyond page 1?
+7. In Keyboard mode, which note does pad 1 send by default? (This sets
+   Note Base's default; see **Note source**.) And confirm that Pad mode sends
+   the same note from every pad for a plug-in Sound.
 
 ## Changelog
-- **v1.2 (2026-12-18):** you said "let em clip" and asked for a clip switch.
-  Added **Clip** (Off / On, default On) as the last control of R-Res and
-  R-Res FX. It copies Rings' hard clip at full scale. P-Voice doesn't get one:
-  Plaits' clip already runs inside each voice, and the summed output can't
-  clip (see **Clip**). Headroom is unchanged.
-- **v1.1 (2026-12-18):** you chose Fork A, Wander, and asked for it to sync to
-  the clock with clock divisions. Wander is now part of all three plug-ins:
-  5 controls at the end of page 2, described in the new **Random Mod** section.
-  If page 2 turns out not to exist, Wander moves onto page 1. Amount 0 = exactly
-  the module.
+- **v1.4 (2026-12-18):**
+  - **Patching ("a jack per input")**, which you chose: "each input should
+    have its own lfo". Every real CV input of each module gets a jack with
+    four knobs: source, amount, LFO shape and LFO rate.
+  - **A built-in ADSR:** "the plug in needs its own adsr control". On
+    Plaits it's a new Mode, **ADSR** (volume and brightness through the
+    LPG), and on every plug-in it's also a source you can patch.
+  - **Note as a source**, plus a **Pitch** knob, Key or Fixed: "3 with a
+    control for how pitch could be fixed or the key".
+  - The **17-chord set** is always on.
+  - **On chord engines, the strip picks the chord**, and chords change at
+    note-on.
+  - **Random Mod is kept as it is**, as a layer that adds to the knobs. The
+    LFOs also get Random and S&H shapes.
+  - **Names:** Plaits, Rings and Rings FX.
+  - The ids of all existing knobs are unchanged, and the defaults sound the
+    same as v1.3.
+- v1.3: Wander renamed Random Mod (labels only).
+- v1.2: Clip added to Rings and Rings FX.
+- v1.1: Wander added, with clock sync and divisions.
 - v1: first spec.
 
-## Open questions
-
-**Test on the unit first (the builder answers these, not you):**
-1. Does Maschine+ show a page 2 for a non-NKS plug-in? Everything below works
-   if it doesn't. Page 2 only adds tweaks.
-2. Do the pads send per-note pressure, or one pressure value for all notes?
-   (Both are handled.)
-3. Does an insert effect get MIDI notes? R-Res FX works without them.
-4. Does the display redraw a value's text when *another* knob changes it? Some
-   labels depend on that, e.g. Harmonics shows the DX7 patch name on 6-Op.
-   If not, the label just falls back to a %.
-5. Does Maschine+ send tempo and song position to plug-ins, including when
-   the transport is stopped? Wander has a fallback if it doesn't.
-
-**Your calls (one at a time, most important first):**
-1. Should the Rings easter egg (Disastrous Peace) be in the Model list
-   (recommended), or left out?
-2. Real names for the three plug-ins.
-
-Note: Plaits firmware 1.2 has 24 engines in **3** banks of 8. The bank LEDs
-are yellow, green and red. Below they're listed in the module's order.
+Note: Plaits 1.2 has 24 engines in 3 banks of 8 (yellow, green and red).
 
 ---
 
-## How CV is replaced (the core idea)
-
-On the rack, TRIG pings the LPG and the internal decay envelope moves
-TIMBRE/MORPH/FM through the attenuverters. A patched LEVEL sets accent.
-Here the pads take over from the patch cables, so it works with no setup:
+## How the rack maps here
 
 | Rack | Maschine+ |
 |---|---|
 | TRIG / gate | note-on / note-off |
-| LEVEL CV (accent + LPG) | **velocity** |
-| a hand on TIMBRE (P-Voice) | **pressure**, added to the knob (per note if the pads send it) |
-| CV into V/OCT, FM | note + **pitch bend** |
-| hand-turned / sequenced CV | Maschine modulation recording / automation on any knob |
-| LFO / random (e.g. Marbles) | **Random Mod**: built-in random movement that can sync to tempo (end of page 2) |
+| LEVEL (accent + LPG) | velocity; or the **ADSR** in Mode ADSR |
+| a patch cable into an input | that input's **jack**: Src (the source), Amt, Shape, Rate |
+| LFO / random module | each jack's own **LFO** (shapes include Random and S&H); **Random Mod** |
+| a fixed voltage per step | **Note** source: each pad/key gives its own value |
+| a sequencer into an input | Maschine modulation or automation on any knob |
+| your hand | velocity, pressure, touch strip, bend |
 
-The touch strip/mod wheel (CC1) adds to Morph on P-Voice and to Position on
-R-Res. There's no knob for it.
+**Default jobs of your hands** (each one switches off as soon as you pick it
+as a Src on any jack):
+- **Pressure:** added to Timbre (Plaits) or Damping (Rings), by the Pressure
+  knob.
+- **Strip (CC1):**
+  - Plaits: on the chord engines (Chords, StringMach, Chiptune) it steps
+    up the chord list from Harmonics. Otherwise it adds to Morph.
+  - Rings: adds to Position. On Sym Chord and the Peace models it steps
+    through Structure's chords (call 1).
+- **Bend:** pitch, by the Bend knob.
 
 ---
 
-## 1. P-Voice (instrument)
+## Jacks (all three plug-ins)
 
-**Page 1, left side = the sound** (the module's big knobs). **Right side = how
-it moves** (what CV used to do).
+A jack = 4 knobs, **Src · Amt · Shape · Rate**. One source per jack, the
+same as one cable per input.
 
-| # | id | Name | Range | Default | Shows | Drives in the DSP |
-|---|---|---|---|---|---|---|
-| 1 | engine | Engine | 24 steps | VA | the engine name (list below) | `patch.engine` 0–23. Changing it resets that engine, like the hardware. |
-| 2 | harm | Harmonics | 0–100% | 50% | %. 6-Op: patch name. Chords: chord name. | `patch.harmonics` |
-| 3 | timbre | Timbre | 0–100% | 50% | % | `patch.timbre` |
-| 4 | morph | Morph | 0–100% | 50% | % | `patch.morph` |
-| 5 | mode | Mode | Ping / Gate / Drone | Ping | the word | see Modes |
-| 6 | decay | Decay | 0–100% | 50% | % | `patch.decay` (the hidden setting under MORPH on the module) |
-| 7 | tenv | Timbre Env | −100…+100% | 0% | ±% | `timbre_modulation_amount` (the TIMBRE attenuverter, sweeping the internal envelope). On Chiptune it picks the envelope shape. |
-| 8 | menv | Morph Env | −100…+100% | 0% | ±% | `morph_modulation_amount`. On Speech it sets speed. |
+**Src: the sources**
+- **Env:** only on Plaits Timbre, Morph and FM. This is the same as
+  "unpatched": the internal decay envelope does the moving, scaled by Timbre
+  Env, Morph Env or Pitch Env on pages 1–2. It's the default on those three
+  jacks.
+- **Off:** the default on every other jack. Nothing is patched.
+- **ADSR:** the plug-in's ADSR, 0 to 1.
+- **LFO:** this jack's own LFO, −1 to +1.
+- **Note:** see **Note source**.
+- **Strip:** 0 to 1. **Bend:** −1 to +1.
+- **Velocity:** 0 to 1, held for the whole note.
+- **Pressure:** 0 to 1.
+- **Follower:** FX only. It follows the input's level (5 ms rise, 150 ms
+  fall; 0 dBFS = 1).
+- On Rings FX, Strip, Bend, Velocity, Pressure and Note only do something if
+  MIDI reaches the effect (test 3).
 
-**Page 2 (in this order, so the most useful settings come first):**
+**Amt:** −100…+100%, the attenuverter. How far 100% goes on each input is
+in the tables below.
 
-| # | id | Name | Range | Default | Drives in the DSP |
+**Shape:** Sine · Triangle · Saw Up · Saw Down · Square · Random · S&H.
+- Only used when Src is LFO.
+- **Random** glides between new random values, like Random Mod at Rnd
+  Steps 20%. **S&H** jumps between them.
+- Both are unpredictable and never repeat.
+
+**Rate:** one knob covers both kinds of rate.
+- **Left half:** synced divisions: 8 bars · 4 bars · 2 bars · 1 bar ·
+  1/2 dot · 1/2 · 1/2 trip · 1/4 dot · 1/4 · 1/4 trip · 1/8 dot · 1/8 ·
+  1/8 trip · 1/16 dot · 1/16 · 1/16 trip · 1/32
+- **Right half:** free, 0.02–20 Hz.
+- The display shows "1/4 dot" or "0.50 Hz", worked out from the knob's own
+  value only. The default is **1 bar**.
+- Synced rates follow the same clock rules as Random Mod: they lock to song
+  position, keep running at the tempo when the transport is stopped, and
+  use 120 BPM if no tempo arrives.
+
+**LFO Phase (one knob per plug-in):**
+- **Free** (default): each jack's LFO runs continuously, and all voices
+  share it.
+- **Note:** every note-on restarts the LFOs. On Plaits that's per voice, so
+  each voice is in its own phase. On Rings it's on every strum.
+- The Random and S&H shapes give each Plaits voice its own values either
+  way.
+
+**Rule from the module (Plaits Timbre, Morph and FM only):**
+- Patching anything other than **Env** takes over from the internal
+  envelope, so Timbre Env, Morph Env or Pitch Env stops doing anything.
+  Their display then reads "patched" (test 4).
+- This is exactly voice.cc's patched and unpatched behaviour.
+- Rings has no such rule: on Rings, the jack just adds to the knob, like
+  cv_scaler.cc.
+
+**CPU:** the LFOs and the ADSR update once per audio block, per voice.
+That's negligible next to the DSP.
+
+### Note source
+Each note gives its own value: the "one cable, a set voltage per pad"
+move.
+- **Continuous inputs** (Timbre, Morph, Harmonics on most engines, and
+  Rings' knobs): pads 1–16 spread evenly from 0 to the Amt setting.
+  - value = (note − **Note Base**) ÷ 15, kept between 0 and 1.
+  - Pad 1 = 0, pad 16 = 100%.
+- **Stepped inputs move 1 step per note at Amt 100%.** At 50%, it takes 2
+  notes per step; a negative Amt moves down the list. The stepped inputs are:
+  - **Model**
+  - Harmonics on the chord engines (the 17 chords)
+  - Harmonics on 6-Op (the 32 patches)
+- **Pitch-like inputs** (Plaits FM, Rings FM): 1 semitone per note at
+  Amt 100%. With Pitch set to Fixed, this brings key-following back at any
+  scale.
+- **Use Keyboard mode, chromatic** (no scale). In Pad mode every pad sends
+  the same note. With a scale on, some values get skipped.
+- **Note Base** = the note pad 1 sends. Default **C3**, until test 7
+  confirms it.
+
+Example, a kit from one Plaits: Engine Kick, Model Src Note, Model Amt
+100%, Pitch Fixed.
+- Pad 1 plays Kick, pad 2 Snare, pad 3 Hi-Hat.
+- Plaits reads Model when each note starts, so each voice keeps its own
+  drum while it rings.
+- A second jack, Morph Src Note, would give each pad a different Morph as
+  well.
+
+### Pitch (Plaits and Rings instrument)
+**Pitch:** **Key** (default), or a fixed note from C0 to C6, all on one
+knob. The display shows "Key" or the note name, e.g. "G1".
+- **Fixed:** every note plays that pitch, plus Tune, Bend and the FM jack.
+- Notes still trigger and still feed the Note source.
+
+---
+
+## ADSR
+
+**Knobs:** Env Attack · Env Decay · Env Sus · Env Rel.
+
+| Knob | Range | Default |
+|---|---|---|
+| Env Attack | 0–10 s, exponential | 2 ms |
+| Env Decay | 5 ms–10 s | 200 ms |
+| Env Sus | 0–100% | 70% |
+| Env Rel | 5 ms–10 s | 300 ms |
+
+**Plaits:**
+- One ADSR per voice.
+- **Mode = ADSR:** TRIG is patched as a gate, so the internal envelope, the
+  Env knobs and 6-Op's gate still work. LEVEL = ADSR × velocity, with the
+  Velocity knob setting the depth as in Ping and Gate.
+- The LPG then opens and closes with the ADSR, so you get volume and
+  brightness together, the vactrol way. Accent follows LEVEL.
+- **The LPG can't close faster than its own Decay setting.** For a snappy
+  Env Rel, keep Decay low; a high Decay adds the vactrol's slow tail on top.
+- Engines that bypass the LPG (6-Op, String, Modal and the drums) ignore
+  LEVEL in every Mode, the same as on the module. Use ADSR as a jack source
+  on those.
+
+**Rings:** a source only.
+- One shared ADSR, because Rings' controls apply to every voice at once.
+  The volume is still the strike plus Damping, as on the module.
+- **Instrument:** it opens on each note-on (starting again from its current
+  level) and releases when the last key is let go.
+- **FX:** MIDI notes work the same as the instrument. Without MIDI, each
+  detected hit runs Attack → Decay → Release and skips Sustain.
+
+---
+
+## Chords (Plaits)
+- **17-chord set, always on.** These are Jon Butler's chords, from
+  plaits/dsp/chords: `JON_CHORDS` is defined for the whole build. Upstream
+  code isn't edited.
+- The chord engines use Harmonics as the chord: Chords, StringMach and
+  Chiptune. The display reads:
+  Octave · Fifth · Minor · Minor 7 · Minor 9 · Minor 11 · Major · Major 7 ·
+  Major 9 · Sus4 · 6/9 · Major 6 · Spread M7 · Dom 7 · Dom 7 b9 · Half Dim ·
+  Dim 7
+- **What sets the chord:** the Harmonics knob is the home chord. The strip
+  (its default job) moves up the list from there, stopping at the end. The
+  Harm jack adds on top. Each chord gets about 6% of the range, which is 7–8
+  strip values out of 128.
+- **Timing:**
+  - **Ping, Gate and ADSR:** each voice takes its chord at **note-on**, so
+    changes land on the next note and ringing notes stay as they are.
+  - **Drone and Legato:** the chord changes straight away, as on the module.
+  - A knob change that arrives at the same moment as a note is applied
+    before the note, so step automation lands on its step.
+- **Old saves:** saves before v1.4 that are on a chord engine have their
+  Harmonics moved to the chord with the same name in the new list. All 11
+  old chords are in it.
+
+---
+
+## 1. Plaits (instrument)
+
+Order = page order. **New** marks a new knob; existing ids are unchanged.
+
+**Page 1: the sound | how it moves** (unchanged)
+
+| # | id | Name | Range | Default | Notes |
 |---|---|---|---|---|---|
-| 9 | colour | LPG Colour | 0–100% | 50% | `patch.lpg_colour` (the hidden setting under TIMBRE) |
-| 10 | penv | Pitch Env | −100…+100% | 0% | `frequency_modulation_amount` (pitch sweep from the envelope; on Speech it's prosody). Forced to 0 in Drone, where on the module it would only detune. |
-| 11 | voices | Voices | Mono, Legato, 2, 4, 6, 8 | 4 | the number of Plaits voices |
-| 12 | vel | Velocity | 0–100% | 100% | how much velocity reaches LEVEL (accent + LPG). 0% = exactly the module's unpatched ping. |
-| 13 | press | Pressure | −100…+100% | +50% | pressure × amount, added to Timbre's knob value. It isn't sent to the TIMBRE CV input: once that input counts as patched, Timbre Env stops following the envelope and the Chiptune envelope turns off. The same goes for bend (added to the note, not the FM input) and CC1 (added to Morph). |
-| 14 | outaux | Out > Aux | 0–100% | 0% | blends from OUT to the AUX output (each engine's alternate signal) |
-| 15 | tune | Tune | ±12 st | 0 | added to the note |
-| 16 | bend | Bend | 0–24 st | 2 | pitch bend range |
-| 17 | glide | Glide | 0–1 s | 0 | only in Mono and Legato |
-| 18–22 | | Wander block | | | see **Random Mod**. It moves Timbre and Morph. |
+| 1 | engine | Engine | 24 | VA | `patch.engine` |
+| 2 | harm | Harmonics | 0–100% | 50% | Shows the patch name on 6-Op and the chord name on the chord engines |
+| 3 | timbre | Timbre | 0–100% | 50% | |
+| 4 | morph | Morph | 0–100% | 50% | |
+| 5 | mode | Mode | Ping / Gate / Drone / **ADSR** | Ping | ADSR is new and comes last in the list. The index is what gets saved. |
+| 6 | decay | Decay | 0–100% | 50% | `patch.decay` |
+| 7 | tenv | Timbre Env | ±100% | 0% | Envelope → Timbre, when Timb Src = Env |
+| 8 | menv | Morph Env | ±100% | 0% | Envelope → Morph, when Morph Src = Env |
 
-**Engine names (≤10 chars, in module order):**
-VA VCF · PhaseDist · 6-Op FM 1 · 6-Op FM 2 · 6-Op FM 3 · WaveTerrn ·
-StringMach · Chiptune | VA · Waveshape · 2-Op FM · Formant · Additive ·
-Wavetable · Chords · Speech | Swarm · Noise · Particle · String · Modal ·
-Kick · Snare · Hi-Hat.
+**Page 2** (unchanged): 9 LPG Colour · 10 Pitch Env (penv; envelope → FM
+when FM Src = Env) · 11 Voices · 12 Velocity · 13 Pressure · 14 Out > Aux ·
+15 Tune · 16 Bend
 
-**Modes (how a note plays the voice):**
-- **Ping** (like patching TRIG). Note-on pings the LPG and fires the internal
-  envelope. Velocity sets the accent and the LPG peak. To do that, velocity
-  goes into the LEVEL input as a short pulse. The pulse has to last at least
-  2 ms, because the firmware delays TRIG by 5 blocks and reads accent on the
-  delayed edge. The LPG opens a little faster than the module's own ping on
-  low notes.
-  At Velocity 0% it uses the module's real ping path, so it sounds the same
-  as the hardware.
-  Note-off ends the gate: 6-Op releases, and the rest ring out. Use it for
-  plucks, drums and bells.
-- **Gate** (like an envelope into LEVEL). The LPG stays open at velocity height
-  while you hold the note and closes with the vactrol's own tail when you let
-  go. Decay and Colour shape that tail. Use it for pads, Chords, StringMach and
-  sustained 6-Op.
-- **Drone** (TRIG unpatched). This gives the hidden sustained versions:
-  - Modal and String are bowed (excited all the time).
-  - Kick, Snare and Hi-Hat sustain.
-  - Swarm runs continuously.
-  - 6-Op holds its sustain.
-  - Speech and Chiptune switch to their free-running behaviour.
-  The LPG is off. The note sets pitch and opens a VCA that follows velocity,
-  with a 5 ms fade at each end. Timbre Env and Morph Env don't do anything here
-  (on the module they need TRIG patched), so their display says "off".
+**Page 3: envelope and keys** (17 = glide, moved; the rest are new)
 
-**Voices:** the module is mono. Here each voice is a separate copy of the
-Plaits DSP, and all of them share Engine and the knobs. Voices are assigned
-oldest first. Pressure and velocity apply per voice.
-- **Mono** retriggers every note.
-- **Legato** doesn't retrigger notes that overlap, which suits Drone lines.
+| # | Name | Range | Default |
+|---|---|---|---|
+| 17 | Env Attack | 0–10 s | 2 ms |
+| 18 | Env Decay | 5 ms–10 s | 200 ms |
+| 19 | Env Sus | 0–100% | 70% |
+| 20 | Env Rel | 5 ms–10 s | 300 ms |
+| 21 | Pitch | Key / C0–C6 | Key |
+| 22 | Note Base | C-1–G8 | C3 |
+| 23 | LFO Phase | Free / Note | Free |
+| 24 | Glide | 0–1 s | 0 (existing id `glide`) |
 
-CPU (measured on x86 in the earlier harness, scaled roughly to the Atom):
-- 4 voices of the heaviest engine (FM) ≈ 8% of one core.
-- 8 voices ≈ 16%.
+**Page 4: Timbre | Morph jacks** (all new)
+Timb Src · Timb Amt · Timb Shape · Timb Rate · Morph Src · Morph Amt ·
+Morph Shp · Morph Rate
 
-**MIDI:**
-- velocity → Velocity (12)
-- poly pressure → that voice; channel pressure → all voices
-- bend → all voices
-- CC1 → Morph (+)
-- In Ping, note-off only matters to engines that use the gate.
+**Page 5: Harmonics | FM jacks** (all new)
+Harm Src · Harm Amt · Harm Shape · Harm Rate · FM Src · FM Amt · FM Shape ·
+FM Rate
 
-**Out:** mono, the same signal on both sides. Pitch is corrected for the
-host's sample rate (Plaits is tuned to 47872 Hz).
+**Page 6: Model jack | Random Mod** (Random Mod is the existing ids, moved)
+Model Src · Model Amt · Model Shp · Model Rate · Random Mod · Rnd Clock ·
+Rnd Div · Rnd Rate
 
----
+**Page 7:** Rnd Steps (existing id, moved)
 
-## 2. R-Res (instrument)
+**What Amt 100% does on each Plaits jack:**
 
-**Page 1:** the module's 5 knobs and 2 buttons, plus velocity.
+| Jack | Amt 100% | Notes |
+|---|---|---|
+| Timbre, Morph | ± the full knob range | Patching takes over from the envelope (the module's rule) |
+| Harmonics | ± the full range | Note moves 1 chord or patch per note on the stepped engines. Chords change at note-on. |
+| FM | ±24 semitones | Note: 1 semitone per note |
+| Model | ±12 engines | Note: 1 engine per note. Read at each note's trigger, so voices can be on different engines. In Drone it changes continuously. The list stops at its ends. |
 
-| # | id | Name | Range | Default | Shows | Drives in the DSP |
-|---|---|---|---|---|---|---|
-| 1 | model | Model | 12 steps | Modal | the model name (list below) | `part.set_model` 0–5, or the easter-egg synth plus `set_fx` 0–5 |
-| 2 | struct | Structure | 0–99.95% | 40% | %. Sym Chord and Peace models: the chord name (OCT 5 sus4 m m7 m9 m11 69 M9 M7 M). FM: ratio. | `patch.structure`. The chord number uses the firmware's ±0.1 hysteresis. |
-| 3 | bright | Brightness | 0–100% | 50% | % | `patch.brightness` |
-| 4 | damp | Damping | 0–100% | 60% | % | `patch.damping` (higher = rings longer) |
-| 5 | pos | Position | 0–100% | 30% | %. On the Peace models it's the FX amount. | `patch.position` |
-| 6 | voices | Polyphony | 1 / 2 / 3 / 4 | 2 | the number | `set_polyphony`. **3** is the hidden long-press mode (an odd round-robin pattern). |
-| 7 | vel | Velocity | 0–100% | 60% | % | strike strength, explained below |
-| 8 | press | Pressure | −100…+100% | +40% | ±% | pressure × amount → added to Damping (press to let everything ring) |
+**Not patchable:**
+- LEVEL: use Mode, Velocity or the ADSR.
+- TRIG and V/OCT: these come from the notes, and the Pitch knob.
 
-**Page 2:**
+**Modes**
+- **Ping**, **Gate** and **Drone** are unchanged from v1.3:
+  - Ping is the pinged LPG, with velocity going to LEVEL as a pulse of at
+    least 2 ms.
+  - Gate keeps the LPG open while you hold the note.
+  - Drone is TRIG unpatched, which gives the hidden sustained engines, with a
+    VCA that has a 5 ms fade.
+- **ADSR** is described above.
 
-| # | id | Name | Range | Default | Drives in the DSP |
-|---|---|---|---|---|---|
-| 9 | veldst | Vel Target | Strike / Bright / Off | Strike | what velocity changes |
-| 10 | tune | Tune | ±24 st | 0 | Rings' coarse transpose. It moves the reference pitch for the sympathetic strings, played notes stay correct. |
-| 11 | bend | Bend | 0–24 st | 2 | → `performance_state.fm` |
-| 12–16 | | Wander block | | | see **Random Mod**. It moves Position and Brightness. |
-| 17 | clip | Clip | Off / On | On | see **Clip** |
+**Voices, MIDI and Out** are unchanged:
+- Voices: N copies of Plaits, oldest note stolen first. Mono and Legato are
+  available.
+- Pressure is per voice when the pads send poly pressure.
+- Each voice is scaled by 1/8.
+- Pitch is corrected for the host's sample rate.
 
-**Model names:** Modal · Sympathet · String · FM Voice · Sym Chord · Str+Verb |
-Peace Frmt · Peace Chor · Peace Verb · Peace Frm2 · Peace Ens · Peace Vrb2.
-The six Peace models are the easter egg. They ignore the audio input and use
-Structure for the chord, Damping for the envelope and Position for the FX.
-
-**How notes play it (this is how Rings itself works):**
-- Each note-on is a **strum**. It moves on to the next resonator in turn, and
-  the previous ones keep ringing.
-- The MIDI note goes in as if V/OCT were patched, so every voice keeps its
-  own pitch. Tonic stays fixed, so new notes don't retune strings that are
-  still ringing.
-- **Note-off is ignored.** Damping and Pressure decide how long notes ring.
-- Polyphony isn't a voice count in the usual sense. It's how many resonators
-  share Rings' fixed budget, so more voices means fewer partials per voice.
-  That's why the CPU cost stays flat.
-
-**Velocity:** Rings has none. Two ways to add it:
-- **Strike** (recommended): adds a click scaled by velocity into the audio
-  input on the note. Firmware sends that input only to the voice being
-  struck, so a hard hit rings that one voice louder and brighter while the
-  others carry on unchanged. The module's own exciter still fires, so soft
-  notes sound like the hardware.
-- **Bright**: velocity pushes Brightness. That's the module's own path, but
-  Brightness is shared by all voices, so it re-colours the strings that are
-  still ringing.
-
-**Out:**
-- Polyphony 1: OUT/AUX are the two pickups, sent to L/R.
-- Polyphony 2–4: odd voices go left, even voices go right, like the module.
-- DC is removed after the output, because the FM Voice and Str+Verb models
-  carry DC.
+**Engine names:** VA VCF · PhaseDist · 6-Op FM 1 · 6-Op FM 2 · 6-Op FM 3 ·
+WaveTerrn · StringMach · Chiptune | VA · Waveshape · 2-Op FM · Formant ·
+Additive · Wavetable · Chords · Speech | Swarm · Noise · Particle · String ·
+Modal · Kick · Snare · Hi-Hat
 
 ---
 
-## 3. R-Res FX (effect)
+## 2. Rings (instrument)
 
-The rack move "patch something into IN". Audio input → summed to mono →
-the firmware's noise gate → the resonator, with the internal exciter off.
+**Page 1** (unchanged): 1 Model · 2 Structure · 3 Brightness · 4 Damping ·
+5 Position · 6 Polyphony · 7 Velocity · 8 Pressure
 
-| # | id | Name | Range | Default | Shows | Drives in the DSP |
-|---|---|---|---|---|---|---|
-| 1 | model | Model | 6 steps | Modal | Modal…Str+Verb (no easter egg, because it ignores input) | `set_model` |
-| 2 | struct | Structure | as above | 40% | % or chord | `patch.structure` |
-| 3 | bright | Brightness | | 50% | % | `patch.brightness` |
-| 4 | damp | Damping | | 60% | % | `patch.damping` |
-| 5 | pos | Position | | 30% | % | `patch.position` |
-| 6 | note | Note | C0–C5, in semitones | C2 | the note name | `tonic` (FREQUENCY knob, V/OCT unpatched: tonic = note, note = 0) |
-| 7 | input | Input | −24…+24 dB | 0 dB | dB | gain before the resonator (the module's input level) |
-| 8 | mix | Mix | 0–100% | 100% | % wet | dry/wet. 100% = the module. |
+**Page 2** (unchanged): 9 Vel Target · 10 Tune · 11 Bend · 12 Random Mod ·
+13 Rnd Clock · 14 Rnd Div · 15 Rnd Rate · 16 Rnd Steps
 
-**Page 2:**
-- 9 Polyphony (1/2/3/4, default 1)
-- 10 Fine (±100 ct)
-- 11 Bend (only does anything if MIDI arrives)
-- 12–16 the Wander block (Position and Brightness)
-- 17 Clip (Off / On, default On; see **Clip**)
+**Page 3:** 17 Clip (existing) · Env Attack · Env Decay · Env Sus · Env Rel
+· Pitch · Note Base · LFO Phase
+
+**Page 4: Structure | Brightness jacks**
+Struct Src · Struct Amt · Struct Shp · Struct Rt · Brt Src · Brt Amt ·
+Brt Shape · Brt Rate
+
+**Page 5: Damping | Position jacks**
+Damp Src · Damp Amt · Damp Shape · Damp Rate · Pos Src · Pos Amt ·
+Pos Shape · Pos Rate
+
+**Page 6: FM jack**
+FM Src · FM Amt · FM Shape · FM Rate (4 knobs free for later)
+
+**What Amt 100% does on each Rings jack:**
+
+| Jack | Amt 100% | Notes |
+|---|---|---|
+| Structure, Brightness, Damping, Position | ± the full range, added to the knob (cv_scaler.cc's sum) | On Sym Chord and Peace, Note moves 1 chord per note. Peace takes the chord at each strum. Sym Chord changes straight away and retunes, as on the module. |
+| FM | ±24 semitones | Goes to `performance_state.fm`. Note: 1 semitone per note. |
+
+**Not patchable:** STRUM and V/OCT, which come from the notes, and the
+Pitch knob.
+
+**Unchanged:**
+- Every note-on strums the next voice.
+- Notes that arrive together each strike their own voice, up to
+  Polyphony, with no added spacing.
+- Note-off is ignored.
+- Velocity goes to Strike (or Bright or Off), and Pressure goes to Damping.
+- The 12 models are the 6 resonators plus the 6 Peace models.
+- Clip works as in v1.2.
+
+---
+
+## 3. Rings FX (effect)
+
+**Page 1** (unchanged): Model · Structure · Brightness · Damping · Position
+· Note · Input · Mix
+
+**Page 2** (unchanged): 9 Polyphony · 10 Fine · 11 Bend · 12–16 the Random
+Mod block
+
+**Page 3:** 17 Clip · **Strum** · **Strum Rate** · Env Attack · Env Decay ·
+Env Sus · Env Rel · LFO Phase
+
+**Pages 4–6:** the same jacks as the Rings instrument. The Src list adds
+**Follower**.
 
 **Strum:**
-- With no MIDI: the firmware's **onset detector** strums on hits in the
-  input. In poly it moves to the next voice on each hit, so chord models step
-  through voices on each hit.
-- If notes do arrive: note-on strums, and the note overrides Note, the same as
-  patching V/OCT on the module.
+- **Onset** (default) = today's behaviour: hits in the input strum it.
+- **Clock** = it strums on every Strum Rate tick. Strum Rate uses the same
+  rate list as the jacks, default 1/4.
+- **Off** = only MIDI notes strum.
+- MIDI notes always strum, when they arrive.
+
+**Note source in the FX:** values are measured from the Note knob's pitch,
+not from Note Base.
 
 ---
 
-## Clip (R-Res and R-Res FX; v1.2)
+## Random Mod (existing, kept)
+It's unchanged from v1.3 and stays a layer that **adds to the knobs**:
+- Plaits: Timbre and Morph, ±30%.
+- Rings: Position ±25% and Brightness ±15%.
 
-On the module, the last thing that happens before the output is a hard clip:
-rings.cc turns `out` and `aux` into 16-bit values, and anything past full
-scale is cut off. Clip copies that.
+Its controls are Rnd Clock (Tempo / Free / Note), Rnd Div, Rnd Rate and Rnd
+Steps. The rules for tempo, missing tempo and per-voice values are as in
+v1.3.
 
-| id | Name | Values | Default | Shown as |
-|---|---|---|---|---|
-| clip | Clip | Off / On | **On** | "Off" / "On" |
+Because it adds on top, using it doesn't count as patching Timbre, so the
+envelope keeps working.
 
-**On** is the faithful setting, and it's what you asked for.
-- The builder measured the Peace models peaking at +0.37 dBFS. With Clip on,
-  those peaks are flattened exactly where the module flattens them.
-- The other models rarely get there, because Rings' own limiter sits in
-  front.
+---
 
-**What it does:**
-- A hard clip at ±1.0 of the module's own output level, the same as
-  full-scale 16-bit.
-- It applies to L (OUT) and R (AUX) separately, after Rings has summed its
-  voices, which is the same point as on the module. It does not reduce the
-  bit depth, so no 16-bit quantization is added.
-- **Order:** Rings output → **Clip** → the plug-in's DC removal → (FX: Mix)
-  → out. It clips the signal with its DC still in, like the module, which is
-  why FM Voice clips unevenly. Removing DC afterwards can leave peaks a hair
-  past ±1.0.
-- **FX:** only the wet signal is clipped. The dry signal and the Input gain
-  aren't touched, and Mix comes after.
-- If an output trim is ever added, it goes after Clip, so the clip point
-  stays at the module's level.
+## Clip (Rings and Rings FX)
+Unchanged from v1.2. A hard clip at ±1.0 of the module's own output level,
+on L and R separately, after Rings sums its voices. It comes before DC
+removal and before Mix. Default **On**.
+- Correction: the Peace models actually peak at −4.8 to −10.3 dBFS. The
+  +0.37 dBFS reading was a click from Strike leaking through, and it has
+  been fixed.
+- Plaits has no Clip: every voice is already clipped inside the unchanged
+  upstream code, and at 1/8 per voice the sum can't clip.
 
-**Off:** the signal can go over full scale. Maschine's mixer works in
-floating point, so it only clips later if the level is still too high
-further down the chain.
+---
 
-**Why P-Voice has no Clip:**
-- Plaits already clips every voice inside unchanged upstream code (`Clip16`
-  in voice.h and low_pass_gate.h), and we don't modify upstream. So each
-  voice is already clipped the way the module clips.
-- The plug-in then scales each voice by 1/8 (−18 dB), so even 8 voices
-  can't exceed full scale. A switch at the sum would never do anything.
-- Making it audible would need a pre-gain that clips several voices
-  together. That isn't how the module behaves (it's mono), so it's left out.
+## Page-1 fallback (if test 1 shows only page 1)
+1. If **Macros** can reach knobs beyond page 1 (test 6), use them. Nothing
+   else changes.
+2. If not, one page-1 knob, **Patch**, replaces slot 8:
+   - Plaits: Morph Env
+   - Rings: Pressure
+   - FX: Input
+
+   What it replaced moves to the front of page 2. Patch picks a named
+   patching setup. Each setup sets Src, Amt, Shape and Rate on the jacks it
+   uses, and leaves the rest alone.
+   - **Plaits:** Unpatched · ADSR Amp · ADSR>Timb · LFO>Timb · LFO>Morph ·
+     S&H>Harm · Rnd>Morph · Note>Model · Note>Morph · Note>Harm ·
+     Strip>FM · Vel>Timb · Drum Kit (Note>Model with Pitch fixed at C2)
+   - **Rings and FX:** Unpatched · ADSR>Brt · LFO>Pos · S&H>Struc ·
+     Note>Struc · Vel>Brt · Follow>Brt (FX) · Clk Strum (FX)
+
+   This replaces the v1.1 plan to put Random Mod on page 1.
+
+---
 
 ## State (all three)
-
-Everything is a parameter. There's no hidden state, so a project or preset
-brings it all back on another unit.
-- Saved state = the parameter values plus a format version. Engine and model
-  are saved by stable ID, not by position in the list, so a later reorder
-  won't break old projects.
-- Not supported: Plaits user data uploads (custom wavetables and 6-Op
-  banks), Rings calibration and Rings normalization detection. The plug-in
-  sets all of them itself.
-
----
-
-## Wander (all three plug-ins; you chose this, v1.1)
-
-Wander is random movement like a Marbles output: a new random value every
-clock tick, either stepped or glided. It stands in for the LFO or random
-source you'd patch on the rack. **At Wander 0% nothing is added, so it's
-exactly the module.**
-
-**The block of 5 controls, in this order at the end of page 2:**
-
-| id | Name | Range | Default | Shows | What it does |
-|---|---|---|---|---|---|
-| wamt | Random Mod | 0–100% | 0% | % | How far values move. Squared, so low settings stay subtle. |
-| wclk | Rnd Clock | Tempo / Free / Note | Tempo | the word | What triggers each new random value (see below) |
-| wdiv | Rnd Div | 17 steps | 1 bar | label (list below) | The rate when Rnd Clock is Tempo |
-| wrate | Rnd Rate | 0.02–20 Hz, logarithmic | 0.5 Hz | "0.50 Hz" | The rate when Rnd Clock is Free or Note |
-| wsteps | Rnd Steps | 0–100% | 20% | "Smooth" … "Steps" | The shape, like the STEPS knob on Marbles (below) |
-
-Div and Rate are separate parameters, so switching Rnd Clock keeps both
-settings. It also means no label depends on another knob.
-
-**The Rnd Div list (17 steps, slowest first):**
-8 bars · 4 bars · 2 bars · 1 bar · 1/2 dot · 1/2 · 1/2 trip · 1/4 dot · 1/4 ·
-1/4 trip · 1/8 dot · 1/8 · 1/8 trip · 1/16 dot · 1/16 · 1/16 trip · 1/32
-
-**What Rnd Clock does:**
-- **Tempo:** locks to the Maschine grid.
-  - The phase comes from the host's song position (VST3
-    `projectTimeMusic`, in quarter notes) ÷ the division length, so Wander
-    lands on the bar grid. The phase restarts by itself whenever the
-    transport starts or jumps.
-  - When the transport is stopped but tempo is still sent, Wander keeps
-    running at the tempo rate on its own phase, so pads you play still move.
-- **Free:** runs at Rnd Rate in Hz, independent of the song.
-- **Note:** every note-on picks a new value and restarts the phase, then
-  Wander carries on at Rnd Rate. Each hit gets its own random variation, like
-  patching a gate into Marbles.
-  - P-Voice: per voice.
-  - R-Res: on every strum.
-  - FX: on every strum, whether it comes from a detected hit or a note.
-
-**If Maschine+ doesn't send tempo:**
-- Tempo but no song position: runs at that tempo on its own phase. There's
-  no grid lock.
-- No tempo at all: treats it as 120 BPM, so the divisions keep their
-  meaning.
-- In neither case does it switch modes silently. The test on the unit will
-  show whether this ever happens.
-
-**Shape (Rnd Steps):** this copies the left half of the Marbles STEPS knob
-(marbles/random/lag_processor.cc), so it has the same feel.
-- 0% is the smoothest: a raised-cosine glide between values.
-- Middle settings: a glide whose length follows the clock.
-- 100%: pure stepped values (sample and hold).
-
-The default of 20% gives a slow, rounded drift. Values centre on the knob
-setting and lean slightly toward the middle (the average of two random
-draws), so Wander spends most of its time close to where you set the knob.
-
-**What it moves at Wander 100%.** The amounts are added to the knob values,
-the same way pressure is, and kept within range.
-
-| Plug-in | Moves, at Wander 100% | Doesn't move, and why |
-|---|---|---|
-| P-Voice | Timbre ±30%, Morph ±30% (two separate random streams) | Harmonics, because it swaps 6-Op patches and chords and would sound like glitches; pitch |
-| R-Res and FX | Position ±25%, Brightness ±15% | Structure, because it changes chords and retunes; Damping, because it changes sustain |
-
-**Per voice or shared:**
-- **P-Voice:** each voice has its own random values. In Tempo mode they all
-  step on the same grid but land on different values. Wander also works in
-  Drone mode.
-- **R-Res and FX:** one shared stream, because Rings' controls apply to every
-  voice at once.
-
-**State:** all 5 are parameters. A new random sequence starts at every
-load; recall brings back the settings, not the exact sequence. Cost:
-updated once per audio block, so negligible.
-
-**If page 2 doesn't exist:** swap **Random Mod** (the amount) onto page 1, and
-move what it replaces to the front of page 2:
-- P-Voice: slot 8, replacing Morph Env.
-- R-Res: slot 8, replacing Pressure.
-- FX: slot 7, replacing Input.
-
-The other settings stay at their defaults (Tempo, 1 bar, smooth), so the
-amount knob on its own is already musical. Decide this after test 1; until
-then, all 5 controls stay on page 2.
-
-Out of scope for now: making the random sequence repeat (like Marbles'
-déjà vu), and per-destination amounts.
+- Everything is a parameter, saved with a format version (bumped to 1.4).
+- Existing ids are unchanged; new ids are added after them. Page order is
+  display only.
+- **New knobs default to the v1.3 sound.** Every jack's Src is Env or Off,
+  Mode is Ping, Pitch is Key and LFO Phase is Free. So older saves sound the
+  same, with one exception: the chord remap on chord engines (see
+  **Chords**).
+- Stepped knobs are saved as their index. Mode is saved as an index, so
+  adding ADSR doesn't move older saves. If a save from before 1.4 stored a
+  normalized value, it's converted from the old 3-value scale.
+- Engine and model are saved by stable ID.
+- Not supported: Plaits user data uploads, and Rings calibration and
+  normalization detection.
 
 ## Alternative considered (not recommended)
-
-Folding **Drone** into the top of the Decay knob would leave room for LPG
-Colour on page 1. It's rejected because it would also drop **Gate**. And
-modulation sweeping Decay could flip the mode mid-phrase without warning.
-
-
-## Changelog addendum
-- v1.3 (2026-12-18): owner renamed Wander → **Random Mod** (labels only; parameter ids `wander*` unchanged). Knobs: Random Mod, Rnd Clock, Rnd Div, Rnd Rate, Rnd Steps.
+Folding Drone into the top of the Decay knob. It's rejected because it drops
+Gate, and modulation could flip the mode by accident.
