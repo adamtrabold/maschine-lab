@@ -29,6 +29,9 @@ CASES = [
     rr('R Modal, 3-note chord at once', 0, notes='48:0:0.3:0.8,52:0:0.3:0.8,55:0:0.3:0.8'),
     dict(name='FX Modal, noise-burst input', pl='F', plugin='RingsFX', rate=48000, seconds=2.0, roles={0:0}, params={0:0}, notes='', input=True, source='mic'),
     dict(name='FX v1.4 Strum Clock 4 Hz, Follower > Brightness', pl='F', plugin='RingsFX', rate=48000, seconds=2.0, roles={0:0,5:4,28:1,29:hz(4),34:8,35:1}, params={0:0,8:1,17:.5,18:hz(4),28:1,29:1}, notes='', input=True, source='mic'),
+    dict(name='FX v1.5 MIDI note + input hits, FM jack ADSR 30%', pl='F', plugin='RingsFX', rate=48000, seconds=2.0, roles={0:0,5:4,46:1,47:.3}, params={0:0,8:1,40:1/8,41:.65}, notes='60:0.3:0.2:1', input=True, source='mic'),
+    dict(name='FX Pitch Hold Off, MIDI note + input hits', pl='F', plugin='RingsFX', rate=48000, seconds=2.0, roles={0:2,5:4,51:0}, params={0:2/5,8:1,44:0}, notes='60:0.3:0.1:1', input=True, source='mic'),
+    dict(name='FX FM Voice, Input +24 dB (codec clip, REVIEW4)', pl='F', plugin='RingsFX', rate=48000, seconds=2.0, roles={0:3,12:24,3:0}, params={0:3/5,6:1,3:0}, notes='', input=True, source='mic'),
     dict(name='FX String, noise-burst input', pl='F', plugin='RingsFX', rate=48000, seconds=2.0, roles={0:2}, params={0:2/5}, notes='', input=True, source='mic'),
 ]
 if __name__ == '__main__':

@@ -1,4 +1,4 @@
-# Parameter spec — Plaits / Rings plug-ins for Maschine+ (v1.5, 2026-12-19)
+# Parameter spec — Plaits / Rings plug-ins for Maschine+ (v1.6, 2026-12-19)
 
 Plug-ins: **Plaits** (instrument), **Rings** (instrument), **Rings FX**
 (effect). These are your names; you'll rename them before publishing.
@@ -22,6 +22,8 @@ chords ("yes"), and Plaits gets a Level jack for tremolo ("sure").
    - Onset keeps detecting hits even after MIDI arrives, and MIDI notes add
      strums.
    - MIDI only takes over pitch while a note is held, then Note returns.
+   - *Done in the build. v1.6 makes the release pitch a knob: see Pitch
+     Hold.*
 2. **The Rings FM jack's Amt is linear** (Amt × 24 semitones), so small
    amounts are coarse: 10% is already 2.4 semitones, which is too much for
    vibrato.
@@ -50,6 +52,13 @@ chords ("yes"), and Plaits gets a Level jack for tremolo ("sure").
    the same note from every pad for a plug-in Sound.
 
 ## Changelog
+- **v1.6 (2026-12-19):** Rings FX gets a new knob, **Pitch Hold** (Off /
+  On, default **On**, id 44, the last control on page 6). You asked for the
+  choice about the pitch after a short pad tap to be "a knob choice".
+  - The page-1 fallback Patch knob moves to id 45 on Rings FX.
+  - The FX input is now kept within ±1 after the Input gain, as the module's
+    audio converter does. This also fixes a NaN, an invalid value that
+    breaks the audio.
 - **v1.5 (2026-12-19):** the spec now matches what was built.
   - **Plaits Level jack** (you said "sure" to tremolo): ids 49–52, rules
     under **Level jack**.
@@ -432,7 +441,25 @@ Mod block
 Env Sus · Env Rel · LFO Phase
 
 **Pages 4–6:** the same jacks as the Rings instrument. The Src list adds
-**Follower**.
+**Follower**. Page 6 also ends with **Pitch Hold** (id 44).
+
+| id | Name | Values | Default | What it does |
+|---|---|---|---|---|
+| 44 | Pitch Hold | Off / On | **On** | What pitch Rings FX uses after you let go of a MIDI note |
+
+**The pitch after a MIDI note** (only applies if MIDI reaches the effect):
+- **Pitch Hold On** (default): the last MIDI note's pitch stays until the
+  next MIDI note, so a short pad tap sets the pitch and leaves it there.
+  The Note knob is only used before any MIDI has arrived, and again after
+  the plug-in is reset.
+- **Pitch Hold Off:** the v1.5 behaviour. Pitch follows MIDI only while a
+  note is held; when you let go, it goes back to the Note knob.
+- In both settings, the Strum knob decides strumming, and onset detection
+  keeps working after MIDI.
+
+**Input:** after the Input gain, the signal is kept within ±1, as the
+module's audio converter does. This also stops a NaN, an invalid value
+that breaks the audio.
 
 **Strum:**
 - **Onset** (default) = today's behaviour: hits in the input strum it.
@@ -510,7 +537,7 @@ removal and before Mix. Default **On**.
 ## Page-1 fallback (if test 1 shows only page 1)
 1. If **Macros** can reach knobs beyond page 1 (test 6), use them. Nothing
    else changes.
-2. If not, one page-1 knob, **Patch** (id 53), replaces slot 8:
+2. If not, one page-1 knob, **Patch** (id 53 on Plaits, 45 on Rings FX), replaces slot 8:
    - Plaits: Morph Env
    - Rings: Pressure
    - FX: Input

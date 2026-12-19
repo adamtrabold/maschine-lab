@@ -63,6 +63,9 @@ struct ParamSpec
     /// version may reorder or extend the list without breaking saved projects. nullptr: the ID is
     /// the position.
     const int32_t *valueIds = nullptr;
+    /// Optional: writes the display text of a plain value itself (e.g. "Key" / "G1", "1/4 dot" /
+    /// "0.50 Hz"). Takes precedence over `display`, which still decides how text is parsed back.
+    void (*format)(double plain, char *text, size_t size) = nullptr;
 };
 
 /// List rows are stored in the state as stableId / kMaxStableId (see ParamEffect::getState).

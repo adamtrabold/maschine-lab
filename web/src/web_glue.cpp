@@ -219,6 +219,11 @@ EXPORT(rr_render) void rr_render(RR *h, int offset, int frames)
         h->instrument.pull(outL, outR, frames, [h](float *l, float *r) { h->engine.process(nullptr, nullptr, l, r); });
         return;
     }
+    // Non-finite input samples become 0, as ResonatorPlugin.cpp render() (REVIEW4).
+    for (int k = offset; k < offset + frames; ++k) {
+        if (!std::isfinite(h->inL[k])) h->inL[k] = 0.f;
+        if (!std::isfinite(h->inR[k])) h->inR[k] = 0.f;
+    }
     const float *inL = h->inL + offset, *inR = h->inR + offset;
     h->processor.process(inL, inR, outL, outR, frames,
                          [h](const float *l, const float *r, float *ol, float *orr) { h->engine.process(l, r, ol, orr); });
@@ -238,13 +243,13 @@ EXPORT(rr_render) void rr_render(RR *h, int offset, int frames)
         outR[s] = h->mix * outR[s] + (1.f - h->mix) * h->dryR[read];
     }
 }
-/// [strum count, polyphony, MIDI seen, 0, then the voices of the last 16 strums (index = count % 16)]
+/// [strum count, polyphony, MIDI key held, 0, then the voices of the last 16 strums (index = count % 16)]
 EXPORT(rr_status) int *rr_status(RR *h)
 {
     const unsigned n = h->engine.webStrums();
     h->status[0] = static_cast<int>(n);
     h->status[1] = h->engine.webPolyphony();
-    h->status[2] = h->engine.webMidiSeen();
+    h->status[2] = h->engine.webMidiHeld();   // a MIDI key held (spec v1.5: no MIDI-seen state)
     h->status[3] = 0;
     for (unsigned i = 0; i < 16; ++i)
         h->status[4 + i] = h->engine.webStrumVoice(i);

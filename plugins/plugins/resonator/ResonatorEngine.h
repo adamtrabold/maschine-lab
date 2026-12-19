@@ -22,6 +22,7 @@
 #pragma once
 
 #include "ResonatorConfig.h"
+#include "Modulation.h"
 #include "Wander.h"
 
 #include <cmath>
@@ -52,8 +53,30 @@ enum Role : int32_t {
     kRoleWanderRate,  // Hz
     kRoleWanderSteps, // 0..1
     kRoleClip,        // 0 Off, 1 On: hard clip at +-1.0, as the module's 16-bit output (spec v1.2)
+    // spec v1.4
+    kRoleEnvAttack,   // seconds
+    kRoleEnvDecay,    // seconds
+    kRoleEnvSustain,  // 0..1
+    kRoleEnvRelease,  // seconds
+    kRolePitch,       // instrument: 0 = Key, 1..73 = fixed C0..C6
+    kRoleNoteBase,    // instrument: MIDI note pad 1 sends (Note source)
+    kRoleLfoPhase,    // 0 Free, 1 Note (restart on every strum)
+    kRoleStrum,       // effect: 0 Onset, 1 Clock, 2 Off
+    kRoleStrumRate,   // effect: rate knob (left half synced divisions, right half Hz)
+    kRoleJackFirst,   // 5 jacks x (Src, Amt, Shape, Rate)
+    kRoleJackLast = kRoleJackFirst + 5 * 4 - 1,
+    kRolePatch,       // page-1 fallback (LAB_PAGE1_PATCH builds only)
+    kRolePitchHold,   // effect: 0 Off, 1 On (owner, Review 3 finding 2): MIDI pitch stays after release
     kNumRoles
 };
+
+/// The real CV inputs of Rings that get a jack (spec v1.4; cv_scaler.cc).
+enum Jack { kJackStructure, kJackBrightness, kJackDamping, kJackPosition, kJackFm, kNumJacks };
+enum JackField { kJackSrc, kJackAmt, kJackShape, kJackRate };
+constexpr Role jackRole(int jack, int field) { return static_cast<Role>(kRoleJackFirst + jack * 4 + field); }
+enum StrumMode { kStrumOnset = 0, kStrumClock = 1, kStrumOff = 2 };
+/// Sym Chord and the Peace models take Structure as the chord (part.cc / string_synth_part.cc).
+constexpr bool isChordModel(int modelId) { return modelId == 4 || modelId >= 6; }
 
 enum VelTarget { kVelStrike = 0, kVelBright = 1, kVelOff = 2 };
 
@@ -80,7 +103,19 @@ constexpr float kRoleDefaults[kNumRoles] = {
     0.5f,   // 0.5 Hz
     0.2f,   // steps
     1.f,    // clip: On
+    0.002f, 0.2f, 0.7f, 0.3f,   // ADSR: 2 ms, 200 ms, 70 %, 300 ms
+    0.f,    // Pitch: Key
+    48.f,   // Note Base: C3
+    0.f,    // LFO Phase: Free
+    0.f,    // Strum: Onset
+    8.5f / 34.f,   // Strum Rate: 1/4
+    // jacks: Src Off, Amt 0 % (the module's attenuverters at noon), Sine, 1 bar
+    0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,
+    0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,
+    0.f,    // Patch: Unpatched
+    1.f,    // Pitch Hold: On (Rings FX)
 };
+static_assert(sizeof(kRoleDefaults) / sizeof(kRoleDefaults[0]) == kNumRoles);
 
 // Wander at 100 %: how far it moves Position and Brightness (spec v1.1). One shared stream each.
 constexpr float kWanderPositionDepth = 0.25f;
@@ -105,7 +140,12 @@ public:
     {
         wanderClock_.beginHostBlock(transport, static_cast<int>(std::lround(targets_[kRoleWanderClock])),
                                     static_cast<int>(std::lround(targets_[kRoleWanderDiv])));
+        for (int j = 0; j < kNumJacks; ++j)
+            jackClocks_[j].beginHostBlock(transport, jackSettings(j).rate);
+        strumClock_.beginHostBlock(transport, targets_[kRoleStrumRate]);
     }
+    lab::mi::JackSettings jackSettings(int jack) const;   // the knobs, or the Patch fallback's setup
+    int effectiveStrum() const;
 
     void noteOn(int pitch, float velocity);
     void noteOff(int pitch);
@@ -114,6 +154,7 @@ public:
     /// One block of kBlock samples at 48 kHz. `inLeft`/`inRight` only for the effect. Output is
     /// the resonator only (wet), after DC removal.
     void process(const float *inLeft, const float *inRight, float *outLeft, float *outRight);
+    unsigned nonFiniteResets() const { return nonFiniteResets_; }
 
 private:
     struct PartState;
@@ -131,7 +172,6 @@ private:
     bool noteHeld_[128] = {};
     float lastNote_ = 60.f;
     float lastVelocity_ = 0.f;
-    bool midiSeen_ = false;   // effect: V/OCT counts as patched once a MIDI note arrived
     // MIDI note-ons waiting for their strum (several can arrive at the same instant).
     struct QueuedNote
     {
@@ -152,6 +192,17 @@ private:
     lab::mi::WanderNotePhase wanderNote_;
     lab::mi::WanderRandom wanderRandom_;
     lab::mi::WanderStream wanderPosition_, wanderBrightness_;
+    // spec v1.4
+    lab::mi::Adsr adsr_;
+    int heldNotes_ = 0;
+    lab::mi::LfoClock jackClocks_[kNumJacks];
+    lab::mi::LfoVoice jackLfos_[kNumJacks];
+    lab::mi::LfoClock strumClock_;
+    lab::mi::Follower follower_;
+    unsigned nonFiniteResets_ = 0;
+    long testNanAtBlock_ = -1, blocksProcessed_ = 0;   // LAB_TEST_NAN_AT_BLOCK (tests only)   // recovery guard count (diagnostics; not reset by reset())
+    bool fxMidiPlayed_ = false;   // effect: a MIDI note played since the last reset (Pitch Hold On)
+    float sourceNote_ = 60.f;   // the MIDI note played (Note source); lastNote_ is the pitch played
 };
 
 } // namespace resonator

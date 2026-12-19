@@ -32,6 +32,11 @@ public:
     /// rows. `stateMagic` and `stateVersion` are the header fields of State.h.
     ParamEffect(std::span<const ParamSpec> params, uint32_t stateMagic, uint32_t stateVersion);
 
+    /// Optional (added 2026-12-18): the order in which the host lists the parameters (= the order of
+    /// Maschine+'s knob pages), as parameter IDs; every ID exactly once. Call before initialize().
+    /// Without it the order is the ID order. IDs, and so saved states, don't depend on it.
+    void setDisplayOrder(std::span<const Steinberg::Vst::ParamID> order) { displayOrder_ = order; }
+
     Steinberg::tresult PLUGIN_API initialize(Steinberg::FUnknown *context) override;
     Steinberg::tresult PLUGIN_API getParamStringByValue(Steinberg::Vst::ParamID id, Steinberg::Vst::ParamValue value,
                                                         Steinberg::Vst::String128 string) override;
@@ -41,7 +46,7 @@ public:
     Steinberg::tresult PLUGIN_API getState(Steinberg::IBStream *state) override;
 
 protected:
-    static constexpr size_t kMaxParams = 32;
+    static constexpr size_t kMaxParams = 64;
 
     /// The current value of a parameter in its unit, e.g. Hz or seconds. Safe on any thread.
     double plain(Steinberg::Vst::ParamID id) const { return toPlain(params_[id], normalized(id)); }
@@ -73,6 +78,7 @@ protected:
 
 private:
     std::span<const ParamSpec> params_;
+    std::span<const Steinberg::Vst::ParamID> displayOrder_;
     uint32_t stateMagic_;
     uint32_t stateVersion_;
     std::array<std::atomic<double>, kMaxParams> values_{};

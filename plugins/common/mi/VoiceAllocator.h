@@ -52,6 +52,7 @@ public:
     }
     int activeVoices() const { return active_; }
     void setLegato(bool legato) { legato_ = legato; }
+    bool legato() const { return active_ == 1 && legato_; }
 
     /// The voice that plays this note (for poly pressure), or -1.
     int findVoice(int pitch, int32_t noteId) const

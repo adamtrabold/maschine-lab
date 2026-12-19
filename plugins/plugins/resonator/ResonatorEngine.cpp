@@ -9,6 +9,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <limits>
 #include <cstring>
 #include <new>
 
@@ -29,6 +31,12 @@ float smoothingCoefficient(int role)
     case kRoleFine:
     case kRoleInputGain:   // not a pot on the module; smoothed like one
         return 0.01f;
+    case jackRole(kJackStructure, kJackAmt):   // jack amounts: attenuverters (cv_scaler.cc, 0.005)
+    case jackRole(kJackBrightness, kJackAmt):
+    case jackRole(kJackDamping, kJackAmt):
+    case jackRole(kJackPosition, kJackAmt):
+    case jackRole(kJackFm, kJackAmt):
+        return 0.005f;
     default: return 1.f;
     }
 }
@@ -60,6 +68,10 @@ Engine::Engine(bool effect) : effect_(effect), p_(new PartState()), wanderRandom
 {
     std::copy(std::begin(kRoleDefaults), std::end(kRoleDefaults), targets_);
     std::copy(std::begin(kRoleDefaults), std::end(kRoleDefaults), smoothed_);
+    // Test hook (tests only, like LAB_TEST_WANDER_SEED): inject a NaN into the DSP input at this
+    // DSP block, to exercise the recovery guard. Read once here, never on the audio thread.
+    if (const char *at = std::getenv("LAB_TEST_NAN_AT_BLOCK"))
+        testNanAtBlock_ = std::atol(at);
     reset();
 }
 
@@ -79,12 +91,20 @@ void Engine::reset()
     queueStart_ = queueCount_ = 0;
     callsSinceStrum_ = kSettleCalls;
     samplesSinceStrum_ = 1 << 20;
-    midiSeen_ = false;
     inLevel_ = 0.f;
     std::fill(std::begin(notePressure_), std::end(notePressure_), 0.f);
     std::fill(std::begin(noteHeld_), std::end(noteHeld_), false);
     dcX_[0] = dcX_[1] = dcY_[0] = dcY_[1] = 0.f;
     wanderClock_.reset();
+    adsr_.reset();
+    heldNotes_ = 0;
+    fxMidiPlayed_ = false;
+    for (int j = 0; j < kNumJacks; ++j) {
+        jackClocks_[j].reset();
+        jackLfos_[j].reset();
+    }
+    strumClock_.reset();
+    follower_.reset();
     snap_ = true;
 }
 
@@ -97,17 +117,50 @@ void Engine::noteOn(int pitch, float velocity)
         --queueCount_;
     }
     queue_[(queueStart_ + queueCount_) % kStrumQueue] = QueuedNote{static_cast<float>(pitch), velocity};
+    fxMidiPlayed_ = true;
     ++queueCount_;
-    midiSeen_ = true;
+    if (!noteHeld_[pitch & 127])
+        ++heldNotes_;
     noteHeld_[pitch & 127] = true;
     notePressure_[pitch & 127] = 0.f;
+    adsr_.gateOn();   // spec v1.4: opens on each note-on, from its current level
 }
 
 void Engine::noteOff(int pitch)
 {
     // Rings has no note-off: the strings ring on. Only the pressure bookkeeping ends.
+    if (noteHeld_[pitch & 127] && --heldNotes_ <= 0) {
+        heldNotes_ = 0;
+        adsr_.gateOff();   // releases when the last key is let go
+    }
     noteHeld_[pitch & 127] = false;
     notePressure_[pitch & 127] = 0.f;
+}
+
+lab::mi::JackSettings Engine::jackSettings(int jack) const
+{
+    lab::mi::JackSettings j;
+    j.src = static_cast<int>(std::lround(targets_[jackRole(jack, kJackSrc)]));
+    j.amt = smoothed_[jackRole(jack, kJackAmt)];
+    j.shape = static_cast<int>(std::lround(targets_[jackRole(jack, kJackShape)]));
+    j.rate = targets_[jackRole(jack, kJackRate)];
+    const int patch = static_cast<int>(std::lround(targets_[kRolePatch]));
+    const PatchPreset *presets = effect_ ? kFxPatchPresets : kPatchPresets;
+    const int count = effect_ ? kNumFxPatchPresets : kNumPatchPresets;
+    if (patch > 0 && patch < count) {   // page-1 fallback: the named setup overrides its jack
+        const PatchCable &c = presets[patch].cable;
+        if (c.jack == jack && c.src != 0)
+            j = lab::mi::JackSettings{c.src, c.amt, c.shape, static_cast<float>(c.rate)};
+    }
+    return j;
+}
+
+int Engine::effectiveStrum() const
+{
+    const int patch = static_cast<int>(std::lround(targets_[kRolePatch]));
+    if (effect_ && patch > 0 && patch < kNumFxPatchPresets && kFxPatchPresets[patch].strum >= 0)
+        return kFxPatchPresets[patch].strum;
+    return std::clamp(static_cast<int>(std::lround(targets_[kRoleStrum])), 0, 2);
 }
 
 void Engine::polyPressure(int pitch, float pressure)
@@ -170,41 +223,76 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
 
     // Pots (cv_scaler.cc ATTENUVERT clamps), plus the performance controls the spec adds.
     const int velTarget = effect_ ? kVelOff : static_cast<int>(std::lround(targets_[kRoleVelTarget]));
+    const double blockSeconds = kBlock / 48000.0;
     rings::Patch patch;
-    patch.structure = std::clamp(smoothed_[kRoleStructure], 0.f, 0.9995f);
-    patch.damping = std::clamp(smoothed_[kRoleDamping] + (effect_ ? 0.f : targets_[kRolePressure] * pressureLp_), 0.f, 1.f);
-    patch.position = std::clamp(smoothed_[kRolePosition] + (effect_ ? 0.f : modWheelLp_), 0.f, 1.f);
+
+    // ---- Jacks (spec v1.4). A source picked on any jack stops doing its default job. ----
+    lab::mi::JackSettings jacks[kNumJacks];
+    bool usesStrip = false, usesBend = false, usesPressure = false;
+    for (int j = 0; j < kNumJacks; ++j) {
+        jacks[j] = jackSettings(j);
+        usesStrip = usesStrip || jacks[j].src == lab::mi::kSrcStrip;
+        usesBend = usesBend || jacks[j].src == lab::mi::kSrcBend;
+        usesPressure = usesPressure || jacks[j].src == lab::mi::kSrcPressure;
+    }
+    const bool chordModel = isChordModel(modelId);
+    // The strip's default job: add to Position; on Sym Chord and the Peace models step through
+    // Structure's chords (ResonatorConfig.h kStripStepsChords, owner question 1).
+    const bool stripChords = kStripStepsChords && chordModel && !usesStrip && !effect_;
+    // Whole chords from the strip's latest value, not the smoothed one (as Plaits, Review 3 finding 1).
+    const float stripChordOffset = stripChords ? std::floor(modWheel_ * rings::kNumChords + 1e-4f) * 0.1f : 0.f;
+    const float stripPosition = !effect_ && !usesStrip && !stripChords ? modWheelLp_ : 0.f;
 
     // Input.
     if (effect_) {
         const float gain = std::pow(10.f, smoothed_[kRoleInputGain] / 20.f);
         for (int s = 0; s < kBlock; ++s) {   // rings.cc noise gate, after the input gain
-            const float sample = 0.5f * (inLeft[s] + inRight[s]) * gain;
+            // The module's codec clips its input at full scale (REVIEW4 B1): without this, FM Voice's
+            // gain follower runs away on hot input (fm_voice.cc, unstable ONE_POLE) into NaN.
+            const float sample = std::clamp(0.5f * (inLeft[s] + inRight[s]) * gain, -1.f, 1.f);
             const float error = sample * sample - inLevel_;
             inLevel_ += error * (error > 0.0f ? 0.1f : 0.0001f);
             const float g = inLevel_ <= kNoiseGateThreshold ? (1.0f / kNoiseGateThreshold) * inLevel_ : 1.0f;
             p.in[s] = g * sample;
         }
+        // Follower source: the input's own level (before Input gain), 0 dBFS = 1.
+        float mono[kBlock];
+        for (int s = 0; s < kBlock; ++s)
+            mono[s] = 0.5f * (inLeft[s] + inRight[s]);
+        follower_.process(mono, kBlock);
     } else {
         // IN unpatched: the firmware zeroes it (DetectAudioNormalization). The Strike clicks are
         // added on top below, not gated: they are not an audio input of the module.
         std::fill(p.in, p.in + kBlock, 0.f);
     }
 
+    if (testNanAtBlock_ >= 0 && blocksProcessed_++ == testNanAtBlock_)
+        p.in[0] = std::numeric_limits<float>::quiet_NaN();   // test hook only (see the constructor)
+
     // cv_scaler.cc CvScaler::Read with MIDI in place of the CVs.
     rings::PerformanceState ps;
     ps.internal_exciter = !effect_;
-    ps.fm = std::clamp(bend_ * targets_[kRoleBendRange] + (effect_ ? smoothed_[kRoleFine] * 0.01f : 0.f), -48.f, 48.f);
-    const bool onsets = effect_ && !midiSeen_;
+    ps.fm = std::clamp((usesBend ? 0.f : bend_ * targets_[kRoleBendRange]) + (effect_ ? smoothed_[kRoleFine] * 0.01f : 0.f), -48.f, 48.f);
+    // FX (spec v1.5): the Strum knob alone decides what strums. Onset = the firmware's onset
+    // detector (STRUM unpatched); Clock = a clock into STRUM; Off = none. MIDI notes always add
+    // strums, and take over the pitch only while a note is held (no state kept from earlier notes).
+    const bool onsets = effect_;   // the effect runs the strummer in every block
+    // Pitch Hold (owner, after Review 3): On = a MIDI pitch stays after release until the next MIDI
+    // note (a sequencer holding V/OCT); the Note knob applies before any MIDI and after a reset.
+    // Off = the pitch goes back to the Note knob when the last key is released (spec v1.5).
+    const bool pitchHeld = effect_ && fxMidiPlayed_ && targets_[kRolePitchHold] >= 0.5f;
+    const bool midiPitch = !effect_ || heldNotes_ > 0 || queueCount_ > 0 || pitchHeld;
+    const int strumMode = effect_ ? effectiveStrum() : kStrumOnset;
+    const bool clockStrum = effect_ && strumMode == kStrumClock && strumClock_.advance(blockSeconds);
     if (onsets) {
-        // V/OCT and STRUM unpatched: tonic = FREQUENCY (continuous), note = 0, strum from onsets.
+        // V/OCT unpatched: tonic = FREQUENCY (continuous), note = 0 (MIDI pitch: in the loop below).
         ps.internal_note = true;
-        ps.internal_strum = true;
+        ps.internal_strum = strumMode == kStrumOnset;
         ps.tonic = smoothed_[kRoleNote];
         ps.note = 0.f;
     } else {
-        // V/OCT and STRUM patched: tonic = quantized FREQUENCY reference, note = MIDI - tonic.
-        const float reference = effect_ ? smoothed_[kRoleNote] : static_cast<float>(kTonicBase) + smoothed_[kRoleTune];
+        // Instrument: V/OCT and STRUM patched: tonic = quantized reference, note = MIDI - tonic.
+        const float reference = static_cast<float>(kTonicBase) + smoothed_[kRoleTune];
         const float hysteresis = reference - static_cast<float>(p.transposeQ) > 0.0f ? -0.3f : +0.3f;
         p.transposeQ = static_cast<int32_t>(std::floor(reference + hysteresis + 0.5f));
         ps.internal_note = false;
@@ -212,12 +300,7 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
         ps.tonic = static_cast<float>(p.transposeQ);
         ps.note = lastNote_ - ps.tonic;
     }
-    ps.strum = false;
-    // Chord from STRUCTURE, with the firmware's hysteresis (no STRUCTURE CV).
-    const float chord = smoothed_[kRoleStructure] * static_cast<float>(rings::kNumChords - 1);
-    const float chordHysteresis = chord - static_cast<float>(p.chord) > 0.0f ? -0.1f : +0.1f;
-    p.chord = std::clamp(static_cast<int32_t>(chord + chordHysteresis + 0.5f), 0, rings::kNumChords - 1);
-    ps.chord = p.chord;
+    ps.strum = onsets && clockStrum;
 
     // rings.cc FillBuffer: the strummer first. With STRUM unpatched (Rings FX without MIDI) it is
     // the firmware's onset detector, 10 ms inhibit included. MIDI strums don't go through it: the
@@ -227,13 +310,75 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
     else
         p.strummer.Process(p.in, kBlock, &ps);
     const bool onsetStrum = onsets && ps.strum;
+    const bool anyStrum = onsetStrum || queueCount_ > 0;
+    if (onsetStrum && heldNotes_ == 0)
+        adsr_.trigger();   // FX, no key held: each hit runs Attack -> Decay -> Release
+
+    // Sources (shared: Rings' controls apply to every voice at once).
+    const bool lfoPhaseNote = targets_[kRoleLfoPhase] >= 0.5f;
+    lab::mi::SourceValues sources;
+    sources.adsr = adsr_.process(static_cast<float>(blockSeconds), targets_[kRoleEnvAttack], targets_[kRoleEnvDecay],
+                                 targets_[kRoleEnvSustain], targets_[kRoleEnvRelease]);
+    sources.strip = modWheelLp_;
+    sources.bend = bend_;
+    // Review 3 B1: in a block that strums, the jacks read the queued note's own pitch and velocity
+    // (the strike is excited in this block), not the previous note's.
+    const bool strumsQueued = queueCount_ > 0;
+    const float jackNote = strumsQueued ? queue_[queueStart_].pitch : sourceNote_;
+    sources.velocity = strumsQueued ? queue_[queueStart_].velocity : lastVelocity_;
+    sources.pressure = pressureLp_;
+    sources.follower = follower_.level();
+    // Note: from Note Base (instrument) or from the Note knob's pitch (FX); only with MIDI.
+    const bool haveNote = !effect_ || heldNotes_ > 0 || strumsQueued || pitchHeld;
+    const float noteFrom = effect_ ? smoothed_[kRoleNote] : targets_[kRoleNoteBase];
+    float jackValue[kNumJacks] = {};
+    // FM Amt (spec v1.5): cv_scaler.cc's LAW_QUARTIC_BIPOLAR for the FREQUENCY attenuverter,
+    // 3.3 x (2x)^4 with the sign, normalized to 1 at 100 %: Amt^4. 10 % = 0.24 ct, 30 % = 19 ct.
+    const float fmA = jacks[kJackFm].amt;
+    const float fmAmt = fmA < 0.f ? -(fmA * fmA * fmA * fmA) : fmA * fmA * fmA * fmA;
+    for (int j = 0; j < kNumJacks; ++j) {
+        const lab::mi::JackSettings &jk = jacks[j];
+        const bool tick = jackClocks_[j].advance(blockSeconds);
+        if (lfoPhaseNote && anyStrum)
+            jackLfos_[j].restart();   // LFO Phase Note: on every strum
+        if (jk.src == lab::mi::kSrcUnpatched)
+            continue;
+        if (jk.src == lab::mi::kSrcLfo)
+            sources.lfo = jackLfos_[j].process(jk.shape, lfoPhaseNote, tick, jackClocks_[j].phase(), jackClocks_[j].hz(),
+                                               blockSeconds, wanderRandom_);
+        if (jk.src != lab::mi::kSrcNote) {
+            jackValue[j] = (j == kJackFm ? fmAmt * 24.f : jk.amt) * sources.of(jk.src);   // FM: +-24 st at 100 %
+            continue;
+        }
+        if (!haveNote)
+            continue;
+        if (j == kJackFm)
+            jackValue[j] = (jackNote - noteFrom) * fmAmt;                             // 1 semitone per note
+        else if (j == kJackStructure && chordModel)
+            jackValue[j] = lab::mi::noteSteps(jackNote, noteFrom, jk.amt) * 0.1f;     // 1 chord per note
+        else
+            jackValue[j] = jk.amt * lab::mi::noteContinuous(jackNote, noteFrom);
+    }
+
+    // Knob + CV x attenuverter, clamped (cv_scaler.cc ATTENUVERT), plus the default jobs.
+    const float structureSum = smoothed_[kRoleStructure] + jackValue[kJackStructure] + stripChordOffset;
+    patch.structure = std::clamp(structureSum, 0.f, 0.9995f);
+    patch.damping = std::clamp(smoothed_[kRoleDamping] + (effect_ || usesPressure ? 0.f : targets_[kRolePressure] * pressureLp_)
+                                   + jackValue[kJackDamping],
+                               0.f, 1.f);
+    patch.position = std::clamp(smoothed_[kRolePosition] + stripPosition + jackValue[kJackPosition], 0.f, 1.f);
+    ps.fm = std::clamp(ps.fm + jackValue[kJackFm], -48.f, 48.f);
+    // Chord from STRUCTURE (knob + CV), with the firmware's hysteresis.
+    const float chord = structureSum * static_cast<float>(rings::kNumChords - 1);
+    const float chordHysteresis = chord - static_cast<float>(p.chord) > 0.0f ? -0.1f : +0.1f;
+    p.chord = std::clamp(static_cast<int32_t>(chord + chordHysteresis + 0.5f), 0, rings::kNumChords - 1);
+    ps.chord = p.chord;
 
     // Wander, which in Note mode restarts on every strum (a note, or a detected hit in the
     // effect). Nothing at all at 0 % (bit-identical to no Wander).
-    const double blockSeconds = kBlock / 48000.0;
     const double wanderRate = targets_[kRoleWanderRate];
     const bool clockTick = wanderClock_.advance(blockSeconds, wanderRate);
-    if (onsetStrum || (!onsets && queueCount_ > 0))
+    if (anyStrum)
         wanderNote_.restart();
     const bool noteTick = wanderNote_.advance(blockSeconds, wanderRate);
     const float wander = targets_[kRoleWander] * targets_[kRoleWander];
@@ -246,7 +391,7 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
             patch.position + wander * kWanderPositionDepth * wanderPosition_.process(tick, wanderRandom_, steps, phase), 0.f, 1.f);
         wanderBrightness_.process(tick, wanderRandom_, steps, phase);
     }
-    const float brightnessBase = std::clamp(smoothed_[kRoleBrightness], 0.f, 1.f);
+    const float brightnessBase = std::clamp(smoothed_[kRoleBrightness] + jackValue[kJackBrightness], 0.f, 1.f);
     const float wanderBrightness = wander > 0.f ? wander * kWanderBrightnessDepth * wanderBrightness_.output() : 0.f;
 
     // The DSP calls of this block. Normally one call of 24 samples, as the firmware. When MIDI
@@ -263,7 +408,7 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
     while (pos < kBlock) {
         bool strum = pos == 0 && onsetStrum;
         int size = kBlock - pos;
-        if (!onsets && queueCount_ > 0) {
+        if (queueCount_ > 0) {
             if (callsSinceStrum_ < kSettleCalls) {
                 size = 1;                              // let the note filter settle first
             } else if (samplesSinceStrum_ < kChordStrumSpacingSamples) {
@@ -273,7 +418,10 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
                 queueStart_ = (queueStart_ + 1) % kStrumQueue;
                 --queueCount_;
                 strum = true;
-                lastNote_ = note.pitch;
+                sourceNote_ = note.pitch;
+                // Pitch Fixed (instrument): every note plays that pitch; the note still feeds Note.
+                const int pitchSetting = effect_ ? 0 : static_cast<int>(std::lround(targets_[kRolePitch]));
+                lastNote_ = pitchSetting > 0 ? static_cast<float>(lab::mi::kPitchFixedLowest - 1 + pitchSetting) : note.pitch;
                 lastVelocity_ = note.velocity;
                 // Strike: not on the Peace models. They have no use for the input, but
                 // StringSynthPart copies it straight to its outputs (string_synth_part.cc), so the
@@ -285,7 +433,7 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
             }
         }
         ps.strum = strum;
-        if (!onsets)
+        if (midiPitch)
             ps.note = lastNote_ - ps.tonic;
         patch.brightness = std::clamp(
             brightnessBase + (velTarget == kVelBright ? targets_[kRoleVelocity] * lastVelocity_ : 0.f) + wanderBrightness,
@@ -297,6 +445,21 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
         callsSinceStrum_ = strum ? 0 : std::min(callsSinceStrum_ + 1, kSettleCalls);
         samplesSinceStrum_ = strum ? size : std::min(samplesSinceStrum_ + size, 1 << 20);
         pos += size;
+    }
+
+    // Recovery guard (REVIEW4 B1): if the DSP produced a non-finite sample in this 24-sample block,
+    // the block is output as silence and the whole engine is reset (as setActive) at its end, so a
+    // NaN or inf can never latch in the DSP or DC-blocker state. Never true with finite input since
+    // the input clamp above; it is a last line of defence.
+    bool finite = true;
+    for (int s = 0; s < kBlock; ++s)
+        finite = finite && std::isfinite(out[s]) && std::isfinite(aux[s]);
+    if (!finite) {
+        std::fill(outLeft, outLeft + kBlock, 0.f);
+        std::fill(outRight, outRight + kBlock, 0.f);
+        ++nonFiniteResets_;
+        reset();
+        return;
     }
 
     // Clip (spec v1.2): the module's last step is a hard clip at full scale (rings.cc Clip16 on

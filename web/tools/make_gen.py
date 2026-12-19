@@ -25,7 +25,7 @@ H = sub(H, "    void process(const float *inLeft, const float *inRight, float *o
            "    // WEB: read-only, for the page's diagrams.\n"
            "    int webPolyphony() const;\n    unsigned webStrums() const { return webStrums_; }\n"
            "    int webStrumVoice(unsigned n) const { return webStrumVoice_[n % 16]; }\n"
-           "    bool webMidiSeen() const { return midiSeen_; }\n", 'accessors')
+           "    bool webMidiHeld() const { return heldNotes_ > 0; }   // spec v1.5: MIDI pitch only while held\n", 'accessors')
 H = sub(H, "    lab::mi::WanderStream wanderPosition_, wanderBrightness_;\n",
            "    lab::mi::WanderStream wanderPosition_, wanderBrightness_;\n"
            "    unsigned webStrums_ = 0;       // WEB\n    int webStrumVoice_[16] = {};   // WEB\n", 'counter')

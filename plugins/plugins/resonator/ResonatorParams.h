@@ -31,14 +31,63 @@ inline constexpr const char *kModelNames[12] = {
 inline constexpr const char *kVelTargetNames[3] = {"Strike", "Bright", "Off"};
 inline constexpr const char *kClipNames[2] = {"Off", "On"};
 
+
+#ifndef LAB_PAGE1_PATCH
+#define LAB_PAGE1_PATCH 0   // spec v1.4 page-1 fallback: build with -DLAB_PAGE1_PATCH=ON
+#endif
+
+inline constexpr const char *kStrumNames[3] = {"Onset", "Clock", "Off"};
+inline constexpr const char *kOffOnNames[2] = {"Off", "On"};
+
+inline const char *const *patchNames(bool effect)
+{
+    static const char *names[kNumPatchPresets];
+    static const char *fxNames[kNumFxPatchPresets];
+    for (int i = 0; i < kNumPatchPresets; ++i)
+        names[i] = kPatchPresets[i].name;
+    for (int i = 0; i < kNumFxPatchPresets; ++i)
+        fxNames[i] = kFxPatchPresets[i].name;
+    return effect ? fxNames : names;
+}
+
+#define RR_JACK(T, A, S, R, names, maxSrc, jack)                                                                         \
+    {STR16(T), STR16(T), STR16(""), Scale::Linear, Display::List, 0, maxSrc, 0, maxSrc, names, jackRole(jack, kJackSrc)}, \
+    {STR16(A), STR16(A), STR16("%"), Scale::Linear, Display::Percent, -1, 1, 0, 0, nullptr, jackRole(jack, kJackAmt)},    \
+    {STR16(S), STR16(S), STR16(""), Scale::Linear, Display::List, 0, 6, 0, 6, lab::mi::kShapeNames, jackRole(jack, kJackShape)}, \
+    {STR16(R), STR16(R), STR16(""), Scale::Linear, Display::Number, 0, 1, 3.5 / 34.0, 0, nullptr, jackRole(jack, kJackRate), nullptr, \
+     lab::mi::formatRate}
+
+#define RR_JACKS(names, maxSrc)                                                                       \
+    RR_JACK("Struct Src", "Struct Amt", "Struct Shp", "Struct Rt", names, maxSrc, kJackStructure),     \
+    RR_JACK("Brt Src", "Brt Amt", "Brt Shape", "Brt Rate", names, maxSrc, kJackBrightness),            \
+    RR_JACK("Damp Src", "Damp Amt", "Damp Shape", "Damp Rate", names, maxSrc, kJackDamping),           \
+    RR_JACK("Pos Src", "Pos Amt", "Pos Shape", "Pos Rate", names, maxSrc, kJackPosition),              \
+    RR_JACK("FM Src", "FM Amt", "FM Shape", "FM Rate", names, maxSrc, kJackFm)
+
+#define RR_ENV                                                                                                           \
+    {STR16("Env Attack"), STR16("Env Attack"), STR16(""), Scale::Exponential, Display::Time, 0.0005, 10, 0.002, 0, nullptr, kRoleEnvAttack}, \
+    {STR16("Env Decay"), STR16("Env Decay"), STR16(""), Scale::Exponential, Display::Time, 0.005, 10, 0.2, 0, nullptr, kRoleEnvDecay},      \
+    {STR16("Env Sus"), STR16("Env Sus"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.7, 0, nullptr, kRoleEnvSustain},             \
+    {STR16("Env Rel"), STR16("Env Rel"), STR16(""), Scale::Exponential, Display::Time, 0.005, 10, 0.3, 0, nullptr, kRoleEnvRelease}
+
+#define RR_LFO_PHASE \
+    {STR16("LFO Phase"), STR16("LFO Phase"), STR16(""), Scale::Linear, Display::List, 0, 1, 0, 1, lab::mi::kLfoPhaseNames, kRoleLfoPhase}
+
 constexpr int kInstrumentModelSteps = kPeaceInInstrument ? 11 : 5;   // owner decision pending
 
 enum InstrumentParamId : int32_t {
     kInModel, kInStructure, kInBrightness, kInDamping, kInPosition, kInPolyphony, kInVelocity, kInPressure,  // page 1
     kInVelTarget, kInTune, kInBend,                                                                           // page 2
     kInWander, kInWanderClock, kInWanderDiv, kInWanderRate, kInWanderSteps,                                   // page 2, Wander
-    kInClip,                                                                                                  // page 2, v1.2
+    kInClip,                                                                                                  // page 3, v1.2
+    kInEnvAttack, kInEnvDecay, kInEnvSustain, kInEnvRelease, kInPitch, kInNoteBase, kInLfoPhase,               // page 3, v1.4
+    kInJackFirst,                                                                                             // pages 4-6
+    kInPatch = kInJackFirst + 20,                                                                             // LAB_PAGE1_PATCH only
+#if LAB_PAGE1_PATCH
     kNumInstrumentParams
+#else
+    kNumInstrumentParams = kInPatch
+#endif
 };
 
 inline const std::array<lab::vst::ParamSpec, kNumInstrumentParams> kInstrumentParams = {{
@@ -62,14 +111,34 @@ inline const std::array<lab::vst::ParamSpec, kNumInstrumentParams> kInstrumentPa
     {STR16("Rnd Steps"), STR16("Rnd Steps"), STR16(""), Scale::Linear, Display::Percent, 0, 1, 0.2, 0, nullptr, kRoleWanderSteps},
     // spec v1.2
     {STR16("Clip"), STR16("Clip"), STR16(""), Scale::Linear, Display::List, 0, 1, 1, 1, kClipNames, kRoleClip},
+    // v1.4, page 3: envelope and keys
+    RR_ENV,
+    {STR16("Pitch"), STR16("Pitch"), STR16(""), Scale::Linear, Display::Integer, 0, 73, 0, 73, nullptr, kRolePitch, nullptr, lab::mi::formatPitch},
+    {STR16("Note Base"), STR16("Note Base"), STR16(""), Scale::Linear, Display::Integer, 0, 127, 48, 127, nullptr, kRoleNoteBase, nullptr,
+     lab::mi::formatNotePlain},
+    RR_LFO_PHASE,
+    // v1.4, pages 4-6: jacks
+    RR_JACKS(lab::mi::kSrcNamesOff, 7),
+#if LAB_PAGE1_PATCH
+    {STR16("Patch"), STR16("Patch"), STR16(""), Scale::Linear, Display::List, 0, kNumPatchPresets - 1, 0, kNumPatchPresets - 1,
+     patchNames(false), kRolePatch},
+#endif
 }};
 
 enum EffectParamId : int32_t {
     kFxModel, kFxStructure, kFxBrightness, kFxDamping, kFxPosition, kFxNote, kFxInput, kFxMix,  // page 1
     kFxPolyphony, kFxFine, kFxBend,                                                             // page 2
     kFxWander, kFxWanderClock, kFxWanderDiv, kFxWanderRate, kFxWanderSteps,                     // page 2, Wander
-    kFxClip,                                                                                    // page 2, v1.2
+    kFxClip,                                                                                    // page 3, v1.2
+    kFxStrum, kFxStrumRate, kFxEnvAttack, kFxEnvDecay, kFxEnvSustain, kFxEnvRelease, kFxLfoPhase,  // page 3, v1.4
+    kFxJackFirst,                                                                               // pages 4-6
+    kFxPitchHold = kFxJackFirst + 20,                                                           // page 6 (owner, after Review 3)
+    kFxPatch,                                                                                   // LAB_PAGE1_PATCH only
+#if LAB_PAGE1_PATCH
     kNumEffectParams
+#else
+    kNumEffectParams = kFxPatch
+#endif
 };
 
 inline const std::array<lab::vst::ParamSpec, kNumEffectParams> kEffectParams = {{
@@ -93,6 +162,45 @@ inline const std::array<lab::vst::ParamSpec, kNumEffectParams> kEffectParams = {
     {STR16("Rnd Steps"), STR16("Rnd Steps"), STR16(""), Scale::Linear, Display::Percent, 0, 1, 0.2, 0, nullptr, kRoleWanderSteps},
     // spec v1.2
     {STR16("Clip"), STR16("Clip"), STR16(""), Scale::Linear, Display::List, 0, 1, 1, 1, kClipNames, kRoleClip},
+    // v1.4, page 3: strum and envelope
+    {STR16("Strum"), STR16("Strum"), STR16(""), Scale::Linear, Display::List, 0, 2, 0, 2, kStrumNames, kRoleStrum},
+    {STR16("Strum Rate"), STR16("Strum Rate"), STR16(""), Scale::Linear, Display::Number, 0, 1, 8.5 / 34.0, 0, nullptr, kRoleStrumRate,
+     nullptr, lab::mi::formatRate},
+    RR_ENV,
+    RR_LFO_PHASE,
+    // v1.4, pages 4-6: jacks (Src adds Follower)
+    RR_JACKS(lab::mi::kSrcNamesFx, 8),
+    // Owner, after Review 3 finding 2: whether a MIDI pitch stays after the key is released.
+    {STR16("Pitch Hold"), STR16("Pitch Hold"), STR16(""), Scale::Linear, Display::List, 0, 1, 1, 1, kOffOnNames, kRolePitchHold},
+#if LAB_PAGE1_PATCH
+    {STR16("Patch"), STR16("Patch"), STR16(""), Scale::Linear, Display::List, 0, kNumFxPatchPresets - 1, 0, kNumFxPatchPresets - 1,
+     patchNames(true), kRolePatch},
+#endif
 }};
+
+// Knob pages (spec v1.4): ID order, 8 per page. With the page-1 fallback, Patch takes slot 8 and
+// what was there (Pressure / Input) moves to the front of page 2.
+constexpr auto makeDisplayOrder(int count, int displaced, int patch)
+{
+    std::array<Steinberg::Vst::ParamID, 64> order{};
+    int n = 0;
+    for (int i = 0; i < 7; ++i)
+        if (i != displaced || patch < 0)
+            order[n++] = static_cast<Steinberg::Vst::ParamID>(i);
+    if (patch < 0) {
+        order[n++] = 7;
+    } else {
+        if (displaced != 7)
+            order[n++] = 7;
+        order[n++] = static_cast<Steinberg::Vst::ParamID>(patch);
+        order[n++] = static_cast<Steinberg::Vst::ParamID>(displaced);
+    }
+    for (int i = 8; i < count; ++i)
+        if (i != patch)
+            order[n++] = static_cast<Steinberg::Vst::ParamID>(i);
+    return order;
+}
+inline constexpr auto kInstrumentDisplayOrder = makeDisplayOrder(kNumInstrumentParams, kInPressure, LAB_PAGE1_PATCH ? kInPatch : -1);
+inline constexpr auto kEffectDisplayOrder = makeDisplayOrder(kNumEffectParams, kFxInput, LAB_PAGE1_PATCH ? kFxPatch : -1);
 
 } // namespace resonator

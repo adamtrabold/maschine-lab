@@ -14,9 +14,12 @@
 //                    [--no-correction] [--gain 0.125] [--level 0.7] [--level-pulse 8]
 //       TRIG patched by default: a gate of --gate seconds at each --trig time. --unpatched leaves
 //       TRIG unpatched (free-running). --no-correction skips the 47872 Hz pitch correction.
-//       --level v patches LEVEL with v while the gate is high (P-Voice Gate mode), or, with
-//       --level-pulse n, for n blocks from each trigger (P-Voice Ping with Velocity > 0).
-//       Output: -short/32768 * gain, OUT on both channels (P-Voice: mono, gain 1/8).
+//       --timbre-cv v / --morph-cv v / --fm-cv st / --harmonics-cv v / --engine-cv v: that CV jack
+//       patched with a constant (timbre/morph/fm also set the *_patched flag, as ui.cc does when
+//       it detects a cable); the attenuverters are --timbre-mod / --morph-mod / --fm-mod.
+//       --level v patches LEVEL with v while the gate is high (Plaits Gate mode), or, with
+//       --level-pulse n, for n blocks from each trigger (Plaits Ping with Velocity > 0).
+//       Output: -short/32768 * gain, OUT on both channels (Plaits: mono, gain 1/8).
 //
 //   mi_render rings --out f.wav [--seconds 3] [--model 0] [--poly 1] [--note 60]
 //                   [--structure 0.5] [--brightness 0.5] [--damping 0.5] [--position 0.5]
@@ -24,10 +27,10 @@
 //                   [--strike 0.5] [--dc-block]
 //       Without --in: internal exciter, a strum at each --strum time (STRUM patched). Without
 //       --tonic: tonic = note, note = 0 (V/OCT unpatched). With --tonic T: V/OCT patched,
-//       tonic = T, note = --note - T (R-Res). --strike a: a one-sample click of height a in the
-//       input on each strum (R-Res Vel Target Strike). With --in: external exciter from the left
+//       tonic = T, note = --note - T (Rings). --strike a: a one-sample click of height a in the
+//       input on each strum (Rings Vel Target Strike). With --in: external exciter from the left
 //       channel of a 48 kHz WAV through rings.cc's noise gate, onset-detector strums.
-//       --clip: hard clip at +-1.0 (rings.cc's Clip16), before --dc-block, as R-Res's Clip On.
+//       --clip: hard clip at +-1.0 (rings.cc's Clip16), before --dc-block, as Rings's Clip On.
 //       --dc-block: the plug-ins' 10 Hz first-order DC blocker on the outputs.
 //       Output: OUT left, AUX right.
 
@@ -200,6 +203,15 @@ int renderPlaits(const std::map<std::string, std::string> &a)
         m.trigger = high ? 1.f : 0.f;
         m.level_patched = levelPatched;
         m.level = !levelPatched ? 0.f : (pulse > 0 ? (inPulse ? level : 0.f) : (high ? level : 0.f));
+        // --cv-div d: each of these three CVs is divided by d in float (the plug-ins' attenuverter
+        // compensation, to compare bit for bit); --fm-cv-gain g multiplies the FM CV first.
+        const float cvDiv = static_cast<float>(num(a, "cv-div", 1));
+        const float fmGain = static_cast<float>(num(a, "fm-cv-gain", 1));
+        if (a.count("timbre-cv")) { m.timbre_patched = true; m.timbre = static_cast<float>(num(a, "timbre-cv", 0)) / cvDiv; }
+        if (a.count("morph-cv")) { m.morph_patched = true; m.morph = static_cast<float>(num(a, "morph-cv", 0)) / cvDiv; }
+        if (a.count("fm-cv")) { m.frequency_patched = true; m.frequency = fmGain * static_cast<float>(num(a, "fm-cv", 0)) / cvDiv; }
+        m.harmonics = static_cast<float>(num(a, "harmonics-cv", 0));
+        m.engine = static_cast<float>(num(a, "engine-cv", 0));
         voice->Render(patch, m, block, kBlock);
         for (size_t s = 0; s < kBlock; ++s) {
             const float v = -static_cast<float>(block[s].out) / 32768.f * gain;
@@ -262,7 +274,8 @@ int renderRings(const std::map<std::string, std::string> &a)
     for (size_t pos = 0; pos < frames; pos += kBlock) {
         const double t0 = static_cast<double>(pos) / 48000.0, t1 = static_cast<double>(pos + kBlock) / 48000.0;
         for (size_t s = 0; s < kBlock; ++s) {
-            float sample = external && pos + s < exciter.size() ? exciter[pos + s] : 0.f;
+            // The codec clips the input at full scale (as the plug-in, REVIEW4 B1).
+            float sample = external && pos + s < exciter.size() ? std::clamp(exciter[pos + s], -1.f, 1.f) : 0.f;
             if (external) {   // rings.cc noise gate
                 const float error = sample * sample - inLevel;
                 inLevel += error * (error > 0.0f ? 0.1f : 0.0001f);

@@ -52,13 +52,19 @@ harder on **one** of them only. Does just that note get brighter (per-note press
 
 **D. Display (question 4, 1 min)** — Turn **Engine** to **6-Op FM 1**. Does the Harmonics knob now
 show a name like "SOLID BASS" instead of a %? Turn Engine to **Chords**: does Harmonics show a chord
-name ("m9")? Set Mode to **Drone**: do Timbre Env and Morph Env read "off"? If the text only
+name ("Minor 9")? Set Mode to **Drone**: do Timbre Env and Morph Env read "off"? If the text only
 changes after you touch the Harmonics knob, say so.
 
 **E. Effect gets MIDI? (question 3, 2 min)** — Put **Rings FX** on a drum Sound and play: you
 should hear the drums ring through the resonator. Then play pads on that Sound with a melodic
 pattern: does the ringing pitch follow the pads (MIDI reaches the effect) or stay on "Note" (it
 doesn't)?
+
+**E2. Pitch Hold, by ear (1 min, if MIDI reaches the effect)** — Rings FX, last page: **Pitch
+Hold On** (the default). Tap a pad briefly while the drums play: the ringing should stay on that
+pad's pitch until you tap another. Now set **Pitch Hold Off** and tap again: the ringing should go
+back to the **Note** knob's pitch as soon as you let go. Which do you prefer for short pad taps?
+(Turning it back On brings back the last pad you played, even one played while it was Off.)
 
 **F. Tempo (question 5, 2 min)** — Plaits, Mode **Drone**, Engine **VA**. On page 2/3 set
 **Random Mod 100 %**, **Rnd Steps** to **Steps**, **Rnd Div 1/4**. Hold a pad with the transport **stopped**:
@@ -73,6 +79,22 @@ value with and without the 8 notes held. Then the same with Rings, Polyphony 4, 
 **Polyphony** (default **2**): a three-pad chord sounds its last two notes; set Polyphony to 4 for
 triads. Then hold a long ringing note (Damping high) and press **PLAY** and **STOP**: does the
 ringing cut off when the transport starts or stops? Write down yes or no.
+
+**Test 6. Macros beyond page 1 (spec v1.4, 2 min)** — Plaits now has 7 knob pages (page 3: Env
+Attack…LFO Phase; pages 4–6: the jacks, e.g. **Timb Src / Timb Amt / Timb Shape / Timb Rate**;
+page 6 also has **Level Src…Level Rate**; page 7: Random Mod). In Maschine+'s **Macro** settings
+for the Sound, can you assign a Macro to **Timb Amt** (or any knob on page 4 or later)? Turn the
+Macro: does the value change on the plug-in's own page? Write down yes or no. (If no, and only
+page 1 is reachable, the "Patch" fallback build is the answer: see NOTES.md.)
+
+**Test 7. Which note does pad 1 send? (spec v1.4, 2 min)** — Plaits, Engine **Kick**, page 6:
+**Model Src = Note**, **Model Amt = 100 %**; page 3: **Pitch = C2**. Put the pads in **Keyboard**
+mode with no scale and play pads 1, 2, 3: do you hear Kick, Snare, Hi-Hat? If pad 1 already gives
+Snare or Hi-Hat, turn **Note Base** (page 3) until pad 1 is the Kick and write down the note it
+shows (default C3). Also write down what Maschine+ calls MIDI note 60 (C3 or C4): the plug-in calls
+it C4. Then switch the pads to **Pad** mode: do all pads play the same drum (they
+should: every pad sends the same note there)? On page 6, set **Level Src = LFO**, **Level Amt
+100 %**, **Level Shp = Square**, Mode **Gate** and hold a pad: does the volume chop in time?
 
 If anything crashes or misbehaves, note what you did just before. Everything goes back to normal by
 switching **Custom VSTs** off.

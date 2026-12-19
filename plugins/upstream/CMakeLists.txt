@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: MIT
+#
+# Mutable Instruments DSP, compiled from the unmodified upstream checkout in third_party/eurorack
+# (commit pinned in LICENSES.md). Nothing here edits or copies upstream files.
+#
+# Upstream builds its desktop test drivers with -DTEST -O2 (plaits/test/makefile,
+# rings/test/makefile). TEST selects the portable C++ in stmlib instead of ARM assembly, and makes
+# plaits/user_data.h report "no user data" instead of reading the STM32's flash. Same here.
+#
+# The firmware is built without -ffast-math, so are these. x86-64-v2 has no FMA, so the
+# compiler cannot fuse multiply-adds either: the float arithmetic follows the source.
+
+set(MI_ROOT ${CMAKE_SOURCE_DIR}/third_party/eurorack)
+
+function(mi_dsp_library name)
+    add_library(${name} STATIC ${ARGN})
+    target_include_directories(${name} SYSTEM PUBLIC ${MI_ROOT})
+    target_compile_definitions(${name} PUBLIC TEST)
+    # Sections per function/table, so the plug-ins' --gc-sections drops the tables they never use.
+    target_compile_options(${name} PRIVATE -O2 -fno-fast-math -w -ffunction-sections -fdata-sections)
+    set_target_properties(${name} PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_STANDARD 17)
+endfunction()
+
+# stmlib's lookup tables and random generator, shared by both (one copy per binary).
+mi_dsp_library(mi_stmlib
+    ${MI_ROOT}/stmlib/dsp/units.cc
+    ${MI_ROOT}/stmlib/utils/random.cc)
+
+file(GLOB_RECURSE PLAITS_DSP_SOURCES CONFIGURE_DEPENDS ${MI_ROOT}/plaits/dsp/*.cc)
+mi_dsp_library(mi_plaits
+    ${PLAITS_DSP_SOURCES}
+    ${MI_ROOT}/plaits/resources.cc)
+target_link_libraries(mi_plaits PUBLIC mi_stmlib)
+# Spec v1.4: the 17-chord set (Jon Butler's chords) is always on. plaits/dsp/chords/chord_bank.h
+# chooses its table with `#ifdef JON_CHORDS`; the macro is defined here for the whole Plaits build
+# (every TU that includes chord_bank.h, directly or through voice.h, must agree: the table size is
+# part of ChordBank). The upstream file itself is not edited.
+target_compile_definitions(mi_plaits PUBLIC JON_CHORDS)
+
+mi_dsp_library(mi_rings
+    ${MI_ROOT}/rings/dsp/fm_voice.cc
+    ${MI_ROOT}/rings/dsp/part.cc
+    ${MI_ROOT}/rings/dsp/resonator.cc
+    ${MI_ROOT}/rings/dsp/string.cc
+    ${MI_ROOT}/rings/dsp/string_synth_part.cc
+    ${MI_ROOT}/rings/resources.cc)
+target_link_libraries(mi_rings PUBLIC mi_stmlib)
+
+# Marbles' lag processor (the shape of Wander, spec v1.1): marbles/random/lag_processor.cc and the
+# table it reads (lut_raised_cosine in marbles/resources.cc).
+mi_dsp_library(mi_marbles
+    ${MI_ROOT}/marbles/random/lag_processor.cc
+    ${MI_ROOT}/marbles/resources.cc)
+target_link_libraries(mi_marbles PUBLIC mi_stmlib)
+
+# The sample-rate converter between the DSP's fixed 48 kHz and the host's rate:
+# the resampler of SpeexDSP (BSD-3-Clause), single-precision float, SSE inner loops (no AVX).
+set(SPEEX_ROOT ${CMAKE_SOURCE_DIR}/third_party/speexdsp)
+add_library(lab_speex_resampler STATIC ${SPEEX_ROOT}/libspeexdsp/resample.c)
+target_include_directories(lab_speex_resampler PUBLIC ${SPEEX_ROOT}/include/speex)
+target_compile_definitions(lab_speex_resampler PUBLIC OUTSIDE_SPEEX RANDOM_PREFIX=lab FLOATING_POINT
+    PRIVATE USE_SSE EXPORT=)
+target_compile_options(lab_speex_resampler PRIVATE -O2 -w)
+set_target_properties(lab_speex_resampler PROPERTIES POSITION_INDEPENDENT_CODE ON)

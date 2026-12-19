@@ -31,7 +31,8 @@ tresult PLUGIN_API ParamEffect::initialize(FUnknown *context)
     const tresult result = SingleComponentEffect::initialize(context);
     if (result != kResultOk)
         return result;
-    for (size_t id = 0; id < params_.size(); ++id) {
+    for (size_t index = 0; index < params_.size(); ++index) {
+        const size_t id = displayOrder_.size() == params_.size() ? displayOrder_[index] : index;
         const ParamSpec &spec = params_[id];
         int32 flags = ParameterInfo::kCanAutomate;
         if (spec.display == Display::List)

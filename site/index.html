@@ -794,7 +794,8 @@ const F_PARAMS=[
   en('strum','Strum',['Onset','Clock','Off'],0,'what strums: hits in the input · the clock · only MIDI'),
   {id:'srate',name:'Strum Rate',t:'c',def:8.5/34,fmt:rateFmt,range:'left: 8 bars–1/32 · right: 0.02–20 Hz',dfmt:'1/4',dsp:'clock for Strum Clock',dim:S=>S.strum!==1&&'only when Strum is Clock'},
   ...envKnobs(),lfophK(),
-  ...RJACKS(SRC_FX)
+  ...RJACKS(SRC_FX),
+  en('phold','Pitch Hold',['Off','On'],1,'after a MIDI note: On keeps its pitch until the next note · Off goes back to the Note knob on release',{q:[3],note:S=>S.phold?['On: like a sequencer holding V/OCT. The Note knob applies before any MIDI. Turning it On later brings back the last MIDI pitch, even one played while it was Off.']:['Off: the pitch returns to the Note knob when the last key is let go.']})
 ];
 function structFmt(pl,v,S){
   const shown=v>=.9995?'99.95%':PCT(v);
@@ -1420,10 +1421,10 @@ const ROLEMAP={
   P:['engine','harm','timbre','morph','mode','decay','tenv','menv','colour','penv','voices','vel','press','outaux','tune','bend','glide','wamt','wclk','wdiv','wrate','wsteps',
      'eatk','edec','esus','erel','pitch','nbase','lfoph','jtsrc','jtamt','jtshp','jtrate','jmsrc','jmamt','jmshp','jmrate','jhsrc','jhamt','jhshp','jhrate','jfsrc','jfamt','jfshp','jfrate','josrc','joamt','joshp','jorate','jlsrc','jlamt','jlshp','jlrate','patch'],
   R:['model','struct','bright','damp','pos','voices','vel','press','veldst','tune','bend',null,null,null,null,'wamt','wclk','wdiv','wrate','wsteps','clip',
-     'eatk','edec','esus','erel','pitch','nbase','lfoph',null,null,'jssrc','jsamt','jsshp','jsrate','jbsrc','jbamt','jbshp','jbrate','jdsrc','jdamt','jdshp','jdrate','jpsrc','jpamt','jpshp','jprate','jfsrc','jfamt','jfshp','jfrate','patch'],
+     'eatk','edec','esus','erel','pitch','nbase','lfoph',null,null,'jssrc','jsamt','jsshp','jsrate','jbsrc','jbamt','jbshp','jbrate','jdsrc','jdamt','jdshp','jdrate','jpsrc','jpamt','jpshp','jprate','jfsrc','jfamt','jfshp','jfrate','patch',null],
   F:['model','struct','bright','damp','pos','voices',null,null,null,null,'bend','note','input','mix','fine','wamt','wclk','wdiv','wrate','wsteps','clip',
-     'eatk','edec','esus','erel',null,null,'lfoph','strum','srate','jssrc','jsamt','jsshp','jsrate','jbsrc','jbamt','jbshp','jbrate','jdsrc','jdamt','jdshp','jdrate','jpsrc','jpamt','jpshp','jprate','jfsrc','jfamt','jfshp','jfrate','patch']};
-const ROLEDEF={R:{11:36,12:0,13:1,14:0,28:0,29:8.5/34},F:{6:.6,7:.4,8:2,9:0,25:0,26:48}};   // roles with no knob: the engines' defaults
+     'eatk','edec','esus','erel',null,null,'lfoph','strum','srate','jssrc','jsamt','jsshp','jsrate','jbsrc','jbamt','jbshp','jbrate','jdsrc','jdamt','jdshp','jdrate','jpsrc','jpamt','jpshp','jprate','jfsrc','jfamt','jfshp','jfrate','patch','phold']};
+const ROLEDEF={R:{11:36,12:0,13:1,14:0,28:0,29:8.5/34,51:1},F:{6:.6,7:.4,8:2,9:0,25:0,26:48}};   // roles with no knob: the engines' defaults
 const COARSE=matchMedia('(pointer: coarse)').matches;
 let VOICECAP=COARSE?4:8;   // phones: at most 4 Plaits voices unless lifted
 const VCOUNT=[1,1,2,4,6,8];

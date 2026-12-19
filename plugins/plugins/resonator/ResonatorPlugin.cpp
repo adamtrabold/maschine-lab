@@ -26,6 +26,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <span>
 #include <vector>
 
 #ifndef RESONATOR_EFFECT
@@ -44,6 +45,7 @@ constexpr const char *kName = kEffectName;
 constexpr const char *kCategory = "Fx|Modulation";
 constexpr uint32_t kStateMagic = lab::vst::stateMagic('R', 'R', 'F', 'X');
 #define RESONATOR_PARAMS kEffectParams
+#define RESONATOR_DISPLAY_ORDER kEffectDisplayOrder
 constexpr ParamID kStructureId = kFxStructure, kModelId = kFxModel, kPolyphonyId = kFxPolyphony, kStepsId = kFxWanderSteps;
 #else
 const FUID kClassId(0x5B07D2E9, 0xC3414A6E, 0xB58F0D72, 0x19AE64C4);
@@ -51,9 +53,12 @@ constexpr const char *kName = kInstrumentName;
 constexpr const char *kCategory = "Instrument|Synth";
 constexpr uint32_t kStateMagic = lab::vst::stateMagic('R', 'R', 'E', 'S');
 #define RESONATOR_PARAMS kInstrumentParams
+#define RESONATOR_DISPLAY_ORDER kInstrumentDisplayOrder
 constexpr ParamID kStructureId = kInStructure, kModelId = kInModel, kPolyphonyId = kInPolyphony, kStepsId = kInWanderSteps;
 #endif
-constexpr uint32_t kStateVersion = 1;
+// Format 2 = spec v1.4 (new parameters appended; a version-1 state loads with them at their
+// defaults, which are the v1.3 sound; Rings' chord list is unchanged, so nothing to remap).
+constexpr uint32_t kStateVersion = 2;
 constexpr bool kEffect = RESONATOR_EFFECT != 0;
 
 // The chord names of the spec (Rings' BRYAN_CHORDS tables, part.cc / string_synth_part.cc).
@@ -63,7 +68,10 @@ constexpr const char *kNoteNames[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G
 class Plugin : public lab::mi::NoteEffect
 {
 public:
-    Plugin() : NoteEffect(RESONATOR_PARAMS, kStateMagic, kStateVersion), engine_(kEffect) {}
+    Plugin() : NoteEffect(RESONATOR_PARAMS, kStateMagic, kStateVersion), engine_(kEffect)
+    {
+        setDisplayOrder(std::span<const ParamID>(RESONATOR_DISPLAY_ORDER.data(), RESONATOR_PARAMS.size()));
+    }
 
     static FUnknown *createInstance(void *) { return static_cast<IAudioProcessor *>(new Plugin); }
 
@@ -235,8 +243,12 @@ private:
             const int32 n = std::min(chunk, frames - done);
             const int32 at = offset + done;
             if (inL) {
-                std::copy(inL + at, inL + at + n, scratchL_.begin());
-                std::copy(inR + at, inR + at + n, scratchR_.begin());
+                // A non-finite host sample becomes 0 (REVIEW4): it would otherwise latch in the
+                // input resampler and come out of the dry path whatever Mix is.
+                for (int32 k = 0; k < n; ++k) {
+                    scratchL_[k] = std::isfinite(inL[at + k]) ? inL[at + k] : 0.f;
+                    scratchR_[k] = std::isfinite(inR[at + k]) ? inR[at + k] : 0.f;
+                }
             } else {
                 std::fill(scratchL_.begin(), scratchL_.begin() + n, 0.f);
                 std::fill(scratchR_.begin(), scratchR_.begin() + n, 0.f);

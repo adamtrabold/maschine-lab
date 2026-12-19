@@ -40,4 +40,43 @@ constexpr int kPingPulseBlocks = 8;
 // Drone: the VCA that replaces the LPG fades in and out in this time (spec: 5 ms).
 constexpr float kDroneFadeSeconds = 0.005f;
 
+// ---- Page-1 fallback (spec v1.4, "Page-1 fallback"): only in builds with -DLAB_PAGE1_PATCH=1 ----
+// The Patch knob picks a named setup. A setup overrides the jacks it uses (and Mode / Pitch where it
+// says), and leaves the rest alone. The amounts, shapes and rates are BUILDER CHOICES (the spec
+// names the setups only); NOTES.md lists them.
+struct PatchCable
+{
+    int jack = -1;      // pvoice::Jack
+    int src = 0;        // lab::mi::ModSource
+    float amt = 0.f;
+    int shape = 0;      // lab::mi::LfoShape
+    double rate = 3.5 / 34.0;
+};
+struct PatchPreset
+{
+    const char *name;
+    int mode;           // -1: keep the Mode knob
+    int pitch;          // -1: keep the Pitch knob; else a Pitch step (1 = C0)
+    PatchCable cables[2];
+};
+// Jacks: 0 Timbre, 1 Morph, 2 Harmonics, 3 FM, 4 Model, 5 Level. Sources: 1 ADSR, 2 LFO, 3 Note, 4 Strip,
+// 6 Velocity. Shapes: 0 Sine, 1 Triangle, 5 Random, 6 S&H. Rates: (division + 0.5) / 34.
+inline constexpr PatchPreset kPatchPresets[] = {
+    {"Unpatched", -1, -1, {}},
+    {"ADSR Amp", 3, -1, {}},
+    {"ADSR>Timb", -1, -1, {{0, 1, 0.6f, 0, 3.5 / 34}}},
+    {"LFO>Timb", -1, -1, {{0, 2, 0.5f, 0, 8.5 / 34}}},
+    {"LFO>Morph", -1, -1, {{1, 2, 0.5f, 1, 3.5 / 34}}},
+    {"S&H>Harm", -1, -1, {{2, 2, 0.5f, 6, 11.5 / 34}}},
+    {"Rnd>Morph", -1, -1, {{1, 2, 0.5f, 5, 3.5 / 34}}},
+    {"Note>Model", -1, -1, {{4, 3, 1.f, 0, 3.5 / 34}}},
+    {"Note>Morph", -1, -1, {{1, 3, 1.f, 0, 3.5 / 34}}},
+    {"Note>Harm", -1, -1, {{2, 3, 1.f, 0, 3.5 / 34}}},
+    {"Strip>FM", -1, -1, {{3, 4, 0.5f, 0, 3.5 / 34}}},
+    {"Vel>Timb", -1, -1, {{0, 6, 0.8f, 0, 3.5 / 34}}},
+    {"Drum Kit", -1, 25, {{4, 3, 1.f, 0, 3.5 / 34}}},   // Note>Model, Pitch fixed at C2 (step 25)
+    {"Tremolo", 1, -1, {{5, 2, 0.5f, 0, 11.5 / 34}}},   // spec v1.5: Level <- LFO Sine 1/8, 50 %, Mode Gate
+};
+constexpr int kNumPatchPresets = sizeof(kPatchPresets) / sizeof(kPatchPresets[0]);
+
 } // namespace pvoice

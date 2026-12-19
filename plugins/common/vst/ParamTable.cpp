@@ -46,6 +46,10 @@ double toNormalized(const ParamSpec &spec, double plain)
 void formatValue(const ParamSpec &spec, double normalized, char *text, size_t size)
 {
     const double plain = toPlain(spec, normalized);
+    if (spec.format) {
+        spec.format(plain, text, size);
+        return;
+    }
     switch (spec.display) {
     case Display::Percent:
         // A bipolar row (min < 0) shows its sign: "+35 %", "-35 %", "0 %".

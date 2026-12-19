@@ -1,0 +1,29 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "maschine-plus-zig",
+      "displayName": "Maschine+ (cross build with zig: glibc 2.35, x86-64-v2, static libc++)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/maschine-plus",
+      "toolchainFile": "${sourceDir}/toolchain/maschine-plus-zig.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "LAB_RUN_TARGET_TOOLS": "ON" }
+    },
+    {
+      "name": "maschine-plus",
+      "displayName": "Maschine+ (NI's Maschine+ SDK; needs . <sdk>/environment-setup-*)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/out/maschine-plus-sdk",
+      "toolchainFile": "$env{OECORE_NATIVE_SYSROOT}/usr/share/cmake/OEToolchainConfig.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "maschine-plus-zig", "configurePreset": "maschine-plus-zig" },
+    { "name": "maschine-plus", "configurePreset": "maschine-plus" }
+  ],
+  "testPresets": [
+    { "name": "maschine-plus-zig", "configurePreset": "maschine-plus-zig", "output": { "outputOnFailure": true } }
+  ]
+}

@@ -5,6 +5,7 @@
 
 #include "RateAdapter.h"
 #include "VoiceAllocator.h"
+#include "Modulation.h"
 #include "Wander.h"
 #include "vst/ParamTable.h"
 
@@ -449,6 +450,142 @@ void testWanderClock()
                 inRange ? "yes" : "no");
 }
 
+
+// --- Spec v1.4 modulation: rate knob, LFO shapes and clock, ADSR, Note source, Follower ---------
+
+void testModulation()
+{
+    using namespace lab::mi;
+    // Rate knob: left half = the 17 divisions (default 1 bar), right half = 0.02..20 Hz.
+    CHECK(decodeRate(0.0).synced && decodeRate(0.0).division == 0);
+    CHECK(decodeRate(rateKnobForDivision(3)).division == 3 && decodeRate(3.5 / 34).division == 3);
+    CHECK(decodeRate(0.4999).synced && decodeRate(0.4999).division == 16);
+    CHECK(!decodeRate(0.5).synced && std::fabs(decodeRate(0.5).hz - 0.02) < 1e-9);
+    CHECK(std::fabs(decodeRate(1.0).hz - 20.0) < 1e-9);
+    char text[32];
+    formatRate(rateKnobForDivision(8), text, sizeof(text));
+    CHECK(std::string(text) == "1/4");
+    formatRate(0.75, text, sizeof(text));
+    CHECK(std::string(text) == "0.63 Hz");
+    formatPitch(0, text, sizeof(text));
+    CHECK(std::string(text) == "Key");
+    formatPitch(25, text, sizeof(text));
+    CHECK(std::string(text) == "C2");
+
+    // LFO shapes at known phases (Phase Free: the shared phase is used as given).
+    WanderRandom random(7);
+    const struct { int shape; float phase, want; } shapes[] = {
+        {kShapeSine, 0.25f, 1.f}, {kShapeSine, 0.75f, -1.f}, {kShapeTriangle, 0.f, -1.f}, {kShapeTriangle, 0.5f, 1.f},
+        {kShapeSawUp, 0.f, -1.f}, {kShapeSawUp, 0.75f, 0.5f}, {kShapeSawDown, 0.25f, 0.5f}, {kShapeSquare, 0.2f, 1.f},
+        {kShapeSquare, 0.7f, -1.f},
+    };
+    bool shapesOk = true;
+    for (const auto &c : shapes) {
+        LfoVoice lfo;
+        shapesOk = shapesOk && std::fabs(lfo.process(c.shape, false, false, c.phase, 1.0, 0.00025, random) - c.want) < 1e-4f;
+    }
+    CHECK(shapesOk);
+    // S&H holds between ticks, Random glides; both stay in -1..1, and two voices differ.
+    LfoVoice a, b;
+    bool holdOk = true, rangeOk = true, differ = false;
+    float last = 0;
+    for (int i = 0; i < 4000; ++i) {
+        const bool tick = i % 100 == 0;
+        const float phase = (i % 100) / 100.f;
+        const float x = a.process(kShapeSampleHold, false, tick, phase, 1.0, 0.00025, random);
+        const float y = b.process(kShapeSampleHold, false, tick, phase, 1.0, 0.00025, random);
+        if (i % 100 > 1)
+            holdOk = holdOk && x == last;
+        last = x;
+        rangeOk = rangeOk && std::fabs(x) <= 1.f && std::fabs(y) <= 1.f;
+        differ = differ || x != y;
+    }
+    CHECK(holdOk && rangeOk && differ);
+    // LFO Phase Note: restarted, the voice's own phase starts from 0 (sine 0, rising).
+    LfoVoice n;
+    n.process(kShapeSine, true, false, 0.f, 2.0, 0.1, random);
+    n.restart();
+    const float atStart = n.process(kShapeSine, true, false, 0.9f, 2.0, 12 / 48000.0, random);
+    CHECK(atStart >= 0.f && atStart < 0.01f);
+
+    // LfoClock synced: 1/8 at 120 BPM from ppq 0.75 ticks on the song grid 0.125 + k x 0.25 s.
+    LfoClock clock;
+    std::vector<double> ticks;
+    double ppq = 0.75, time = 0;
+    const double dsp = 12 / 48000.0;
+    for (int block = 0; block < 300; ++block) {   // host blocks of 512 at 48 kHz
+        Transport t;
+        t.tempoValid = t.playing = t.positionValid = true;
+        t.tempo = 120;
+        t.ppq = ppq;
+        clock.beginHostBlock(t, rateKnobForDivision(11));
+        for (int k = 0; k < 512 / 12 + (block % 3 == 0 ? 1 : 0); ++k, time += dsp)
+            if (clock.advance(dsp))
+                ticks.push_back(time);
+        ppq = 0.75 + (block + 1) * 512 / 48000.0 * 2.0;
+        time = (block + 1) * 512 / 48000.0;
+    }
+    CHECK(ticks.size() > 2 && onGrid(std::vector<double>(ticks.begin() + 1, ticks.end()), 0.125, 0.25, 3.2, 3 * dsp));
+    CHECK(std::fabs(clock.hz() - 4.0) < 1e-9);
+    // Free 5 Hz: hz() and ticks every 0.2 s.
+    LfoClock free;
+    free.beginHostBlock(Transport(), 0.5 + 0.5 * std::log(250.0) / std::log(1000.0));
+    std::vector<double> ft;
+    for (int i = 0; i < 4000 * 2; ++i)
+        if (free.advance(dsp))
+            ft.push_back(i * dsp);
+    CHECK(std::fabs(free.hz() - 5.0) < 1e-6 && onGrid(ft, 0.0, 0.2, 2.0, 2 * dsp));
+
+    // ADSR: linear attack, decay to sustain (99 % in Decay), release to 0 (99 % in Release).
+    Adsr env;
+    const float dt = 0.001f;
+    env.gateOn();
+    float peakAt = -1, v = 0;
+    for (int i = 1; i <= 2000; ++i) {
+        v = env.process(dt, 0.1f, 0.2f, 0.5f, 0.3f);
+        if (peakAt < 0 && v >= 1.f)
+            peakAt = i * dt;
+    }
+    CHECK(std::fabs(peakAt - 0.1f) < 0.0015f && std::fabs(v - 0.5f) < 1e-3f);
+    env.gateOff();
+    for (int i = 0; i < 300; ++i)
+        v = env.process(dt, 0.1f, 0.2f, 0.5f, 0.3f);
+    CHECK(v < 0.5f * 0.011f && v > 0.f);
+    // Retrigger starts from the current level; a one-shot skips Sustain and ends at 0.
+    env.gateOn();
+    CHECK(env.process(dt, 0.1f, 0.2f, 0.5f, 0.3f) > v);
+    Adsr shot;
+    shot.trigger();
+    for (int i = 0; i < 3000; ++i)
+        v = shot.process(dt, 0.01f, 0.1f, 0.8f, 0.2f);
+    CHECK(v == 0.f && !shot.active());
+
+    // Note source: pads 1..16 (base, base + 15) over 0..1; steps 1 per note at 100 %, 1 per 2
+    // notes at 50 %, down with a negative amount.
+    CHECK(noteContinuous(48, 48) == 0.f && noteContinuous(63, 48) == 1.f && noteContinuous(40, 48) == 0.f);
+    CHECK(noteSteps(51, 48, 1.f) == 3.f && noteSteps(51, 48, 0.5f) == 1.f && noteSteps(52, 48, 0.5f) == 2.f);
+    CHECK(noteSteps(50, 48, -1.f) == -2.f);
+    // Review 3 finding 3: symmetric, rounded towards 0: -50 % first moves on the same pad as +50 %.
+    CHECK(noteSteps(49, 48, -0.5f) == 0.f && noteSteps(50, 48, -0.5f) == -1.f && noteSteps(49, 48, 0.5f) == 0.f);
+    CHECK(noteSteps(47, 48, 0.5f) == 0.f && noteSteps(46, 48, 0.5f) == -1.f);
+
+    // Follower: 0 dBFS square -> about 1 after 30 ms; then falls with 150 ms.
+    Follower f;
+    std::vector<float> x(24);
+    for (int i = 0; i < 60; ++i) {
+        for (int s = 0; s < 24; ++s)
+            x[s] = (s & 1) ? 1.f : -1.f;
+        f.process(x.data(), 24);
+    }
+    const float up = f.level();
+    std::fill(x.begin(), x.end(), 0.f);
+    for (int i = 0; i < 300; ++i)
+        f.process(x.data(), 24);
+    const float down = f.level();
+    std::printf("modulation: S&H holds %s; follower 0 dBFS after 30 ms %.3f, 150 ms later %.3f\n", holdOk ? "yes" : "no", up, down);
+    CHECK(up > 0.99f && std::fabs(down - std::exp(-1.f)) < 0.01f);
+}
+
 } // namespace
 
 int main()
@@ -462,6 +599,7 @@ int main()
     testAllocatorMono();
     testParamTable();
     testWanderClock();
+    testModulation();
     std::printf(failures ? "%d FAILURES\n" : "all mi tests passed\n", failures);
     return failures ? 1 : 0;
 }

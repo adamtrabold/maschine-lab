@@ -33,15 +33,22 @@ namespace pvoice {
 const FUID kClassId(0x3E9A5C21, 0x7B4D4F18, 0x9C02A6E3, 0x51D7B941);
 
 constexpr uint32_t kStateMagic = lab::vst::stateMagic('P', 'V', 'O', 'I');
-constexpr uint32_t kStateVersion = 1;
+// State format version. 1 = spec v1.1-v1.3 (11 chords); 2 = spec v1.4 (17 chords, jacks, ADSR).
+constexpr uint32_t kStateVersion = 2;
 
 // Plaits' default chord table (plaits/dsp/chords/chord_bank.cc, JON_CHORDS not defined).
-constexpr const char *kChordNames[11] = {"OCT", "5", "sus4", "m", "m7", "m9", "m11", "69", "M9", "M7", "M"};
+// Plaits' chord tables (plaits/dsp/chords/chord_bank.cc). Built with JON_CHORDS (17 chords, spec
+// v1.4); the 11 default chords are kept for converting older saves.
+constexpr const char *kChordNames[kNumChords] = {"Octave",  "Fifth",   "Minor",    "Minor 7",   "Minor 9", "Minor 11",
+                                                 "Major",   "Major 7", "Major 9",  "Sus4",      "6/9",     "Major 6",
+                                                 "Spread M7", "Dom 7", "Dom 7 b9", "Half Dim", "Dim 7"};
+// v1.3 chord index (OCT 5 sus4 m m7 m9 m11 69 M9 M7 M) -> the same-named v1.4 chord.
+constexpr int kOldChordToNew[11] = {0, 1, 9, 2, 3, 4, 5, 10, 8, 7, 6};
 
 class Plugin : public lab::mi::NoteEffect
 {
 public:
-    Plugin() : NoteEffect(kParams, kStateMagic, kStateVersion) {}
+    Plugin() : NoteEffect(kParams, kStateMagic, kStateVersion) { setDisplayOrder(kDisplayOrder); }
 
     static FUnknown *createInstance(void *) { return static_cast<IAudioProcessor *>(new Plugin); }
 
@@ -161,9 +168,9 @@ protected:
                 snprintf(text, size, "%s", name);
                 return true;
             }
-            if (engine == 14) {
-                // chord_bank.h set_chord: 11 steps, not symmetric, of harmonics * 1.02.
-                snprintf(text, size, "%s", kChordNames[std::clamp(static_cast<int>(h * 1.02f * 11.f), 0, 10)]);
+            if (isChordEngine(engine)) {
+                // chord_bank.h set_chord: kNumChords steps, not symmetric, of harmonics * 1.02.
+                snprintf(text, size, "%s", kChordNames[std::clamp(static_cast<int>(h * 1.02f * kNumChords), 0, kNumChords - 1)]);
                 return true;
             }
         }
@@ -171,11 +178,34 @@ protected:
             lab::mi::formatWanderSteps(lab::vst::toPlain(kParams[kParamWanderSteps], value), text, size);
             return true;
         }
+        // A patched jack takes over from the internal envelope (voice.cc): its Env knob does nothing.
+        const auto patched = [this](int jack) { return std::lround(plain(static_cast<ParamID>(jackParam(jack, kJackSrc)))) != 0; };
+        if ((id == kParamTimbreEnv && patched(kJackTimbre)) || (id == kParamMorphEnv && patched(kJackMorph))
+            || (id == kParamPitchEnv && patched(kJackFm))) {
+            snprintf(text, size, "patched");
+            return true;
+        }
         if ((id == kParamTimbreEnv || id == kParamMorphEnv) && mode == kModeDrone) {
             snprintf(text, size, "off");
             return true;
         }
         return false;
+    }
+
+    // Saves from before v1.4 (state version 1) on a chord engine: Harmonics moves to the middle of
+    // the same-named chord in the 17-chord list (spec v1.4, "Chords", old saves).
+    bool migrateState(uint32_t fromVersion, std::span<double> values) override
+    {
+        if (fromVersion < 2) {
+            const int engine = static_cast<int>(std::lround(lab::vst::toPlain(kParams[kParamEngine], values[kParamEngine])));
+            if (isChordEngine(engine)) {
+                const double h = lab::vst::toPlain(kParams[kParamHarmonics], values[kParamHarmonics]);
+                const int oldChord = std::clamp(static_cast<int>(static_cast<float>(h) * 1.02f * 11.f), 0, 10);
+                const double newH = (kOldChordToNew[oldChord] + 0.5) / (1.02 * kNumChords);
+                values[kParamHarmonics] = lab::vst::toNormalized(kParams[kParamHarmonics], newH);
+            }
+        }
+        return true;
     }
 
 private:

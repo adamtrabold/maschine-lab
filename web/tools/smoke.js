@@ -14,7 +14,8 @@ const OUT='/home/claude/mplus/web/shots/';
     await p.goto(URL);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);
     console.log(tag,'scroll',await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]));
     await p.screenshot({path:OUT+tag+'-00-off.png'});
-    await p.click('#dk-snd');await p.waitForTimeout(1500);
+    // first visit: the page asks (#snd-ask); answering Sound on starts the audio
+    console.log(tag,'asks on first visit',await p.evaluate(()=>document.querySelector('#snd-ask').open));await p.click('#snd-yes');await p.waitForTimeout(1500);
     console.log(tag,'stat:',await p.$eval('#dk-stat',e=>e.textContent));
     const pad=await p.$('.pd[data-i="0"]');await pad.scrollIntoViewIfNeeded();const bb=await pad.boundingBox();
     await p.mouse.move(bb.x+bb.width/2,bb.y+5);await p.mouse.down();await p.waitForTimeout(150);
@@ -23,8 +24,11 @@ const OUT='/home/claude/mplus/web/shots/';
     await p.mouse.up();await p.waitForTimeout(800);
     console.log(tag,'stat:',await p.$eval('#dk-stat',e=>e.textContent));
     if(tag==='desk'){await p.keyboard.down('KeyZ');await p.keyboard.down('KeyC');await p.waitForTimeout(300);console.log('held keys lit',await p.$$eval('.pd.on',e=>e.length));await p.keyboard.up('KeyZ');await p.keyboard.up('KeyC');}
-    for(const pl of ['R','F']){await pad.scrollIntoViewIfNeeded();await p.click(`#dk-pl button[data-pl="${pl}"]`);await p.waitForTimeout(300);await p.mouse.click(bb.x+bb.width/2,bb.y+10);await p.waitForTimeout(1200);console.log(tag,pl,'stat:',await p.$eval('#dk-stat',e=>e.textContent));}
+    for(const pl of ['R','F']){await pad.scrollIntoViewIfNeeded();await p.click(`#nav button[data-pl="${pl}"]`);await p.waitForTimeout(300);await p.mouse.click(bb.x+bb.width/2,bb.y+10);await p.waitForTimeout(1200);console.log(tag,pl,'stat:',await p.$eval('#dk-stat',e=>e.textContent));}
     console.log(tag,'f-live',await p.$eval('#f-live',e=>e.textContent));
+    // the answer is remembered: a reload doesn't ask again
+    await p.reload();await p.waitForTimeout(400);
+    console.log(tag,'asks again after reload',await p.evaluate(()=>document.querySelector('#snd-ask').open),'remembered',await p.evaluate(()=>localStorage.getItem('ml-sound')));
     await ctx.close();
   }
   console.log('errors:',errs.length?errs:'none');

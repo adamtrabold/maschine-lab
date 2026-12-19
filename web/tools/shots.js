@@ -18,7 +18,8 @@ const OUT='/home/claude/mplus/web/shots/';
     const hold=async(i,dy=0)=>{const pad=await p.$(`.pd[data-i="${i}"]`);await pad.scrollIntoViewIfNeeded();const bb=await pad.boundingBox();await p.mouse.move(bb.x+bb.width/2,bb.y+8);await p.mouse.down();if(dy)await p.mouse.move(bb.x+bb.width/2,bb.y+8-dy,{steps:4});};
     await p.screenshot({path:OUT+tag+'-00-page-top.png'});
     await deck('01-deck-sound-off');
-    await p.click('#dk-snd');await p.waitForTimeout(1200);
+    // first visit: the page asks (#snd-ask); answering Sound on starts the audio
+    console.log(tag,'asks on first visit',await p.evaluate(()=>document.querySelector('#snd-ask').open));await p.click('#snd-yes');await p.waitForTimeout(1200);
     // P-Voice: hold a pad with pressure
     await hold(5,40);await p.waitForTimeout(600);
     await deck('02-pvoice-pad-held-pressure');
@@ -31,13 +32,13 @@ const OUT='/home/claude/mplus/web/shots/';
     // page 2
     await p.click('#dk-pgr');await p.waitForTimeout(150);await deck('07-pvoice-page2');await p.click('#dk-pgl');
     // R-Res: strum a few notes, incl. a chord
-    await p.click('#dk-pl button[data-pl="R"]');await p.waitForTimeout(200);
+    await p.click('#nav button[data-pl="R"]');await p.waitForTimeout(200);
     for(const n of [0,4,7]){await hold(n);await p.mouse.up();await p.waitForTimeout(250)}
     await p.evaluate(()=>{noteOn('c1',60,.9);noteOn('c2',64,.9);noteOn('c3',67,.9);setTimeout(allOff,200)});await p.waitForTimeout(500);
     await deck('08-rres-deck');await el('09-rres-strum-live','#howR .sgrid');
     await p.click('#dk-pgr');await p.click('#dk-pgr');await p.waitForTimeout(150);await deck('10-rres-page3-clip');
     // R-Res FX with the drum loop
-    await p.click('#dk-pl button[data-pl="F"]');await p.waitForTimeout(1500);
+    await p.click('#nav button[data-pl="F"]');await p.waitForTimeout(1500);
     await deck('11-fx-drumloop');await el('12-fx-chain-live','#howF .sgrid');
     await p.click('#dk-srcsel button[data-s="pv"]');await p.waitForTimeout(200);await hold(3);await p.waitForTimeout(400);await deck('13-fx-pvoice-into-fx');await p.mouse.up();
     await el('14-wander-transport','#wander');

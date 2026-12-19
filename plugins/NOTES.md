@@ -1,8 +1,9 @@
 # Plaits / Rings / Rings FX for Maschine+ — builder notes
 
-Updated 2026-12-18 (review 2 round). Status: **spec v1.2 (Random Mod + Clip) implemented; REVIEW.md
-and REVIEW2.md addressed; renamed to Plaits / Rings / Rings FX (owner); all checks pass on the
-build machine.** Nothing has run on a Maschine+ yet —
+Updated 2026-12-19 (Review 4 round; spec v1.5 + Pitch Hold). Status: **spec v1.5 = v1.4 build + 3 changes; spec v1.4 (jacks, LFOs, ADSR, Note source, Pitch,
+JON chords, FX Strum/Follower, page-1 Patch fallback) implemented, plus the owner's Level jack
+(2026-12-19); with every new control at default the output is bit-identical to v1.3; all checks
+pass on the build machine.** Nothing has run on a Maschine+ yet —
 "verified" below means verified on the build machine (x86-64 Linux, glibc 2.39). The owner's
 on-device test is in INSTALL.md.
 
@@ -10,9 +11,9 @@ on-device test is in INSTALL.md.
 
 | Bundle | Name (test build) | What | Buses | Rows |
 |---|---|---|---|---|
-| `Plaits.vst3` | Plaits | Plaits instrument, Mono/Legato/2/4/6/8 voices | events in → stereo out | 22 |
-| `Rings.vst3` | Rings | Rings instrument, one Rings with its own polyphony 1–4, incl. the 6 Peace models | events in → stereo out | 17 |
-| `RingsFX.vst3` | Rings FX | Rings effect, host audio = exciter, dry/wet | stereo/mono in + events in → stereo out | 17 |
+| `Plaits.vst3` | Plaits | Plaits instrument, Mono/Legato/2/4/6/8 voices | events in → stereo out | 53 (+ Patch in the fallback build) |
+| `Rings.vst3` | Rings | Rings instrument, one Rings with its own polyphony 1–4, incl. the 6 Peace models | events in → stereo out | 44 (+ Patch) |
+| `RingsFX.vst3` | Rings FX | Rings effect, host audio = exciter, dry/wet | stereo/mono in + events in → stereo out | 45 (+ Patch) |
 
 - Ready to copy: `dist/VST/*.vst3`, archive `dist/plaits-rings-wip.tar.gz` (rebuilt after the rename). Each bundle
   carries LICENSES.md and the full third-party license texts in `Contents/Resources/`.
@@ -63,7 +64,293 @@ Checks on the current binaries (`tools/check_so.sh`, every run of `tests/plugin_
 | exports | GetPluginFactory, ModuleEntry, ModuleExit | same | same |
 | Steinberg validator | 47 passed / 0 failed | 47 / 0 | 47 / 0 |
 
-sha256 (first 16 hex): Plaits `83d7aeb61e208f39`, Rings `2056685121698452`, RingsFX `d0492d015e063479`.
+sha256 of the .so (first 16 hex), Pitch Hold round: Plaits `dcef9839dc4427da`, Rings `8a827bbe366c67d7`, RingsFX `86e2d16f2c1f7856`
+(Review 3 round: Rings `0233a35bd848ae66`, RingsFX `2461dc421a2549ef`)
+(v1.5: `428fcf5636c3197f`, `2d7fa7e7d88770da`, `4e0777b300e32904`)
+(v1.4: `41dd3dddbb65d1f9`, `5e5e67af2cc42860`, `dd417d513faeb30c`)
+(v1.3: `83d7aeb61e208f39`, `2056685121698452`, `d0492d015e063479`; kept in `out/baseline-v13/`).
+
+## Review 4 round (REVIEW4.md, 2026-12-19)
+**Current tree (hand-back):** build tree `482288db2c433fbe`, web tree `66fa5446fb58c0ef`, `dist/plaits-rings-wip.tar.gz`
+`fef766f3e3e4891e`; .so: Plaits `dcef9839dc4427da` (unchanged), Rings `265dfd8b017ef3a7`, RingsFX
+`f57b509ba4d40612`. Recompute as under "Review 3 round". Checks: validator 47/0 × 3 (+ `out/page1`),
+binary checks (glibc ≤ 2.34, no VEX/BMI, TZCNT 6), `plugin_checks.sh` 3/3 identical logs (sections
+0–19), ctest 2/2, `bitidentity_v14.sh` 283/283 (+12 v1.5, +6 codec clip), web fidelity 30 / smoke clean.
+**B1 fixed: Rings FX NaN on hot input** (since v1.3: FM Voice + Input ≥ +9 dB + a 0 dBFS sine
+→ NaN for good, even at Mix 0 %).
+- **Input clip (module codec):** `plugins/resonator/ResonatorEngine.cpp`, FX input loop:
+  `sample = clamp(0.5·(L+R)·Input gain, −1, 1)` before the noise gate. Nothing changes while
+  |input × gain| ≤ 1. `tools/mi_render` clips its `--in` the same way (it feeds the DSP like the
+  module), so the fidelity tests compare like with like.
+- **Recovery guard:** `ResonatorEngine.cpp`, right after the DSP calls of each 24-sample DSP block,
+  before Clip and the DC blocker: if any OUT/AUX sample is non-finite, that block is output as
+  silence and `Engine::reset()` runs (the same reset as setActive: DSP re-constructed, DC blocker,
+  follower, queue, ADSR). So NaN/inf can't latch. Counted in `nonFiniteResets_` (diagnostic).
+  Both Rings and Rings FX. With the input clip it never triggers on finite input; it's the backstop.
+- **Host input:** `ResonatorPlugin.cpp` render(): a non-finite host input sample becomes 0 before
+  the input resampler and the dry path (else it latches in the resampler and leaks through Mix).
+  Web: the same in `web/src/web_glue.cpp`.
+- **Test hook:** `LAB_TEST_NAN_AT_BLOCK=n` (env, read once in the constructor, like
+  `LAB_TEST_WANDER_SEED`) puts a NaN into the DSP input at DSP block n, to exercise the guard.
+- **Changed renders (bitidentity_v14.sh):** 283/283 identical, plus the 12 FX+MIDI (v1.5), plus
+  **6 by this fix**: Rings FX, 44.1 kHz host, Input +4.8 dB on noise bursts, all 6 models. Their
+  samples are ≤ 0.86 × gain, but the 44.1 → 48 kHz input resampling reconstructs inter-sample peaks
+  up to ~1.34, which the codec clip now cuts. The same case at 48 kHz (no resampling) is identical.
+- **Section 15 changed:** the FX Clip test fed clicks of 16 (+24 dB) and expected the DSP over full
+  scale. With the codec clip they reach the DSP as 1.0, and Rings FX stays below full scale (−10
+  dBFS there; full-scale squares at the resonance reach 0.99): Clip has nothing to cut in the effect
+  (kept as a guard). The test now checks plug-in == DSP fed the clipped input, and Clip On == Off.
+- **Tests (section 19):** the reviewer's repro (FM Voice, 0 dBFS sine, Input +9/+12/+24 dB, 64-frame
+  blocks): finite (−2.5…−2.2 dBFS); +24 dB then Input 0 dB and Modal: finite and sounding. Sweep:
+  6 models × sine/full-scale noise × −24…+24 dB, Damping 0: 84/84 finite. Guard: a NaN forced into
+  the DSP input → identical to the clean render before it, finite after, level back within 0.1 dB.
+  Host NaN/inf input at 44.1 and 48 kHz, Mix 50 %: finite, still sounding.
+- **Reviewer's fuzz seeds** (`/tmp/rev4/host/t3 RingsFX.so 6 <seed> 300`, not in the tree): seeds 2,
+  6, 7, 12: 0 non-finite (the Pitch Hold round's dist: 23 and 208 on seeds 2 and 7). The earlier
+  "0 non-finite" in this file only covered REVIEW3's own seeds; it held for those seeds only.
+- **Finding 2:** INSTALL test **E2** (Pitch Hold On vs Off by ear, short taps). **Finding 3:** help
+  text (web knob note, INSTALL E2): turning Pitch Hold On later brings back the last MIDI pitch, even
+  one played while it was Off (the plug-in remembers the last MIDI note until a reset).
+- Findings 1 (spec lag) and 4 (chords share jack values): for the designer / already documented.
+
+## Pitch Hold round (owner, after Review 3 finding 2, 2026-12-19)
+**Tree at that hand-back (reviewed by REVIEW4):** build tree `fac931ba1443b317`, web tree `41e8d526f2b3b026`, `dist/plaits-rings-wip.tar.gz`
+`0455dd53e2a9f7c4`; .so: Plaits `dcef9839dc4427da` (unchanged), Rings `8a827bbe366c67d7`, RingsFX
+`86e2d16f2c1f7856`. Same recompute commands as under "Review 3 round". Checks: validator 47/0 × 3
+(+ `out/page1` 47/0 × 3), `plugin_checks.sh` 3/3 identical logs (sections 0–18), ctest 2/2,
+`bitidentity_v14.sh` 289/289 (+12 by design), web fidelity 29 cases / smoke clean.
+Owner: "Make the a b decision a knob choice". Built as the coordinator specified:
+- **Rings FX `Pitch Hold`** (Off / On, **default On**), **ID 44**, the last row (page 6, after the
+  FM jack). Saved in the state like every parameter; a format-2 save without it loads as On.
+  - **On:** after a MIDI note, its pitch stays after release until the next MIDI note (a
+    sequencer holding V/OCT); the Note knob applies before any MIDI and again after a reset
+    (setActive / setProcessing). That memory is explicit now: it only acts with this knob On.
+    Turning On later brings back the last MIDI pitch, even one played while Off (REVIEW4 f3).
+  - **Off:** spec v1.5 as built: back to the Note knob when the last key is released.
+  - Strumming is unchanged either way (the Strum knob decides; MIDI notes add strums).
+- Code: `plugins/resonator/ResonatorEngine.h` (`kRolePitchHold` appended after `kRolePatch`,
+  default 1; member `fxMidiPlayed_`), `ResonatorEngine.cpp` (`reset` clears it, `noteOn` sets it;
+  `pitchHeld` feeds `midiPitch` and `haveNote`), `ResonatorParams.h` (`kFxPitchHold = 44`,
+  `kOffOnNames`, the row). **Fallback build only:** FX Patch moves from 44 to 45 (it never shipped;
+  no existing id moves in the default build).
+- Bit-identity: everything without MIDI stays identical to v1.3 (289/289); FX + MIDI differs from
+  v1.5 by design (default On).
+- **Rings instrument:** no such issue. It has no Note knob to return to: a note's pitch stays until
+  the next note whatever note-offs do (measured: a 50 ms tap on C5 still rings at C5 1–2 s later), i.e.
+  it already behaves like Pitch Hold On. Not changed.
+- Tests: `plugin_checks.sh` 18d (On keeps C4 two octaves above the Note knob after a 50 ms tap, Off
+  goes back; without MIDI On == Off sample for sample; the value survives a state round trip); 17b
+  now sets Pitch Hold Off; 18a's FX cases use Off (with On, the steady noise input keeps exciting
+  the first note's pitch until the second note, by design).
+- Web: Pitch Hold knob on Rings FX page 6, role 51 in the worklet (Rings instrument: default 1,
+  unused); fidelity case "FX Pitch Hold Off, MIDI note + input hits". **index.html edited in
+  place** (the coordinator's hidden `#dk-pl`, header Sound button and `#snd-ask` dialog with
+  `ml-sound` are kept); `tools/smoke.js` / `shots.js` now answer the dialog (`#snd-yes`) and use the
+  top tabs (`#nav [data-pl]`), and smoke.js checks that the dialog shows on first visit and not
+  after a reload (remembered "on").
+
+## Review 3 round (REVIEW3.md, 2026-12-19)
+Starting tree: the v1.5 round (dist `428fcf56…`, `2d7fa7e7…`, `4e0777b3…`). Defaults stay
+bit-identical to v1.3 (`bitidentity_v14.sh`: 289/289, + the 12 FX+MIDI renders changed by v1.5).
+
+- **B1 fixed (Rings, Rings FX): a strike used the previous note's Note / Velocity.**
+  `plugins/resonator/ResonatorEngine.cpp`, source block (~lines 306–345): in a block with a queued
+  note, the jacks read that note's pitch (`jackNote`) and velocity (`sources.velocity`) from
+  `queue_[queueStart_]` before the jack values are computed; `haveNote` also counts a queued note
+  (a tap released before its strum). `sourceNote_` / `lastVelocity_` themselves are untouched, so
+  Vel Target Bright and everything else stay bit-identical. With a chord (several notes in one
+  block) the jacks read the first one; later blocks read the last (Rings' controls are shared).
+  Test `plugin_checks.sh` 18a (reviewer's repro, permanent): the same second note after vel 1 vs
+  vel 0.1 (Vel>Brt), after C5 vs C4 (Note>Brt, Note>Struct), Rings and Rings FX: identical (was
+  max |diff| 0.68 on the v1.5 dist). Sym Chord: the first chord's sympathetic strings still ring at
+  1 s, so the check there is "difference after the 2nd strike ≤ the tail before it" (0.0049 vs
+  0.0056; with B1 it was −4.4 dB re peak).
+- **Finding 1 fixed: chord steps read the strip's latest value**, not the smoothed one:
+  `PVoiceEngine.cpp` `stripChords` (`modWheel_`), and the same in `ResonatorEngine.cpp`
+  `stripChordOffset` for Rings' chord models. Steps are whole chords, so smoothing only added lag.
+  Test 18b: a note played with a strip jump to step 8 == Harmonics set on that chord (engines 6, 14).
+- **Finding 3 fixed: stepped Note with a negative Amt** rounds towards 0 (`common/mi/Modulation.h`
+  `noteSteps`): −50 % first moves on pad 3, as +50 %. Positive Amt unchanged. Unit tests in
+  `mi_tests`; test 18c (pad 2 at −50 % is still the home engine; pad 3 == the DSP with ENGINE CV
+  −1/23). Web page pad labels use the same rule.
+- **Finding 2 (FX pitch after a short tap): not changed**, for the owner (built as spec v1.5 asks).
+- **Finding 4 (Amt curves per jack): kept**, module-faithful: Plaits Timbre/Morph/FM = voice.cc's
+  attenuverter curve (0.24× at 50 %), Rings FM = quartic (0.06×), the rest linear (0.5×). No bug
+  seen. Help text should say "Amt 50 %" is not half on every jack.
+- **Findings 5–7, nits:** `PVoiceParams.h` header comment fixed (22–52; Patch 53). 17a comment says
+  why strum times move with MIDI (the detector strums every other hit of that input; the MIDI strike
+  shifts the alternation). INSTALL test 7 asks what Maschine calls MIDI 60 (the plug-in says C4, i.e.
+  C3 = 48). Synced LFOs / Random Mod re-lock to the song position at every host block, so with
+  synced rates the output is not bit-identical across host block sizes (−28 to −84 dB residual);
+  Free and Phase-Note rates are. For designers: Mode ADSR at the default Decay 50 % has a long LPG
+  tail over a short Env Rel; suggest Decay ≤ 10 % in help text.
+- **Bugs item, "Plaits over full scale at non-48 kHz host rates": not a bug; not changed.**
+  Reproduced with the reviewer's host (`/tmp/rev3/host/t3`, 88.2 kHz, 1-frame blocks, random
+  automation): 1.50 (seed 5), 1.10 without the setProcessing toggles. An instrumented scratch copy
+  (not in the tree) logged the 48 kHz signal going into the resampler: its peak never exceeds 1.000,
+  also in the 256 samples before each over. At the 1.50 moment the settings were Pitch fixed (F1),
+  Out>Aux 90 %, Mode ADSR, many retriggered voices: voices at the same pitch, in phase, clipped
+  (each at 1/8) → a full-scale wave with steep edges. A band-limited reconstruction of such a wave
+  has inter-sample peaks above its samples; the resampler is such a reconstruction (as is a DAC at
+  48 kHz). SpeexDSP quality 5, 48 kHz → host: worst-case gain for |input| ≤ 1 is 2.24 (44.1 k),
+  2.42 (88.2 / 96 k), so 1.5 is within what legitimate ≤ 1.0 content can produce. Larger values
+  with the toggles: each reset restarts the voices from silence into full-scale content (a step).
+  Default settings stay ≤ −0.4 dBFS (section 7). Fixing it would mean a limiter or less gain;
+  that's a level decision for the owner, not a bug fix.
+
+**Tree under review next (frozen at hand-back):** build tree hash `99b0d5a1f3beaefa`, web tree hash `4f84348f21a39c48`,
+`dist/plaits-rings-wip.tar.gz` `fe5be4ca3ba47806` (first 16 hex of sha256). Recompute:
+`cd /home/claude/mplus/build && find . -type f ! -path './out/*' ! -path './dist/*' ! -name NOTES.md ! -name 'REVIEW*.md' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum`
+(web: `cd ../web && find . -type f ! -path './out/*' ! -path './shots/*' ! -path './native/*' ! -name NOTES.md -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum`).
+
+**Checks this round:** build OK, validator 47/0 × 3 (and `out/page1` 47/0 × 3); `plugin_checks.sh`
+3/3 passed, identical logs (sections 0–18); ctest 2/2; `bitidentity_v14.sh` 289/289 (+12 by
+design); web: snapshot retaken, `mi.wasm` rebuilt, `fidelity.py` 28 cases, console errors none,
+`smoke.js` clean. dist rebuilt: Plaits `dcef9839dc4427da`, Rings `0233a35bd848ae66`, RingsFX
+`2461dc421a2549ef` (sha256 of the .so, first 16 hex).
+
+## Spec v1.5 round (2026-12-19) — three changes, exact places
+Defaults stay bit-identical to v1.3 (`tests/bitidentity_v14.sh`: 289 of 289 identical; the 12
+Rings FX renders *with MIDI notes* now differ by design and are counted apart, all 12 differ).
+
+1. **Rings FX: no hidden MIDI state; the Strum knob decides.** `plugins/resonator/ResonatorEngine.cpp`
+   - removed `midiSeen_` (was set in `noteOn`, cleared in `reset`; `ResonatorEngine.h` member line
+     removed);
+   - lines 262–266: `onsets = effect_` (the strummer runs in every FX block, with the Strum knob's
+     mode: Onset / Clock / Off), `midiPitch = !effect_ || heldNotes_ > 0 || queueCount_ > 0`;
+     the instrument branch keeps its quantized-tonic code (reference = C4 + Tune only); the old
+     "clock re-strikes the MIDI note" queue path is gone (Clock strums go through the strummer);
+   - line 296: the one-shot ADSR fires on onset/clock strums only when no key is held;
+   - line 310: Note source only while a key is held;
+   - line 389: queued MIDI strums are taken in the FX in every mode (`if (queueCount_ > 0)`);
+   - line 414: `ps.note = MIDI − tonic` only while `midiPitch`, else 0 (the Note knob's pitch).
+   **Rule:** hits (Onset) or the clock (Clock) strum whatever MIDI does; MIDI notes add strums; while
+   a key is held the pitch is the key, when the last key is let go the pitch is the Note knob again.
+   Consequence, as on the module when V/OCT is unplugged: the voice struck last follows the pitch
+   change, so a still-ringing MIDI note slides to the Note pitch on release (note filter, ~4 ms).
+   Web: `web/tools/make_gen.py` accessor `webMidiHeld()` replaces `webMidiSeen()`;
+   `web/src/web_glue.cpp` line 247.
+2. **Rings FM jack Amt quartic** (both Rings and Rings FX). `ResonatorEngine.cpp` lines 313–316
+   (`fmAmt = sign × Amt⁴`, cv_scaler.cc `LAW_QUARTIC_BIPOLAR` 3.3·(2x)⁴ normalized to 1 at 100 %),
+   used at lines 328 and 334. 10 % = 0.24 ct, 30 % = 19 ct, 50 % = 1.5 st, 100 % = 24 st (and Note
+   = 1 st per note). Measured (17c): +20.3 / +150.6 / +2407 ct for 30 / 50 / 100 %. The other Rings
+   jacks stay linear (the module uses a quadratic law on those; not asked).
+3. **Tremolo preset**: `plugins/pvoice/PVoiceConfig.h` line 78, `{"Tremolo", 1 (Gate), -1, Level ←
+   LFO Sine 1/8, 50 %}`; Plaits Patch list now 14 entries (fallback build only). Web: `PATCH_P`.
+- Tests: `tests/plugin_checks.sh` section 17 (lines 642–): 17a onsets keep strumming after a MIDI
+  note (v1.3 binary: silent after the note; v1.5: 4 of 5 hits strum, same as with no MIDI); 17b pitch
+  two octaves up while C4 is held, back on the Note knob (C2) after; 17c quartic Amt; 17d Tremolo ==
+  the same settings by hand (fallback build in `out/page1`). `tests/bitidentity_v14.sh` lines 19,
+  29, 122 (FX+MIDI counted as "by design"). 3 runs, identical logs; validator 47/0 × 3 (also
+  `out/page1`); ctest 2/2.
+- Web: snapshot retaken, `mi.wasm` rebuilt, fidelity 28 cases (new: FX v1.5 MIDI note + input
+  hits + FM jack), console errors none; page texts no longer say "onset strums are off until
+  reset", and the "key held" state clears on release.
+
+## Spec v1.4 round (2026-12-19)
+
+### What was built
+- **Jacks**, 4 knobs each (Src · Amt · Shape · Rate): Plaits Timbre, Morph, Harmonics, FM, Model
+  **and Level** (owner, see below); Rings / Rings FX Structure, Brightness, Damping, Position, FM.
+  `common/mi/Modulation.h` holds the shared pieces (sources, rate knob, LFO, ADSR, Follower, Note).
+- **Plaits Timbre/Morph/FM**: any Src other than Env is a cable in that jack, exactly as voice.cc
+  with a cable detected: `Modulations::*_patched = true`, the CV in `Modulations`, the jack's Amt as
+  the attenuverter (`timbre/morph/frequency_modulation_amount`), so Timbre/Morph/Pitch Env stop
+  doing anything (display "patched"). CVs are divided by 0.9975 (= voice.cc's attenuverter curve at
+  100 %), so Amt 100 % is exactly the spec's "full range" / "24 st" / "1 st per note".
+  Harmonics: `m.harmonics` (amt × value; Note on chord/6-Op engines: whole steps). Model:
+  `m.engine` (23 per unit, read by voice.cc at each trigger; Amt 100 % = ±12 engines).
+  Checked against the unmodified DSP fed the same CV: 4 engines × 5 jacks bit-identical (16a).
+- **Rings jacks** add to the knob before the clamp, like cv_scaler.cc (no takeover rule); FM ±24 st
+  into `performance_state.fm`. Chord from Structure + CV, with the firmware's hysteresis.
+- **LFO** per jack. Plaits: per voice (own phase in LFO Phase Note, own random values for Random /
+  S&H); one shared clock per jack in Phase Free. Rings: one per jack, restarts on every strum in
+  Phase Note. Synced rates use Random Mod's clock (song position lock, tempo when stopped, 120 BPM
+  fallback). All updated once per DSP block (Plaits 12 samples, Rings 24): control rate.
+- **ADSR**: Plaits one per voice; Mode ADSR = TRIG as gate + LEVEL = ADSR × velocity level (LPG).
+  Rings one shared: opens on each note-on from its current level, releases when the last key is
+  let go; Rings FX without MIDI: each detected or clock strum runs A → D → R (one-shot).
+- **Note source / Note Base / Pitch** (Key or fixed C0–C6) on Plaits and Rings; FX Note is
+  measured from the Note knob's pitch, 0 without MIDI.
+- **Rings FX Strum** Onset (firmware detector) / Clock (Strum Rate, default 1/4) / Off;
+  **Follower** source (5 ms / 150 ms, of the input before the Input gain, 0 dBFS = 1).
+- **Strip**: Plaits chord engines step up the 17 chords from Harmonics; Rings Sym Chord and Peace
+  step through Structure's 11 chords (owner answer 1: "yes"; switch `ResonatorConfig.h
+  kStripStepsChords`). Any jack using Strip / Bend / Pressure switches off that hand's default job.
+- **Chords at note-on** in Ping / Gate / ADSR (per voice latch); straight away in Drone and Legato.
+- **JON_CHORDS (17 chords)**: enabled with a compile definition, upstream untouched:
+  `upstream/CMakeLists.txt`: `target_compile_definitions(mi_plaits PUBLIC JON_CHORDS)` (PUBLIC so
+  every target that includes plaits headers sees the same table). Web build: `-DJON_CHORDS` in
+  `web/build.sh`.
+- **State format 2** (all three). Plaits migrates format-1 saves on a chord engine: Harmonics →
+  centre of the same-named chord in the 17-chord list (`kOldChordToNew` in PVoicePlugin.cpp).
+  Rings' chords are unchanged (nothing to remap). New parameters load at defaults = the v1.3 sound.
+- **Page-1 fallback** (`cmake -DLAB_PAGE1_PATCH=ON`): a Patch knob in slot 8 (Plaits: Morph Env,
+  Rings: Pressure, FX: Input move to the front of page 2). Built and validated (47/0 × 3) in
+  `out/page1`; presets in `PVoiceConfig.h` / `ResonatorConfig.h`; a preset overrides only the jacks
+  it names, the knobs keep their values.
+
+### Owner answer 2: Level jack on Plaits (tremolo)
+Owner: "sure". Built as a sixth Plaits jack, **Level Src / Level Amt / Level Shp / Level Rate**,
+IDs 49–52 (Src list starts at Off). **Gating rule** (PVoiceEngine.cpp, `levelJack`):
+- With Src ≠ Off, LEVEL counts as patched (as a cable in LEVEL on the module) in every Mode, so the
+  LPG and the accent follow it (voice.cc: `compressed_level`, `lpg_envelope_.ProcessLP`).
+- LEVEL = (the Mode's own LEVEL) × gain. The Mode's own LEVEL: **Ping** the 8-block pulse at each
+  hit (velocity level); **Gate** the velocity level while the key is held, 0 after; **ADSR** ADSR ×
+  velocity level; **Drone** 1 (the plug-in's start/stop fade does the gating).
+- gain = 1 − |Amt| × (1 − u); u = the source as 0..1 (LFO and Bend: (s + 1)/2; the others as they
+  are; Note: pads 1–16 → 0..1), and 1 − u for a negative Amt. So Amt 0 % = no change, 100 % = the
+  source sweeps the level from 0 to full.
+- So the source moves the volume only while a note sounds; notes still start and stop the sound,
+  and Velocity still sets the level. The LPG can't close faster than its Decay: for a hard chop keep
+  Decay low (test 16k: −16 dB on the down half of a square at Decay 5 %).
+- Src Off (default) = bit-identical to before. Src ≠ Off at Amt 0 % is not identical in Ping with
+  Velocity 0 % and in Drone: there LEVEL was unpatched (the module's free LPG), and a cable in
+  LEVEL changes that, as on the module.
+- **Layout change vs spec v1.4 (for the designer):** Plaits page 6 = **Model Src · Model Amt ·
+  Model Shp · Model Rate · Level Src · Level Amt · Level Shp · Level Rate**; page 7 = **Random Mod ·
+  Rnd Clock · Rnd Div · Rnd Rate · Rnd Steps** (the spec had Random Mod's first four on page 6 and
+  Rnd Steps alone on page 7). Pages 1–5 unchanged. Fallback build: Patch is ID 53 (was 49; it has
+  never shipped). v1.5 adds the Tremolo preset (Level).
+
+### Proof and tests
+- **Bit-identity** `tests/bitidentity_v14.sh` (v1.3 bundles in `out/baseline-v13` vs v1.4, byte
+  compare of the WAVs): **301 of 301 identical** — Plaits 143 (21 non-chord engines × Ping/Gate/
+  Drone × 44.1/48 kHz, voices/velocity/Out>Aux/pressure/bend/strip/glide/Random Mod), Plaits chord
+  engines 33 (v1.3 saves of all 11 old chords × 3 engines loaded into v1.4), Rings 77, Rings FX 48;
+  2 negative controls differ as designed (JON table at the same Harmonics; strip on Sym Chord).
+- `plugin_checks.sh` section 16 (deterministic, 3 runs, identical logs): 16a jack takeover == DSP
+  (20 cases); 16b each source → each jack moves the sound (Plaits 41, Rings 35, FX 40;
+  Model × Pressure skipped: Model is read at the trigger and a note's pressure starts at 0); 16c LFO
+  sync to song position / no-tempo 120 BPM / free 5 Hz / Phase Note / 6 shapes all distinct; 16d
+  ADSR gating, Sustain, Env Rel vs LPG Decay; 16e drum kit (== DSP with ENGINE CV; pads 48/49/50
+  spectrally Kick/Snare/Hi-Hat; first voice keeps its drum; Pitch fixed); 16f strip chord stepping
+  and latch at note-on (Plaits), Rings Sym Chord stepping; 16g format-1 states → same-named chord,
+  11/11; 16h FX Strum Off/Clock (12/12 strikes on the 1/8 song grid) and Follower; 16k Level jack;
+  16i displays; 16j perturbed heap with the modulators running. `mi_tests`: rate knob, shapes,
+  clocks, ADSR, Note, Follower.
+- Existing tests: Plaits Mode is now a 4-item list, so tests use Gate = 1/3, Drone = 2/3, ADSR = 1
+  (normalized); saves store Mode by index, unaffected.
+- **CPU** (build machine, offline render of 20 s at 44.1 kHz, best of 3, includes host start-up):
+  Plaits VA 8 voices v1.3 2.0 % → v1.4 default 2.2 % → 6 LFO jacks + Mode ADSR 2.5 %; Plaits 6-Op
+  2.6 % → 3.0 % (2.5 % with jacks: Model jack moves the engine); Rings Modal poly 4 1.3 % → 1.4 % →
+  1.5 % (5 LFO jacks); Rings FX 2.1 % → 2.0 % → 2.2 %. Within measurement noise of a few tenths.
+- No allocation on the audio thread: all modulator state is fixed-size members; Patch name tables
+  are filled at construction.
+
+### Builder choices (v1.4, please confirm)
+1. Amt default 0 %; Rate default 1 bar (1/4 for Strum Rate); Env Attack minimum 0.5 ms.
+2. ADSR curves: linear attack from the current level; exponential decay/release reaching 99 % in
+   the set time.
+3. Rings FM attenuverter: quartic since v1.5 (see below); Rings Note on Structure of chord models = 0.1 per
+   note (one chord).
+4. Strip on Plaits chord engines: floor(strip × 17) steps; on Rings chord models floor(strip × 11).
+5. Patch presets' amounts (`kPatchPresets`); a preset overrides only its own jack(s) and Mode/Pitch.
+6. Follower reads the input before the Input gain.
+7. Rings FX Clock strum with MIDI re-strikes the last MIDI note.
+8. A note's pressure starts at 0 (unchanged from v1.3), so Pressure into Model does nothing.
+9. Validator "Info" lines: parameters whose text is a note name ("C2", "Key") don't parse back from
+   text (getParamValueByString); not a failure, typing values isn't used on Maschine+.
 
 ## Review 2 round (REVIEW2.md)
 - Passed with no blockers. Owner decision on chords (verbatim): "just do it like the actual
@@ -237,7 +524,9 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
   Mono/Legato. Out > Aux crossfade, mono out. Tune ±12 st, Bend 0–24 st.
 - **Headroom** (coordinator's request): every voice is scaled by **1/8 (−18 dB)**. A voice's DSP
   output is 16-bit (< 1.0), the Out>Aux crossfade and the Drone VCA keep it < 1.0, so 8 voices sum
-  to < 1.0 — no clipping is possible at any setting. Same gain whatever Voices is set to (no level
+  to < 1.0 — the plug-in's own 48 kHz output can't go over full scale at any setting. **At other host
+  rates** the resampler reconstructs the band-limited wave, and inter-sample peaks of full-scale
+  content come out above 1.0 (Review 3 Bugs item; see "Review 3 round"). Same gain whatever Voices is set to (no level
   jump when changing it). Cost: one voice peaks at −18 dBFS at most. Measured: the loudest of 42
   renders (7 engines × Out/Aux × 3 modes, 8 notes at velocity 1, knobs at 90 %) peaked at −0.4 dBFS.
 - Display texts that depend on other knobs: Harmonics shows the DX7 patch name on 6-Op FM 1–3
@@ -325,9 +614,8 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
    saturated the limiter even at low velocities.
 9. Bright: Brightness + Velocity × velocity, unsmoothed, held until the next strum.
 10. DC blocker 10 Hz; also applied to Rings FX's wet signal (same models carry DC).
-11. Rings FX: once a MIDI note has arrived, V/OCT/STRUM stay "patched" (onset strums off, as the
-    firmware does with V/OCT patched) until the plug-in is reset (re-activated). Fine and Bend go
-    to `fm`. Mix is a linear crossfade, smoothed 10 ms.
+11. Rings FX: ~~once a MIDI note has arrived, onset strums stay off until reset~~ — replaced in
+    spec v1.5 (see "Spec v1.5 round"). Fine and Bend go to `fm`. Mix is a linear crossfade, smoothed 10 ms.
 12. Random Mod in Note mode keeps running at Rnd Rate after the note (spec: "carries on at Rnd Rate").
 
 ## Can't be built exactly as written / needs a decision
@@ -340,7 +628,7 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
    named chords at every polyphony.
 3. ~~Peace models peak above full scale~~ — void: that was the Strike click leaking through
    (see "Review round").
-4. The Random Mod "page 1 fallback" swap waits for on-device question 1, as the spec says.
+4. The page-1 fallback (Patch knob) waits for on-device tests 1 and 6, as the spec says (built, off by default).
 
 ## Removed since the provisional build
 - Plug-in-level multi-Part polyphony for Rings (`RESONATOR_MAX_PARTS`): the spec's Polyphony is
@@ -361,11 +649,15 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
 cd /home/claude/mplus/build
 cmake --preset maschine-plus-zig && cmake --build --preset maschine-plus-zig   # validator runs per plug-in
 (cd out/maschine-plus && ctest)                                                 # common_tests, mi_tests
-tests/plugin_checks.sh                                                          # sections 0-15, deterministic
+tests/plugin_checks.sh                                                          # sections 0-16, deterministic
+tests/bitidentity_v14.sh                                                        # v1.3 vs v1.4, byte compare
+cmake --preset maschine-plus-zig -B out/page1 -DLAB_PAGE1_PATCH=ON && cmake --build out/page1   # Patch fallback
 tests/chord_spacing_variant.sh                                                  # the 3 ms chord option (B2)
 tools/package.sh                                                                # -> dist/
 ```
-Last run (2026-12-18): build OK, ctest 2/2, `plugin_checks.sh` 10/10 passed with byte-identical
+Last run (2026-12-19, v1.4): build OK (validator 47/0 × 3, fallback build 47/0 × 3), ctest 2/2,
+`plugin_checks.sh` 3/3 passed with identical logs, `bitidentity_v14.sh` 301/301 identical.
+Earlier (2026-12-18): `plugin_checks.sh` 10/10 passed with byte-identical
 logs (`out/plugin_checks.log`), `chord_spacing_variant.sh` passed, dist rebuilt and validated.
 
 ## Backlog

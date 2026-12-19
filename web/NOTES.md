@@ -286,3 +286,34 @@ all cases as before, console errors: none. The rest of this file still says "Wan
   from Note Base with what each pad selects; "Load the drum kit"). Mode diagram has an ADSR row
   drawn from the Env knobs. Checked at 390 and 1440 px: no horizontal scroll, no console errors;
   `smoke.js` passes.
+
+## 2026-12-19 — spec v1.5
+- Snapshot retaken, `mi.wasm` rebuilt. `tools/make_gen.py`: accessor `webMidiHeld()` (a MIDI key
+  held) replaces `webMidiSeen()` (the engine no longer keeps a MIDI-seen flag); `src/web_glue.cpp`
+  `rr_status` slot 2 now means "key held".
+- Page: Patch list + "Tremolo"; Rings FX texts say a held key replaces Note and hits still strum
+  (no reset needed); the held state clears on release.
+- `tools/cases.py`: + "FX v1.5 MIDI note + input hits, FM jack ADSR 30%". fidelity: 28 cases,
+  console errors none; smoke.js passes, no horizontal scroll at 390/1440.
+
+## 2026-12-19 — Review 3 round
+- Snapshot retaken after the B1 / finding 1 / finding 3 fixes; `mi.wasm` rebuilt (no glue change).
+- Page: Note-source pad labels step towards 0 for negative Amt (as `Modulation.h noteSteps`).
+- `fidelity.py`: 28 cases, console errors none; 48 kHz Plaits all 100 % identical; others as before.
+  `smoke.js` clean; no horizontal scroll at 390 / 1440.
+
+## 2026-12-19 — Pitch Hold (Rings FX)
+- Snapshot retaken, `mi.wasm` rebuilt. Worklet role defaults: Rings/FX 52 roles (+ Pitch Hold = 1).
+- index.html edited in place (coordinator's owner changes kept: `#dk-pl` hidden, Sound button in the
+  header, `#snd-ask` dialog + `ml-sound`). New FX knob "Pitch Hold" (page 6), role 51.
+- Tests updated for the dialog: `smoke.js` / `shots.js` click `#snd-yes`, switch plug-ins with the
+  top tabs; smoke.js checks the dialog shows on first visit and not after a reload.
+- fidelity: 29 cases, console errors none; smoke: no errors, no horizontal scroll at 390 / 1440.
+
+## 2026-12-19 — Review 4 round
+- Snapshot retaken (the Rings FX input clip and the recovery guard come with the engine source);
+  `src/web_glue.cpp`: non-finite input samples become 0 (as the plug-in); `mi.wasm` rebuilt.
+- index.html edited in place (coordinator's dialog / header Sound / hidden `#dk-pl` kept): the
+  Pitch Hold note says turning it On later brings back the last MIDI pitch.
+- fidelity: 30 cases (+ "FX FM Voice, Input +24 dB": 100 % identical, finite), console errors none;
+  smoke: no errors, dialog on first visit only, no horizontal scroll.

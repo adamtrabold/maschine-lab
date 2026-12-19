@@ -21,6 +21,7 @@
 
 #include "PVoiceConfig.h"
 #include "VoiceAllocator.h"
+#include "Modulation.h"
 #include "Wander.h"
 
 #include <cstdint>
@@ -51,10 +52,26 @@ enum Role : int32_t {
     kRoleWanderDiv,   // 0..16, kWanderDivisions
     kRoleWanderRate,  // Hz
     kRoleWanderSteps, // 0..1
+    // spec v1.4
+    kRoleEnvAttack,   // seconds
+    kRoleEnvDecay,    // seconds
+    kRoleEnvSustain,  // 0..1
+    kRoleEnvRelease,  // seconds
+    kRolePitch,       // 0 = Key, 1..73 = fixed C0..C6 (MIDI 12..84)
+    kRoleNoteBase,    // MIDI note that pad 1 sends (Note source)
+    kRoleLfoPhase,    // 0 Free, 1 Note
+    kRoleJackFirst,   // 6 jacks x (Src, Amt, Shape, Rate), in Jack order (Level: owner, 2026-12-19)
+    kRoleJackLast = kRoleJackFirst + 6 * 4 - 1,
+    kRolePatch,       // page-1 fallback (LAB_PAGE1_PATCH builds only): a named patching setup
     kNumRoles
 };
 
-enum Mode { kModePing = 0, kModeGate = 1, kModeDrone = 2 };
+/// The real CV inputs of Plaits that get a jack (spec v1.4; voice.cc / ui.cc).
+enum Jack { kJackTimbre, kJackMorph, kJackHarmonics, kJackFm, kJackModel, kJackLevel, kNumJacks };
+enum JackField { kJackSrc, kJackAmt, kJackShape, kJackRate };
+constexpr Role jackRole(int jack, int field) { return static_cast<Role>(kRoleJackFirst + jack * 4 + field); }
+
+enum Mode { kModePing = 0, kModeGate = 1, kModeDrone = 2, kModeAdsr = 3 };
 
 /// Values for roles that no table row drives (the spec's defaults).
 constexpr float kRoleDefaults[kNumRoles] = {
@@ -77,7 +94,22 @@ constexpr float kRoleDefaults[kNumRoles] = {
     3.f,   // 1 bar
     0.5f,  // 0.5 Hz
     0.2f,  // steps
+    0.002f, 0.2f, 0.7f, 0.3f,   // ADSR: 2 ms, 200 ms, 70 %, 300 ms
+    0.f,   // Pitch: Key
+    48.f,  // Note Base: C3
+    0.f,   // LFO Phase: Free
+    // jacks: Src unpatched (Env / Off), Amt 0 % (the module's attenuverters at noon), Sine, 1 bar
+    0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,
+    0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,   // ..., Model, Level
+    0.f,   // Patch: Unpatched
 };
+static_assert(sizeof(kRoleDefaults) / sizeof(kRoleDefaults[0]) == kNumRoles);
+
+/// Engines whose Harmonics is the chord (chord_bank.h users): StringMach, Chiptune, Chords.
+constexpr bool isChordEngine(int engine) { return engine == 6 || engine == 7 || engine == 14; }
+constexpr bool isSixOpEngine(int engine) { return engine >= 2 && engine <= 4; }
+/// plaits/dsp/chords/chord_bank.h with JON_CHORDS defined (upstream CMake: mi_plaits).
+constexpr int kNumChords = 17;
 
 // Wander at 100 %: how far it moves Timbre and Morph (spec v1.1).
 constexpr float kWanderTimbreDepth = 0.30f;
@@ -118,6 +150,9 @@ private:
     struct VoiceState;
 
     void applyAction(const lab::mi::VoiceAction &action);
+    lab::mi::JackSettings jackSettings(int jack) const;   // the knobs, or the Patch fallback's setup
+    int effectiveMode() const;
+    int effectivePitch() const;
     void updateVoiceLayout();
 
     std::unique_ptr<VoiceState[]> voices_;
@@ -130,6 +165,8 @@ private:
     float pitchCorrection_ = 0.f;
     bool snap_ = true;
     lab::mi::WanderClock wanderClock_;
+    lab::mi::Transport transport_;
+    lab::mi::LfoClock jackClocks_[kNumJacks];
     lab::mi::WanderRandom wanderRandom_;
 };
 

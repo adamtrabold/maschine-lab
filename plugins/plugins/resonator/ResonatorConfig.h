@@ -54,4 +54,48 @@ constexpr float kDcBlockHz = 10.f;
 // value is smoothed with this time constant (builder choice).
 constexpr float kMixSmoothingSeconds = 0.01f;
 
+// OWNER QUESTION 1 (spec v1.4, open; built as the spec has it): on Sym Chord and the Peace models
+// the strip's default job steps through Structure's 11 chords (one chord per 1/11 of the strip)
+// instead of adding to Position. false = the strip adds to Position on every model.
+constexpr bool kStripStepsChords = true;
+
+// Page-1 "Patch" fallback (spec v1.4; LAB_PAGE1_PATCH builds only): named setups that override one
+// jack (and, in Rings FX, the Strum mode). BUILDER CHOICE: the list and the amounts.
+struct PatchCable
+{
+    int jack = -1;      // resonator::Jack
+    int src = 0;        // lab::mi::ModSource
+    float amt = 0.f;
+    int shape = 0;      // lab::mi::LfoShape
+    double rate = 3.5 / 34.0;
+};
+struct PatchPreset
+{
+    const char *name;
+    int strum;          // -1: keep the Strum knob (Rings FX only)
+    PatchCable cable;
+};
+// Jacks: 0 Structure, 1 Brightness, 2 Damping, 3 Position, 4 FM. Sources: 1 ADSR, 2 LFO, 3 Note,
+// 6 Velocity, 8 Follower. Shapes: 0 Sine, 6 S&H. Rates: (division + 0.5) / 34.
+inline constexpr PatchPreset kPatchPresets[] = {
+    {"Unpatched", -1, {}},
+    {"ADSR>Brt", -1, {1, 1, 0.5f, 0, 3.5 / 34}},
+    {"LFO>Pos", -1, {3, 2, 0.4f, 0, 8.5 / 34}},
+    {"S&H>Struc", -1, {0, 2, 0.4f, 6, 8.5 / 34}},
+    {"Note>Struc", -1, {0, 3, 1.f, 0, 3.5 / 34}},
+    {"Vel>Brt", -1, {1, 6, 0.6f, 0, 3.5 / 34}},
+};
+inline constexpr PatchPreset kFxPatchPresets[] = {
+    {"Unpatched", -1, {}},
+    {"ADSR>Brt", -1, {1, 1, 0.5f, 0, 3.5 / 34}},
+    {"LFO>Pos", -1, {3, 2, 0.4f, 0, 8.5 / 34}},
+    {"S&H>Struc", -1, {0, 2, 0.4f, 6, 8.5 / 34}},
+    {"Note>Struc", -1, {0, 3, 1.f, 0, 3.5 / 34}},
+    {"Vel>Brt", -1, {1, 6, 0.6f, 0, 3.5 / 34}},
+    {"Follow>Brt", -1, {1, 8, 0.6f, 0, 3.5 / 34}},
+    {"Clk Strum", 1, {}},
+};
+inline constexpr int kNumPatchPresets = static_cast<int>(sizeof(kPatchPresets) / sizeof(kPatchPresets[0]));
+inline constexpr int kNumFxPatchPresets = static_cast<int>(sizeof(kFxPatchPresets) / sizeof(kFxPatchPresets[0]));
+
 } // namespace resonator
