@@ -36,7 +36,8 @@ svg text{font-family:Inter,system-ui,sans-serif}
 
 /* header */
 header.band{padding:18px var(--m) 14px;max-width:1440px;margin:0 auto}
-.hgrid{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px}
+.hgrid{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:12px 24px}
+.hgrid>div:first-child{flex:1;min-width:0}
 .name{font-size:22px;font-weight:600;line-height:1.2;margin:4px 0 2px}
 .sub{font-size:13px;color:var(--ink2)}
 .waiting{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
@@ -221,7 +222,13 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 .deck{background:var(--paper);border:1.5px solid var(--ink);padding:12px;display:grid;gap:12px;min-width:0}
 .dk-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .dk-head .sp,.dk-row .sp{flex:1}
-#dk-snd{display:inline-flex;align-items:center;gap:8px}
+#dk-snd{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-left:auto}
+.snd-ask{border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:20px;width:min(320px,calc(100vw - 32px));margin:auto}
+.snd-ask::backdrop{background:rgba(27,27,25,.35)}
+.snd-ask p{margin:0 0 16px;font-weight:600;font-size:17px}
+.snd-ask .row{display:flex;gap:8px;justify-content:flex-end}
+.snd-ask .ghost{background:transparent}
+#snd-yes{background:var(--ink);color:var(--paper)}
 #dk-snd.on{background:var(--ink);color:var(--paper)}
 #dk-snd.on .lamp{background:var(--on);border:0}
 .dk-stat{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums;min-height:19px}
@@ -315,8 +322,14 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <div class="name">Maschine+ plug-ins</div>
       <div class="sub">Plaits, Rings and Rings FX · three plug-ins · playable here with the real engine code</div>
     </div>
+    <button class="btn" id="dk-snd" aria-pressed="false"><i class="lamp standby" aria-hidden="true"></i><span>Sound on</span></button>
   </div>
+
 </header>
+<dialog class="snd-ask" id="snd-ask" aria-labelledby="snd-q">
+  <p id="snd-q">Play sound on this page?</p>
+  <div class="row"><button class="btn ghost" id="snd-no">Not now</button><button class="btn on" id="snd-yes" autofocus>Sound on</button></div>
+</dialog>
 
 <nav class="filters" id="nav" aria-label="Plug-in">
   <div class="navin">
@@ -352,9 +365,8 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div class="work">
       <div class="deck" id="deck">
         <div class="dk-head">
-          <div class="seg" id="dk-pl" role="tablist" aria-label="Plug-in"></div>
+          <div class="seg" id="dk-pl" role="tablist" aria-label="Plug-in" hidden></div>
           <span class="sp"></span>
-          <button class="btn" id="dk-snd" aria-pressed="false"><i class="lamp standby" aria-hidden="true"></i><span>Sound on</span></button>
         </div>
         <div class="dk-stat" id="dk-stat" aria-live="polite">Sound is off · the pads still move the diagrams below</div>
         <div class="dk-wins" id="screens"></div>
@@ -717,7 +729,7 @@ function RJACKS(srcs){return [
   ...jack('jp','Pos','Pos',srcs,'POSITION jack · adds to the knob'),
   ...jack('jf','FM','FM',srcs,'FM jack · 100% = 24 st'),
 ]}
-const PATCH_P=['Unpatched','ADSR Amp','ADSR>Timb','LFO>Timb','LFO>Morph','S&H>Harm','Rnd>Morph','Note>Model','Note>Morph','Note>Harm','Strip>FM','Vel>Timb','Drum Kit'];
+const PATCH_P=['Unpatched','ADSR Amp','ADSR>Timb','LFO>Timb','LFO>Morph','S&H>Harm','Rnd>Morph','Note>Model','Note>Morph','Note>Harm','Strip>FM','Vel>Timb','Drum Kit','Tremolo'];
 const PATCH_R=['Unpatched','ADSR>Brt','LFO>Pos','S&H>Struc','Note>Struc','Vel>Brt'];
 const PATCH_F=[...PATCH_R,'Follow>Brt','Clk Strum'];
 const P_PARAMS=[
@@ -1018,7 +1030,7 @@ function wiresDef(){
   ],outs:[
     {id:'o_res',t:'Resonator',v:'via gate · exciter off'},
     {id:'o_strum',t:'Strum next voice',v:`Polyphony ${st.voices+1}`+(LASTSTRUM.F!=null?` · last: voice ${LASTSTRUM.F+1}`:'')},
-    {id:'o_pitch',t:'Pitch',v:FXMIDI?`${midiName(PLAY.note)} (a note arrived: overrides Note)`:`Note knob ${noteName(st.note)}`},
+    {id:'o_pitch',t:'Pitch',v:FXMIDI?`${midiName(PLAY.note)} (key held: overrides Note)`:`Note knob ${noteName(st.note)}`},
     {id:'o_bri',t:'Brightness',v:PCT(st.bright)+(wp?` ± ${Math.round(wp*15)}%`:'')},
     {id:'o_pos',t:'Position',v:PCT(st.pos)+(wp?` ± ${Math.round(wp*25)}%`:'')},
     {id:'o_any',t:'Any knob',v:'mod recording, automation'}
@@ -1459,8 +1471,9 @@ function noteOff(src){
   if(h.pl==='S'){lightPads();return}   // one-shots play out; loops stop on the next tap
   post({t:'off',pl:h.pl,pitch:h.pitch,id:h.id});
   if(h.pl==='P'){if(![...HELD.values()].some(o=>o.pitch===h.pitch&&o.pl==='P'))VHELD.delete(h.pitch);VEV.push({on:false,note:h.pitch,id:h.id});if(VEV.length>16)VEV=VEV.slice(-16);if(CUR==='P')drawVroll();if(![...HELD.values()].some(o=>o.pl==='P'))liveMode(false)}
+  if(h.pl==='F')FXMIDI=[...HELD.values()].some(o=>o.pl==='F');   // spec v1.5: MIDI pitch only while a key is held
   PLAY.gate=HELD.size>0;if(!PLAY.gate)PLAY.press=Math.round(PLAY.chp);
-  lightPads();scheduleWires();
+  lightPads();scheduleWires();if(h.pl==='F'&&typeof updSrc==='function')updSrc();
 }
 function notePress(src,p){
   const h=HELD.get(src);if(!h||h.pl==='S')return;p=clamp(p);if(Math.abs(p-h.p)<1/254)return;h.p=p;
@@ -1563,7 +1576,7 @@ function updSrc(){
     mic:AUD.mic?'Microphone in. Use headphones, or it will feed back.':'Microphone: allow access when asked. Use headphones.',
     samples:'Your samples into Rings FX, like the plug-in inserted on a Sound. Pads play their sample; Rings FX strums on the hits in the audio (whether the unit also passes pad notes to an effect is unknown <a class="q" href="#u3">?3</a>).'}[AUD.src];
   $('#smp').hidden=AUD.src!=='samples';smpLabels();
-  $('#dk-srcnote').innerHTML=n+(FXMIDI&&AUD.src!=='pv'&&AUD.src!=='samples'?' · <b>A note arrived:</b> onset strums are off until <a class="u" href="#" id="dk-fxreset">reset</a>.':'');
+  $('#dk-srcnote').innerHTML=n+(FXMIDI&&AUD.src!=='pv'&&AUD.src!=='samples'?' · <b>Key held:</b> its pitch replaces Note; hits in the audio still strum (Strum knob).':'');
   const r=$('#dk-fxreset');if(r)r.onclick=e=>{e.preventDefault();FXMIDI=false;post({t:'reset',pl:'F'});updSrc();updWires()};
 }
 async function setSrc(s){
@@ -1578,11 +1591,23 @@ async function setSrc(s){
 }
 
 /* ---- sound ---- */
+function sndPref(v){try{if(v===undefined)return localStorage.getItem('ml-sound');localStorage.setItem('ml-sound',v)}catch(e){return null}}
+function sndAsk(){
+  const ask=$('#snd-ask'),pref=sndPref();
+  $('#snd-yes').onclick=()=>{ask.close();soundOn()};
+  $('#snd-no').onclick=()=>{ask.close();sndPref('off')};
+  ask.addEventListener('cancel',()=>sndPref('off'));
+  if(pref==='on'){ // browsers only start audio from a tap or key, so start on the first one
+    const go=e=>{if(e.target.closest&&e.target.closest('#dk-snd'))return;removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(!AUD.node)soundOn()};
+    addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);
+    AUD.armed=true;
+  }else if(pref!=='off'){try{ask.showModal()}catch(e){}}
+}
 async function soundOn(){
   const btn=$('#dk-snd');
   if(AUD.node){ // toggle
     if(AUD.on){await AUD.ctx.suspend();AUD.on=false}else{await AUD.ctx.resume();AUD.on=true}
-    btn.classList.toggle('on',AUD.on);btn.setAttribute('aria-pressed',AUD.on);btn.querySelector('span').textContent=AUD.on?'Sound off':'Sound on';updStat();return;
+    btn.classList.toggle('on',AUD.on);btn.setAttribute('aria-pressed',AUD.on);btn.querySelector('span').textContent=AUD.on?'Sound off':'Sound on';sndPref(AUD.on?'on':'off');updStat();return;
   }
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC||!('AudioWorkletNode' in window)){AUD.err='This browser can’t run the engines (no AudioWorklet).';updStat();return}
@@ -1596,7 +1621,7 @@ async function soundOn(){
     node.port.postMessage({t:'init',wasm:bytes},[bytes]);
     for(const pl of ['P','R','F'])pushRoles(pl);
     post({t:'active',pl:CUR});post({t:'source',src:AUD.src});post({t:'transport',playing:TR.playing,bpm:TR.bpm});perfChanged();
-    AUD.rate=ctx.sampleRate;AUD.on=true;
+    AUD.rate=ctx.sampleRate;AUD.on=true;sndPref('on');
     btn.classList.add('on');btn.setAttribute('aria-pressed','true');btn.querySelector('span').textContent='Sound off';
     if(CUR==='F'&&AUD.src==='loop'&&!TR.playing)setTransport(true);
   }catch(e){AUD.err='Couldn’t start: '+e.message;btn.querySelector('span').textContent='Sound on'}
@@ -1618,6 +1643,7 @@ const FXHITS=[];
 function updStat(){
   const s=$('#dk-stat');
   if(AUD.err){s.innerHTML=`<b>${AUD.err}</b>`;return}
+  if(!AUD.ctx&&AUD.armed){s.textContent='Sound is on · it starts with your first tap or key';return}
   if(!AUD.ctx){s.textContent=COARSE?'Sound is off · tap Sound on · no sound on iPhone? flip the silent switch':'Sound is off · tap Sound on · the pads still move the diagrams below';return}
   if(!AUD.ready){s.textContent='Starting the engines…';return}
   if(!AUD.on){s.textContent='Sound off (paused)';return}
@@ -1817,7 +1843,7 @@ function buildDeck(){
   const s=$('#dk-pl');s.innerHTML='';
   for(const k of ['P','R','F']){const b=document.createElement('button');b.textContent=PL[k].code;b.dataset.pl=k;b.setAttribute('role','tab');b.onclick=()=>setPlugin(k);s.appendChild(b)}
   const ss=$('#dk-srcsel');[['loop','Drum loop'],['pv','Plaits'],['mic','Microphone'],['samples','Samples']].forEach(([k,w])=>{const b=document.createElement('button');b.textContent=w;b.dataset.s=k;b.onclick=()=>setSrc(k);ss.appendChild(b)});
-  $('#dk-snd').onclick=soundOn;
+  $('#dk-snd').onclick=soundOn;sndAsk();
   $('#dk-pgl').onclick=()=>goPage(PAGE-1);$('#dk-pgr').onclick=()=>goPage(PAGE+1);
   $('#dk-play').onclick=()=>setTransport(!TR.playing);
   $('#dk-bpm').addEventListener('input',e=>setTempo(+e.target.value));
@@ -1879,15 +1905,16 @@ function drawJacks(){
   drawPads();
 }
 const KIT=['Kick','Snare','Hi-Hat'];
+const noteSteps=x=>x<0?-Math.floor(-x+1e-4):Math.floor(x+1e-4);   // Modulation.h: towards 0 (Review 3)
 function drawPads(){
   const box=$('#notepads');if(!box)return;box.innerHTML='';box.style.gridTemplateColumns='repeat('+(box.clientWidth<600?4:8)+',1fr)';const st=S();const base=CUR==='F'?st.note+12:st.nbase;
   const jk=JKEYS[CUR].filter(([k])=>st[k+'src']===3);
   for(let i=0;i<16;i++){const b=document.createElement('button');const n=base+i;
     let lab='pad '+(i+1)+'<br><span class="ink2">'+MIDIFMT(n)+'</span>';
     if(jk.length){const parts=jk.map(([k,l])=>{const a=st[k+'amt'];
-      if(CUR==='P'&&k==='jo'){const e=clamp(st.engine+Math.floor(i*a+1e-4),0,23);return ENG[e]}
+      if(CUR==='P'&&k==='jo'){const e=clamp(st.engine+noteSteps(i*a),0,23);return ENG[e]}
       if(k==='jf')return ST(Math.round(i*a));
-      if(CUR==='P'&&k==='jh'&&isChordEng(st.engine))return JON[clamp(Math.floor(st.harm*1.02*17)+Math.floor(i*a+1e-4),0,16)];
+      if(CUR==='P'&&k==='jh'&&isChordEng(st.engine))return JON[clamp(Math.floor(st.harm*1.02*17)+noteSteps(i*a),0,16)];
       return l+' '+BIP(a*Math.min(1,i/15))});lab+='<br><b>'+parts.join(' · ')+'</b>'}
     b.innerHTML=lab;b.style.fontSize='11px';b.onclick=()=>tapNote('pad'+i,n,PLAY.vel/127);box.appendChild(b)}
   $('#note-cap').textContent=jk.length?(CUR==='F'?'Rings FX: measured from the Note knob, and only if MIDI reaches the effect.':'Pitch '+(st.pitch?PITCHFMT(st.pitch)+' (fixed): every pad plays it.':'Key: pads play their own pitch.'))+' Use Keyboard mode, no scale: in Pad mode every pad sends the same note.':'Pick Note as a source on any jack (tap Note, then an input) to give each pad its own value.';
