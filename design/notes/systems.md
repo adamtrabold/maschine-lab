@@ -96,3 +96,35 @@ big knobs (the sound). The right 4 are "what CV used to do" (how it moves).
   before the FX Mix, and before any output trim.
 - P-Voice has no switch: upstream already clips each voice with Clip16, and
   1/8 per voice means the sum can't clip.
+
+## Round 4 (v1.4): patching, ADSR, Note source
+- The owner chose A, a jack per input: Src/Amt/Shape/Rate per real CV input.
+  - Plaits jacks: Timbre, Morph, Harm, FM, Model.
+  - Rings jacks: Struct, Bright, Damp, Pos, FM.
+  - Rings FX also gets Strum Onset/Clock/Off.
+- Plaits keeps the module's patched rule: any Src other than Env takes over
+  from the internal envelope, and the page-1/2 Env knobs go inactive.
+- ADSR: on Plaits it's Mode ADSR (TRIG as a gate, LEVEL = ADSR × velocity;
+  the LPG can't fall faster than Decay). On Rings it's a source only, with
+  volume left to strike plus Damping.
+- Note source: continuous inputs spread 16 pads from Note Base; stepped
+  inputs move 1 step per note; pitch inputs move 1 semitone per note.
+  Pitch is Key or a fixed note on one knob.
+- Random Mod is kept as a layer that adds to the knobs. LFO shapes include
+  Random and S&H.
+- Pages: Plaits 7, Rings and FX 6 each. If only page 1 shows: Macros (test
+  6), otherwise a "Patch" setups knob replaces slot 8.
+- The repo copy (/home/claude/maschine-lab/design/params-spec.md) is still
+  v1.3 and needs syncing.
+
+## Round 5 (v1.5): spec matched to the build
+- Added the Level jack (ids 49–52) with the builder's gating formula. In
+  Ping it only sets per-hit level and accent; in Gate, ADSR and Drone it
+  gives tremolo.
+- Plaits pages 6–7 re-laid; Patch is now id 53. The builder's choices are
+  recorded under "Built details".
+- Asks for the builder:
+  1. FX: drop the sticky MIDI-patched rule, so the Strum knob decides.
+  2. Rings FM Amt: use the firmware's quartic curve.
+  3. Add a Tremolo fallback preset.
+- No owner questions are open.

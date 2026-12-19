@@ -1,4 +1,4 @@
-# Parameter spec — Plaits / Rings plug-ins for Maschine+ (v1.4, 2026-12-18)
+# Parameter spec — Plaits / Rings plug-ins for Maschine+ (v1.5, 2026-12-19)
 
 Plug-ins: **Plaits** (instrument), **Rings** (instrument), **Rings FX**
 (effect). These are your names; you'll rename them before publishing.
@@ -6,15 +6,34 @@ Source checked: pichenettes/eurorack plaits/ui.cc, voice.cc, chords/,
 rings/cv_scaler.cc, ui.cc, part.cc, strummer.h, marbles/random (in
 `design/ref/`).
 
-## Your calls (one at a time, most important first)
-1. **Rings touch strip on the chord models.** Today the strip moves
-   Position. On Sym Chord and the Peace models, should it step through the
-   chords instead, like Plaits does on its chord engines? (Recommended: yes.
-   This is written in below as "Auto" and is easy to drop.)
-2. **An LFO on Plaits' volume (tremolo)?** It isn't in v1.4: an LFO patched
-   into LEVEL would stop notes from turning the sound on and off. It can be
-   added as an LFO that's multiplied with the note's envelope, but that isn't
-   how the module works.
+## Your calls
+None open. Both v1.4 questions are answered: the Rings strip steps through
+chords ("yes"), and Plaits gets a Level jack for tremolo ("sure").
+
+## Changes asked of the builder (designer's view, most important first)
+1. **Rings FX: a single MIDI note switches onset strums off for the rest of
+   the session.** Today, once any MIDI note arrives, onset strums stay off
+   until the plug-in is reset. Two problems with that:
+   - It's hidden state: a saved project can behave differently after it's
+     reloaded.
+   - It overrides the **Strum** knob.
+
+   Ask: **Strum decides strumming.**
+   - Onset keeps detecting hits even after MIDI arrives, and MIDI notes add
+     strums.
+   - MIDI only takes over pitch while a note is held, then Note returns.
+2. **The Rings FM jack's Amt is linear** (Amt × 24 semitones), so small
+   amounts are coarse: 10% is already 2.4 semitones, which is too much for
+   vibrato.
+
+   Ask: use the firmware's own quartic curve for the FREQUENCY attenuverter
+   (cv_scaler.cc `LAW_QUARTIC_BIPOLAR`), normalized so that 100% is still
+   24 semitones.
+   - That puts small Amt values in the cents range.
+   - Plaits FM already uses voice.cc's curve.
+3. **The page-1 fallback presets don't use the Level jack.**
+
+   Ask: add **Tremolo** = Level Src LFO, Sine, 1/8, Amt 50%, in Mode Gate.
 
 ## Tests on the unit (the builder runs these)
 1. Does a non-NKS plug-in get pages beyond page 1? Plaits now has 7 pages.
@@ -31,6 +50,16 @@ rings/cv_scaler.cc, ui.cc, part.cc, strummer.h, marbles/random (in
    the same note from every pad for a plug-in Sound.
 
 ## Changelog
+- **v1.5 (2026-12-19):** the spec now matches what was built.
+  - **Plaits Level jack** (you said "sure" to tremolo): ids 49–52, rules
+    under **Level jack**.
+  - **Plaits pages 6–7 re-laid:** page 6 is Model and Level, page 7 is
+    Random Mod. The fallback Patch knob is now id 53.
+  - The Rings strip steps through chords (you said "yes").
+  - The builder's choices for ADSR curves, strip and Note step sizes,
+    Follower, Glide and the other details are recorded under **Built
+    details**.
+  - There are 3 open asks for the builder (above).
 - **v1.4 (2026-12-18):**
   - **Patching ("a jack per input")**, which you chose: "each input should
     have its own lfo". Every real CV input of each module gets a jack with
@@ -62,7 +91,7 @@ Note: Plaits 1.2 has 24 engines in 3 banks of 8 (yellow, green and red).
 | Rack | Maschine+ |
 |---|---|
 | TRIG / gate | note-on / note-off |
-| LEVEL (accent + LPG) | velocity; or the **ADSR** in Mode ADSR |
+| LEVEL (accent + LPG) | velocity; the **ADSR** in Mode ADSR; the **Level jack** (tremolo, per-hit level) |
 | a patch cable into an input | that input's **jack**: Src (the source), Amt, Shape, Rate |
 | LFO / random module | each jack's own **LFO** (shapes include Random and S&H); **Random Mod** |
 | a fixed voltage per step | **Note** source: each pad/key gives its own value |
@@ -185,7 +214,7 @@ knob. The display shows "Key" or the note name, e.g. "G1".
 
 | Knob | Range | Default |
 |---|---|---|
-| Env Attack | 0–10 s, exponential | 2 ms |
+| Env Attack | 0.5 ms–10 s | 2 ms |
 | Env Decay | 5 ms–10 s | 200 ms |
 | Env Sus | 0–100% | 70% |
 | Env Rel | 5 ms–10 s | 300 ms |
@@ -263,7 +292,7 @@ when FM Src = Env) · 11 Voices · 12 Velocity · 13 Pressure · 14 Out > Aux ·
 
 | # | Name | Range | Default |
 |---|---|---|---|
-| 17 | Env Attack | 0–10 s | 2 ms |
+| 17 | Env Attack | 0.5 ms–10 s | 2 ms |
 | 18 | Env Decay | 5 ms–10 s | 200 ms |
 | 19 | Env Sus | 0–100% | 70% |
 | 20 | Env Rel | 5 ms–10 s | 300 ms |
@@ -280,11 +309,12 @@ Morph Shp · Morph Rate
 Harm Src · Harm Amt · Harm Shape · Harm Rate · FM Src · FM Amt · FM Shape ·
 FM Rate
 
-**Page 6: Model jack | Random Mod** (Random Mod is the existing ids, moved)
-Model Src · Model Amt · Model Shp · Model Rate · Random Mod · Rnd Clock ·
-Rnd Div · Rnd Rate
+**Page 6: Model | Level jacks** (Level is new, ids 49–52)
+Model Src · Model Amt · Model Shp · Model Rate · Level Src · Level Amt ·
+Level Shp · Level Rate
 
-**Page 7:** Rnd Steps (existing id, moved)
+**Page 7: Random Mod** (existing ids, moved)
+Random Mod · Rnd Clock · Rnd Div · Rnd Rate · Rnd Steps
 
 **What Amt 100% does on each Plaits jack:**
 
@@ -293,11 +323,36 @@ Rnd Div · Rnd Rate
 | Timbre, Morph | ± the full knob range | Patching takes over from the envelope (the module's rule) |
 | Harmonics | ± the full range | Note moves 1 chord or patch per note on the stepped engines. Chords change at note-on. |
 | FM | ±24 semitones | Note: 1 semitone per note |
-| Model | ±12 engines | Note: 1 engine per note. Read at each note's trigger, so voices can be on different engines. In Drone it changes continuously. The list stops at its ends. |
+| Model | ±12 engines | Note: 1 engine per note. Read at each note's trigger, so voices can be on different engines. In Drone it changes continuously. The list stops at its ends. Pressure does nothing here, because a note's pressure is 0 when it starts. |
+| Level | the source sweeps the volume from 0 to full | See **Level jack** |
 
-**Not patchable:**
-- LEVEL: use Mode, Velocity or the ADSR.
-- TRIG and V/OCT: these come from the notes, and the Pitch knob.
+**Not patchable:** TRIG and V/OCT. These come from the notes, and the
+Pitch knob.
+
+**Level jack** (as built)
+- **Src** starts at Off, which is the default and the v1.3 sound,
+  bit-identical. Any other Src counts as a cable in LEVEL, so the LPG and
+  accent follow it, as on the module.
+- **LEVEL = what the Mode sends to LEVEL × gain.**
+  - gain = 1 − |Amt| × (1 − u), where u is the source on a 0–1 scale. LFO
+    and Bend are rescaled from their ±1 range.
+  - A negative Amt flips the source.
+  - At Amt 0% nothing changes. At 100% the source sweeps the volume from 0 to
+    full.
+- **It only works while a note sounds.** Notes still start and stop the
+  sound, and Velocity still sets the level. What the Mode sends:
+  - **Ping:** the short pulse at each hit. The Level jack therefore sets each
+    hit's level and accent; it can't make tremolo, because the LPG closes
+    on its own.
+  - **Gate:** the velocity level while the key is held.
+  - **ADSR:** ADSR × velocity.
+  - **Drone:** a constant 1, which also turns the LPG on. That's how the
+    module behaves with a cable in LEVEL.
+- **The LPG can't close faster than its Decay.** For a hard chop, keep Decay
+  low.
+- In Ping (with Velocity at 0%) and in Drone, a Src other than Off at Amt 0%
+  isn't silent-identical. That's the module's rule: patching LEVEL changes
+  the LPG.
 
 **Modes**
 - **Ping**, **Gate** and **Drone** are unchanged from v1.3:
@@ -417,10 +472,45 @@ removal and before Mix. Default **On**.
 
 ---
 
+## Built details (builder's choices, accepted)
+- **ADSR:** linear attack from the current level. Decay and release are
+  exponential and reach 99% in the set time.
+- **Jacks:** Amt defaults to 0%. Rate defaults to 1 bar, and Strum Rate to
+  1/4.
+- **Strip steps:** Plaits chord engines step floor(strip × 17) chords;
+  Rings chord models step floor(strip × 11).
+- **Note on Rings Structure** in the chord models: 0.1 per note, which is
+  one chord.
+- **Follower** reads the FX input before the Input gain, so Input doesn't
+  change its level.
+- **FX Clock strum** after MIDI re-strikes the last MIDI note.
+- **Velocity between 0 and 100%:** LEVEL = (1 − amount) + amount ×
+  velocity.
+- **Gate keeps TRIG patched**, so Timbre and Morph Env still work in Gate.
+- **Glide:** linear in semitones, takes the set time whatever the interval,
+  and never glides up from silence.
+- **Mono:** letting go of a note goes back to the held note without a
+  retrigger.
+- **Pressure:** per voice it's the larger of poly and channel pressure,
+  smoothed like a pot. On Rings it's the largest held value.
+- **Tune:** Plaits Tune is continuous. Rings Tune and FX Note are whole
+  semitones.
+- **Rings tonic at Tune 0 = C4.** That's where the sympathetic reference
+  string sits.
+- **Strike click:** one sample, height Velocity × velocity × 20.
+- **DC blocker** at 10 Hz on Rings and on Rings FX's wet signal.
+- **Mix** is a linear crossfade, smoothed over 10 ms.
+- **Sym Chord at Polyphony 3–4:** the source's tables are unnamed
+  intervals, so Structure shows %.
+- **State format 2:** saves on chord engines from before v1.4 are remapped
+  to the chord with the same name. 11 of 11 checked.
+- Proof: the v1.3 bundles and v1.4 rendered identical audio in 301 of 301
+  tests. Full checks are in build/NOTES.md.
+
 ## Page-1 fallback (if test 1 shows only page 1)
 1. If **Macros** can reach knobs beyond page 1 (test 6), use them. Nothing
    else changes.
-2. If not, one page-1 knob, **Patch**, replaces slot 8:
+2. If not, one page-1 knob, **Patch** (id 53), replaces slot 8:
    - Plaits: Morph Env
    - Rings: Pressure
    - FX: Input
@@ -430,7 +520,7 @@ removal and before Mix. Default **On**.
    uses, and leaves the rest alone.
    - **Plaits:** Unpatched · ADSR Amp · ADSR>Timb · LFO>Timb · LFO>Morph ·
      S&H>Harm · Rnd>Morph · Note>Model · Note>Morph · Note>Harm ·
-     Strip>FM · Vel>Timb · Drum Kit (Note>Model with Pitch fixed at C2)
+     Strip>FM · Vel>Timb · Drum Kit (Note>Model with Pitch fixed at C2) · Tremolo (ask 3)
    - **Rings and FX:** Unpatched · ADSR>Brt · LFO>Pos · S&H>Struc ·
      Note>Struc · Vel>Brt · Follow>Brt (FX) · Clk Strum (FX)
 

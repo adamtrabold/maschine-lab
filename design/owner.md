@@ -24,3 +24,4 @@
 - 2026-12-18 (note as a patch source): "oh i like 3 with a control for how pitch could be fixed or the key" → add Note as a patch source, plus a control for pitch fixed vs following the key
 - 2026-12-19 (Rings strip steps chords on Sym Chord/Peace): "yes"
 - 2026-12-19 (LFO tremolo on Plaits Level, A leave out / B add): "sure" → B, add tremolo (only while a note is on)
+- 2026-12-19 (strip chords on Rings, tremolo): answered "yes" and "sure"; spec v1.5 records the built system
