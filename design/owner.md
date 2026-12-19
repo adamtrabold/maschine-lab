@@ -16,3 +16,4 @@
 - Note 2026-12-18: the "let em clip" decision rested on a +0.37 dBFS measurement that was a Strike-click leak (fixed); Peace models actually peak −4.8 to −10.3 dBFS. Clip stays On per "yeah add the clip switch".
 - 2026-12-18 (chords: A one Rings / C one Rings per note): "just do it like the actual module does whatever that is." → A, one Rings engine
 - 2026-12-18 (names): "lets name these rings and plaits direclty instead of these new names. mutable is open source and ill change before i actually put it on the maschine or publish it"
+- 2026-12-18 (desktop VST): "lets not do vst straight from this -- id want a different UI for a real vst more like the actual module. dont want to work on that yet" → parked
