@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Maschine+ plug-ins · how they play</title>
 <link rel="preload" href="fonts/inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
@@ -96,6 +96,7 @@ a.q:hover{border-color:var(--ink);color:var(--ink)}
 .sw.on{background:var(--ink)}.sw.on::after{left:25px;background:var(--paper)}
 
 /* range (line-drawn) */
+html,body,button,a,input,select,label,.pd,.pad,.kc,.wcell,.strip{touch-action:manipulation}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y}
 input[type=range]::-webkit-slider-runnable-track{height:1.5px;background:var(--ink)}
 input[type=range]::-moz-range-track{height:1.5px;background:var(--ink)}
@@ -937,10 +938,17 @@ function updScreens(){
   else{const m=PL[CUR].byId.model.list[st.model];e.innerHTML=`<b>${m}</b> · `+(modelNotes(st.model).join(' ')||'Nothing else changes.')}
 }
 function attachKnob(c,p,isCell){
-  let y0=0,n0=0,moved=false,id=null;
+  let y0=0,n0=0,moved=false,id=null,lastTap=0,lastX=0,lastY=0;
+  c.addEventListener('dblclick',ev=>ev.preventDefault());
   c.addEventListener('pointerdown',ev=>{id=ev.pointerId;c.setPointerCapture(id);y0=ev.clientY;n0=norm(p,S()[p.id]);moved=false;if(SEL!==p.id){SEL=p.id;buildInsp();updScreens()}});
-  c.addEventListener('pointermove',ev=>{if(id!==ev.pointerId)return;const dy=y0-ev.clientY;if(Math.abs(dy)>3)moved=true;if(!moved)return;const v=fromNorm(p,n0+dy/160);if(v!==S()[p.id])setVal(p.id,v,'knob')});
-  const end=ev=>{if(id!==ev.pointerId)return;id=null};
+  c.addEventListener('pointermove',ev=>{if(id!==ev.pointerId)return;const dy=y0-ev.clientY;if(Math.abs(dy)>4)moved=true;if(!moved)return;
+    // full range = 420 px on touch, 240 px with a mouse; hold Shift (desktop) for 4× finer
+    const span=(ev.pointerType==='touch'?420:240)*(ev.shiftKey?4:1);
+    const v=fromNorm(p,n0+dy/span);if(v!==S()[p.id])setVal(p.id,v,'knob')});
+  const end=ev=>{if(id!==ev.pointerId)return;id=null;
+    if(ev.type==='pointerup'&&!moved){const t=performance.now();
+      if(t-lastTap<320&&Math.abs(ev.clientX-lastX)<30&&Math.abs(ev.clientY-lastY)<30){setVal(p.id,p.def,'reset');if(!isCell)buildInsp();lastTap=0;return}
+      lastTap=t;lastX=ev.clientX;lastY=ev.clientY}};
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
   if(isCell)return;
   c.addEventListener('keydown',ev=>{const step=p.t==='e'||p.t==='i'?1/((p.list?p.list.length:p.max-p.min+1)-1):0.01;let n=norm(p,S()[p.id]);if(ev.key==='ArrowUp'||ev.key==='ArrowRight')n+=step;else if(ev.key==='ArrowDown'||ev.key==='ArrowLeft')n-=step;else return;ev.preventDefault();SEL=p.id;setVal(p.id,fromNorm(p,n),'key');buildInsp()});
