@@ -376,7 +376,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
           <span class="dk-pg" id="dk-pg">Page 1 of 3</span>
           <button class="btn sq" id="dk-pgr" aria-label="Next page">&#9654;</button>
           <span class="sp"></span>
-          <button class="btn" id="dk-play" aria-pressed="false">&#9654; Play</button>
+          <button class="btn" id="dk-play" role="switch" aria-checked="false" aria-pressed="false" title="Tempo clock for synced LFOs, Random Mod and the Rings FX loop (Space)"><span>Clock off</span></button>
           <div class="ctl dk-bpm"><span class="n">Tempo</span><input type="range" min="60" max="180" value="120" id="dk-bpm" aria-label="Tempo, BPM"><span class="v" id="dk-bpmv">120</span></div>
         </div>
         <div class="dk-src" id="dk-src" hidden>
@@ -409,7 +409,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
           </div>
           <div class="dk-padwrap">
             <div class="pads" id="pads" aria-label="Pads"></div>
-            <div class="dk-keys" id="dk-keys">Keys · pads: <b>Z X C V</b> (bottom) <b>A S D F</b> <b>Q W E R</b> <b>1 2 3 4</b> (top) · <b>Shift</b> accent · hold <b>G</b> pressure · <b>&minus; =</b> octave · <b>[ ]</b> page · <b>Space</b> play/stop</div>
+            <div class="dk-keys" id="dk-keys">Keys · pads: <b>Z X C V</b> (bottom) <b>A S D F</b> <b>Q W E R</b> <b>1 2 3 4</b> (top) · <b>Shift</b> accent · hold <b>G</b> pressure · <b>&minus; =</b> octave · <b>[ ]</b> page · <b>Space</b> clock on/off</div>
           </div>
         </div>
         <div class="dk-jump">Diagrams below follow what you play: <a class="u" href="#play">wiring</a> · <a class="u" href="#how" id="dk-jhow">modes</a> · <a class="u" href="#wander">random mod</a></div>
@@ -1388,7 +1388,7 @@ function drawWander(){
   $('#w-legend').innerHTML=ss.map((s,i)=>`<span><svg width="26" height="6"><line x1="0" y1="3" x2="26" y2="3" stroke="#1B1B19" stroke-width="1.5" ${i?'stroke-dasharray="5 3"':''}/></svg>${s.n} ${PCT(clamp(s.base+wVal(st,s.seed,now)*s.depth*amt))} · knob ${PCT(s.base)} · ±${Math.round(s.depth*amt*100)}% now</span>`).join('')+`<span><svg width="20" height="6"><line x1="0" y1="3" x2="20" y2="3" stroke="#5F5D58" stroke-dasharray="1 3"/></svg>knob setting</span><span><svg width="4" height="10"><line x1="2" y1="2" x2="2" y2="10" stroke="#1B1B19" stroke-width="1.5"/></svg>new value</span>`;
   const clk=['Tempo','Free','Note'][st.wclk];
   let foot=`Window: 8 × ${st.wclk===0?DIVS[st.wdiv]:fmtHz(wrateHz(st.wrate))} = ${span<1?(span*1000).toFixed(0)+' ms':span.toFixed(1)+' s'} · ${clk}`;
-  if(st.wclk===0)foot+=WS.playing?' · transport playing: locked to bars':' · transport stopped: own phase, same rate';
+  if(st.wclk===0)foot+=WS.playing?' · clock on: locked to bars':' · clock off: own phase, same rate';
   if(st.wclk===2)foot+=' · tap “Note on”';
   if(CUR==='P')foot+=' · each voice gets its own lines';else foot+=' · one shared stream';
   $('#w-foot').textContent=foot;
@@ -1401,7 +1401,7 @@ function buildWctl(){
     const steps=p.t==='e'?p.list.length-1:1000;
     const r=document.createElement('div');r.className='ctl';r.dataset.id=id;r.innerHTML=`<span class="n">${p.name}</span><input type="range" min="0" max="${steps}" aria-label="${p.name}"><span class="v"></span>`;
     const inp=r.querySelector('input');inp.addEventListener('input',()=>setVal(id,fromNorm(p,inp.value/steps),'w'));box.appendChild(r)});
-  const tr=$('#w-tr');tr.innerHTML='<span class="k">Transport</span>';['playing','stopped'].forEach((w,i)=>{const b=document.createElement('button');b.textContent=w;b.onclick=()=>setTransport(i===0);tr.appendChild(b)});
+  const tr=$('#w-tr');tr.innerHTML='<span class="k">Clock</span>';['on','off'].forEach((w,i)=>{const b=document.createElement('button');b.textContent=w;b.onclick=()=>setTransport(i===0);tr.appendChild(b)});
   updWctl();
 }
 function updWctl(){
@@ -1571,7 +1571,7 @@ const TR={playing:false,bpm:120};
 function setTransport(playing){
   TR.playing=!!playing;WS.playing=TR.playing;if(TR.playing)WS.startT=performance.now()/1000+(AUD.ctx?AUD.ctx.outputLatency||AUD.ctx.baseLatency||0:0);
   post({t:'transport',playing:TR.playing,bpm:TR.bpm});
-  $('#dk-play').classList.toggle('on',TR.playing);$('#dk-play').setAttribute('aria-pressed',TR.playing);$('#dk-play').innerHTML=TR.playing?'&#9632; Stop':'&#9654; Play';
+  $('#dk-play').classList.toggle('on',TR.playing);$('#dk-play').setAttribute('aria-pressed',TR.playing);$('#dk-play').setAttribute('aria-checked',TR.playing);$('#dk-play').querySelector('span').textContent=TR.playing?'Clock on':'Clock off';
   updWctl();updSrc();
 }
 function setTempo(b){TR.bpm=WS.bpm=b;$('#dk-bpm').value=b;$('#dk-bpmv').textContent=b;$('#w-bpm').value=b;$('#w-bpmv').textContent=b;post({t:'transport',playing:TR.playing,bpm:b})}
@@ -1580,7 +1580,7 @@ function setTempo(b){TR.bpm=WS.bpm=b;$('#dk-bpm').value=b;$('#dk-bpmv').textCont
 function updSrc(){
   const box=$('#dk-src');box.hidden=CUR!=='F';if(CUR!=='F')return;
   $('#dk-srcsel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===AUD.src));
-  const n={loop:TR.playing?'Drum loop playing (built in, follows Tempo). Pads send notes to Rings FX: they strum and set the pitch.':'Drum loop: press Play. Pads send notes to Rings FX.',
+  const n={loop:TR.playing?'Drum loop playing (built in, follows Tempo). Pads send notes to Rings FX: they strum and set the pitch.':'Drum loop: turn the clock on. Pads send notes to Rings FX.',
     pv:'Plaits plays into Rings FX. Pads play Plaits (its knobs as set on the Plaits tab).',
     mic:AUD.mic?'Microphone in. Use headphones, or it will feed back.':'Microphone: allow access when asked. Use headphones.',
     samples:'Your samples into Rings FX, like the plug-in inserted on a Sound. Pads play their sample; Rings FX strums on the hits in the audio (whether the unit also passes pad notes to an effect is unknown <a class="q" href="#u3">?3</a>).'}[AUD.src];
