@@ -324,7 +324,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <div class="name">Maschine+ plug-ins</div>
       <div class="sub">Plaits, Rings and Rings FX · three plug-ins · playable here with the real engine code</div>
     </div>
-    <button class="btn" id="dk-snd" aria-pressed="false"><i class="lamp standby" aria-hidden="true"></i><span>Sound on</span></button>
+    <button class="btn" id="dk-snd" role="switch" aria-checked="false" aria-label="Sound"><i class="lamp standby" aria-hidden="true"></i><span>Sound off</span></button>
   </div>
 
 </header>
@@ -1610,14 +1610,14 @@ function sndAsk(){
   if(pref==='on'){ // browsers only start audio from a tap or key, so start on the first one
     const go=e=>{if(e.target.closest&&e.target.closest('#dk-snd'))return;removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(!AUD.node)soundOn()};
     addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);
-    AUD.armed=true;
+    AUD.armed=true;{const b=$('#dk-snd');b.querySelector('span').textContent='Sound on';b.setAttribute('aria-checked','true')}
   }else if(pref!=='off'){try{ask.showModal()}catch(e){}}
 }
 async function soundOn(){
   const btn=$('#dk-snd');
   if(AUD.node){ // toggle
     if(AUD.on){await AUD.ctx.suspend();AUD.on=false}else{await AUD.ctx.resume();AUD.on=true}
-    btn.classList.toggle('on',AUD.on);btn.setAttribute('aria-pressed',AUD.on);btn.querySelector('span').textContent=AUD.on?'Sound off':'Sound on';sndPref(AUD.on?'on':'off');updStat();return;
+    btn.classList.toggle('on',AUD.on);btn.setAttribute('aria-checked',AUD.on);btn.querySelector('span').textContent=AUD.on?'Sound on':'Sound off';sndPref(AUD.on?'on':'off');updStat();return;
   }
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC||!('AudioWorkletNode' in window)){AUD.err='This browser can’t run the engines (no AudioWorklet).';updStat();return}
@@ -1632,9 +1632,9 @@ async function soundOn(){
     for(const pl of ['P','R','F'])pushRoles(pl);
     post({t:'active',pl:CUR});post({t:'source',src:AUD.src});post({t:'transport',playing:TR.playing,bpm:TR.bpm});perfChanged();
     AUD.rate=ctx.sampleRate;AUD.on=true;sndPref('on');
-    btn.classList.add('on');btn.setAttribute('aria-pressed','true');btn.querySelector('span').textContent='Sound off';
+    btn.classList.add('on');btn.setAttribute('aria-checked','true');btn.querySelector('span').textContent='Sound on';
     if(CUR==='F'&&AUD.src==='loop'&&!TR.playing)setTransport(true);
-  }catch(e){AUD.err='Couldn’t start: '+e.message;btn.querySelector('span').textContent='Sound on'}
+  }catch(e){AUD.err='Couldn’t start: '+e.message;btn.querySelector('span').textContent='Sound off'}
   updStat();startMidi();
 }
 function onEngine(m){
