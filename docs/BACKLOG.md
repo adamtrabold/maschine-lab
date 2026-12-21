@@ -1,0 +1,198 @@
+# Backlog
+
+Every known problem outside the work at hand, in one place (`CLAUDE.md` rule 6; owner,
+2026-12-21: asked to start `docs/BACKLOG.md` → "Yes, start it (Recommended)"). Three kinds:
+**Bugs** (something broken, with how to reproduce it), **Open tasks** (something that needs
+doing, with why), **Next up** (what the owner might want next). Each item says where it came
+from.
+
+**How to use it.** Add an item when you find a problem you're not fixing in your task; don't fix
+it in passing. When an item is fixed, strike it through and add the commit (`~~…~~ fixed,
+abc1234`); move it to "Done" at the next tidy-up. Items marked *design call* or *owner* are
+decisions for the owner, not for an agent: flag them, don't decide them. Numbers are stable
+labels for this file only; don't reuse a number.
+
+Sources, short names: `pN` = `plugins/NOTES.md` "Backlog" (history) · `w` = `web/NOTES.md`
+"Backlog"/"Known gaps" (history) · `HO` = the first `HANDOFF.md` (2026-12-21) · `R1`…`R4` =
+`plugins/REVIEW*.md` · `core`, `int`, `map` = the core, integration and mapper builders'
+hand-backs · `docs` = found running `docs/BUILDING.md` from a fresh clone · `final A/B/C` = the
+three fresh reviews of `refactor/integrate` (2026-12-21: A native, B web and site, C docs) ·
+`spike` = `research/spike-summary-2026-11-11.md`.
+
+Started 2026-12-21 from a draft kept outside the repo during the refactor (state: `refactor/integrate`
+at edb3122 plus this round's fixes).
+
+## Bugs
+
+3. **Page scrolls sideways on phones by 3 px.** Serve `site/`, run `node web/tools/smoke.js`:
+   `phone scroll [ 393, 390 ]` (scrollWidth 393 at 390 px wide). Pre-existing at 3051426. An
+   exception to STANDARDS §6 "no horizontal scroll" until fixed; the fix is a page change, so it
+   goes through the page checks and the owner. (map; docs; final C)
+3a. **Page-1 fallback note says the wrong thing.** Site, any plug-in, switch "If page 2 doesn't
+   show" on, look at page 1: the note says "Page 1 with Random Mod swapped in. … moves to the
+   front of page 2", but the slot shows **Patch**. *Design call* (wording); not changed. (int;
+   final B)
+3b. **Rings FX Vel Target: page and worklet disagree.** `ROLEDEF` in `site/index.html` sets it to
+   2, `NO_KNOB` in `site/engine-worklet.js` to 0. Inaudible today: the effect forces Vel Target
+   off. Fixed for good by item 14. (int; final B)
+3c. **The page hard-depends on `site/param-tables.js`.** Delete or rename it and load the page:
+   the main script throws a `ReferenceError` and the panel is dead with no explanation. A console
+   error is being added on `fix/code`; whether the page should also *show* a message is a
+   *design call*. (final B)
+
+## Open tasks
+
+### Being fixed on `fix/code` (final review, 2026-12-21)
+Strike these through with the commit when `fix/code` lands; anything it doesn't fix stays open.
+
+43. **Layer rule not enforced for every header** ("`dsp`, `params`, `engine` know nothing about
+    VST3"): adding a VST3 include to `core/dsp/Math.h` or `core/engine/DryWetMix.h` still builds.
+    Why: STRUCTURE says the build enforces it. Plan: an SDK-less check target over every header,
+    and `lab_engine` / `lab_vst` linking what they include. (final A, blocker B1)
+44. **`-Wall -Wextra` only on the plug-ins**, not on `lab_params`, `lab_vst`, the export programs
+    and tests. (final A)
+45. **NI-derived files changed without a dated "Modified" line**: `plugins/tests/common_tests.cpp`,
+    `plugins/tests/CMakeLists.txt` (STANDARDS §2). (final A; also listed on the architecture page)
+46. **`kVendor = "WIP Lab"` typed twice** (`PVoiceConfig.h`, `ResonatorConfig.h`): one source per
+    fact. (final C)
+47. **`plugins/tools/package.sh` names the three plug-ins**: a new plug-in wouldn't reach `dist/`
+    without editing it. (final A)
+48. **`tests/plugin_checks.sh` §17d** hard-codes `out/page1` and silently skips out of tree.
+    (final A)
+49. **`DryWetMix::process` divides by the buffer size**, which is 0 before `prepare`. Guard it,
+    no audible change. (final A)
+50. **`ParamEffect` silently falls back to ID order** when `displayOrder` has the wrong length;
+    should fail for a new plug-in. (final A)
+51. **`make_param_tables.py`** doesn't check that the page-1 table has exactly one extra row and
+    that it's Patch. (final B)
+52. **Small code nits**: `FormatName` lives in `ParamExport.h` (pulled into `SharedRows.h`);
+    unused `NotePlugin::info()`; `kMaxParams` alias; stale header comments (`mi_tests.cpp`,
+    `render.js` usage); double blank lines; engine headers include siblings without the `core/`
+    root; `web/build.sh` unquoted paths (breaks with spaces in the repo path). (final A, B)
+
+### Engineering
+4. **The baseline lives outside the repo** (`/home/claude/baseline-3051426`, 1.2 GB). A new
+   sandbox must rebuild 3051426 and recapture it (`docs/BUILDING.md` §7, about 5 minutes). Why:
+   the refactor gate depends on it; a durable home would save the recapture. (docs)
+5. **Sandbox clones are shallow.** `git clone /home/claude/maschine-lab` prints `error: Could not
+   read ecbf0dd…` and `fatal: Failed to traverse parents of commit …` (expected); such a clone
+   can't build 3051426. Use the repo itself (`git worktree add`) or a GitHub clone for anything
+   that needs history. Why: confuses a cold agent. (docs; final C)
+7. **Engines read test hooks from the environment** (`LAB_TEST_NAN_AT_BLOCK` in
+   `ResonatorEngine.cpp`, `LAB_TEST_WANDER_SEED` in `core/engine/Wander.h`, via `getenv` at
+   construction). Why: test-only paths in shipping binaries; inert unless set (R4 round 2). (core)
+9. **`plugin_checks.sh` types ~300 parameter IDs by hand.** Why: read them by name from
+   `out/<preset>/params/*.json` so a table change can't desync the tests. A rewrite; ctest
+   already catches an ID change. (core; int; final C)
+10. **Texts the tables don't carry are typed in the page**: DX7 patch names, chord names, the FM
+    ratio table, the inspector's range texts. The page also writes some values differently from
+    the device (C♯3 vs C#3, − vs -): whether it should match is a *design call*. Why: one source
+    per fact. (core; int)
+12. **Rename the engine namespace `lab::mi` → `lab::engine`** together with
+    `web/tools/make_gen.py`, which matches `lab::mi::` lines. (core; STRUCTURE)
+13. **`web/tools/make_gen.py` anchors on three lines of `ResonatorEngine.cpp`**; it fails loudly
+    if they change. Why: brittle generator. (w)
+14. **Export the engines' role defaults with the tables**, so the page (`ROLEDEF`) and worklet
+    (`NO_KNOB`) stop listing roles by number (fixes Bug 3b). Role numbers stay append-only
+    meanwhile. (core; int)
+14a. **`web_glue.cpp` reads the voice allocator through `#define private public`**; give the
+    engines a small read-only status accessor. (int; map)
+15. **stmlib `Random` is one static shared by all instances**: a benign data race if the host runs
+    instances on parallel threads; Random Mod doesn't use it. Upstream, can't be edited. (p; HO)
+16. **`wanderSeed`'s static counter isn't thread-safe** (constructor only; benign). (R2 nit)
+17. **`kMaxParams` is 64** (`core/params/ParamTable.h`); Plaits uses 54 (+ Patch). Why: headroom
+    for new rows. (map)
+18. **Comment merged onto one line**, `plugins/plugins/resonator/ResonatorEngine.h`
+    (`nonFiniteResets_` comment after `testNanAtBlock_`). (R4 round 2 nit)
+19. **`plugin_checks.sh` §15 no longer shows the FX Clip cutting** (the input clip leaves nothing
+    over full scale); Rings' Clip test covers the shared path. (R2 nit; R4)
+20. **Random Mod checks pass by fixing the seed**, not by making `tools/steps.py` robust. (R2 nit)
+21. **Test 17a counts strums but not their times.** (R3 nit)
+22. **Synced LFOs aren't bit-exact across host block sizes** (re-lock to song position every
+    block; −28 to −84 dB residual between 128 and 4096 frames); NOTES' "block size doesn't change
+    the output" should say so. (R3 finding 6)
+23. **Build once with NI's SDK** (`--preset maschine-plus`) if its download host becomes
+    reachable. (p; HO)
+24. **Research harness** (`src/common.h` unchecked `fread`s): not in this repo; probably obsolete.
+    (spike)
+53. **Unused shared DSP headers**: `plugins/core/dsp/OnePole.h` and `Smoother.h` are included by
+    nothing. Why: dead code in `core/` (STRUCTURE: nothing moves into core before a second user).
+    Remove, or keep with a reason. (final A)
+54. **Page tools use fixed output folders.** `web/tools/smoke.js` always writes to
+    `web/out/shots/`, and the tools default to port 8765; parallel agents in one worktree collide.
+    `docs/BUILDING.md` §8 now passes a port and folder where the tools allow it. Why: let every
+    tool take an output folder. (final C)
+55. **The generated pages' "text may be tight" notes.** `python3 web/tools/site_pages/gen.py`
+    prints 8 `note (text may be tight): bf: "…" may not fit 165px` lines (build-flow boxes on the
+    architecture page). Why: check them in the stills at 390 and 1440 px; a fix is a page change.
+    (final C)
+56. **The principles page restates team process.** `web/tools/site_pages/gen.py` (the "Who
+    decides" / "Keep records" principles and the Process evidence links) summarises how the team
+    works; since 2026-12-21 the repo defers that to the owner's skill (owner, "process docs") and
+    `docs/PROCESS.md` holds only project specifics. Why: bring the page's text in line (site
+    step). (fix/docs round)
+
+### Owner / design decisions waiting (flag, don't decide)
+25. **Rings FX has no bypass parameter** (validator note). *Parked by the owner.* (p; HO; R1)
+26. **Freeze names, class IDs and row order before sharing**; rename (Mutable asks derivatives not
+    to keep the module names). *Parked until after the device test.* (p; HO)
+27. **Plaits level**: −18 dB per voice (one voice peaks around −20 dBFS); quiet on a phone. (R1;
+    w; p)
+28. **Plaits over full scale at non-48 kHz host rates** (inter-sample peaks via the resampler; up
+    to 1.49 at 88.2 k with random automation). Not a bug (R4); level is the owner's call. (R3; R4;
+    HO)
+29. **Rings FX category is `Fx|Modulation`**; `Fx|Filter` or `Fx|Reverb` might fit better. Ask
+    whether the Maschine+ sorts by it. (R1 finding 7; R2)
+30. **Velocity does nothing on the Peace models at Vel Target = Strike.** (R2 finding 3)
+31. **"Amt 50 %" means different things per jack** (curves differ per input). Designers should
+    know before writing help text. (R3 finding 4)
+32. **Mode ADSR at default Decay 50 %**: the LPG tail swamps Env Rel; a lower Decay could be
+    suggested for that mode. (R3 nit)
+33. **Spec text gaps (Pitch Hold)**: with Pitch Hold On the Note source keeps the held value;
+    turning On recalls the last MIDI pitch; old saves load as On. (R4 round 2; HO)
+34. **Chord jack values**: every note of a chord in one block uses the first note's jack values.
+    (R4 finding 4; HO)
+35. **Sym Chord at Polyphony 3–4 shows %** (upstream has no names; names would be invented).
+    (p "Can't be built exactly")
+36. **Builder choices the spec left open** (12 items in `plugins/NOTES.md` "Builder choices"):
+    confirm or change. (p)
+
+## Next up
+
+0. **Land the refactor**: a fresh review of `refactor/integrate` with `fix/code` and `fix/docs`,
+   then, on the owner's yes, merge to `main`, publish the site, push. (HANDOFF)
+37. **Device test** (`INSTALL.md`; HANDOFF Job 2): page 2+ visible?, per-note pressure, MIDI into
+    an insert effect, label redraw, tempo/song position, CPU on the Atom, transport cutting Rings
+    tails, Pitch Hold by ear, pad 1's note number, note-name octave (R3 finding 5), whether the
+    Maschine+ sends 0-sample blocks (R1). (p; HO; R1; R3)
+38. **Then, by result:** if only page 1 shows, the page-1 plan (Macros if test 6 passes, else the
+    Patch build; Random Mod page-1 swap); if labels don't redraw, `restartComponent
+    (kParamValuesChanged)` from the UI thread on Engine/Model changes. (p; HO)
+39. **Chord spacing B2** (0 vs 3 ms; `tests/chord_spacing_variant.sh`): owner listening test.
+    (p; R2 finding 1)
+40. **iPhone test** of the page's load and touch feel (the 4-voice cap may be liftable). (w)
+41. **Dark mode for the site.** *Parked by the owner* ("A" → light only, 2026-12-21).
+42. **Desktop VST with a module-like UI.** *Parked by the owner* (2026-12-18).
+
+## Done
+
+Fixed by the refactor and integration (2026-12-21, `refactor/integrate`):
+- Web build only ran in the old sandbox (snapshot, hard-coded paths) → builds from `plugins/`
+  directly, **d002aa5**; failed again after the core refactor → **b36d573**. (map; core; docs)
+- `fidelity.py` couldn't run from a clone → web side rendered in Node, **cfd6773**. (w; docs)
+- `dist/` and `mi.wasm` were 3051426's builds → rebuilt from the refactored code, **05290c6**.
+- zig not pinned in the native build → **71755e8**.
+- Page and worklet typed their own knob tables → `site/param-tables.js`, **906859a**; web glue's
+  copy of the Rings FX Mix → `core/engine/DryWetMix.h`, **0d44d71**.
+- `build-prof.sh` wrong file and flags → `web/build.sh --prof`, **d002aa5**; `package.sh` wrote
+  `plugins/dist/` → top-level `dist/`, **d002aa5**.
+- `LAB_PAGE1_PATCH` scope, `lab_mi` linking the VST3 SDK, a stale `rate_tests.cpp` comment →
+  **67b4ab9**; duplicated rows, plug-in class, controls → **c31401a, 80a2d8f, 0736ae7**.
+- `probe.js`, `samples_test.js` broken against the current page → **ff84fc7**.
+- 39a. Architecture page to the new layout, plus a principles page → **209e568**; their generator
+  in the repo → **4b80628, 2251b1c**.
+- `web/NOTES.md` still told agents to run the removed `tools/snapshot.sh` → marked historical
+  (`fix/docs`, 2026-12-21).
+
+Closed before the refactor: R1 B1/B2 and findings (verified in R2); R2's missing owner quotes;
+R3 B1 (verified in R4); R4 B1 hot-input NaN (input clip and recovery guard, 3ff2e37).

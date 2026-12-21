@@ -11,17 +11,25 @@ Status: in progress, not yet tested on a Maschine+.
 
 ## Start here
 
-New to the repo (person or agent)? Read `CLAUDE.md`, `HANDOFF.md`, then `docs/`:
-- [`docs/BUILDING.md`](docs/BUILDING.md) — from a fresh clone to everything built and checked
-- [`docs/STANDARDS.md`](docs/STANDARDS.md) — the rules, and where each comes from
-- [`docs/PROCESS.md`](docs/PROCESS.md) — how work runs: team, reviews, decisions, publishing
-- [`docs/LOG.md`](docs/LOG.md) — what changed, why, and the proof; add an entry with every change
-- [`site/principles.html`](site/principles.html) — the same principles as a page on the site (coming with the next site update)
+New to the repo (person or agent)? Read in this order:
+1. [`CLAUDE.md`](CLAUDE.md) — the rules every agent follows
+2. [`HANDOFF.md`](HANDOFF.md) — where things stand and what's next
+3. the bottom of [`design/owner.md`](design/owner.md) — the owner's decisions, verbatim
+4. [`docs/`](docs/):
+   - [`BUILDING.md`](docs/BUILDING.md) — from a fresh clone to everything built and checked
+   - [`STANDARDS.md`](docs/STANDARDS.md) — the rules, and where each comes from
+   - [`PROCESS.md`](docs/PROCESS.md) — this project's way of working (team process: the owner's design-buds skill)
+   - [`LOG.md`](docs/LOG.md) — what changed, why, and the proof; add an entry with every change
+   - [`BACKLOG.md`](docs/BACKLOG.md) — known bugs, open tasks, next up
+5. [`design/params-spec.md`](design/params-spec.md) — what the plug-ins do (source of truth)
+6. [`plugins/STRUCTURE.md`](plugins/STRUCTURE.md) — how the code is put together
 
-- `design/params-spec.md` — the knob layout and behaviour (source of truth for the plug-ins)
+The same principles as pages on the site: [`site/principles.html`](site/principles.html) and
+[`site/architecture.html`](site/architecture.html).
+
+Also:
 - `design/jobs.md` — what the plug-ins need to let you do
 - `docs/CONTEXT.md` — platform facts and lessons
-- `HANDOFF.md` — start here in a new session
 - `research/` — earlier spikes (Reaktor route, now replaced)
 - `site/` — the playable visual model (GitHub Pages): https://adamtrabold.github.io/maschine-lab/
 - `plugins/` — plug-in source (run `plugins/fetch_third_party.sh` first); `dist/` — built plug-ins; `INSTALL.md` — how to install and test on the Maschine+

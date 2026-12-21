@@ -26,6 +26,11 @@ SharedArrayBuffer, no COOP/COEP).
 
 ## How it's built (`build.sh`)
 
+> **Historical (2026-12-18), kept as written.** The snapshot, `tools/snapshot.sh` and the
+> `/home/claude/mplus` paths below are gone: since 2026-12-21 `build.sh` reads the engine code
+> straight from `plugins/` (list in `sources.sh`). Current build: `web/README.md`; this file's
+> "2026-12-21" sections.
+
 - Toolchain: **zig 0.17.1** (`python3 -m ziglang`), `-target wasm32-wasi -mexec-model=reactor`,
   libc++ and wasi-libc linked in, `--gc-sections`, stripped. emsdk not used. The module imports
   four WASI functions; the worklet stubs them (`clock_time_get` only seeds Wander).
@@ -246,8 +251,13 @@ guards matter mainly on x86 desktops).
   unit's screens or hardware styling.
 
 ## Backlog (not fixed in passing)
-- **Open task:** if the plug-in tree changes again (the plug-in builder was still working when
-  this was snapshotted), re-run `tools/snapshot.sh && ./build.sh && python3 tools/fidelity.py`.
+
+> **Moved:** the live backlog is `docs/BACKLOG.md` (2026-12-21). The items below are kept as
+> history; each open one is there.
+
+- ~~**Open task:** if the plug-in tree changes again, re-run `tools/snapshot.sh && ./build.sh &&
+  python3 tools/fidelity.py`.~~ Obsolete since 2026-12-21: no snapshot; `web/build.sh` reads
+  `plugins/` directly, and `python3 web/tools/fidelity.py` compares web and plug-ins.
 - **Open task:** `tools/make_gen.py` anchors on three lines of `ResonatorEngine.cpp`; it fails
   loudly if they change.
 - **Next up:** an iPhone test of load and touch feel (cap of 4 voices may be liftable).

@@ -150,8 +150,14 @@ Mutable's code, unchanged.
 
 ## Adding a plug-in
 
+A new plug-in touches the native side, the packaging and the web playground. Steps 1–7 give a
+built, tested plug-in; 8 ships it; 9–10 put it on the page.
+
 1. Copy `plugins/pvoice/` (an instrument) or `plugins/resonator/` (an effect) to a new folder
-   and rename the files. Add the folder to `CMakeLists.txt` (`add_subdirectory`).
+   and rename the files. Add the folder to `plugins/CMakeLists.txt` (`add_subdirectory`).
+   `resonator/` builds **one source twice** (Rings and Rings FX, switched by `RESONATOR_EFFECT`):
+   for a plain effect, drop the second `lab_add_plugin` and the `RESONATOR_EFFECT` definitions
+   and `#if`s, and keep one build.
 2. In its `CMakeLists.txt`: `lab_add_plugin(<Name> VERSION 0.1.0 SOURCES ... LIBS <upstream lib>)`
    and `lab_add_param_export(<Name> SOURCES ExportParams.cpp SLUGS <slug>)`. Add the upstream
    sources to `upstream/CMakeLists.txt` if they are new.
@@ -161,14 +167,34 @@ Mutable's code, unchanged.
    four-letter state magic; never reuse another plug-in's.
 5. In `*Plugin.cpp`, derive from `lab::vst::NotePlugin`, connect the hooks, and end the file
    with `LAB_VST3_FACTORY(myplugin::kInfo, myplugin::Plugin)`.
-6. Build, run `ctest`, commit the new `tests/param_tables/<slug>.json`.
+6. Build **both** builds (default and page-1, `docs/BUILDING.md` §3–4). The first ctest run fails
+   on the missing tables: commit the new `tests/param_tables/<slug>.json` **and**
+   `tests/param_tables/page1/<slug>.json` (from `out/maschine-plus/params/` and
+   `out/page1/params/`). Then ctest passes in both builds.
+7. Add the new plug-in's checks to `tests/plugin_checks.sh` (it names each plug-in's binaries
+   and parameter IDs). The bit-identity harness covers only the plug-ins of the 3051426 baseline:
+   a new plug-in has nothing to compare against until the owner moves the baseline.
+8. **Shipping:** `tools/package.sh` copies the bundles into the repo's `dist/` for the SD card.
+   If the script lists the plug-ins by name (it did at the time of writing), add the new bundle
+   to its list; if it derives the list from the build, nothing to do. Check `dist/` after running
+   it. `INSTALL.md` says how it goes on the Maschine+.
+9. **The web playground**, so the page plays the same engine (detail: `web/README.md`, "Adding a
+   plug-in"): add the slug to `SLUGS` in `web/tools/make_param_tables.py`; the engine folder to
+   `ENGINE_INCLUDE_DIRS` and any new upstream sources to `MI_SOURCES` in `web/sources.sh`; the
+   engine's functions (`<x>_new`, `_set`, `_note_on`, … like `pv_*` / `rr_*`) in
+   `web/src/web_glue.cpp`; `SLUG` and `NO_KNOB` entries in `site/engine-worklet.js`; and in
+   `site/index.html`, the `TABLE`, `PL`, `ROWKEY` and `ROLEDEF` entries plus the knob
+   explanations. Run `web/build.sh`, then the page checks (`docs/BUILDING.md` §8).
+10. Update `site/architecture.html` through its generator and bump `DESCRIBES`
+    (`web/tools/site_pages/`), and add the `docs/LOG.md` entry.
 
 ## Checking a change
 
-From a fresh clone (Linux x86-64; needs git, cmake ≥ 3.25, ninja, python3 with numpy, node for
+From the root of a fresh clone (Linux x86-64; needs git, cmake ≥ 3.25, ninja, python3 with numpy, node for
 the web check):
 
 ```
+git config user.name "Adam Trabold"; git config user.email adamtrabold@users.noreply.github.com   # commit as the owner
 pip install ziglang==0.17.1 numpy          # the cross compiler (other zig versions give other binaries)
 plugins/fetch_third_party.sh               # upstream code at pinned commits, into plugins/third_party/
 cd plugins
@@ -180,6 +206,7 @@ Then, from `plugins/`:
 cmake --preset maschine-plus-zig && cmake --build out/maschine-plus      # validator runs per plug-in: 47/0
 cmake --preset maschine-plus-zig -B out/page1 -DLAB_PAGE1_PATCH=ON && cmake --build out/page1
 (cd out/maschine-plus && ctest)                                           # unit tests + table check
+(cd out/page1 && ctest)                                                   # the same for the page-1 build
 tests/plugin_checks.sh                                                    # end-to-end behaviour
 tests/bitidentity_refactor.sh out/maschine-plus /home/claude/baseline-3051426 out/page1
 ```
@@ -191,6 +218,10 @@ web/build.sh                                                              # site
 node web/tools/bitidentity_web.js site/mi.wasm /home/claude/baseline-3051426 --worklet site/engine-worklet.js
 python3 web/tools/fidelity.py                                             # web vs plug-ins (needs the build above)
 ```
+
+`/home/claude/baseline-3051426` is where the sandbox keeps the baseline; if it's missing, make it
+as `docs/BUILDING.md` "Capturing a baseline (CAPTURE=1)" says. `docs/BUILDING.md` is the full,
+checked version of these steps (identity, working folders, page checks, packaging).
 
 **Bit-identity** is how a refactor proves it changed nothing you can hear or see: the harness
 renders 620 cases (all three plug-ins, 44.1/48/96 kHz, instrument and FX, page-1 build) with the
@@ -225,14 +256,17 @@ See `web/README.md`, "The knob tables".
   "Modified" line saying what changed.
 - No AI attribution anywhere (commits, comments, files); commit as the owner.
 - Build output stays in `out/` (ignored by git); never commit it.
-- A bug or mess you find outside your task: write it down (NOTES.md, "Open tasks") rather than
-  fixing it in passing.
+- A bug or mess you find outside your task: add it to `docs/BACKLOG.md` (Bugs with how to
+  reproduce / Open tasks with why / Next up, with its source) rather than fixing it in passing.
+- A change to code here, in `web/` or in the playable page updates `site/architecture.html`
+  (through `web/tools/site_pages/gen.py`) and bumps `DESCRIBES` there in the same change, or logs
+  it as open in `docs/BACKLOG.md`.
 - One source per fact. If the page, a test or a tool needs something a plug-in already defines
   (a knob's name, range, default, list, page), read it from the exported table; don't type it
   again. If the table lacks it, add it to the export rather than copying it.
 - A change to the page is proven like a refactor: `web/tools/page_dump.js` before and after
   (no diff), `web/tools/panel_shots.js` stills, no console errors, and Impeccable
-  (`npx -y impeccable@4.13.16 detect --json site/index.html`) with no new finding.
+  (the command is in `docs/BUILDING.md` §8) with no new finding.
 - Edit `site/index.html` in place; never regenerate it or copy another version over it (that
   once wiped a dialog the owner had asked for).
 

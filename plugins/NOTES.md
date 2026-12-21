@@ -692,6 +692,10 @@ change, so it stays (Backlog). A changed ID can't slip through anyway: ctest com
 exported table with the committed one.
 
 ## Backlog
+
+> **Moved:** the live backlog is `docs/BACKLOG.md` (2026-12-21). The items below are kept as
+> history; each open one is there.
+
 - **Open tasks:** Rings FX has no bypass parameter (validator note); add one if Maschine+ needs it.
 - **Open tasks:** stmlib `Random` is one static state shared by all Plaits/Rings instances (noise,
   drums); a benign data race if the host runs instances on parallel threads. Random Mod does not use it.
@@ -715,4 +719,4 @@ exported table with the committed one.
 - **Open tasks:** `web_glue.cpp` reads the voice allocator through `#define private public`; give
   the engines a small read-only status accessor instead.
 - **Next up:** rename the engine namespace `lab::mi` → `lab::engine` together with
-  `web/tools/make_gen.py`'s anchors; `site/architecture.html` to the new layout (separate step).
+  `web/tools/make_gen.py`'s anchors. (`site/architecture.html` to the new layout: done, 209e568.)

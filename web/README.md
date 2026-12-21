@@ -13,7 +13,7 @@ From the repo root (any folder works):
 ```sh
 plugins/fetch_third_party.sh      # once: downloads the upstream Mutable Instruments code
 pip install ziglang==0.17.1       # once: the compiler (zig, packaged for Python)
-web/build.sh                      # -> site/mi.wasm and site/param-tables.js, about a minute
+web/build.sh                      # -> site/mi.wasm and site/param-tables.js, about 15 s
 ```
 
 `zig` must be exactly 0.17.1: another version gives a slightly different `mi.wasm`, and the
@@ -67,8 +67,10 @@ or a knob no row.
 
 ## Test it
 
-These need Node with Playwright (`npm i playwright && npx playwright install chromium`) and,
-for the page tests, the site served locally (`python3 -m http.server 8765 -d site`).
+These need Node with Playwright, installed **outside** the repo (`docs/BUILDING.md` §1: never
+`npm i` inside it) and, for the page tests, the site served locally on your own port
+(`python3 -m http.server 8765 -d site`; the full, checked page-check block, with per-agent ports,
+output under `web/out/` and stopping the server, is `docs/BUILDING.md` §8).
 
 | Command | What it checks |
 |---|---|
@@ -76,9 +78,30 @@ for the page tests, the site served locally (`python3 -m http.server 8765 -d sit
 | `node web/tools/smoke.js` | loads the page at phone and desktop width, plays pads, reports console errors; screenshots in `web/out/shots/` |
 | `node web/tools/shots.js` | screenshots of the deck and diagrams |
 | `python3 web/tools/fidelity.py` | web vs plug-in, sample by sample, for every case in `tools/cases.py` (web side: `render_cases.js`, the worklet's code in Node). Needs the plug-ins built (`plugins/out/maschine-plus`, or set `LAB_BUILD`); no server |
-| `node web/tools/bitidentity_web.js site/mi.wasm <baseline> --worklet site/engine-worklet.js` | the refactor guard: 601 renders byte for byte against a baseline build (see `/home/claude/baseline-3051426/README.md` for the one of commit 3051426) |
-| `node web/tools/page_dump.js [url] > after.txt` | everything the knob panel shows, as text (every knob, position, engine/model context, page layout, the role values sent). Dump before and after a page change and `diff` |
+| `node web/tools/bitidentity_web.js site/mi.wasm <baseline> --worklet site/engine-worklet.js` | the refactor guard: 601 renders byte for byte against a baseline build (the sandbox keeps the one of commit 3051426 at `/home/claude/baseline-3051426`; to make it, `docs/BUILDING.md` "Capturing a baseline (CAPTURE=1)") |
+| `node web/tools/page_dump.js [url] > web/out/after.txt` | everything the knob panel shows, as text (every knob, position, engine/model context, page layout, the role values sent). Dump before and after a page change and `diff` |
 | `node web/tools/panel_shots.js <dir> [url]` | stills of the knob panel, every plug-in, pages 1–2, fallback off/on, 1440×900 and 390×844 (DPR 2) |
 | `node web/tools/probe.js`, `node web/tools/samples_test.js <folder>` | worklet messages for one note; the Samples source with a folder of WAVs |
 
-Details, measurements and the history of every decision: `NOTES.md`.
+## Adding a plug-in
+
+The native steps are in `plugins/STRUCTURE.md`, "Adding a plug-in". On the web side, so the page
+plays the same engine:
+
+1. `web/tools/make_param_tables.py`: add the new slug to `SLUGS` (its tables must be committed in
+   `plugins/tests/param_tables/` and `page1/`).
+2. `web/sources.sh`: add the plug-in's folder to `ENGINE_INCLUDE_DIRS`, and any new upstream
+   sources to `MI_SOURCES`.
+3. `web/src/web_glue.cpp`: export the engine's functions for the worklet, like Plaits' `pv_*`
+   and Rings' `rr_*` (`_new`, `_reset`, `_set`, `_note_on`, `_note_off`, render…), with the
+   `EXPORT` macro. If the engine needs a web-only wrapper, add it as `web/src/web_<name>.cpp`
+   like `web_pvoice.cpp`.
+4. `site/engine-worklet.js`: the plug-in's `SLUG` entry, its `NO_KNOB` entry (roles no knob
+   drives, by number), and creating its engine with the new exports.
+5. `site/index.html` (edit in place): the `TABLE`, `PL`, `ROWKEY` and `ROLEDEF` entries, and each
+   knob's explanation in the page's knob list.
+6. `web/build.sh`, then the page checks (`docs/BUILDING.md` §8), `site/architecture.html` through
+   its generator (`tools/site_pages/`), and a `docs/LOG.md` entry.
+
+Details, measurements and the history of every decision: `NOTES.md`. Known problems:
+`docs/BACKLOG.md`.
