@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 inMusic NI GmbH
+// Modified 2026-12-21: the table format is params::ParamSpec (params/ParamTable.h), with ASCII
+// texts in place of STR16; vst:: -> params:: for the table functions.
 
 // Tests of the common code. No test framework: each CHECK that fails prints its line, and the
 // exit status is the number of failures.

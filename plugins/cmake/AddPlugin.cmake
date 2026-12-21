@@ -6,6 +6,8 @@
 #  - extra libraries per plug-in (LIBS).
 # Modified 2026-12-21: the shared core moved to core/ (lab::dsp, lab::params, lab::engine, lab::vst);
 #  LAB_PAGE1_PATCH applies to every plug-in here; lab_add_param_export (STRUCTURE.md).
+# Modified 2026-12-21: warnings from lab_target_warnings (LabWarnings.cmake), also on the export
+#  programs.
 
 # lab_add_plugin(<target> VERSION <x.y.z> SOURCES <source>... [LIBS <lib>...])
 #
@@ -30,8 +32,8 @@ function(lab_add_plugin target)
     if(LAB_PAGE1_PATCH)
         target_compile_definitions(${target} PRIVATE LAB_PAGE1_PATCH=1)
     endif()
+    lab_target_warnings(${target})
     target_compile_options(${target} PRIVATE
-        -Wall -Wextra
         # Lets the compiler inline sqrt, exp and the like: nothing here reads errno after them.
         -fno-math-errno)
     target_link_options(${target} PRIVATE
@@ -69,6 +71,7 @@ function(lab_add_param_export name)
     cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "SOURCES;SLUGS")
     add_executable(${name}_params ${arg_SOURCES})
     target_link_libraries(${name}_params PRIVATE lab::params lab::engine)
+    lab_target_warnings(${name}_params)
     if(LAB_PAGE1_PATCH)
         target_compile_definitions(${name}_params PRIVATE LAB_PAGE1_PATCH=1)
         set(golden ${PROJECT_SOURCE_DIR}/tests/param_tables/page1)
