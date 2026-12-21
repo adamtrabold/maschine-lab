@@ -12,6 +12,7 @@ Status: in progress, not yet tested on a Maschine+.
 - `design/params-spec.md` — the knob layout and behaviour (source of truth for the plug-ins)
 - `design/jobs.md` — what the plug-ins need to let you do
 - `docs/CONTEXT.md` — platform facts and lessons
+- `HANDOFF.md` — start here in a new session
 - `research/` — earlier spikes (Reaktor route, now replaced)
 - `site/` — the playable visual model (GitHub Pages): https://adamtrabold.github.io/maschine-lab/
 - `plugins/` — plug-in source (run `plugins/fetch_third_party.sh` first); `dist/` — built plug-ins; `INSTALL.md` — how to install and test on the Maschine+
