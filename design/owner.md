@@ -27,3 +27,4 @@
 - 2026-12-19 (strip chords on Rings, tremolo): answered "yes" and "sure"; spec v1.5 records the built system
 - 2026-12-19 (Rings FX pitch after a short pad tap, A return to Note knob / B hold last pad): "Make the a b decision a knob choice — not sure how to word it." → a knob "Pitch Hold": Off = back to Note knob, On = hold last pad (default On, per recommendation)
 - 2026-12-19: v1.6 build passed fresh review (REVIEW4 round 2); plug-ins, page and spec pushed
+- 2026-12-21 (load your own DX7 banks / wavetables): "no"
