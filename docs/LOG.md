@@ -15,6 +15,10 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — INSTALL: restart after RESCAN; menu path
+- **What:** INSTALL §4 says to restart after RESCAN and gives the SHIFT + BROWSER → VST3 Instruments → WIP Lab path.
+- **Why:** on the owner's Maschine+ the plug-ins were in LIST with no errors but only appeared in the plug-in menu after a full restart; Plaits then loaded and played.
+
 ## 2026-12-21 — House rules adopted; land and publish freely; notes off the site; STANDARDS pruned (landed, `main`)
 - **What:**
   - `docs/HOUSE-RULES.md` (synced from github.com/adamtrabold/housekeeping at 5dbb4ba by its

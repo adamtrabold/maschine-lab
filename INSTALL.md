@@ -33,8 +33,11 @@ You need: the Maschine+, its SD card, a computer with a card reader, and the fil
 3. Press **LIST** (Button 7). You should see the three plug-ins from **WIP Lab**. If one says it
    couldn't be scanned, write down (or photograph) the reason — that's what I need.
 
-Plaits and Rings are in a Sound's plug-in menu with the **instruments**; Rings FX is with the
-**effects**.
+4. **Switch the Maschine+ off and on again.** On the owner's unit (2026-12-21) the plug-ins showed
+   in LIST with no errors but only appeared in the plug-in menu after a full restart.
+5. To load one: select a Sound's **first** plug-in slot, press **SHIFT + BROWSER**, then
+   **VST3 Instruments** → **WIP Lab** → **Plaits** (or **Rings**). Rings FX goes in a later slot of
+   a Sound that already makes sound: **VST3 Effects** → **WIP Lab** → **Rings FX**.
 
 ## 5. Ten-minute test
 Please note the answer to each question (a phone photo of the screen is perfect).
