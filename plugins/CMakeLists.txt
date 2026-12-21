@@ -23,6 +23,11 @@ include(TargetLauncher)
 include(Vst3Sdk)
 include(AddPlugin)
 
+# Before the plug-in folders: lab_add_param_export adds a test to each.
+if(LAB_BUILD_TESTS)
+    enable_testing()
+endif()
+
 add_subdirectory(upstream)
 add_subdirectory(core)
 add_subdirectory(plugins/pvoice)
@@ -33,6 +38,5 @@ if(LAB_BUILD_TOOLS)
     add_subdirectory(tools/mi_render)
 endif()
 if(LAB_BUILD_TESTS)
-    enable_testing()
     add_subdirectory(tests)
 endif()

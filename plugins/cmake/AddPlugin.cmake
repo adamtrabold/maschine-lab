@@ -54,3 +54,40 @@ function(lab_add_plugin target)
             VERBATIM)
     endif()
 endfunction()
+
+# lab_add_param_export(<name> SOURCES <source>... SLUGS <slug>...)
+#
+# Builds <name>_params, a program that writes the parameter tables of a plug-in folder as JSON
+# (core/params/ParamExport.h), one file per PluginInfo slug. Unless LAB_RUN_TARGET_TOOLS is OFF,
+# the build runs it into <build dir>/params/<slug>.json (what the web page can consume), and the
+# test <name>_param_tables compares each file with the committed copy in
+# tests/param_tables/ (tests/param_tables/page1/ in a LAB_PAGE1_PATCH build). If a table changes
+# on purpose, copy the new file over the committed one in the same commit.
+#
+# The program is built without the VST3 SDK: a table that needs it does not compile here.
+function(lab_add_param_export name)
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "SOURCES;SLUGS")
+    add_executable(${name}_params ${arg_SOURCES})
+    target_link_libraries(${name}_params PRIVATE lab::params lab::engine)
+    if(LAB_PAGE1_PATCH)
+        target_compile_definitions(${name}_params PRIVATE LAB_PAGE1_PATCH=1)
+        set(golden ${PROJECT_SOURCE_DIR}/tests/param_tables/page1)
+    else()
+        set(golden ${PROJECT_SOURCE_DIR}/tests/param_tables)
+    endif()
+    if(LAB_RUN_TARGET_TOOLS)
+        set(outputs "")
+        foreach(slug IN LISTS arg_SLUGS)
+            list(APPEND outputs ${CMAKE_BINARY_DIR}/params/${slug}.json)
+        endforeach()
+        add_custom_command(OUTPUT ${outputs}
+            COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/params
+            COMMAND ${name}_params ${CMAKE_BINARY_DIR}/params
+            DEPENDS ${name}_params
+            VERBATIM)
+        add_custom_target(${name}_param_tables ALL DEPENDS ${outputs})
+        if(LAB_BUILD_TESTS)
+            add_test(NAME ${name}_param_tables COMMAND ${name}_params --check ${golden})
+        endif()
+    endif()
+endfunction()

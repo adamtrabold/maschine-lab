@@ -18,7 +18,8 @@ target_compile_features(lab_dsp INTERFACE cxx_std_20)
 # alone: normalized <-> plain, display text, parsing text back, and the JSON export. Plain C++, so
 # the web build and the tools can use the same rows as the plug-ins.
 add_library(lab_params STATIC
-    params/ParamTable.cpp)
+    params/ParamTable.cpp
+    params/ParamExport.cpp)
 add_library(lab::params ALIAS lab_params)
 target_include_directories(lab_params PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(lab_params PUBLIC cxx_std_20)

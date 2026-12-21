@@ -19,3 +19,5 @@ if(NOT RESONATOR_CHORD_SPACING STREQUAL "")
     target_compile_definitions(RingsFX PRIVATE RESONATOR_CHORD_SPACING=${RESONATOR_CHORD_SPACING})
 endif()
 
+
+lab_add_param_export(Rings SOURCES ExportParams.cpp SLUGS rings rings-fx)

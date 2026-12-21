@@ -9,3 +9,5 @@ if(PVOICE_MAX_VOICES)
     target_compile_definitions(Plaits PRIVATE PVOICE_MAX_VOICES=${PVOICE_MAX_VOICES})
 endif()
 
+
+lab_add_param_export(Plaits SOURCES ExportParams.cpp SLUGS plaits)

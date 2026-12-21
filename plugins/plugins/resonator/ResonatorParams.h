@@ -12,8 +12,8 @@
 #include "ResonatorEngine.h"
 
 #include "params/ParamTable.h"
+#include "params/PluginInfo.h"
 
-#include "pluginterfaces/base/fstrdefs.h"
 
 #include <array>
 
@@ -182,7 +182,7 @@ inline const std::array<lab::params::ParamSpec, kNumEffectParams> kEffectParams 
 // what was there (Pressure / Input) moves to the front of page 2.
 constexpr auto makeDisplayOrder(int count, int displaced, int patch)
 {
-    std::array<uint32_t, 64> order{};
+    std::array<uint32_t, lab::params::kMaxParams> order{};
     int n = 0;
     for (int i = 0; i < 7; ++i)
         if (i != displaced || patch < 0)
@@ -202,5 +202,23 @@ constexpr auto makeDisplayOrder(int count, int displaced, int patch)
 }
 inline constexpr auto kInstrumentDisplayOrder = makeDisplayOrder(kNumInstrumentParams, kInPressure, LAB_PAGE1_PATCH ? kInPatch : -1);
 inline constexpr auto kEffectDisplayOrder = makeDisplayOrder(kNumEffectParams, kFxInput, LAB_PAGE1_PATCH ? kFxPatch : -1);
+static_assert(kNumInstrumentParams <= lab::params::kMaxParams && kNumEffectParams <= lab::params::kMaxParams);
+
+// What the plug-ins are (params/PluginInfo.h). Class IDs: random, NOT frozen yet (owner decision
+// pending). State version 2 = spec v1.4 (new parameters appended; a version-1 state loads with
+// them at their defaults, which are the v1.3 sound; Rings' chord list is unchanged, so nothing to
+// remap).
+inline const lab::params::PluginInfo kInstrumentInfo = {
+    "rings", kInstrumentName, kVendor, "Instrument|Synth", /*effect*/ false,
+    {0x5B07D2E9, 0xC3414A6E, 0xB58F0D72, 0x19AE64C4},
+    lab::params::fourCharCode('R', 'R', 'E', 'S'), /*stateVersion*/ 2,
+    kInstrumentParams, std::span<const uint32_t>(kInstrumentDisplayOrder.data(), kNumInstrumentParams),
+};
+inline const lab::params::PluginInfo kEffectInfo = {
+    "rings-fx", kEffectName, kVendor, "Fx|Modulation", /*effect*/ true,
+    {0xA4C81F37, 0x2E6B4D95, 0x8F13B7C0, 0x6D29E5A2},
+    lab::params::fourCharCode('R', 'R', 'F', 'X'), /*stateVersion*/ 2,
+    kEffectParams, std::span<const uint32_t>(kEffectDisplayOrder.data(), kNumEffectParams),
+};
 
 } // namespace resonator

@@ -12,12 +12,11 @@
 #include "vst/NoteEffect.h"
 #include "engine/RateAdapter.h"
 #include "dsp/Denormals.h"
-#include "vst/State.h"
+#include "vst/Factory.h"
 
 #include "plaits/resources.h"
 
 #include "pluginterfaces/vst/ivstevents.h"
-#include "public.sdk/source/main/pluginfactory.h"
 
 #include <algorithm>
 #include <cmath>
@@ -28,13 +27,6 @@ using namespace Steinberg;
 using namespace Steinberg::Vst;
 
 namespace pvoice {
-
-// Class ID: random, NOT frozen yet (owner decision pending). Freeze before the first shared release.
-const FUID kClassId(0x3E9A5C21, 0x7B4D4F18, 0x9C02A6E3, 0x51D7B941);
-
-constexpr uint32_t kStateMagic = lab::vst::stateMagic('P', 'V', 'O', 'I');
-// State format version. 1 = spec v1.1-v1.3 (11 chords); 2 = spec v1.4 (17 chords, jacks, ADSR).
-constexpr uint32_t kStateVersion = 2;
 
 // Plaits' chord tables (plaits/dsp/chords/chord_bank.cc). Built with JON_CHORDS (17 chords, spec
 // v1.4); the 11 default chords are kept for converting older saves.
@@ -47,7 +39,7 @@ constexpr int kOldChordToNew[11] = {0, 1, 9, 2, 3, 4, 5, 10, 8, 7, 6};
 class Plugin : public lab::vst::NoteEffect
 {
 public:
-    Plugin() : NoteEffect(kParams, kStateMagic, kStateVersion) { setDisplayOrder(kDisplayOrder); }
+    Plugin() : NoteEffect(kInfo.params, kInfo.stateMagic, kInfo.stateVersion) { setDisplayOrder(kInfo.displayOrder); }
 
     static FUnknown *createInstance(void *) { return static_cast<IAudioProcessor *>(new Plugin); }
 
@@ -240,9 +232,4 @@ private:
 
 } // namespace pvoice
 
-BEGIN_FACTORY_DEF(pvoice::kVendor, "", "")
-
-DEF_CLASS2(INLINE_UID_FROM_FUID(pvoice::kClassId), PClassInfo::kManyInstances, kVstAudioEffectClass, pvoice::kName, 0,
-           "Instrument|Synth", LAB_PLUGIN_VERSION, kVstVersionString, pvoice::Plugin::createInstance)
-
-END_FACTORY
+LAB_VST3_FACTORY(pvoice::kInfo, pvoice::Plugin)

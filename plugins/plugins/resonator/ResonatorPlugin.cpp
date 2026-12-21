@@ -15,13 +15,12 @@
 #include "vst/NoteEffect.h"
 #include "engine/RateAdapter.h"
 #include "dsp/Denormals.h"
-#include "vst/State.h"
+#include "vst/Factory.h"
 
 #include "rings/resources.h"
 #include "stmlib/dsp/dsp.h"
 
 #include "pluginterfaces/vst/ivstevents.h"
-#include "public.sdk/source/main/pluginfactory.h"
 
 #include <algorithm>
 #include <cmath>
@@ -38,27 +37,14 @@ using namespace Steinberg::Vst;
 
 namespace resonator {
 
-// Class IDs: random, NOT frozen yet (owner decision pending).
+// The same source builds both: RESONATOR_EFFECT picks the PluginInfo (ResonatorParams.h).
 #if RESONATOR_EFFECT
-const FUID kClassId(0xA4C81F37, 0x2E6B4D95, 0x8F13B7C0, 0x6D29E5A2);
-constexpr const char *kName = kEffectName;
-constexpr const char *kCategory = "Fx|Modulation";
-constexpr uint32_t kStateMagic = lab::vst::stateMagic('R', 'R', 'F', 'X');
-#define RESONATOR_PARAMS kEffectParams
-#define RESONATOR_DISPLAY_ORDER kEffectDisplayOrder
+inline const lab::params::PluginInfo &kInfo = kEffectInfo;
 constexpr ParamID kStructureId = kFxStructure, kModelId = kFxModel, kPolyphonyId = kFxPolyphony, kStepsId = kFxWanderSteps;
 #else
-const FUID kClassId(0x5B07D2E9, 0xC3414A6E, 0xB58F0D72, 0x19AE64C4);
-constexpr const char *kName = kInstrumentName;
-constexpr const char *kCategory = "Instrument|Synth";
-constexpr uint32_t kStateMagic = lab::vst::stateMagic('R', 'R', 'E', 'S');
-#define RESONATOR_PARAMS kInstrumentParams
-#define RESONATOR_DISPLAY_ORDER kInstrumentDisplayOrder
+inline const lab::params::PluginInfo &kInfo = kInstrumentInfo;
 constexpr ParamID kStructureId = kInStructure, kModelId = kInModel, kPolyphonyId = kInPolyphony, kStepsId = kInWanderSteps;
 #endif
-// Format 2 = spec v1.4 (new parameters appended; a version-1 state loads with them at their
-// defaults, which are the v1.3 sound; Rings' chord list is unchanged, so nothing to remap).
-constexpr uint32_t kStateVersion = 2;
 constexpr bool kEffect = RESONATOR_EFFECT != 0;
 
 // The chord names of the spec (Rings' BRYAN_CHORDS tables, part.cc / string_synth_part.cc).
@@ -68,9 +54,9 @@ constexpr const char *kNoteNames[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G
 class Plugin : public lab::vst::NoteEffect
 {
 public:
-    Plugin() : NoteEffect(RESONATOR_PARAMS, kStateMagic, kStateVersion), engine_(kEffect)
+    Plugin() : NoteEffect(kInfo.params, kInfo.stateMagic, kInfo.stateVersion), engine_(kEffect)
     {
-        setDisplayOrder(std::span<const ParamID>(RESONATOR_DISPLAY_ORDER.data(), RESONATOR_PARAMS.size()));
+        setDisplayOrder(kInfo.displayOrder);
     }
 
     static FUnknown *createInstance(void *) { return static_cast<IAudioProcessor *>(new Plugin); }
@@ -193,13 +179,13 @@ protected:
     bool formatDynamic(ParamID id, ParamValue value, char *text, size_t size) override
     {
         if (id == kStepsId) {
-            lab::mi::formatWanderSteps(lab::params::toPlain(RESONATOR_PARAMS[kStepsId], value), text, size);
+            lab::mi::formatWanderSteps(lab::params::toPlain(kInfo.params[kStepsId], value), text, size);
             return true;
         }
         if (id == kStructureId) {
             const int model = static_cast<int>(std::lround(plain(kModelId)));
             const int polyphony = static_cast<int>(std::lround(plain(kPolyphonyId)));
-            const float s = static_cast<float>(lab::params::toPlain(RESONATOR_PARAMS[kStructureId], value));
+            const float s = static_cast<float>(lab::params::toPlain(kInfo.params[kStructureId], value));
             const int chord = std::clamp(static_cast<int>(s * 10.f + 0.5f), 0, 10);   // cv_scaler.cc, no hysteresis
             // Sym Chord: part.cc's tables for polyphony 1 and 2 are these chords; for 3 and 4 they
             // are two-note intervals with no names in the source, so those show % (NOTES.md).
@@ -342,10 +328,4 @@ private:
 
 } // namespace resonator
 
-BEGIN_FACTORY_DEF(resonator::kVendor, "", "")
-
-DEF_CLASS2(INLINE_UID_FROM_FUID(resonator::kClassId), PClassInfo::kManyInstances, kVstAudioEffectClass,
-           resonator::kName, 0, resonator::kCategory, LAB_PLUGIN_VERSION, kVstVersionString,
-           resonator::Plugin::createInstance)
-
-END_FACTORY
+LAB_VST3_FACTORY(resonator::kInfo, resonator::Plugin)

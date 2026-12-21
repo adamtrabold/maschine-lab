@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 inMusic NI GmbH
+// Modified 2026-12-21: stateMagic() is params::fourCharCode() (params/PluginInfo.h), which the
+// plug-ins' PluginInfo uses without the VST3 SDK.
 
 #pragma once
+
+#include "params/PluginInfo.h"
 
 #include "pluginterfaces/base/ibstream.h"
 
@@ -28,11 +32,7 @@ namespace lab::vst {
 /// a new range for an existing parameter.
 
 /// The magic for a four-character name, as it reads in a hex dump of the state.
-constexpr uint32_t stateMagic(char a, char b, char c, char d)
-{
-    return static_cast<uint32_t>(static_cast<uint8_t>(a)) | static_cast<uint32_t>(static_cast<uint8_t>(b)) << 8
-           | static_cast<uint32_t>(static_cast<uint8_t>(c)) << 16 | static_cast<uint32_t>(static_cast<uint8_t>(d)) << 24;
-}
+constexpr uint32_t stateMagic(char a, char b, char c, char d) { return params::fourCharCode(a, b, c, d); }
 
 /// Writes values[i] as the entry for parameter ID i. Returns false if the stream fails.
 bool writeState(Steinberg::IBStream *stream, uint32_t magic, uint32_t version, std::span<const double> values);
