@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include "Wander.h"
+#include "engine/Wander.h"
 
 #include <algorithm>
 #include <cmath>
