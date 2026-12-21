@@ -11,16 +11,18 @@
 
 #include "ResonatorEngine.h"
 
-#include "vst/ParamTable.h"
+#include "params/ParamTable.h"
+#include "params/PluginInfo.h"
+#include "engine/SharedRows.h"
 
-#include "pluginterfaces/base/fstrdefs.h"
 
 #include <array>
+#include <type_traits>
 
 namespace resonator {
 
-using lab::vst::Display;
-using lab::vst::Scale;
+using lab::params::Display;
+using lab::params::Scale;
 
 // Spec v1 model names: the six resonator models (rings::ResonatorModel order), then the six
 // Peace models (easter egg, rings::FxType order).
@@ -50,28 +52,24 @@ inline const char *const *patchNames(bool effect)
     return effect ? fxNames : names;
 }
 
-#define RR_JACK(T, A, S, R, names, maxSrc, jack)                                                                         \
-    {STR16(T), STR16(T), STR16(""), Scale::Linear, Display::List, 0, maxSrc, 0, maxSrc, names, jackRole(jack, kJackSrc)}, \
-    {STR16(A), STR16(A), STR16("%"), Scale::Linear, Display::Percent, -1, 1, 0, 0, nullptr, jackRole(jack, kJackAmt)},    \
-    {STR16(S), STR16(S), STR16(""), Scale::Linear, Display::List, 0, 6, 0, 6, lab::mi::kShapeNames, jackRole(jack, kJackShape)}, \
-    {STR16(R), STR16(R), STR16(""), Scale::Linear, Display::Number, 0, 1, 3.5 / 34.0, 0, nullptr, jackRole(jack, kJackRate), nullptr, \
-     lab::mi::formatRate}
+using P = lab::params::ParamSpec;
+namespace rows = lab::mi::rows;
 
-#define RR_JACKS(names, maxSrc)                                                                       \
-    RR_JACK("Struct Src", "Struct Amt", "Struct Shp", "Struct Rt", names, maxSrc, kJackStructure),     \
-    RR_JACK("Brt Src", "Brt Amt", "Brt Shape", "Brt Rate", names, maxSrc, kJackBrightness),            \
-    RR_JACK("Damp Src", "Damp Amt", "Damp Shape", "Damp Rate", names, maxSrc, kJackDamping),           \
-    RR_JACK("Pos Src", "Pos Amt", "Pos Shape", "Pos Rate", names, maxSrc, kJackPosition),              \
-    RR_JACK("FM Src", "FM Amt", "FM Shape", "FM Rate", names, maxSrc, kJackFm)
-
-#define RR_ENV                                                                                                           \
-    {STR16("Env Attack"), STR16("Env Attack"), STR16(""), Scale::Exponential, Display::Time, 0.0005, 10, 0.002, 0, nullptr, kRoleEnvAttack}, \
-    {STR16("Env Decay"), STR16("Env Decay"), STR16(""), Scale::Exponential, Display::Time, 0.005, 10, 0.2, 0, nullptr, kRoleEnvDecay},      \
-    {STR16("Env Sus"), STR16("Env Sus"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.7, 0, nullptr, kRoleEnvSustain},             \
-    {STR16("Env Rel"), STR16("Env Rel"), STR16(""), Scale::Exponential, Display::Time, 0.005, 10, 0.3, 0, nullptr, kRoleEnvRelease}
-
-#define RR_LFO_PHASE \
-    {STR16("LFO Phase"), STR16("LFO Phase"), STR16(""), Scale::Linear, Display::List, 0, 1, 0, 1, lab::mi::kLfoPhaseNames, kRoleLfoPhase}
+// The five jacks (spec v1.4), the same titles on both plug-ins; Rings FX's Src adds Follower.
+template <size_t SourceCount>
+constexpr auto jackRows(const char *const (&sources)[SourceCount])
+{
+    return lab::params::concat(
+        rows::jack({"Struct Src", "Struct Amt", "Struct Shp", "Struct Rt"}, sources, jackRole(kJackStructure, kJackSrc)),
+        rows::jack({"Brt Src", "Brt Amt", "Brt Shape", "Brt Rate"}, sources, jackRole(kJackBrightness, kJackSrc)),
+        rows::jack({"Damp Src", "Damp Amt", "Damp Shape", "Damp Rate"}, sources, jackRole(kJackDamping, kJackSrc)),
+        rows::jack({"Pos Src", "Pos Amt", "Pos Shape", "Pos Rate"}, sources, jackRole(kJackPosition, kJackSrc)),
+        rows::jack({"FM Src", "FM Amt", "FM Shape", "FM Rate"}, sources, jackRole(kJackFm, kJackSrc)));
+}
+inline constexpr rows::RandomModRoles kRandomModRoles = {kRoleWander, kRoleWanderClock, kRoleWanderDiv, kRoleWanderRate,
+                                                        kRoleWanderSteps};
+inline constexpr rows::EnvelopeRoles kEnvelopeRoles = {kRoleEnvAttack, kRoleEnvDecay, kRoleEnvSustain, kRoleEnvRelease};
+inline constexpr P kClipRow = {"Clip", "Clip", "", Scale::Linear, Display::List, 0, 1, 1, 1, kClipNames, kRoleClip};
 
 constexpr int kInstrumentModelSteps = kPeaceInInstrument ? 11 : 5;   // owner decision pending
 
@@ -90,40 +88,37 @@ enum InstrumentParamId : int32_t {
 #endif
 };
 
-inline const std::array<lab::vst::ParamSpec, kNumInstrumentParams> kInstrumentParams = {{
-    {STR16("Model"), STR16("Model"), STR16(""), Scale::Linear, Display::List, 0, kInstrumentModelSteps, 0,
-     kInstrumentModelSteps, kModelNames, kRoleModel},
-    {STR16("Structure"), STR16("Structure"), STR16("%"), Scale::Linear, Display::Percent, 0, 0.9995, 0.4, 0, nullptr, kRoleStructure},
-    {STR16("Brightness"), STR16("Brightness"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleBrightness},
-    {STR16("Damping"), STR16("Damping"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.6, 0, nullptr, kRoleDamping},
-    {STR16("Position"), STR16("Position"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.3, 0, nullptr, kRolePosition},
-    {STR16("Polyphony"), STR16("Polyphony"), STR16(""), Scale::Linear, Display::Integer, 1, 4, 2, 3, nullptr, kRolePolyphony},
-    {STR16("Velocity"), STR16("Velocity"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.6, 0, nullptr, kRoleVelocity},
-    {STR16("Pressure"), STR16("Pressure"), STR16("%"), Scale::Linear, Display::Percent, -1, 1, 0.4, 0, nullptr, kRolePressure},
-    {STR16("Vel Target"), STR16("Vel Target"), STR16(""), Scale::Linear, Display::List, 0, 2, 0, 2, kVelTargetNames, kRoleVelTarget},
-    {STR16("Tune"), STR16("Tune"), STR16("st"), Scale::Linear, Display::Semitones, -24, 24, 0, 48, nullptr, kRoleTune},
-    {STR16("Bend"), STR16("Bend"), STR16("st"), Scale::Linear, Display::Integer, 0, 24, 2, 24, nullptr, kRoleBendRange},
-    // Wander block (spec v1.1); labels "Random Mod" / "Rnd ..." (owner, 2026-12-19). IDs unchanged.
-    {STR16("Random Mod"), STR16("Random Mod"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0, 0, nullptr, kRoleWander},
-    {STR16("Rnd Clock"), STR16("Rnd Clock"), STR16(""), Scale::Linear, Display::List, 0, 2, 0, 2, lab::mi::kWanderClockNames, kRoleWanderClock},
-    {STR16("Rnd Div"), STR16("Rnd Div"), STR16(""), Scale::Linear, Display::List, 0, 16, 3, 16, lab::mi::kWanderDivisionNames, kRoleWanderDiv},
-    {STR16("Rnd Rate"), STR16("Rnd Rate"), STR16("Hz"), Scale::Exponential, Display::HertzFine, 0.02, 20, 0.5, 0, nullptr, kRoleWanderRate},
-    {STR16("Rnd Steps"), STR16("Rnd Steps"), STR16(""), Scale::Linear, Display::Percent, 0, 1, 0.2, 0, nullptr, kRoleWanderSteps},
-    // spec v1.2
-    {STR16("Clip"), STR16("Clip"), STR16(""), Scale::Linear, Display::List, 0, 1, 1, 1, kClipNames, kRoleClip},
-    // v1.4, page 3: envelope and keys
-    RR_ENV,
-    {STR16("Pitch"), STR16("Pitch"), STR16(""), Scale::Linear, Display::Integer, 0, 73, 0, 73, nullptr, kRolePitch, nullptr, lab::mi::formatPitch},
-    {STR16("Note Base"), STR16("Note Base"), STR16(""), Scale::Linear, Display::Integer, 0, 127, 48, 127, nullptr, kRoleNoteBase, nullptr,
-     lab::mi::formatNotePlain},
-    RR_LFO_PHASE,
-    // v1.4, pages 4-6: jacks
-    RR_JACKS(lab::mi::kSrcNamesOff, 7),
+inline const auto kInstrumentParams = lab::params::concat(
+    std::array{
+        // 0-7, page 1
+        P{"Model", "Model", "", Scale::Linear, Display::List, 0, kInstrumentModelSteps, 0, kInstrumentModelSteps, kModelNames,
+          kRoleModel},
+        P{"Structure", "Structure", "%", Scale::Linear, Display::Percent, 0, 0.9995, 0.4, 0, nullptr, kRoleStructure},
+        P{"Brightness", "Brightness", "%", Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleBrightness},
+        P{"Damping", "Damping", "%", Scale::Linear, Display::Percent, 0, 1, 0.6, 0, nullptr, kRoleDamping},
+        P{"Position", "Position", "%", Scale::Linear, Display::Percent, 0, 1, 0.3, 0, nullptr, kRolePosition},
+        P{"Polyphony", "Polyphony", "", Scale::Linear, Display::Integer, 1, 4, 2, 3, nullptr, kRolePolyphony},
+        P{"Velocity", "Velocity", "%", Scale::Linear, Display::Percent, 0, 1, 0.6, 0, nullptr, kRoleVelocity},
+        P{"Pressure", "Pressure", "%", Scale::Linear, Display::Percent, -1, 1, 0.4, 0, nullptr, kRolePressure},
+        // 8-9, page 2
+        P{"Vel Target", "Vel Target", "", Scale::Linear, Display::List, 0, 2, 0, 2, kVelTargetNames, kRoleVelTarget},
+        P{"Tune", "Tune", "st", Scale::Linear, Display::Semitones, -24, 24, 0, 48, nullptr, kRoleTune},
+    },
+    rows::bendRange(kRoleBendRange),   // 10
+    rows::randomMod(kRandomModRoles),  // 11-15 (spec v1.1 "Wander"; IDs unchanged by the 2026-12-19 rename)
+    std::array{kClipRow},              // 16 (spec v1.2)
+    // 17-23, v1.4, page 3: envelope and keys
+    rows::envelope(kEnvelopeRoles),
+    rows::pitchAndNoteBase(kRolePitch, kRoleNoteBase),
+    rows::lfoPhase(kRoleLfoPhase),
+    jackRows(lab::mi::kSrcNamesOff)    // 24-43, v1.4, pages 4-6
 #if LAB_PAGE1_PATCH
-    {STR16("Patch"), STR16("Patch"), STR16(""), Scale::Linear, Display::List, 0, kNumPatchPresets - 1, 0, kNumPatchPresets - 1,
-     patchNames(false), kRolePatch},
+    // 44: the page-1 fallback's Patch
+    , std::array{P{"Patch", "Patch", "", Scale::Linear, Display::List, 0, kNumPatchPresets - 1, 0, kNumPatchPresets - 1,
+                   patchNames(false), kRolePatch}}
 #endif
-}};
+);
+static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kInstrumentParams)>> == kNumInstrumentParams);
 
 enum EffectParamId : int32_t {
     kFxModel, kFxStructure, kFxBrightness, kFxDamping, kFxPosition, kFxNote, kFxInput, kFxMix,  // page 1
@@ -141,66 +136,85 @@ enum EffectParamId : int32_t {
 #endif
 };
 
-inline const std::array<lab::vst::ParamSpec, kNumEffectParams> kEffectParams = {{
-    {STR16("Model"), STR16("Model"), STR16(""), Scale::Linear, Display::List, 0, 5, 0, 5, kModelNames, kRoleModel},
-    {STR16("Structure"), STR16("Structure"), STR16("%"), Scale::Linear, Display::Percent, 0, 0.9995, 0.4, 0, nullptr, kRoleStructure},
-    {STR16("Brightness"), STR16("Brightness"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleBrightness},
-    {STR16("Damping"), STR16("Damping"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.6, 0, nullptr, kRoleDamping},
-    {STR16("Position"), STR16("Position"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.3, 0, nullptr, kRolePosition},
-    // C0..C5 in semitones (MIDI 12..72: the module's FREQUENCY range, tonic = 12 + 60 x knob).
-    {STR16("Note"), STR16("Note"), STR16(""), Scale::Linear, Display::Integer, 12, 72, 36, 60, nullptr, kRoleNote},
-    {STR16("Input"), STR16("Input"), STR16("dB"), Scale::Linear, Display::DecibelValue, -24, 24, 0, 0, nullptr, kRoleInputGain},
-    {STR16("Mix"), STR16("Mix"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 1, 0, nullptr, kRoleMix},
-    {STR16("Polyphony"), STR16("Polyphony"), STR16(""), Scale::Linear, Display::Integer, 1, 4, 1, 3, nullptr, kRolePolyphony},
-    {STR16("Fine"), STR16("Fine"), STR16("ct"), Scale::Linear, Display::Cents, -100, 100, 0, 0, nullptr, kRoleFine},
-    {STR16("Bend"), STR16("Bend"), STR16("st"), Scale::Linear, Display::Integer, 0, 24, 2, 24, nullptr, kRoleBendRange},
-    // Wander block (spec v1.1); labels "Random Mod" / "Rnd ..." (owner, 2026-12-19). IDs unchanged.
-    {STR16("Random Mod"), STR16("Random Mod"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0, 0, nullptr, kRoleWander},
-    {STR16("Rnd Clock"), STR16("Rnd Clock"), STR16(""), Scale::Linear, Display::List, 0, 2, 0, 2, lab::mi::kWanderClockNames, kRoleWanderClock},
-    {STR16("Rnd Div"), STR16("Rnd Div"), STR16(""), Scale::Linear, Display::List, 0, 16, 3, 16, lab::mi::kWanderDivisionNames, kRoleWanderDiv},
-    {STR16("Rnd Rate"), STR16("Rnd Rate"), STR16("Hz"), Scale::Exponential, Display::HertzFine, 0.02, 20, 0.5, 0, nullptr, kRoleWanderRate},
-    {STR16("Rnd Steps"), STR16("Rnd Steps"), STR16(""), Scale::Linear, Display::Percent, 0, 1, 0.2, 0, nullptr, kRoleWanderSteps},
-    // spec v1.2
-    {STR16("Clip"), STR16("Clip"), STR16(""), Scale::Linear, Display::List, 0, 1, 1, 1, kClipNames, kRoleClip},
-    // v1.4, page 3: strum and envelope
-    {STR16("Strum"), STR16("Strum"), STR16(""), Scale::Linear, Display::List, 0, 2, 0, 2, kStrumNames, kRoleStrum},
-    {STR16("Strum Rate"), STR16("Strum Rate"), STR16(""), Scale::Linear, Display::Number, 0, 1, 8.5 / 34.0, 0, nullptr, kRoleStrumRate,
-     nullptr, lab::mi::formatRate},
-    RR_ENV,
-    RR_LFO_PHASE,
-    // v1.4, pages 4-6: jacks (Src adds Follower)
-    RR_JACKS(lab::mi::kSrcNamesFx, 8),
-    // Owner, after Review 3 finding 2: whether a MIDI pitch stays after the key is released.
-    {STR16("Pitch Hold"), STR16("Pitch Hold"), STR16(""), Scale::Linear, Display::List, 0, 1, 1, 1, kOffOnNames, kRolePitchHold},
+inline const auto kEffectParams = lab::params::concat(
+    std::array{
+        // 0-7, page 1
+        P{"Model", "Model", "", Scale::Linear, Display::List, 0, 5, 0, 5, kModelNames, kRoleModel},
+        P{"Structure", "Structure", "%", Scale::Linear, Display::Percent, 0, 0.9995, 0.4, 0, nullptr, kRoleStructure},
+        P{"Brightness", "Brightness", "%", Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleBrightness},
+        P{"Damping", "Damping", "%", Scale::Linear, Display::Percent, 0, 1, 0.6, 0, nullptr, kRoleDamping},
+        P{"Position", "Position", "%", Scale::Linear, Display::Percent, 0, 1, 0.3, 0, nullptr, kRolePosition},
+        // C0..C5 in semitones (MIDI 12..72: the module's FREQUENCY range, tonic = 12 + 60 x knob).
+        P{"Note", "Note", "", Scale::Linear, Display::Integer, 12, 72, 36, 60, nullptr, kRoleNote},
+        P{"Input", "Input", "dB", Scale::Linear, Display::DecibelValue, -24, 24, 0, 0, nullptr, kRoleInputGain},
+        P{"Mix", "Mix", "%", Scale::Linear, Display::Percent, 0, 1, 1, 0, nullptr, kRoleMix},
+        // 8-9, page 2
+        P{"Polyphony", "Polyphony", "", Scale::Linear, Display::Integer, 1, 4, 1, 3, nullptr, kRolePolyphony},
+        P{"Fine", "Fine", "ct", Scale::Linear, Display::Cents, -100, 100, 0, 0, nullptr, kRoleFine},
+    },
+    rows::bendRange(kRoleBendRange),   // 10
+    rows::randomMod(kRandomModRoles),  // 11-15
+    std::array{kClipRow},              // 16 (spec v1.2)
+    // 17-23, v1.4, page 3: strum and envelope
+    std::array{
+        P{"Strum", "Strum", "", Scale::Linear, Display::List, 0, 2, 0, 2, kStrumNames, kRoleStrum},
+        P{"Strum Rate", "Strum Rate", "", Scale::Linear, Display::Number, 0, 1, 8.5 / 34.0, 0, nullptr, kRoleStrumRate, nullptr,
+          lab::mi::formatRate},
+    },
+    rows::envelope(kEnvelopeRoles),
+    rows::lfoPhase(kRoleLfoPhase),
+    jackRows(lab::mi::kSrcNamesFx),    // 24-43, v1.4, pages 4-6 (Src adds Follower)
+    // 44: owner, after Review 3 finding 2: whether a MIDI pitch stays after the key is released.
+    std::array{P{"Pitch Hold", "Pitch Hold", "", Scale::Linear, Display::List, 0, 1, 1, 1, kOffOnNames, kRolePitchHold}}
 #if LAB_PAGE1_PATCH
-    {STR16("Patch"), STR16("Patch"), STR16(""), Scale::Linear, Display::List, 0, kNumFxPatchPresets - 1, 0, kNumFxPatchPresets - 1,
-     patchNames(true), kRolePatch},
+    // 45: the page-1 fallback's Patch
+    , std::array{P{"Patch", "Patch", "", Scale::Linear, Display::List, 0, kNumFxPatchPresets - 1, 0, kNumFxPatchPresets - 1,
+                   patchNames(true), kRolePatch}}
 #endif
-}};
+);
+static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kEffectParams)>> == kNumEffectParams);
 
 // Knob pages (spec v1.4): ID order, 8 per page. With the page-1 fallback, Patch takes slot 8 and
 // what was there (Pressure / Input) moves to the front of page 2.
 constexpr auto makeDisplayOrder(int count, int displaced, int patch)
 {
-    std::array<Steinberg::Vst::ParamID, 64> order{};
+    std::array<uint32_t, lab::params::kMaxParams> order{};
     int n = 0;
     for (int i = 0; i < 7; ++i)
         if (i != displaced || patch < 0)
-            order[n++] = static_cast<Steinberg::Vst::ParamID>(i);
+            order[n++] = static_cast<uint32_t>(i);
     if (patch < 0) {
         order[n++] = 7;
     } else {
         if (displaced != 7)
             order[n++] = 7;
-        order[n++] = static_cast<Steinberg::Vst::ParamID>(patch);
-        order[n++] = static_cast<Steinberg::Vst::ParamID>(displaced);
+        order[n++] = static_cast<uint32_t>(patch);
+        order[n++] = static_cast<uint32_t>(displaced);
     }
     for (int i = 8; i < count; ++i)
         if (i != patch)
-            order[n++] = static_cast<Steinberg::Vst::ParamID>(i);
+            order[n++] = static_cast<uint32_t>(i);
     return order;
 }
 inline constexpr auto kInstrumentDisplayOrder = makeDisplayOrder(kNumInstrumentParams, kInPressure, LAB_PAGE1_PATCH ? kInPatch : -1);
 inline constexpr auto kEffectDisplayOrder = makeDisplayOrder(kNumEffectParams, kFxInput, LAB_PAGE1_PATCH ? kFxPatch : -1);
+static_assert(kNumInstrumentParams <= lab::params::kMaxParams && kNumEffectParams <= lab::params::kMaxParams);
+
+// What the plug-ins are (params/PluginInfo.h). Class IDs: random, NOT frozen yet (owner decision
+// pending). State version 2 = spec v1.4 (new parameters appended; a version-1 state loads with
+// them at their defaults, which are the v1.3 sound; Rings' chord list is unchanged, so nothing to
+// remap).
+inline const lab::params::PluginInfo kInstrumentInfo = {
+    "rings", kInstrumentName, kVendor, "Instrument|Synth", /*effect*/ false,
+    {0x5B07D2E9, 0xC3414A6E, 0xB58F0D72, 0x19AE64C4},
+    lab::params::fourCharCode('R', 'R', 'E', 'S'), /*stateVersion*/ 2,
+    kInstrumentParams, std::span<const uint32_t>(kInstrumentDisplayOrder.data(), kNumInstrumentParams),
+};
+inline const lab::params::PluginInfo kEffectInfo = {
+    "rings-fx", kEffectName, kVendor, "Fx|Modulation", /*effect*/ true,
+    {0xA4C81F37, 0x2E6B4D95, 0x8F13B7C0, 0x6D29E5A2},
+    lab::params::fourCharCode('R', 'R', 'F', 'X'), /*stateVersion*/ 2,
+    kEffectParams, std::span<const uint32_t>(kEffectDisplayOrder.data(), kNumEffectParams),
+};
 
 } // namespace resonator

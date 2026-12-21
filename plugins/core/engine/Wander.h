@@ -20,6 +20,8 @@
 
 #pragma once
 
+#include "Transport.h"
+
 #include "marbles/random/lag_processor.h"
 
 #include <cmath>
@@ -51,17 +53,6 @@ inline constexpr const char *kWanderDivisionNames[17] = {
     "1/4 trip", "1/8 dot", "1/8", "1/8 trip", "1/16 dot", "1/16", "1/16 trip", "1/32",
 };
 inline constexpr const char *kWanderClockNames[3] = {"Tempo", "Free", "Note"};
-
-/// What the host told us about its transport, for one host block.
-struct Transport
-{
-    bool tempoValid = false;
-    double tempo = 120.0;          // BPM
-    bool playing = false;
-    bool positionValid = false;
-    double ppq = 0.0;              // song position in quarter notes at the block's first sample
-    double barQuarters = 4.0;      // from the time signature, 4 if unknown
-};
 
 class WanderClock
 {
@@ -249,24 +240,6 @@ inline void formatWanderSteps(double plain, char *text, size_t size)
         snprintf(text, size, "Steps");
     else
         snprintf(text, size, "%.0f %%", plain * 100.0);
-}
-
-/// Reads a VST3 ProcessContext into a Transport.
-template <typename Context>
-Transport transportFrom(const Context *context)
-{
-    Transport t;
-    if (!context)
-        return t;
-    t.tempoValid = (context->state & Context::kTempoValid) != 0 && context->tempo > 0.0;
-    if (t.tempoValid)
-        t.tempo = context->tempo;
-    t.playing = (context->state & Context::kPlaying) != 0;
-    t.positionValid = (context->state & Context::kProjectTimeMusicValid) != 0;
-    t.ppq = context->projectTimeMusic;
-    if ((context->state & Context::kTimeSigValid) != 0 && context->timeSigNumerator > 0 && context->timeSigDenominator > 0)
-        t.barQuarters = 4.0 * context->timeSigNumerator / context->timeSigDenominator;
-    return t;
 }
 
 } // namespace lab::mi

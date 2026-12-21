@@ -9,8 +9,5 @@ if(PVOICE_MAX_VOICES)
     target_compile_definitions(Plaits PRIVATE PVOICE_MAX_VOICES=${PVOICE_MAX_VOICES})
 endif()
 
-# Spec v1.4 "Page-1 fallback": build with -DLAB_PAGE1_PATCH=1 if the device shows only page 1.
-option(LAB_PAGE1_PATCH "Page-1 fallback: a Patch knob in slot 8 (spec v1.4)" OFF)
-if(LAB_PAGE1_PATCH)
-    target_compile_definitions(Plaits PRIVATE LAB_PAGE1_PATCH=1)
-endif()
+
+lab_add_param_export(Plaits SOURCES ExportParams.cpp SLUGS plaits)

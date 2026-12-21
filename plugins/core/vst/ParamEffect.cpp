@@ -2,6 +2,7 @@
 // Copyright (c) 2026 inMusic NI GmbH
 // Modified 2026-12-18: stepped/list rows, and parameters outside the table (e.g. a hidden pitch
 // bend) handed to the subclass instead of being dropped.
+// Modified 2026-12-21: rows from params/ParamTable.h (ASCII texts, converted to UTF-16 here).
 
 #include "ParamEffect.h"
 
@@ -17,6 +18,18 @@ namespace lab::vst {
 
 using namespace Steinberg;
 using namespace Steinberg::Vst;
+using namespace lab::params;
+
+namespace {
+
+// A row's ASCII text as the UTF-16 string that VST3 wants. ParameterContainer copies it.
+struct Utf16
+{
+    explicit Utf16(const char *ascii) { UString(text, 128).fromAscii(ascii ? ascii : ""); }
+    String128 text{};
+};
+
+} // namespace
 
 ParamEffect::ParamEffect(std::span<const ParamSpec> params, uint32_t stateMagic, uint32_t stateVersion)
     : params_(params), stateMagic_(stateMagic), stateVersion_(stateVersion)
@@ -37,8 +50,9 @@ tresult PLUGIN_API ParamEffect::initialize(FUnknown *context)
         int32 flags = ParameterInfo::kCanAutomate;
         if (spec.display == Display::List)
             flags |= ParameterInfo::kIsList;
-        parameters.addParameter(spec.title, spec.units, spec.stepCount, toNormalized(spec, spec.defaultPlain),
-                                flags, static_cast<ParamID>(id), kRootUnitId, spec.shortTitle);
+        parameters.addParameter(Utf16(spec.title).text, Utf16(spec.units).text, spec.stepCount,
+                                toNormalized(spec, spec.defaultPlain), flags, static_cast<ParamID>(id), kRootUnitId,
+                                Utf16(spec.shortTitle).text);
     }
     return kResultOk;
 }

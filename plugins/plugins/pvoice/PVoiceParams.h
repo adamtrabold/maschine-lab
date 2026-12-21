@@ -12,11 +12,13 @@
 
 #include "PVoiceEngine.h"
 
-#include "vst/ParamTable.h"
+#include "params/ParamTable.h"
+#include "params/PluginInfo.h"
+#include "engine/SharedRows.h"
 
-#include "pluginterfaces/base/fstrdefs.h"
 
 #include <array>
+#include <type_traits>
 
 #ifndef LAB_PAGE1_PATCH
 #define LAB_PAGE1_PATCH 0
@@ -24,8 +26,8 @@
 
 namespace pvoice {
 
-using lab::vst::Display;
-using lab::vst::Scale;
+using lab::params::Display;
+using lab::params::Scale;
 
 // Spec v1, "Engine names", module order (= plaits::Voice engine index 0..23).
 inline constexpr const char *kEngineNames[24] = {
@@ -62,64 +64,56 @@ inline const char *const *patchNames()
     return names;
 }
 
-#define PV_JACK(T, A, S, R, names, jack)                                                                                 \
-    {STR16(T), STR16(T), STR16(""), Scale::Linear, Display::List, 0, 7, 0, 7, names, jackRole(jack, kJackSrc)},          \
-    {STR16(A), STR16(A), STR16("%"), Scale::Linear, Display::Percent, -1, 1, 0, 0, nullptr, jackRole(jack, kJackAmt)},    \
-    {STR16(S), STR16(S), STR16(""), Scale::Linear, Display::List, 0, 6, 0, 6, lab::mi::kShapeNames, jackRole(jack, kJackShape)}, \
-    {STR16(R), STR16(R), STR16(""), Scale::Linear, Display::Number, 0, 1, 3.5 / 34.0, 0, nullptr, jackRole(jack, kJackRate), nullptr, \
-     lab::mi::formatRate}
+using P = lab::params::ParamSpec;
+namespace rows = lab::mi::rows;
 
-inline const std::array<lab::vst::ParamSpec, kNumParams> kParams = {{
-    // Page 1: the sound (left), how it moves (right)
-    {STR16("Engine"), STR16("Engine"), STR16(""), Scale::Linear, Display::List, 0, 23, 8, 23, kEngineNames, kRoleEngine},
-    {STR16("Harmonics"), STR16("Harmonics"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleHarmonics},
-    {STR16("Timbre"), STR16("Timbre"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleTimbre},
-    {STR16("Morph"), STR16("Morph"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleMorph},
-    {STR16("Mode"), STR16("Mode"), STR16(""), Scale::Linear, Display::List, 0, 3, 0, 3, kModeNames, kRoleMode},
-    {STR16("Decay"), STR16("Decay"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleDecay},
-    {STR16("Timbre Env"), STR16("Timbre Env"), STR16("%"), Scale::Linear, Display::Percent, -1, 1, 0, 0, nullptr, kRoleTimbreEnv},
-    {STR16("Morph Env"), STR16("Morph Env"), STR16("%"), Scale::Linear, Display::Percent, -1, 1, 0, 0, nullptr, kRoleMorphEnv},
-    // Page 2
-    {STR16("LPG Colour"), STR16("LPG Colour"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleColour},
-    {STR16("Pitch Env"), STR16("Pitch Env"), STR16("%"), Scale::Linear, Display::Percent, -1, 1, 0, 0, nullptr, kRolePitchEnv},
-    {STR16("Voices"), STR16("Voices"), STR16(""), Scale::Linear, Display::List, 0, 5, 3, 5, kVoicesNames, kRoleVoices},
-    {STR16("Velocity"), STR16("Velocity"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 1, 0, nullptr, kRoleVelocity},
-    {STR16("Pressure"), STR16("Pressure"), STR16("%"), Scale::Linear, Display::Percent, -1, 1, 0.5, 0, nullptr, kRolePressure},
-    {STR16("Out > Aux"), STR16("Out > Aux"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0, 0, nullptr, kRoleOutAux},
-    {STR16("Tune"), STR16("Tune"), STR16("st"), Scale::Linear, Display::Semitones, -12, 12, 0, 0, nullptr, kRoleTune},
-    {STR16("Bend"), STR16("Bend"), STR16("st"), Scale::Linear, Display::Integer, 0, 24, 2, 24, nullptr, kRoleBendRange},
-    {STR16("Glide"), STR16("Glide"), STR16(""), Scale::Linear, Display::Time, 0, 1, 0, 0, nullptr, kRoleGlide},
-    // Wander block (spec v1.1); labels "Random Mod" / "Rnd ..." (owner, 2026-12-19). IDs unchanged.
-    {STR16("Random Mod"), STR16("Random Mod"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0, 0, nullptr, kRoleWander},
-    {STR16("Rnd Clock"), STR16("Rnd Clock"), STR16(""), Scale::Linear, Display::List, 0, 2, 0, 2, lab::mi::kWanderClockNames, kRoleWanderClock},
-    {STR16("Rnd Div"), STR16("Rnd Div"), STR16(""), Scale::Linear, Display::List, 0, 16, 3, 16, lab::mi::kWanderDivisionNames, kRoleWanderDiv},
-    {STR16("Rnd Rate"), STR16("Rnd Rate"), STR16("Hz"), Scale::Exponential, Display::HertzFine, 0.02, 20, 0.5, 0, nullptr, kRoleWanderRate},
-    {STR16("Rnd Steps"), STR16("Rnd Steps"), STR16(""), Scale::Linear, Display::Percent, 0, 1, 0.2, 0, nullptr, kRoleWanderSteps},
-    // v1.4, page 3: envelope and keys
-    {STR16("Env Attack"), STR16("Env Attack"), STR16(""), Scale::Exponential, Display::Time, 0.0005, 10, 0.002, 0, nullptr, kRoleEnvAttack},
-    {STR16("Env Decay"), STR16("Env Decay"), STR16(""), Scale::Exponential, Display::Time, 0.005, 10, 0.2, 0, nullptr, kRoleEnvDecay},
-    {STR16("Env Sus"), STR16("Env Sus"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.7, 0, nullptr, kRoleEnvSustain},
-    {STR16("Env Rel"), STR16("Env Rel"), STR16(""), Scale::Exponential, Display::Time, 0.005, 10, 0.3, 0, nullptr, kRoleEnvRelease},
-    {STR16("Pitch"), STR16("Pitch"), STR16(""), Scale::Linear, Display::Integer, 0, 73, 0, 73, nullptr, kRolePitch, nullptr, lab::mi::formatPitch},
-    {STR16("Note Base"), STR16("Note Base"), STR16(""), Scale::Linear, Display::Integer, 0, 127, 48, 127, nullptr, kRoleNoteBase, nullptr,
-     lab::mi::formatNotePlain},
-    {STR16("LFO Phase"), STR16("LFO Phase"), STR16(""), Scale::Linear, Display::List, 0, 1, 0, 1, lab::mi::kLfoPhaseNames, kRoleLfoPhase},
-    // v1.4, pages 4-6: jacks
-    PV_JACK("Timb Src", "Timb Amt", "Timb Shape", "Timb Rate", lab::mi::kSrcNamesEnv, kJackTimbre),
-    PV_JACK("Morph Src", "Morph Amt", "Morph Shp", "Morph Rate", lab::mi::kSrcNamesEnv, kJackMorph),
-    PV_JACK("Harm Src", "Harm Amt", "Harm Shape", "Harm Rate", lab::mi::kSrcNamesOff, kJackHarmonics),
-    PV_JACK("FM Src", "FM Amt", "FM Shape", "FM Rate", lab::mi::kSrcNamesEnv, kJackFm),
-    PV_JACK("Model Src", "Model Amt", "Model Shp", "Model Rate", lab::mi::kSrcNamesOff, kJackModel),
-    // Owner, 2026-12-19: LEVEL as a jack (tremolo). IDs 49-52.
-    PV_JACK("Level Src", "Level Amt", "Level Shp", "Level Rate", lab::mi::kSrcNamesOff, kJackLevel),
+// The table: the plug-in's own rows, then the engine kit's shared rows (engine/SharedRows.h), in
+// ID order. Count rows when editing: the comment on each group says which IDs it holds.
+inline const auto kParams = lab::params::concat(
+    std::array{
+        // 0-7, page 1: the sound (left), how it moves (right)
+        P{"Engine", "Engine", "", Scale::Linear, Display::List, 0, 23, 8, 23, kEngineNames, kRoleEngine},
+        P{"Harmonics", "Harmonics", "%", Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleHarmonics},
+        P{"Timbre", "Timbre", "%", Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleTimbre},
+        P{"Morph", "Morph", "%", Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleMorph},
+        P{"Mode", "Mode", "", Scale::Linear, Display::List, 0, 3, 0, 3, kModeNames, kRoleMode},
+        P{"Decay", "Decay", "%", Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleDecay},
+        P{"Timbre Env", "Timbre Env", "%", Scale::Linear, Display::Percent, -1, 1, 0, 0, nullptr, kRoleTimbreEnv},
+        P{"Morph Env", "Morph Env", "%", Scale::Linear, Display::Percent, -1, 1, 0, 0, nullptr, kRoleMorphEnv},
+        // 8-14, page 2
+        P{"LPG Colour", "LPG Colour", "%", Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleColour},
+        P{"Pitch Env", "Pitch Env", "%", Scale::Linear, Display::Percent, -1, 1, 0, 0, nullptr, kRolePitchEnv},
+        P{"Voices", "Voices", "", Scale::Linear, Display::List, 0, 5, 3, 5, kVoicesNames, kRoleVoices},
+        P{"Velocity", "Velocity", "%", Scale::Linear, Display::Percent, 0, 1, 1, 0, nullptr, kRoleVelocity},
+        P{"Pressure", "Pressure", "%", Scale::Linear, Display::Percent, -1, 1, 0.5, 0, nullptr, kRolePressure},
+        P{"Out > Aux", "Out > Aux", "%", Scale::Linear, Display::Percent, 0, 1, 0, 0, nullptr, kRoleOutAux},
+        P{"Tune", "Tune", "st", Scale::Linear, Display::Semitones, -12, 12, 0, 0, nullptr, kRoleTune},
+    },
+    rows::bendRange(kRoleBendRange),   // 15
+    std::array{P{"Glide", "Glide", "", Scale::Linear, Display::Time, 0, 1, 0, 0, nullptr, kRoleGlide}},   // 16
+    // 17-21: Random Mod (spec v1.1 "Wander"; IDs unchanged by the owner's 2026-12-19 rename)
+    rows::randomMod({kRoleWander, kRoleWanderClock, kRoleWanderDiv, kRoleWanderRate, kRoleWanderSteps}),
+    // 22-28, v1.4, page 3: envelope and keys
+    rows::envelope({kRoleEnvAttack, kRoleEnvDecay, kRoleEnvSustain, kRoleEnvRelease}),
+    rows::pitchAndNoteBase(kRolePitch, kRoleNoteBase),
+    rows::lfoPhase(kRoleLfoPhase),
+    // 29-52, v1.4, pages 4-6: jacks (Level, 49-52: owner, 2026-12-19)
+    rows::jack({"Timb Src", "Timb Amt", "Timb Shape", "Timb Rate"}, lab::mi::kSrcNamesEnv, jackRole(kJackTimbre, kJackSrc)),
+    rows::jack({"Morph Src", "Morph Amt", "Morph Shp", "Morph Rate"}, lab::mi::kSrcNamesEnv, jackRole(kJackMorph, kJackSrc)),
+    rows::jack({"Harm Src", "Harm Amt", "Harm Shape", "Harm Rate"}, lab::mi::kSrcNamesOff, jackRole(kJackHarmonics, kJackSrc)),
+    rows::jack({"FM Src", "FM Amt", "FM Shape", "FM Rate"}, lab::mi::kSrcNamesEnv, jackRole(kJackFm, kJackSrc)),
+    rows::jack({"Model Src", "Model Amt", "Model Shp", "Model Rate"}, lab::mi::kSrcNamesOff, jackRole(kJackModel, kJackSrc)),
+    rows::jack({"Level Src", "Level Amt", "Level Shp", "Level Rate"}, lab::mi::kSrcNamesOff, jackRole(kJackLevel, kJackSrc))
 #if LAB_PAGE1_PATCH
-    {STR16("Patch"), STR16("Patch"), STR16(""), Scale::Linear, Display::List, 0, kNumPatchPresets - 1, 0, kNumPatchPresets - 1,
-     patchNames(), kRolePatch},
+    // 53: the page-1 fallback's Patch
+    , std::array{P{"Patch", "Patch", "", Scale::Linear, Display::List, 0, kNumPatchPresets - 1, 0, kNumPatchPresets - 1,
+                   patchNames(), kRolePatch}}
 #endif
-}};
+);
+static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kParams)>> == kNumParams);
 
 // Knob pages (spec v1.4): what Maschine+ shows, 8 per page.
-inline constexpr Steinberg::Vst::ParamID kDisplayOrder[] = {
+inline constexpr uint32_t kDisplayOrder[] = {
 #if LAB_PAGE1_PATCH
     0, 1, 2, 3, 4, 5, 6, kParamPatch,                      // page 1: Patch replaces Morph Env (slot 8)...
     7, 8, 9, 10, 11, 12, 13, 14, 15,                       // ...which moves to the front of page 2
@@ -134,5 +128,16 @@ inline constexpr Steinberg::Vst::ParamID kDisplayOrder[] = {
     17, 18, 19, 20, 21,                                    // page 7: Random Mod
 };
 static_assert(sizeof(kDisplayOrder) / sizeof(kDisplayOrder[0]) == kNumParams);
+static_assert(kNumParams <= lab::params::kMaxParams);
+
+// What the plug-in is (params/PluginInfo.h). Class ID: random, NOT frozen yet (owner decision
+// pending); freeze before the first shared release.
+// State version: 1 = spec v1.1-v1.3 (11 chords); 2 = spec v1.4 (17 chords, jacks, ADSR).
+inline const lab::params::PluginInfo kInfo = {
+    "plaits", kName, kVendor, "Instrument|Synth", /*effect*/ false,
+    {0x3E9A5C21, 0x7B4D4F18, 0x9C02A6E3, 0x51D7B941},
+    lab::params::fourCharCode('P', 'V', 'O', 'I'), /*stateVersion*/ 2,
+    kParams, kDisplayOrder,
+};
 
 } // namespace pvoice

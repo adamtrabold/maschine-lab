@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: MIT
 //
-// Tests of common/mi (rate/block adapters, voice allocator) and of the table extensions in
+// Tests of core/engine (rate/block adapters, voice allocator) and of the table extensions in
 // common/vst/ParamTable. Plain asserts, no framework (as NI's common_tests.cpp).
 
-#include "RateAdapter.h"
-#include "VoiceAllocator.h"
-#include "Modulation.h"
-#include "Wander.h"
-#include "vst/ParamTable.h"
+#include "engine/RateAdapter.h"
+#include "engine/VoiceAllocator.h"
+#include "engine/Modulation.h"
+#include "engine/Wander.h"
+#include "params/ParamTable.h"
 
-#include "pluginterfaces/base/fstrdefs.h"
 
 #include <cmath>
 #include <cstdio>
@@ -240,38 +239,38 @@ void testAllocatorMono()
 
 // --- ParamTable extensions -------------------------------------------------------------------
 
-std::string format(const lab::vst::ParamSpec &spec, double plain)
+std::string format(const lab::params::ParamSpec &spec, double plain)
 {
     char text[64];
-    lab::vst::formatValue(spec, lab::vst::toNormalized(spec, plain), text, sizeof(text));
+    lab::params::formatValue(spec, lab::params::toNormalized(spec, plain), text, sizeof(text));
     return text;
 }
 
 void testParamTable()
 {
-    using lab::vst::Display;
-    using lab::vst::Scale;
+    using lab::params::Display;
+    using lab::params::Scale;
     static const char *const names[] = {"A", "Bee", "C"};
-    const lab::vst::ParamSpec list{STR16("L"), STR16("L"), STR16(""), Scale::Linear, Display::List, 0, 2, 1, 2, names, 0};
+    const lab::params::ParamSpec list{"L", "L", "", Scale::Linear, Display::List, 0, 2, 1, 2, names, 0};
     CHECK(format(list, 0) == "A" && format(list, 1) == "Bee" && format(list, 2) == "C");
-    CHECK(lab::vst::toPlain(list, 0.74) == 1.0 && lab::vst::toPlain(list, 0.76) == 2.0);
+    CHECK(lab::params::toPlain(list, 0.74) == 1.0 && lab::params::toPlain(list, 0.76) == 2.0);
     double n = 0;
-    CHECK(lab::vst::parseValue(list, "bee", n) && lab::vst::toPlain(list, n) == 1.0);
-    const lab::vst::ParamSpec voices{STR16("V"), STR16("V"), STR16(""), Scale::Linear, Display::Integer, 1, 8, 1, 7};
+    CHECK(lab::params::parseValue(list, "bee", n) && lab::params::toPlain(list, n) == 1.0);
+    const lab::params::ParamSpec voices{"V", "V", "", Scale::Linear, Display::Integer, 1, 8, 1, 7};
     CHECK(format(voices, 4) == "4");
-    CHECK(lab::vst::toNormalized(voices, 8) == 1.0);
-    const lab::vst::ParamSpec st{STR16("S"), STR16("S"), STR16("st"), Scale::Linear, Display::Semitones, -24, 24, 0};
+    CHECK(lab::params::toNormalized(voices, 8) == 1.0);
+    const lab::params::ParamSpec st{"S", "S", "st", Scale::Linear, Display::Semitones, -24, 24, 0};
     CHECK(format(st, 7) == "+7.0 st" && format(st, -12) == "-12.0 st");
-    const lab::vst::ParamSpec bip{STR16("B"), STR16("B"), STR16("%"), Scale::Linear, Display::Percent, -1, 1, 0};
+    const lab::params::ParamSpec bip{"B", "B", "%", Scale::Linear, Display::Percent, -1, 1, 0};
     CHECK(format(bip, -0.35) == "-35 %");
-    const lab::vst::ParamSpec one{STR16("O"), STR16("O"), STR16(""), Scale::Linear, Display::Integer, 1, 1, 1, 0};
-    CHECK(lab::vst::toNormalized(one, 1) == 0.0 && format(one, 1) == "1");
+    const lab::params::ParamSpec one{"O", "O", "", Scale::Linear, Display::Integer, 1, 1, 1, 0};
+    CHECK(lab::params::toNormalized(one, 1) == 0.0 && format(one, 1) == "1");
     // Stable IDs of list rows.
     static const int32_t ids[] = {7, 3, 12};
-    const lab::vst::ParamSpec stable{STR16("L"), STR16("L"), STR16(""), Scale::Linear, Display::List, 0, 2, 0, 2, names, 0, ids};
-    CHECK(lab::vst::listStableId(stable, 2) == 12 && lab::vst::listPosition(stable, 3) == 1);
-    CHECK(lab::vst::listPosition(stable, 5) == -1 && lab::vst::listStableId(list, 2) == 2);
-    const lab::vst::ParamSpec db{STR16("D"), STR16("D"), STR16("dB"), Scale::Linear, Display::DecibelValue, -24, 24, 0};
+    const lab::params::ParamSpec stable{"L", "L", "", Scale::Linear, Display::List, 0, 2, 0, 2, names, 0, ids};
+    CHECK(lab::params::listStableId(stable, 2) == 12 && lab::params::listPosition(stable, 3) == 1);
+    CHECK(lab::params::listPosition(stable, 5) == -1 && lab::params::listStableId(list, 2) == 2);
+    const lab::params::ParamSpec db{"D", "D", "dB", Scale::Linear, Display::DecibelValue, -24, 24, 0};
     CHECK(format(db, 3) == "+3.0 dB");
 }
 

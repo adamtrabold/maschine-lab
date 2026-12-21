@@ -24,26 +24,37 @@ on-device test is in INSTALL.md.
   - Peace models in Rings — `ResonatorConfig.h kPeaceInInstrument` (confirmed yes).
   - Names/vendor — `PVoiceConfig.h`, `ResonatorConfig.h`.
 
-## Layout (`/home/claude/mplus/build/`)
+## Layout
+
+Since 2026-12-21 the shared code is in `core/`; **`STRUCTURE.md`** explains the layout, the rules
+and how to add a plug-in. Short version:
 
 ```
 CMakeLists.txt, CMakePresets.json   preset maschine-plus-zig (used), maschine-plus (NI SDK, untested)
 toolchain/                          zig wrappers + CMake toolchain file (glibc 2.35, x86_64_v2)
-cmake/, common/dsp, common/vst      from NI's maschine-plus-sdk-examples (MIT); changed files say "Modified 2026-12-18"
-common/mi/                          RateAdapter.h, VoiceAllocator.h, NoteEffect.h (bend/CC1/channel pressure,
-                                    context requirements), Wander.h, DsoFinalize.cpp, exports.map
-upstream/CMakeLists.txt             Plaits, Rings, Marbles' lag processor, stmlib from third_party/eurorack, unmodified
-plugins/pvoice/                     PVoiceConfig.h, PVoiceParams.h (THE table), PVoiceEngine.*, PVoicePlugin.cpp
-plugins/resonator/                  ResonatorConfig.h, ResonatorParams.h (THE tables), ResonatorEngine.*, ResonatorPlugin.cpp (built twice)
+cmake/                              lab_add_plugin, lab_add_param_export (NI-derived, "Modified" notes)
+core/dsp       lab::dsp             NI's DSP building blocks (header-only)
+core/params    lab::params          the table format (ParamTable), PluginInfo, JSON export; no VST3
+core/engine    lab::engine          RateAdapter, VoiceAllocator, Modulation, Wander, Transport, Controls,
+                                    DryWetMix, SharedRows; no VST3 (namespace lab::mi)
+core/vst       lab::vst             ParamEffect, State, NoteEffect, NotePlugin, Factory, DsoFinalize, exports.map
+upstream/CMakeLists.txt             Plaits, Rings, Marbles' lag processor, stmlib, SpeexDSP; unmodified
+plugins/pvoice/                     PVoiceConfig.h, PVoiceParams.h (THE table + PluginInfo), PVoiceEngine.*,
+                                    PVoicePlugin.cpp, ExportParams.cpp
+plugins/resonator/                  ResonatorConfig.h, ResonatorParams.h (THE tables), ResonatorEngine.*,
+                                    ResonatorPlugin.cpp (built twice), ExportParams.cpp
 tools/                              vst3render (NI, + transport options), mi_render (upstream reference harness),
                                     check_so.sh, pitch.py, compare.py, steps.py, wavstats.py (NI), package.sh
-tests/                              common_tests (NI), mi_tests, plugin_checks.sh
+tests/                              common_tests (NI), mi_tests, param_tables/ (exported tables, checked by
+                                    ctest), plugin_checks.sh, bitidentity_*.sh
 INSTALL.md                          for the owner: install + 10-minute on-device test
 ```
 
-Conventions: NI's example project (CMake `lab_add_plugin`, `lab::vst::ParamSpec` table with row
-index = parameter ID, `ParamEffect` and its state format, Zacken/Spur plug-in shape). Upstream
+Conventions: NI's example project (CMake `lab_add_plugin`, a `lab::params::ParamSpec` table with
+row index = parameter ID, `ParamEffect` and its state format, Zacken/Spur plug-in shape). Upstream
 Mutable code is compiled in place, never edited (`-DTEST -O2`, as upstream's desktop builds).
+Entries below dated before 2026-12-21 use the old paths (`common/mi` = `core/engine` or `core/vst`,
+`common/vst` = `core/vst` or `core/params`).
 
 ## Toolchain (Phase 1, unchanged — summary)
 

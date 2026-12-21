@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: MIT
+// Writes the parameter tables of Rings and Rings FX as JSON (params/ParamExport.h; built by
+// lab_add_param_export).
+
+#include "ResonatorParams.h"
+
+#include "engine/SharedRows.h"
+
+int main(int argc, char **argv)
+{
+    return lab::params::exportMain(argc, argv, {&resonator::kInstrumentInfo, &resonator::kEffectInfo},
+                                   lab::mi::kFormatNames);
+}

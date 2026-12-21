@@ -208,7 +208,7 @@ public:
 
     /// The delay from input to output in host samples, as the plug-in reports it to the host.
     /// Exact at 48 kHz (kBlock). With the converter: its two filter delays plus the prefill,
-    /// rounded; checked by tests/rate_tests.cpp.
+    /// rounded; checked by tests/mi_tests.cpp (the latency test).
     int latencySamples() const
     {
         if (bypass_)

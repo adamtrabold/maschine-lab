@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: MIT
+//
+// Everything that says what a plug-in is, in one place, as plain data: its names, its VST3 class
+// ID, its state format, its parameter table and its knob order. The plug-in class (core/vst) and
+// the parameter export (ParamExport.h) both read it, so the host, a saved project, the tests and
+// the web page all see the same values.
+//
+// Fixed once a version is shared (see STRUCTURE.md, "What never changes"): classId, stateMagic,
+// the row order of `params` (a row's index is its parameter ID) and the meaning of a stored value
+// (change that only with a new stateVersion and a migration).
+
+#pragma once
+
+#include "params/ParamTable.h"
+
+#include <cstdint>
+#include <span>
+
+namespace lab::params {
+
+/// Four ASCII characters as a 32-bit value, the first in the lowest byte, so that it reads as
+/// text in a hex dump of a state (e.g. "PVOI").
+constexpr uint32_t fourCharCode(char a, char b, char c, char d)
+{
+    return static_cast<uint32_t>(static_cast<uint8_t>(a)) | static_cast<uint32_t>(static_cast<uint8_t>(b)) << 8
+           | static_cast<uint32_t>(static_cast<uint8_t>(c)) << 16 | static_cast<uint32_t>(static_cast<uint8_t>(d)) << 24;
+}
+
+struct PluginInfo
+{
+    const char *slug;          // a file-name-safe key, e.g. "rings-fx": names the exported table
+    const char *name;          // what the host lists
+    const char *vendor;
+    const char *category;      // VST3 sub-categories, e.g. "Instrument|Synth" or "Fx|Modulation"
+    bool effect;               // true: a stereo (or mono) audio input; false: an instrument
+    uint32_t classId[4];       // the VST3 class ID as four 32-bit words (FUID order)
+    uint32_t stateMagic;       // fourCharCode(...): the first four bytes of every saved state
+    uint32_t stateVersion;     // raised only when a stored value changes its meaning
+    std::span<const ParamSpec> params;        // the table; index = parameter ID
+    std::span<const uint32_t> displayOrder;   // knob order (8 per page), as IDs; empty = ID order
+};
+
+} // namespace lab::params
