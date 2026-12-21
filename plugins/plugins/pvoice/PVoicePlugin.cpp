@@ -1,22 +1,21 @@
 // SPDX-License-Identifier: MIT
 //
-// Plaits (Plaits instrument) as a VST3 plug-in: buses, note and pressure events, pitch bend /
-// mod wheel / channel pressure, sample-rate and block adaptation, the display texts that depend
-// on other parameters, and the factory. The sound is in PVoiceEngine (around the unmodified
-// plaits::Voice); the parameters and the state come from PVoiceParams.h via lab::vst::ParamEffect.
+// Plaits (Plaits instrument) as a VST3 plug-in: what is Plaits' own on the VST3 side, namely how
+// its engine connects (rate adapter, note events with IDs), the display texts that depend on other
+// parameters, and the conversion of old saves. Buses, the process loop, parameters, state and
+// MIDI controllers come from lab::vst::NotePlugin (core/vst) and PluginInfo kInfo (PVoiceParams.h);
+// the sound is in PVoiceEngine (around the unmodified plaits::Voice).
 // Modelled on NI's Zacken (maschine-plus-sdk-examples, plugins/zacken/ZackenPlugin.cpp).
 
 #include "PVoiceEngine.h"
 #include "PVoiceParams.h"
 
-#include "vst/NoteEffect.h"
+#include "vst/NotePlugin.h"
 #include "engine/RateAdapter.h"
-#include "dsp/Denormals.h"
 #include "vst/Factory.h"
 
 #include "plaits/resources.h"
 
-#include "pluginterfaces/vst/ivstevents.h"
 
 #include <algorithm>
 #include <cmath>
@@ -36,107 +35,17 @@ constexpr const char *kChordNames[kNumChords] = {"Octave",  "Fifth",   "Minor", 
 // v1.3 chord index (OCT 5 sus4 m m7 m9 m11 69 M9 M7 M) -> the same-named v1.4 chord.
 constexpr int kOldChordToNew[11] = {0, 1, 9, 2, 3, 4, 5, 10, 8, 7, 6};
 
-class Plugin : public lab::vst::NoteEffect
+class Plugin : public lab::vst::NotePlugin
 {
 public:
-    Plugin() : NoteEffect(kInfo.params, kInfo.stateMagic, kInfo.stateVersion) { setDisplayOrder(kInfo.displayOrder); }
+    Plugin() : NotePlugin(kInfo, kNumRoles) {}
 
     static FUnknown *createInstance(void *) { return static_cast<IAudioProcessor *>(new Plugin); }
-
-    tresult PLUGIN_API initialize(FUnknown *context) override
-    {
-        const tresult result = NoteEffect::initialize(context);
-        if (result != kResultOk)
-            return result;
-        addAudioOutput(STR16("Stereo Out"), SpeakerArr::kStereo);
-        addEventInput(STR16("Event In"), 1);
-        return kResultOk;
-    }
-
-    tresult PLUGIN_API setBusArrangements(SpeakerArrangement *, int32 numIns, SpeakerArrangement *outputs,
-                                          int32 numOuts) override
-    {
-        if (numIns == 0 && numOuts == 1 && outputs[0] == SpeakerArr::kStereo)
-            return NoteEffect::setBusArrangements(nullptr, 0, outputs, 1);
-        return kResultFalse;
-    }
-
-    tresult PLUGIN_API canProcessSampleSize(int32 size) override
-    {
-        return size == kSample32 ? kResultTrue : kResultFalse;
-    }
 
     tresult PLUGIN_API setupProcessing(ProcessSetup &setup) override
     {
         adapter_.prepare(setup.sampleRate);
-        return NoteEffect::setupProcessing(setup);
-    }
-
-    tresult PLUGIN_API setActive(TBool state) override
-    {
-        pushRoles();
-        engine_.reset();
-        adapter_.reset();
-        return NoteEffect::setActive(state);
-    }
-
-    // A host starts and stops processing around transport/engine changes: start from silence.
-    tresult PLUGIN_API setProcessing(TBool state) override
-    {
-        if (state) {
-            pushRoles();
-            engine_.reset();
-            adapter_.reset();
-        }
-        return NoteEffect::setProcessing(state);
-    }
-
-    tresult PLUGIN_API process(ProcessData &data) override
-    {
-        const lab::dsp::ScopedFlushDenormals flushDenormals;
-
-        applyParameterChanges(data.inputParameterChanges);
-        pushRoles();
-        if (data.numSamples <= 0 || data.numOutputs < 1 || data.outputs[0].numChannels < 2) {
-            // No audio (e.g. a flush call): still take the notes, so no note-off is lost.
-            IEventList *events = data.inputEvents;
-            const int32 numEvents = events ? events->getEventCount() : 0;
-            for (int32 i = 0; i < numEvents; ++i) {
-                Event event{};
-                if (events->getEvent(i, event) == kResultOk)
-                    handleEvent(event);
-            }
-            return kResultOk;
-        }
-        engine_.setPitchBend(pitchBend());
-        engine_.setModWheel(modWheel());
-        engine_.setChannelPressure(channelPressure());
-        engine_.setTransport(lab::mi::transportFrom(data.processContext));
-
-        float *left = data.outputs[0].channelBuffers32[0];
-        float *right = data.outputs[0].channelBuffers32[1];
-        auto render = [this](float *l, float *r) { engine_.render(l, r); };
-
-        // Render up to each event, then apply it (the host delivers events in offset order).
-        IEventList *events = data.inputEvents;
-        const int32 numEvents = events ? events->getEventCount() : 0;
-        int32 position = 0;
-        for (int32 i = 0; i <= numEvents; ++i) {
-            Event event{};
-            int32 until = data.numSamples;
-            if (i < numEvents) {
-                if (events->getEvent(i, event) != kResultOk)
-                    continue;
-                until = std::clamp(event.sampleOffset, position, data.numSamples);
-            }
-            if (until > position)
-                adapter_.pull(left + position, right + position, until - position, render);
-            position = until;
-            if (i < numEvents)
-                handleEvent(event);
-        }
-        data.outputs[0].silenceFlags = 0;
-        return kResultOk;
+        return NotePlugin::setupProcessing(setup);
     }
 
 protected:
@@ -200,31 +109,29 @@ protected:
     }
 
 private:
-    void pushRoles()
+    // ---- The engine, connected to NotePlugin ----
+    void setRole(int32_t role, float value) override { engine_.setRole(static_cast<Role>(role), value); }
+    void resetDsp() override
     {
-        for (size_t id = 0; id < paramCount(); ++id) {
-            const int32_t role = spec(static_cast<ParamID>(id)).role;
-            if (role >= 0 && role < kNumRoles)
-                engine_.setRole(static_cast<Role>(role), static_cast<float>(plain(static_cast<ParamID>(id))));
-        }
+        engine_.reset();
+        adapter_.reset();
     }
-
-    void handleEvent(const Event &event)
+    void startBlock(float bend, float modWheel, float channelPressure, const lab::mi::Transport &transport) override
     {
-        switch (event.type) {
-        case Event::kNoteOnEvent:
-            if (event.noteOn.velocity > 0.f)
-                engine_.noteOn(event.noteOn.pitch, event.noteOn.noteId, event.noteOn.velocity);
-            else
-                engine_.noteOff(event.noteOn.pitch, event.noteOn.noteId);
-            break;
-        case Event::kNoteOffEvent: engine_.noteOff(event.noteOff.pitch, event.noteOff.noteId); break;
-        case Event::kPolyPressureEvent:
-            engine_.polyPressure(event.polyPressure.pitch, event.polyPressure.noteId, event.polyPressure.pressure);
-            break;
-        default: break;
-        }
+        engine_.setPitchBend(bend);
+        engine_.setModWheel(modWheel);
+        engine_.setChannelPressure(channelPressure);
+        engine_.setTransport(transport);
     }
+    void render(ProcessData &data, int32 offset, int32 frames) override
+    {
+        float *left = data.outputs[0].channelBuffers32[0] + offset;
+        float *right = data.outputs[0].channelBuffers32[1] + offset;
+        adapter_.pull(left, right, frames, [this](float *l, float *r) { engine_.render(l, r); });
+    }
+    void noteOn(int16_t pitch, int32_t noteId, float velocity) override { engine_.noteOn(pitch, noteId, velocity); }
+    void noteOff(int16_t pitch, int32_t noteId) override { engine_.noteOff(pitch, noteId); }
+    void polyPressure(int16_t pitch, int32_t noteId, float pressure) override { engine_.polyPressure(pitch, noteId, pressure); }
 
     Engine engine_;
     lab::mi::GeneratorAdapter<Engine::kBlock> adapter_;

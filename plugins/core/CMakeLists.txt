@@ -41,6 +41,7 @@ target_link_libraries(lab_engine INTERFACE lab_speex_resampler mi_marbles)
 add_library(lab_vst STATIC
     vst/ParamEffect.cpp
     vst/State.cpp
+    vst/NotePlugin.cpp
     # The SDK's own library leaves out the class that ParamEffect derives from.
     ${vst3sdk_SOURCE_DIR}/public.sdk/source/vst/vstsinglecomponenteffect.cpp)
 add_library(lab::vst ALIAS lab_vst)
