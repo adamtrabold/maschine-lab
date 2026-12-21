@@ -2,10 +2,17 @@
 # page's worklet + mi.wasm in an OfflineAudioContext), then compares. Needs the web root served on :8766.
 import json, math, os, subprocess, sys
 import numpy as np
-sys.path.insert(0, '/home/claude/mplus/build/tools'); sys.path.insert(0, os.path.dirname(__file__))
+#   python3 web/tools/fidelity.py      (any folder; LAB_BUILD = the plug-ins' build folder,
+#                                        default plugins/out/maschine-plus from the zig preset)
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(ROOT, 'plugins/tools')); sys.path.insert(0, HERE)
 from wavstats import read_wav, write_wav
 from cases import CASES
-W = '/home/claude/mplus/web'; N = W + '/native'; T = W + '/out/fidelity'; os.makedirs(T, exist_ok=True)
+W = os.path.join(ROOT, 'web'); T = W + '/out/fidelity'; os.makedirs(T, exist_ok=True)
+B = os.environ.get('LAB_BUILD', os.path.join(ROOT, 'plugins/out/maschine-plus'))
+RENDER = B + '/bin/Release/vst3render'; VST = B + '/VST3/Release'
+for need in (RENDER, VST):
+    if not os.path.exists(need): sys.exit(f'fidelity: {need} not found (build the plug-ins first, or set LAB_BUILD)')
 # noise bursts (like plugin_checks.sh) for R-Res FX
 rate = 48000; n = int(2.0 * rate); x = np.zeros((n, 2)); rng = np.random.default_rng(1)
 for t in (0.1, 0.6, 1.1):
@@ -15,14 +22,14 @@ json.dump([x[:, 0].tolist(), x[:, 1].tolist()], open(T + '/in.json', 'w'))
 for i, c in enumerate(CASES):
     c['id'] = 'c%02d' % i
     if c.get('input'): c['inputJson'] = T + '/in.json'
-    cmd = [N + '/vst3render', '--rate', str(c['rate']), '--block', '128', '--out', f"{T}/{c['id']}.native.wav", '--seconds', str(c['seconds']),
-           '--plugin', f"{N}/{c['plugin']}.vst3"]
+    cmd = [RENDER, '--rate', str(c['rate']), '--block', '128', '--out', f"{T}/{c['id']}.native.wav", '--seconds', str(c['seconds']),
+           '--plugin', f"{VST}/{c['plugin']}.vst3"]
     if c['params']: cmd += ['--params', ','.join(f'{k}={v}' for k, v in c['params'].items())]
     if c['notes']: cmd += ['--notes', c['notes']]
     if c.get('input'): cmd += ['--in', T + '/in.wav']
     subprocess.run(cmd, check=True, capture_output=True)
 json.dump(CASES, open(T + '/cases.json', 'w'))
-r = subprocess.run(['node', W + '/tools/chromium_render.js', T + '/cases.json', T], capture_output=True, text=True)
+r = subprocess.run(['node', HERE + '/chromium_render.js', T + '/cases.json', T], capture_output=True, text=True)
 print(r.stdout.strip().splitlines()[-1], r.stderr[-500:])
 rows = []
 for c in CASES:

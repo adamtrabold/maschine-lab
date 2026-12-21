@@ -317,3 +317,41 @@ all cases as before, console errors: none. The rest of this file still says "Wan
   Pitch Hold note says turning it On later brings back the last MIDI pitch.
 - fidelity: 30 cases (+ "FX FM Voice, Input +24 dB": 100 % identical, finite), console errors none;
   smoke: no errors, dialog on first visit only, no horizontal scroll.
+
+## 2026-12-21 — build and tools run from the repo
+
+The build and tools now run from a fresh clone; nothing points at the old sandbox paths.
+How-to for newcomers: `web/README.md`.
+
+- **One command:** `web/build.sh` → `site/mi.wasm` (any working folder). `web/build.sh --prof` →
+  `web/out/mi-prof.wasm` (same build, not stripped); it replaces `tools/build-prof.sh`, which had
+  drifted (no `-DJON_CHORDS`, compiled `PVoiceEngine.cpp` instead of `src/web_pvoice.cpp`).
+  The script checks for zig 0.17.1 and for `plugins/third_party/`, and does a clean build every time
+  (the old mtime check missed header and flag changes). Objects in `web/out/obj/` (git-ignored).
+- **No snapshot any more:** the build reads the engine code straight from `plugins/` (where it lives
+  in this repo) and upstream from `plugins/third_party/`. The snapshot existed because the plug-in
+  tree used to be a separate, moving sandbox folder; in one repo, a commit pins both together, and a
+  copy could only drift. `tools/snapshot.sh` removed. Its other job (copying `vst3render` and the
+  bundles to `web/native/`) is gone too: `tools/fidelity.py` reads them from the plug-ins' build
+  folder (`plugins/out/maschine-plus`, or `LAB_BUILD=<dir>`).
+- **One list:** what the build compiles (upstream files, engine include folders, the folder
+  `make_gen.py` reads) is in `web/sources.sh`, paths relative to the repo root. A restructure of
+  `plugins/` only needs that file changed.
+- `tools/make_gen.py <source folder> <output folder>`: now takes its input folder instead of
+  assuming `snapshot/`. `gen/ResonatorEngine.{h,cpp}` unchanged byte for byte; only the file labels in
+  `gen/ResonatorEngine.diff` changed (`snapshot/…` → `plugins/plugins/resonator/…`).
+- Tools: `fidelity.py`, `cmp.py` find `wavstats.py` in `plugins/tools/`; `render.js` loads
+  `../../site/` (it pointed at `web/site/`); `smoke.js`, `shots.js`, `samples_test.js` write
+  screenshots to `web/out/shots/`.
+- `src/web_glue.cpp`: comment typo GeneatorAdapter → GeneratorAdapter (comment only).
+- `plugins/tools/package.sh` writes the repo's top-level `dist/` (it wrote `plugins/dist/`), and
+  stops with a message if a bundle is missing instead of half-filling `dist/`.
+
+**Proof:** `site/mi.wasm` rebuilt with `web/build.sh` from this tree, from inside the worktree, from
+`/`, and from a fresh `git clone` (third_party copied in): sha256
+`44875b6566a37b75d5e0f683475cfe65168feda8b920b2a7bff33c70e627f326`, the same as commit 3051426's.
+`node web/tools/render.js` runs against it.
+
+**Open:** `tools/chromium_render.js` (used by `fidelity.py`) opens `test/offline.html`, which was
+never committed (it lived only in the old sandbox), so `fidelity.py` can't run from a clone yet.
+`render.js` (Node, same worklet code) still works.

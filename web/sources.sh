@@ -1,0 +1,31 @@
+# What the web build compiles, in one place. Sourced by build.sh (POSIX sh).
+# Every path is relative to the repo root. If plugins/ is reorganised, change this file only.
+
+# Upstream Mutable Instruments code and SpeexDSP, unmodified (fetched by plugins/fetch_third_party.sh).
+MI=plugins/third_party/eurorack
+SPX=plugins/third_party/speexdsp
+
+# The plug-ins' engine code (not the VST3 classes). Searched for headers in this order,
+# after web/gen/ (which holds the web copy of ResonatorEngine.{h,cpp}).
+ENGINE_INCLUDE_DIRS="plugins/plugins/resonator plugins/plugins/pvoice plugins/common/mi"
+
+# The folder web/tools/make_gen.py reads ResonatorEngine.{h,cpp} from.
+RESONATOR_ENGINE_DIR=plugins/plugins/resonator
+
+# web/src/web_pvoice.cpp #includes PVoiceEngine.cpp from the include dirs above, so it is not listed.
+
+# Upstream .cc files, relative to $MI. "plaits/dsp/" means every .cc under it.
+MI_SOURCES="
+stmlib/dsp/units.cc
+stmlib/utils/random.cc
+plaits/dsp/
+plaits/resources.cc
+rings/dsp/fm_voice.cc
+rings/dsp/part.cc
+rings/dsp/resonator.cc
+rings/dsp/string.cc
+rings/dsp/string_synth_part.cc
+rings/resources.cc
+marbles/random/lag_processor.cc
+marbles/resources.cc
+"

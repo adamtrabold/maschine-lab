@@ -1,11 +1,11 @@
 // Node harness: runs site/engine-worklet.js's Host (the exact code the page's worklet runs)
 // offline and writes a WAV.  node tools/render.js case.json out.wav
 const fs = require('fs'), path = require('path');
-const { Host } = require(path.join(__dirname, '../site/engine-worklet.js'));
+const { Host } = require(path.join(__dirname, '../../site/engine-worklet.js'));
 const c = JSON.parse(fs.readFileSync(process.argv[2]));
 const out = process.argv[3];
 const rate = c.rate || 48000, N = Math.round((c.seconds || 1.5) * rate), B = c.block || 128;
-const host = new Host(fs.readFileSync(path.join(__dirname, '../site/mi.wasm')), rate);
+const host = new Host(fs.readFileSync(path.join(__dirname, '../../site/mi.wasm')), rate);
 host.message({ t: 'active', pl: c.pl });
 if (c.source) host.message({ t: 'source', src: c.source });
 for (const [k, v] of Object.entries(c.roles || {})) host.message({ t: 'role', pl: c.pl, role: +k, v });

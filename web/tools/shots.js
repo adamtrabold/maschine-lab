@@ -1,7 +1,7 @@
 // Screenshots of the deck and the live diagrams: 390x844 and 1440x900, deviceScaleFactor 2.
 const {chromium}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html';
-const OUT='/home/claude/mplus/web/shots/';
+const OUT=require('path').join(__dirname,'../out/shots/');require('fs').mkdirSync(OUT,{recursive:true});
 (async()=>{
   const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
   const errs=[];

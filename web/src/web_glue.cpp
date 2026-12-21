@@ -4,7 +4,7 @@
 // (PVoicePlugin.cpp, ResonatorPlugin.cpp) around the same engines, minus VST3:
 //   - roles are set from plain values (the page's knobs) once per render call,
 //   - transport is set once per render call, before that call's notes,
-//   - the GeneatorAdapter / ProcessorAdapter (RateAdapter.h, SpeexDSP) convert 48 kHz <-> the
+//   - the GeneratorAdapter / ProcessorAdapter (RateAdapter.h, SpeexDSP) convert 48 kHz <-> the
 //     context's rate exactly as in the plug-ins,
 //   - R-Res FX: Mix with the dry signal delayed by the adapter's latency (copied from
 //     ResonatorPlugin.cpp render(); the plug-in keeps it in its VST3 class, so it is forked here).
