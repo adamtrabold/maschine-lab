@@ -410,4 +410,8 @@ never committed (it lived only in the old sandbox), so `fidelity.py` can't run f
   1440×900 and 390×844 DPR 2) byte-identical before/after (`/home/claude/out/integrate-shots/`).
   Console errors: none. `smoke.js`: sound starts, all three plug-ins play, no errors.
 - Impeccable 4.13.16 on `site/index.html`: 21 findings, the same 21 as before; none new.
-- `fidelity.py` (web vs plug-ins, 30 cases): the same numbers as the 2026-12-18 table above.
+- `fidelity.py` (web vs plug-ins, 30 cases, web side now in Node): 19 of the 21 cases in the
+  2026-12-18 table read the same; the two Chords cases peak at −21.6 instead of −21.5 dBFS on both
+  sides (the v1.4 17-chord table, not this change; still 0 difference web vs plug-in). All
+  48 kHz Plaits cases and Rings Modal/String/FM Voice/Sym Chord are 100 % identical; the rest
+  differ by less than −120 dB re peak (44.1 kHz resampling, the FX path).
