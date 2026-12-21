@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-# Makes gen/ResonatorEngine.{h,cpp} from the snapshot of the plug-in source, with the web build's
+# Makes web/gen/ResonatorEngine.{h,cpp} from the plug-in's ResonatorEngine source, with the web build's
 # only changes, and writes gen/ResonatorEngine.diff so the difference is exact and reviewable:
 #   1. read-only accessors for the page's diagrams (strum count, the voice each strum went to,
 #      MIDI-seen state),
 #   2. a denormal guard (wasm has no flush-to-zero; the plug-ins run with FTZ/DAZ): ±1e-20 at
 #      Nyquist added to the resonator input, -400 dB re full scale.
+#   python3 -I web/tools/make_gen.py <folder with ResonatorEngine.{h,cpp}> <output folder>
+# (web/build.sh calls it with the folder named in web/sources.sh.)
 import difflib, pathlib, sys
-web = pathlib.Path(sys.argv[1])
-src = web / 'snapshot/plugins/resonator'
-gen = web / 'gen'; gen.mkdir(exist_ok=True)
+if len(sys.argv) != 3:
+    sys.exit('usage: make_gen.py <ResonatorEngine source folder> <output folder>')
+src = pathlib.Path(sys.argv[1])
+gen = pathlib.Path(sys.argv[2]); gen.mkdir(exist_ok=True)
+label = src.as_posix().rstrip('/')   # shown in the diff's headers
 h = (src / 'ResonatorEngine.h').read_text()
 c = (src / 'ResonatorEngine.cpp').read_text()
 H, C = h, c
@@ -19,7 +23,7 @@ def sub(text, old, new, what):
     return text.replace(old, new)
 
 if 'kRoleClip' not in H:
-    sys.exit('make_gen: this snapshot has no kRoleClip (spec v1.2); expected the plug-in version with Clip')
+    sys.exit('make_gen: this source has no kRoleClip (spec v1.2); expected the plug-in version with Clip')
 H = sub(H, "    void process(const float *inLeft, const float *inRight, float *outLeft, float *outRight);\n",
            "    void process(const float *inLeft, const float *inRight, float *outLeft, float *outRight);\n\n"
            "    // WEB: read-only, for the page's diagrams.\n"
@@ -47,7 +51,7 @@ C += ("\n// WEB: read-only accessor for the page.\n"
       "int resonator::Engine::webPolyphony() const { return p_->polyphony; }\n")
 (gen / 'ResonatorEngine.h').write_text(H)
 (gen / 'ResonatorEngine.cpp').write_text(C)
-d = list(difflib.unified_diff(h.splitlines(True), H.splitlines(True), 'snapshot/ResonatorEngine.h', 'gen/ResonatorEngine.h'))
-d += list(difflib.unified_diff(c.splitlines(True), C.splitlines(True), 'snapshot/ResonatorEngine.cpp', 'gen/ResonatorEngine.cpp'))
+d = list(difflib.unified_diff(h.splitlines(True), H.splitlines(True), label + '/ResonatorEngine.h', 'gen/ResonatorEngine.h'))
+d += list(difflib.unified_diff(c.splitlines(True), C.splitlines(True), label + '/ResonatorEngine.cpp', 'gen/ResonatorEngine.cpp'))
 (gen / 'ResonatorEngine.diff').write_text(''.join(d))
 print('make_gen: ok')

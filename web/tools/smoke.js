@@ -1,7 +1,7 @@
 // Loads the page at 390 and 1440, taps Sound on, plays pads, reports errors + basic numbers.
 const {chromium}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html';
-const OUT='/home/claude/mplus/web/shots/';
+const OUT=require('path').join(__dirname,'../out/shots/');require('fs').mkdirSync(OUT,{recursive:true});
 (async()=>{
   const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});
   const errs=[];

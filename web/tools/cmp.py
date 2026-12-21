@@ -1,6 +1,6 @@
 # cmp.py native.wav web.wav -> one JSON line: max |diff|, diff re peak (dB), error RMS re signal RMS (dB), identical samples %
-import json, math, sys, numpy as np
-sys.path.insert(0, '/home/claude/mplus/build/tools')
+import json, math, os, sys, numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../plugins/tools'))
 from wavstats import read_wav
 ra, a = read_wav(sys.argv[1]); rb, b = read_wav(sys.argv[2])
 n = min(len(a), len(b)); a = a[:n].astype(np.float64); b = b[:n].astype(np.float64)
