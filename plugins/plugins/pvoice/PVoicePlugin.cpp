@@ -16,7 +16,6 @@
 
 #include "plaits/resources.h"
 
-
 #include <algorithm>
 #include <cmath>
 #include <cstdio>

@@ -2,11 +2,14 @@
 // Copyright (c) 2026 inMusic NI GmbH
 // Modified 2026-12-18: stepped/list rows, and parameters outside the table (e.g. a hidden pitch
 // bend) handed to the subclass instead of being dropped.
-// Modified 2026-12-21: rows from params/ParamTable.h (ASCII texts, converted to UTF-16 here).
+// Modified 2026-12-21: rows from params/ParamTable.h (ASCII texts, converted to UTF-16 here); a
+// display order that doesn't list every ID once fails initialize() instead of falling back.
 
 #include "ParamEffect.h"
 
 #include "State.h"
+
+#include "params/PluginInfo.h"
 
 #include "pluginterfaces/base/ustring.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
@@ -34,18 +37,22 @@ struct Utf16
 ParamEffect::ParamEffect(std::span<const ParamSpec> params, uint32_t stateMagic, uint32_t stateVersion)
     : params_(params), stateMagic_(stateMagic), stateVersion_(stateVersion)
 {
-    assert(params_.size() <= kMaxParams);
+    assert(params_.size() <= params::kMaxParams);
     for (size_t id = 0; id < params_.size(); ++id)
         values_[id].store(toNormalized(params_[id], params_[id].defaultPlain), std::memory_order_relaxed);
 }
 
 tresult PLUGIN_API ParamEffect::initialize(FUnknown *context)
 {
+    // A wrong knob order is a bug in the plug-in's table: refuse to load (the validator then fails
+    // the build) rather than show the knobs in an order nobody chose.
+    if (!isValidDisplayOrder(displayOrder_, params_.size()))
+        return kResultFalse;
     const tresult result = SingleComponentEffect::initialize(context);
     if (result != kResultOk)
         return result;
     for (size_t index = 0; index < params_.size(); ++index) {
-        const size_t id = displayOrder_.size() == params_.size() ? displayOrder_[index] : index;
+        const size_t id = displayOrder_.empty() ? index : displayOrder_[index];
         const ParamSpec &spec = params_[id];
         int32 flags = ParameterInfo::kCanAutomate;
         if (spec.display == Display::List)
@@ -82,7 +89,7 @@ tresult PLUGIN_API ParamEffect::getParamValueByString(ParamID id, TChar *string,
 tresult PLUGIN_API ParamEffect::setState(IBStream *state)
 {
     // Read into a copy: a state that turns out to be unusable must leave the plug-in as it was.
-    std::array<double, kMaxParams> values{};
+    std::array<double, params::kMaxParams> values{};
     const std::span<double> loaded(values.data(), params_.size());
     // -1 marks "not in the stream" (readState limits every value it reads to 0..1).
     for (size_t id = 0; id < params_.size(); ++id)
@@ -117,7 +124,7 @@ tresult PLUGIN_API ParamEffect::setState(IBStream *state)
 
 tresult PLUGIN_API ParamEffect::getState(IBStream *state)
 {
-    std::array<double, kMaxParams> values{};
+    std::array<double, params::kMaxParams> values{};
     for (size_t id = 0; id < params_.size(); ++id) {
         values[id] = normalized(static_cast<ParamID>(id));
         const ParamSpec &spec = params_[id];

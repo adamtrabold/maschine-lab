@@ -4,7 +4,6 @@
 
 #include "dsp/Denormals.h"
 
-
 #include <algorithm>
 
 namespace lab::vst {

@@ -12,8 +12,7 @@
 namespace resonator {
 
 // Test-build names, owner decision 2026-12-18: the module names, to be changed before publishing
-// (NOTES.md, "Names").
-constexpr const char *kVendor = "WIP Lab";
+// (NOTES.md, "Names"). The vendor name is lab::params::kVendor (params/PluginInfo.h).
 constexpr const char *kInstrumentName = "Rings";
 constexpr const char *kEffectName = "Rings FX";
 

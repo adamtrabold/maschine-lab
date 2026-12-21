@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 inMusic NI GmbH
 // Modified 2026-12-18: see ParamEffect.cpp.
-// Modified 2026-12-21: the table format moved to params/ParamTable.h (namespace lab::params).
+// Modified 2026-12-21: the table format moved to params/ParamTable.h (namespace lab::params); a
+// display order must list every ID once (params::isValidDisplayOrder).
 
 #pragma once
 
@@ -34,8 +35,9 @@ public:
     ParamEffect(std::span<const params::ParamSpec> params, uint32_t stateMagic, uint32_t stateVersion);
 
     /// Optional (added 2026-12-18): the order in which the host lists the parameters (= the order of
-    /// Maschine+'s knob pages), as parameter IDs; every ID exactly once. Call before initialize().
-    /// Without it the order is the ID order. IDs, and so saved states, don't depend on it.
+    /// Maschine+'s knob pages), as parameter IDs; every ID exactly once, or initialize() fails.
+    /// Call before initialize(). Without it the order is the ID order. IDs, and so saved states,
+    /// don't depend on it.
     void setDisplayOrder(std::span<const Steinberg::Vst::ParamID> order) { displayOrder_ = order; }
 
     Steinberg::tresult PLUGIN_API initialize(Steinberg::FUnknown *context) override;
@@ -47,8 +49,6 @@ public:
     Steinberg::tresult PLUGIN_API getState(Steinberg::IBStream *state) override;
 
 protected:
-    static constexpr size_t kMaxParams = params::kMaxParams;
-
     /// The current value of a parameter in its unit, e.g. Hz or seconds. Safe on any thread.
     double plain(Steinberg::Vst::ParamID id) const { return params::toPlain(params_[id], normalized(id)); }
     double normalized(Steinberg::Vst::ParamID id) const { return values_[id].load(std::memory_order_relaxed); }
@@ -82,7 +82,7 @@ private:
     std::span<const Steinberg::Vst::ParamID> displayOrder_;
     uint32_t stateMagic_;
     uint32_t stateVersion_;
-    std::array<std::atomic<double>, kMaxParams> values_{};
+    std::array<std::atomic<double>, params::kMaxParams> values_{};
 };
 
 } // namespace lab::vst

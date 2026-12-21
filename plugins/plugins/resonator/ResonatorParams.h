@@ -15,7 +15,6 @@
 #include "params/PluginInfo.h"
 #include "engine/SharedRows.h"
 
-
 #include <array>
 #include <type_traits>
 
@@ -32,7 +31,6 @@ inline constexpr const char *kModelNames[12] = {
 };
 inline constexpr const char *kVelTargetNames[3] = {"Strike", "Bright", "Off"};
 inline constexpr const char *kClipNames[2] = {"Off", "On"};
-
 
 #ifndef LAB_PAGE1_PATCH
 #define LAB_PAGE1_PATCH 0   // spec v1.4 page-1 fallback: build with -DLAB_PAGE1_PATCH=ON
@@ -199,19 +197,23 @@ constexpr auto makeDisplayOrder(int count, int displaced, int patch)
 inline constexpr auto kInstrumentDisplayOrder = makeDisplayOrder(kNumInstrumentParams, kInPressure, LAB_PAGE1_PATCH ? kInPatch : -1);
 inline constexpr auto kEffectDisplayOrder = makeDisplayOrder(kNumEffectParams, kFxInput, LAB_PAGE1_PATCH ? kFxPatch : -1);
 static_assert(kNumInstrumentParams <= lab::params::kMaxParams && kNumEffectParams <= lab::params::kMaxParams);
+static_assert(lab::params::isValidDisplayOrder(std::span<const uint32_t>(kInstrumentDisplayOrder.data(), kNumInstrumentParams),
+                                               kNumInstrumentParams));
+static_assert(lab::params::isValidDisplayOrder(std::span<const uint32_t>(kEffectDisplayOrder.data(), kNumEffectParams),
+                                               kNumEffectParams));
 
 // What the plug-ins are (params/PluginInfo.h). Class IDs: random, NOT frozen yet (owner decision
 // pending). State version 2 = spec v1.4 (new parameters appended; a version-1 state loads with
 // them at their defaults, which are the v1.3 sound; Rings' chord list is unchanged, so nothing to
 // remap).
 inline const lab::params::PluginInfo kInstrumentInfo = {
-    "rings", kInstrumentName, kVendor, "Instrument|Synth", /*effect*/ false,
+    "rings", kInstrumentName, lab::params::kVendor, "Instrument|Synth", /*effect*/ false,
     {0x5B07D2E9, 0xC3414A6E, 0xB58F0D72, 0x19AE64C4},
     lab::params::fourCharCode('R', 'R', 'E', 'S'), /*stateVersion*/ 2,
     kInstrumentParams, std::span<const uint32_t>(kInstrumentDisplayOrder.data(), kNumInstrumentParams),
 };
 inline const lab::params::PluginInfo kEffectInfo = {
-    "rings-fx", kEffectName, kVendor, "Fx|Modulation", /*effect*/ true,
+    "rings-fx", kEffectName, lab::params::kVendor, "Fx|Modulation", /*effect*/ true,
     {0xA4C81F37, 0x2E6B4D95, 0x8F13B7C0, 0x6D29E5A2},
     lab::params::fourCharCode('R', 'R', 'F', 'X'), /*stateVersion*/ 2,
     kEffectParams, std::span<const uint32_t>(kEffectDisplayOrder.data(), kNumEffectParams),
