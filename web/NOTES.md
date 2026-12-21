@@ -359,3 +359,55 @@ never committed (it lived only in the old sandbox), so `fidelity.py` can't run f
 `dist/VST/` identical to the committed one (`diff -r`), archive contents identical (only the
 `.tar.gz` bytes differ: gzip and file times). Validator 47/0 × 3, ctest 2/2,
 `tests/plugin_checks.sh` passed.
+
+## 2026-12-21 (integration): the web build on `plugins/core`, one knob table for page and plug-ins
+
+- **Build repointed:** `web/sources.sh` reads the engines from `plugins/core/engine plugins/core`
+  (was `plugins/common/mi`). `gen/ResonatorEngine.{h,cpp,diff}` regenerated (include lines,
+  hunk offsets). `mi.wasm` from the new layout is a different binary (sha256 `a7f3a6a5e087…`
+  after the glue change below; `44875b65…` at 3051426) and renders identically.
+- **Glue on the shared core:** `src/web_glue.cpp` uses `core/engine/DryWetMix.h` (Rings FX Mix with
+  the latency-aligned dry signal, and `copyFiniteOrZero` for non-finite input) instead of its own
+  copies; includes start at `core/` (`engine/RateAdapter.h`). `src/web_pvoice.cpp`: stale
+  "snapshot" comment fixed.
+- **One table:** `tools/make_param_tables.py` (run by `build.sh`) writes `site/param-tables.js` from
+  `plugins/tests/param_tables/` (default and `page1/`; ctest checks them against the plug-ins).
+  - `site/engine-worklet.js`: role defaults = each row's default by its `role`, plus `NO_KNOB`
+    (the roles no knob of that plug-in drives: Rings 11–14, 28, 29, 51; Rings FX 6–9, 25, 26).
+    Same values as the old hand-typed `DEFAULTS`, bit for bit (checked as doubles and float32).
+  - `site/index.html`: each knob's name, default, range (min/max), list texts, the knob pages
+    (default and fallback layouts) and which role it drives come from the table (`fromTable`,
+    `tablePages`, `ROLEKEY`). Also from the table: `ENG`, `DIVS`, the jack source lists, the shape
+    list, the Patch lists. Kept on the page: its key per row (`ROWKEY`, by row ID), explanations,
+    dims, notes, the `range` texts, `ROLEDEF` (roles with no knob), and value texts the tables
+    don't have or that read differently here — DX7 patch names (`DX`), chord names (`JON`,
+    `CHORDS`), FM ratios (`FMLUT`), Pitch / Note Base / Note names with ♯, Tune / Input / Fine with
+    a real minus, "wet" on Mix, Smooth/Steps on Rnd Steps.
+  - Why a generated JS file and not `fetch()` of the JSON: a plain `<script>` loads before the page
+    code (no async start-up), `addModule` loads the same file into the AudioWorklet, and Node
+    `require`s it for `bitidentity_web.js` / `render.js`.
+  - Conversions page value ↔ plain value are now one rule (`toPlain` / `fromPlain`): lists and
+    `fromMin` knobs count from the row's min (Rings Polyphony 1–4, Rings FX Note 12–72);
+    exponential rows (Env Attack/Decay/Rel, Rnd Rate) keep the knob position 0–1 on the page.
+    Same formulas as before, so the same numbers.
+  - `ROWKEY` is checked against the table at load (every row needs a knob and every knob a row;
+    a mismatch is a console error).
+- **Tools:** `page_dump.js` (everything the knob panel shows, as text, for a before/after diff),
+  `panel_shots.js` (panel stills), `render_cases.js` (fidelity's web side in Node; replaces
+  `chromium_render.js`, whose `test/offline.html` was never committed). `probe.js` and
+  `samples_test.js` fixed for the current page (first-visit Sound dialog, hidden `#dk-pl`).
+  `.gitignore`: `__pycache__/`.
+
+**Proof (from a fresh clone of `refactor/integrate`, third_party copied in):**
+- `bitidentity_web.js site/mi.wasm <baseline 3051426> --worklet site/engine-worklet.js`: 601/601
+  identical. `mi.wasm` from the clone = the worktree's, byte for byte.
+- `page_dump.js` before (commit 0e78148's site) vs after: 8,834 lines, identical except that the
+  0–100 % knobs now carry `max: 1` explicitly (the page used `max || 1`). That covers every knob's
+  label and value text at 11 positions in every engine × mode (Plaits), model × Vel Target
+  (Rings), model × Strum (Rings FX), dims and notes, inspector texts, the page layouts with the
+  fallback off and on, the role values sent to the engines, and the page's whole text.
+- `panel_shots.js`: 26 stills (3 plug-ins × pages 1–2 × fallback off/on, plus the top, at
+  1440×900 and 390×844 DPR 2) byte-identical before/after (`/home/claude/out/integrate-shots/`).
+  Console errors: none. `smoke.js`: sound starts, all three plug-ins play, no errors.
+- Impeccable 4.13.16 on `site/index.html`: 21 findings, the same 21 as before; none new.
+- `fidelity.py` (web vs plug-ins, 30 cases): the same numbers as the 2026-12-18 table above.

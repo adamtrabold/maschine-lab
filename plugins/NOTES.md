@@ -672,6 +672,25 @@ Last run (2026-12-19, v1.4): build OK (validator 47/0 × 3, fallback build 47/0 
 Earlier (2026-12-18): `plugin_checks.sh` 10/10 passed with byte-identical
 logs (`out/plugin_checks.log`), `chord_spacing_variant.sh` passed, dist rebuilt and validated.
 
+## 2026-12-21: integration of refactor/core and refactor/webtools
+
+Branch `refactor/integrate` = main + `refactor/core` + `refactor/webtools`, then:
+- web build repointed at `core/`, web glue on `core/engine/DryWetMix.h`, page and worklet read
+  the exported tables (details: `web/NOTES.md`, same date; `web/README.md`).
+- `toolchain/zig-env.sh` requires zig 0.17.1, as `web/build.sh` does (another version builds
+  different binaries). No change to what gets built.
+- `site/mi.wasm` and `dist/` rebuilt from this code.
+
+Checked from a fresh clone (third_party copied in): both builds, validator 47/0 × 3 each; ctest
+4/4 in each; `tests/plugin_checks.sh` all passed; `tests/bitidentity_refactor.sh` tables 12/12,
+renders 620/620, states 18/18, host 62/62: bit-identical to 3051426; `check_so.sh` passes for the
+three `dist/` binaries (their bytes differ from 3051426's; the harness proves the sound doesn't).
+
+`tests/plugin_checks.sh` still types parameter IDs by hand (about 300 of them in 109 renders, mixed
+across the three plug-ins). Reading them from the exported JSON is a rewrite, not a contained
+change, so it stays (Backlog). A changed ID can't slip through anyway: ctest compares every
+exported table with the committed one.
+
 ## Backlog
 - **Open tasks:** Rings FX has no bypass parameter (validator note); add one if Maschine+ needs it.
 - **Open tasks:** stmlib `Random` is one static state shared by all Plaits/Rings instances (noise,
@@ -681,3 +700,19 @@ logs (`out/plugin_checks.log`), `chord_spacing_variant.sh` passed, dist rebuilt 
 - **Next up:** after the device test — freeze names, class IDs and row order; apply the Random Mod
   page-1 swap if page 2 doesn't exist; B2 chord spacing (0 or 3 ms); Plaits level.
 - **Open tasks:** build once with NI's SDK (`maschine-plus` preset) if its host becomes reachable.
+- **Bugs:** the page note under the knobs, fallback on, page 1, says "Page 1 with Random Mod
+  swapped in. … moves to the front of page 2", but the slot shows **Patch** (repro: site, any
+  plug-in, switch "If page 2 doesn't show" on, page 1). Wording is a design call; not changed.
+- **Open tasks:** export the engines' role defaults with the tables, so the page (`ROLEDEF`) and
+  worklet (`NO_KNOB`) stop listing the roles no knob drives. They disagree on one: Rings FX
+  Vel Target (page 2, worklet 0); inaudible, because the effect forces Vel Target off.
+- **Open tasks:** `tests/plugin_checks.sh` parameter IDs by name from `out/<preset>/params/*.json`
+  (a rewrite of the script; ctest already catches an ID change).
+- **Open tasks:** texts the tables don't carry stay typed in the page: DX7 patch names, chord
+  names (Plaits and Rings), the FM ratio table, and the inspector's range texts. The page also
+  writes some values differently from the device (C♯3 vs C#3, − vs -): whether the page should
+  match the device exactly is a design call.
+- **Open tasks:** `web_glue.cpp` reads the voice allocator through `#define private public`; give
+  the engines a small read-only status accessor instead.
+- **Next up:** rename the engine namespace `lab::mi` → `lab::engine` together with
+  `web/tools/make_gen.py`'s anchors; `site/architecture.html` to the new layout (separate step).
