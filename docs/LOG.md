@@ -34,7 +34,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 - **Open:** the architecture and principles pages describe 209e568 and must be regenerated
   (`docs/BACKLOG.md` 57).
 
-## 2026-12-21 — Docs: final-review fixes, backlog, process defers to the skill (landing, `fix/docs`, COMMIT_FIX)
+## 2026-12-21 — Docs: final-review fixes, backlog, process defers to the skill (landing, `fix/docs`, 2c49539, 11ae223 and this entry's commit)
 - **What:**
   - `docs/BUILDING.md`: commit identity set right after cloning (§2) and in the publish repo
     (§10), with a `git log -1 --format='%an <%ae>'` check before any push; the branch to use
@@ -67,7 +67,16 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   latest version."; (process docs) "Let’s just not pull in rules that would have a conflict like
   that… I don’t know if we need to define in this document revisions and stuff like that, like
   what I wanna see when I may wanna load a different skill for that sort of thing?"
-- **Proof:** PROOF_FIX
+- **Proof:** `docs/BUILDING.md` run block by block from a fresh clone of `fix/docs` at 11ae223
+  (with `fix/code` merged), as a cold agent would, identity set as §2 says: validator 47/0 × 3 in
+  both builds (and `core_layer_check` built); ctest 4/4 × 2; `plugin_checks.sh out/maschine-plus
+  out/page1` all passed; native harness 12/12, 620/620, 18/18, 62/62; `web/build.sh` exit 0,
+  `git status` clean (`mi.wasm` `f405a0953a92…`); web harness 601/601; `fidelity.py` 30 cases;
+  page checks on port 8773: dump 8,833 lines, 26 stills, `errors: none`, `phone scroll [ 393, 390 ]`
+  (known), Impeccable 21; `package.sh` exit 0, only the `.tar.gz` changed; and, on the first fresh clone (2c49539, before the merge; the harness scripts are
+  the same), the baseline capture block into a scratch folder (corpus `diff -rq` identical to
+  `/home/claude/baseline-3051426`) and the publish block to the dry run (`git log -1` = the owner). `gen.py` stops (pages describe 209e568;
+  `BACKLOG.md` 57). No AI attribution; commits as the owner.
 
 ## 2026-12-21 — Owner decisions: agent rules, backlog, buttons, parallelize, Impeccable, process docs (landing, `refactor/integrate` b15128c, edb3122; `fix/docs` 93d26d5, fd0f510)
 - **What:** `CLAUDE.md` rules 5–7 (read the docs first; every landing adds a LOG entry and

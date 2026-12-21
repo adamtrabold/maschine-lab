@@ -1,6 +1,13 @@
 # Building and checking: from a fresh clone to everything built
 
-VERIFIED_HEADER
+**Verified on** 2026-12-21: every block below run as written, from a fresh clone
+(`git clone /home/claude/maschine-lab`, branch `fix/docs` at 11ae223 = `refactor/integrate` plus the
+final-review fixes `fix/code` and `fix/docs`), in the cloud sandbox (Linux x86-64, 2 cores), with
+the identity set as §2 says. Times from that run: `fetch_third_party.sh` 16 s; native build 1 min
+12 s; page-1 build 1 min 14 s; `plugin_checks.sh` 1 min 52 s; native harness 10 s; `web/build.sh`
+12 s; web harness 22 s; the baseline capture (§7, run from the first clone of this round at 2c49539: same harness
+scripts) about 5 minutes; §10 to the dry run on that clone too. Not run: §10's real push (owner's
+yes only) and `gen.py`, which stops on this tree until the pages are regenerated (Known gaps 6).
 
 Related: [`STANDARDS.md`](STANDARDS.md) (the rules) · [`PROCESS.md`](PROCESS.md) (how work runs) ·
 [`LOG.md`](LOG.md) (what changed) · [`BACKLOG.md`](BACKLOG.md) (known problems) ·
