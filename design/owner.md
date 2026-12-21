@@ -40,3 +40,4 @@
 - 2026-12-21 (team): "Yeah sure - parallelize as much as possible"
 - 2026-12-21 (Impeccable version): "Impeccable should be the latest version." → not pinned; update to the newest skill-v* tag when one exists
 - 2026-12-21 (process docs): "Let’s just not pull in rules that would have a conflict like that… I don’t know if we need to define in this document revisions and stuff like that, like what I wanna see when I may wanna load a different skill for that sort of thing?" → docs/PROCESS.md defers team process (rounds, reviews, what the owner sees) to the skill the owner uses (currently design-buds, github.com/adamtrabold/design-buds) and holds only project-specific process
+- 2026-12-21 (landing the refactor): asked to merge refactor/integrate to main, push and publish the site → "Merge, push and publish"
