@@ -16,6 +16,7 @@ New to the repo (person or agent)? Read `CLAUDE.md`, `HANDOFF.md`, then `docs/`:
 - [`docs/STANDARDS.md`](docs/STANDARDS.md) — the rules, and where each comes from
 - [`docs/PROCESS.md`](docs/PROCESS.md) — how work runs: team, reviews, decisions, publishing
 - [`docs/LOG.md`](docs/LOG.md) — what changed, why, and the proof; add an entry with every change
+- [`site/principles.html`](site/principles.html) — the same principles as a page on the site (coming with the next site update)
 
 - `design/params-spec.md` — the knob layout and behaviour (source of truth for the plug-ins)
 - `design/jobs.md` — what the plug-ins need to let you do

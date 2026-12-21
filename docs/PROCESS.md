@@ -14,7 +14,9 @@ Related: [`STANDARDS.md`](STANDARDS.md) · [`BUILDING.md`](BUILDING.md) · [`LOG
 
 Read, in order: `CLAUDE.md` → `HANDOFF.md` → the bottom of `design/owner.md` → this folder
 (`STANDARDS.md`, `PROCESS.md`, the top of `LOG.md`) → `design/params-spec.md` →
-`plugins/STRUCTURE.md`. Then build and check from a fresh clone with [`BUILDING.md`](BUILDING.md)
+`plugins/STRUCTURE.md`. The owner-facing version of the principles is the site page
+[`site/principles.html`](../site/principles.html) (being added on `refactor/site`); keep it in
+step with `STANDARDS.md`. Then build and check from a fresh clone with [`BUILDING.md`](BUILDING.md)
 before changing anything, so you know the tree you start from is green.
 
 ## The team (design-buds, summarised)
@@ -93,6 +95,9 @@ meant to change the sound isn't a refactor: it's a design decision and goes thro
 Any change to how a page (or anything the owner sees) looks: high-resolution screenshots at real
 size (phone 390×844 and desktop 1440×900, DPR 2), every state that matters, sent to the owner
 **before** it lands. Plus the Impeccable detector before/after on site pages (STANDARDS §6).
+A page change that is *meant* to look the same (a refactor of the page) is proven like a code
+refactor: `page_dump.js` and `panel_shots.js` before and after, no diff
+([`BUILDING.md`](BUILDING.md) §8).
 
 ### Publishing
 The site is served from the `gh-pages` branch. Publish only on the owner's **yes**. Procedure:

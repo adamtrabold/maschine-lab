@@ -15,31 +15,60 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
-## 2026-12-21 — Docs: build directions, standards, process, this log (landing, `refactor/docs`)
+## 2026-12-21 — Docs brought up to date with the integration (landing, `refactor/docs`)
+- **What:** `BUILDING.md` §8–9 and Known gaps for the integrated tree (web build, `param-tables.js`,
+  `fidelity.py`, page tools `page_dump.js` / `panel_shots.js`, rebuilt `dist/`); `STANDARDS.md`
+  gains the integration rules (one source per fact; a page change is proven like a refactor;
+  `param-tables.js` generated, never hand-edited; `ROWKEY`; zig 0.17.1 pinned in both builds);
+  links to `site/principles.html` (being added on `refactor/site`).
+- **Owner:** 2026-12-21 (docs and process).
+- **Proof:** from a fresh clone of `refactor/docs` at b5684bc: native build validator 47/0 × 3;
+  `web/build.sh` exit 0, `git status` clean (`mi.wasm` sha256 `a7f3a6a5…`); `bitidentity_web.js` on
+  that `mi.wasm` 601/601; `fidelity.py` 30 cases; `page_dump.js` 8,833 lines, vs 0a50fd8's page only
+  the 54 `"max":1` lines; `panel_shots.js` 26 stills; `smoke.js` no errors; Impeccable 21 (=
+  baseline); `package.sh` `dist/VST/` identical to the committed one.
+
+## 2026-12-21 — Docs: build directions, standards, process, this log (landing, `refactor/docs`, e915de2)
 - **What:** `docs/BUILDING.md`, `docs/STANDARDS.md`, `docs/PROCESS.md`, `docs/LOG.md`; a "Start
   here" section in `README.md`. A backlog draft was written outside the repo for the owner to
   decide on (no backlog file in the repo yet).
 - **Why:** so any agent can pick the work up cold and keep the records going.
 - **Owner:** 2026-12-21 (docs and process): "I want to make sure there are clear build directions
-  for any agent to pick things up in the future…"
+  for any agent to pick things up in the future. Let’s make sure we’re logging standards and rules
+  and process along the way and that every future agent does the same"
 - **Proof:** every command in `BUILDING.md` run from a fresh clone of `refactor/docs` (0e78148):
   native and page-1 builds with validator 47/0 × 3 each, ctest 4/4 × 2, `plugin_checks.sh` passed,
-  native harness 12/12 + 620/620 + 18/18 + 62/62, web harness 601/601 (on the committed
-  `mi.wasm`), baseline recapture from a 3051426 build identical to the existing baseline,
-  `smoke.js` no errors, `package.sh` ran, publish to `--dry-run`. Failed: `web/build.sh` and
-  `fidelity.py` (BUILDING "Known gaps").
+  native harness 12/12 + 620/620 + 18/18 + 62/62, baseline recapture from a 3051426 build
+  identical to the existing baseline, `smoke.js` no errors, publish to `--dry-run`. At that commit
+  `web/build.sh` and `fidelity.py` failed; both fixed by the integration (next entry).
 
-## 2026-12-21 — Integration of the refactor branches (landing, `refactor/integrate`)
-- **What:** `refactor/core` (6b18dec) and `refactor/webtools` (0e78148) merged onto `main`. Still
-  in progress at the time of writing: `web/sources.sh` and the web glue repointed from
-  `plugins/common` to `plugins/core`, and how the page gets its tables.
-- **Why:** the two branches were built in parallel against 3051426; the web build reads the
-  folders the core refactor moved.
+## 2026-12-21 — Integration of the refactor branches (landing, `refactor/integrate`, b5684bc)
+- **What:** `refactor/core` and `refactor/webtools` merged (6b18dec, 0e78148), then:
+  - web build reads the engines from `plugins/core`, `web/gen/` regenerated (b36d573);
+  - web glue uses the plug-ins' `DryWetMix.h` and input clean-up (0d44d71);
+  - page and worklet take their knob tables from the plug-ins' exported tables:
+    `web/tools/make_param_tables.py` (run by `web/build.sh`) writes `site/param-tables.js`;
+    `site/index.html` edited in place, `ROWKEY` by row ID checked at load (906859a);
+  - `zig-env.sh` requires zig 0.17.1 like `web/build.sh` (71755e8);
+  - `probe.js`, `samples_test.js` fixed (ff84fc7); old sandbox paths in NOTES marked historical
+    (f702378); `fidelity.py` renders the web side in Node through `render_cases.js` (cfd6773);
+  - rules for page changes and single sources in `STRUCTURE.md` / `web/README.md` (3da698b);
+  - `site/mi.wasm` and `dist/` rebuilt from the refactored code (05290c6); NOTES (664aebd, cdab68f);
+    docs merged (b5684bc).
+- **Why:** the two branches were built in parallel against 3051426; the web build read the folders
+  the core refactor moved, and the page typed its own copy of every knob.
 - **Owner:** 2026-12-21 (plan): "I want rings fx too… I want the website playground to be built
   the same." / "Yeah sure - parallelize as much as possible"
-- **Proof:** pending (both harnesses, validator, ctest, `plugin_checks.sh` on the merged tree; then
-  a fresh review). On `refactor/docs` (= 0e78148) the native checks pass and `web/build.sh` fails;
-  see `BUILDING.md` "Known gaps".
+- **Proof (integration builder, fresh clone):** validator 47/0 × 3 both builds; ctest 4/4 both;
+  `plugin_checks.sh` all passed; `bitidentity_refactor.sh` 12/12, 620/620, 18/18, 62/62;
+  `bitidentity_web.js` 601/601 on the rebuilt `mi.wasm` (sha256 `a7f3a6a5…`); `fidelity.py` 30
+  cases (48 kHz Plaits and several Rings models exact, the rest < −120 dB re peak); page dump
+  identical line for line apart from 0–100 % knobs now carrying `"max":1` (8,834 lines); 26 panel
+  stills byte-identical; Impeccable 21 = baseline. Re-run independently from a fresh clone for the
+  docs (entry above).
+- **Left as was (flagged):** `plugin_checks.sh` still types ~300 IDs by hand; Rings FX Vel Target
+  default 2 on the page vs 0 in the worklet (inaudible: the FX forces Vel Target off).
+- **Next gate:** a fresh review of the integrated tree before it goes to `main` (PROCESS.md).
 
 ## 2026-12-21 — Shared core for the plug-ins (landing, `refactor/core`, 9 commits)
 - **What:** shared code moved into `plugins/core/` as four layered libraries (67b4ab9); one
@@ -68,7 +97,8 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 - **Owner:** 2026-12-21 (plan): "I want the website playground to be built the same."
 - **Proof:** `mi.wasm` rebuilt from a fresh clone: sha256 `44875b65…f326`, identical to 3051426's.
   `package.sh` output identical to the committed `dist/VST/`. Validator 47/0 × 3, ctest 2/2,
-  `plugin_checks.sh` passed. Open: `web/tools/fidelity.py` can't run (missing `test/offline.html`).
+  `plugin_checks.sh` passed. Open then: `web/tools/fidelity.py` couldn't run (missing `test/offline.html`); fixed by
+  the integration (cfd6773).
 
 ## 2026-12-21 — Bit-identity harnesses (landing, `refactor/harness`, e65b9e8)
 - **What:** `plugins/tests/bitidentity_refactor.sh` (native: tables, 620 renders, states, host)
