@@ -34,3 +34,6 @@
 - 2026-12-21 (Job 3 / hurdy-gurdy): "We talked about porting plaits and rings to machine" / "You’re confusing stuff from before they opened the source code" → the 2026-11-11 build order (hurdy gurdy, drone, chords) predates the Custom VSTs route and is not current; focus is Plaits and Rings on the Maschine+
 - 2026-12-21 (plan): "I want rings fx too. I want to get the plugins to as stable as possible state before pulling them to machine. I want them built to best practices which your team is checking. I want them to follow principles and approaches I can use in the future. I want the website playground to be built the same." → modular clean-up of Plaits, Rings and Rings FX plus the web playground now, before the device test
 - 2026-12-21 (docs and process): "I want to make sure there are clear build directions for any agent to pick things up in the future. Let’s make sure we’re logging standards and rules and process along the way and that every future agent does the same"
+- 2026-12-21 (agent rules in CLAUDE.md): asked to add three lines (read docs first; LOG entry and doc updates with every landing; reviewer blocks stale docs) → "Yes, add them (Recommended)"
+- 2026-12-21 (backlog): asked to start docs/BACKLOG.md → "Yes, start it (Recommended)"
+- 2026-12-21 (questions): "Always ask me questions with buttons when possible so I don’t have to type."
