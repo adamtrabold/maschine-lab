@@ -136,16 +136,11 @@ void Engine::setTransport(const lab::mi::Transport &transport)
 
 lab::mi::JackSettings Engine::jackSettings(int jack) const
 {
-    lab::mi::JackSettings j;
-    j.src = static_cast<int>(std::lround(targets_[jackRole(jack, kJackSrc)]));
-    j.amt = smoothed_[jackRole(jack, kJackAmt)];
-    j.shape = static_cast<int>(std::lround(targets_[jackRole(jack, kJackShape)]));
-    j.rate = targets_[jackRole(jack, kJackRate)];
+    lab::mi::JackSettings j = lab::mi::readJack(targets_, smoothed_, jackRole(jack, kJackSrc));
     const int patch = static_cast<int>(std::lround(targets_[kRolePatch]));
     if (patch > 0 && patch < kNumPatchPresets)   // page-1 fallback: the named setup overrides its jacks
         for (const PatchCable &c : kPatchPresets[patch].cables)
-            if (c.jack == jack && c.src != 0)
-                j = lab::mi::JackSettings{c.src, c.amt, c.shape, static_cast<float>(c.rate)};
+            lab::mi::applyPatchCable(j, c, jack);
     return j;
 }
 
@@ -249,12 +244,7 @@ void Engine::applyAction(const lab::mi::VoiceAction &action)
 
 void Engine::render(float *left, float *right)
 {
-    for (int r = 0; r < kNumRoles; ++r) {
-        if (snap_)
-            smoothed_[r] = targets_[r];   // exact: no glide after loading a state or a reset
-        else
-            smoothed_[r] += smoothingCoefficient(r) * (targets_[r] - smoothed_[r]);
-    }
+    lab::mi::smoothRoles(targets_, smoothed_, kNumRoles, snap_, smoothingCoefficient);
     modWheelLp_ = snap_ ? modWheel_ : modWheelLp_ + kPerformanceSmoothing * (modWheel_ - modWheelLp_);
     snap_ = false;
 
@@ -279,16 +269,14 @@ void Engine::render(float *left, float *right)
     bool jackTick[kNumJacks];
     float jackPhase[kNumJacks];
     double jackHz[kNumJacks];
-    bool usesStrip = false, usesBend = false, usesPressure = false;
     for (int j = 0; j < kNumJacks; ++j) {
         jacks[j] = jackSettings(j);
         jackTick[j] = jackClocks_[j].advance(blockSeconds);
         jackPhase[j] = jackClocks_[j].phase();
         jackHz[j] = jackClocks_[j].hz();
-        usesStrip = usesStrip || jacks[j].src == lab::mi::kSrcStrip;
-        usesBend = usesBend || jacks[j].src == lab::mi::kSrcBend;
-        usesPressure = usesPressure || jacks[j].src == lab::mi::kSrcPressure;
     }
+    const lab::mi::JackUse uses = lab::mi::jackUse(jacks, kNumJacks);
+    const bool usesStrip = uses.strip, usesBend = uses.bend, usesPressure = uses.pressure;
     const float bend = usesBend ? 0.f : bend_ * targets_[kRoleBendRange];
     const bool lfoPhaseNote = targets_[kRoleLfoPhase] >= 0.5f;
     const int pitchSetting = effectivePitch();

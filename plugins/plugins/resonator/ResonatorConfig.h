@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include "engine/Controls.h"
+
 namespace resonator {
 
 // Test-build names, owner decision 2026-12-18: the module names, to be changed before publishing
@@ -61,14 +63,7 @@ constexpr bool kStripStepsChords = true;
 
 // Page-1 "Patch" fallback (spec v1.4; LAB_PAGE1_PATCH builds only): named setups that override one
 // jack (and, in Rings FX, the Strum mode). BUILDER CHOICE: the list and the amounts.
-struct PatchCable
-{
-    int jack = -1;      // resonator::Jack
-    int src = 0;        // lab::mi::ModSource
-    float amt = 0.f;
-    int shape = 0;      // lab::mi::LfoShape
-    double rate = 3.5 / 34.0;
-};
+using PatchCable = lab::mi::PatchCable;   // engine/Controls.h; `jack` is this plug-in's Jack
 struct PatchPreset
 {
     const char *name;

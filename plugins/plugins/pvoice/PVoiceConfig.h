@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include "engine/Controls.h"
+
 #ifndef PVOICE_MAX_VOICES
 // Upper bound of polyphony, fixed at build time (~27 KB per voice). The spec's Voices list tops
 // out at 8. Rebuild with -DPVOICE_MAX_VOICES=1 for a strictly monophonic plug-in (the Voices
@@ -44,14 +46,7 @@ constexpr float kDroneFadeSeconds = 0.005f;
 // The Patch knob picks a named setup. A setup overrides the jacks it uses (and Mode / Pitch where it
 // says), and leaves the rest alone. The amounts, shapes and rates are BUILDER CHOICES (the spec
 // names the setups only); NOTES.md lists them.
-struct PatchCable
-{
-    int jack = -1;      // pvoice::Jack
-    int src = 0;        // lab::mi::ModSource
-    float amt = 0.f;
-    int shape = 0;      // lab::mi::LfoShape
-    double rate = 3.5 / 34.0;
-};
+using PatchCable = lab::mi::PatchCable;   // engine/Controls.h; `jack` is this plug-in's Jack
 struct PatchPreset
 {
     const char *name;
