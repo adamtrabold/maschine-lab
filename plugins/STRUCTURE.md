@@ -45,6 +45,21 @@ plugins/
 - Includes start at `core/`: `#include "engine/RateAdapter.h"`, `#include "vst/NotePlugin.h"`.
 - Upstream code (`third_party/`) is never edited. Anything that adapts it is a "shim" in our code.
 
+## Naming
+
+- **Folders and namespaces by layer:** `core/<layer>/` is CMake target `lab::<layer>`; code is in
+  namespace `lab::dsp`, `lab::params`, `lab::vst`. The engine layer keeps its older namespace
+  `lab::mi` (the web build refers to it); rename only together with the web side.
+- **Files:** one main class or topic per header, `UpperCamelCase.h` (`NotePlugin.h`,
+  `DryWetMix.h`). A plug-in's files start with its folder's short name (`PVoice*`, `Resonator*`)
+  and follow the five-file pattern below.
+- **Code:** types `UpperCamelCase`, functions and variables `lowerCamelCase`, members end in `_`,
+  constants and enum values `kName`. Engine inputs are `kRole...`, table IDs `kParam...` (or
+  `kIn...` / `kFx...` where one folder has two tables), jacks `kJack...`.
+- **Parameter titles:** ASCII, at most 10 characters (the device's label width), the same text as
+  title and short title. Owner-facing names come from `design/params-spec.md`.
+- **Exported tables:** `<slug>.json`, slug = lower-case plug-in name with hyphens (`rings-fx`).
+
 ## What goes where
 
 **In `core/`:** anything a second plug-in would otherwise copy. The test is simple: if you are
@@ -147,7 +162,16 @@ Mutable's code, unchanged.
 
 ## Checking a change
 
-From `plugins/`:
+From a fresh clone (Linux x86-64; needs git, cmake ≥ 3.25, ninja, python3 with numpy, node for
+the web check):
+
+```
+pip install ziglang==0.17.1 numpy          # the cross compiler (other zig versions give other binaries)
+plugins/fetch_third_party.sh               # upstream code at pinned commits, into plugins/third_party/
+cd plugins
+```
+
+Then, from `plugins/`:
 
 ```
 cmake --preset maschine-plus-zig && cmake --build out/maschine-plus      # validator runs per plug-in: 47/0
@@ -170,6 +194,21 @@ The web build (`web/build.sh`) compiles the same engine code to `mi.wasm`; `web/
 lists the folders it reads from `plugins/`. Since this layout, those are
 `plugins/plugins/resonator plugins/plugins/pvoice plugins/core/engine plugins/core`. The page can
 take its knob tables from the exported JSON instead of typing the rows again.
+
+## Rules for whoever works here next (people and agents)
+
+- `design/params-spec.md` decides what a plug-in does; this file decides how the code is put
+  together. When you set a new rule or convention while working, add it here in the same commit.
+- A refactor changes no sound, no display text, no ID, no saved state: prove it with
+  `tests/bitidentity_refactor.sh` (all sections 100 %, default and page-1 builds) before it lands.
+  Anything that would change what the owner hears or sees is a design decision: ask, don't do it.
+- Small commits, each of which builds and passes the checks, so a regression is easy to find.
+- Never edit `third_party/`. Files from NI's examples keep their copyright and get a dated
+  "Modified" line saying what changed.
+- No AI attribution anywhere (commits, comments, files); commit as the owner.
+- Build output stays in `out/` (ignored by git); never commit it.
+- A bug or mess you find outside your task: write it down (NOTES.md, "Open tasks") rather than
+  fixing it in passing.
 
 ## Conventions followed
 
