@@ -15,7 +15,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
-## 2026-12-21 — Last fix round after the re-review (landing, `refactor/integrate`, HASH_A, HASH_B)
+## 2026-12-21 — Last fix round after the re-review (landing, `refactor/integrate`, 18828a2, and the pages' commit right after it)
 - **What (docs):** `BUILDING.md` header and Known gaps: `gen.py` runs again (gap 6 removed).
   `BACKLOG.md`: item 5 corrected (only a clone of a worktree folder shows the shallow-clone error);
   55 counts 6 `bf`, 1 `rf`, 1 `tf` notes; commits on 56 and 57; item 0 and `HANDOFF.md` "Now"
@@ -41,7 +41,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   `common_tests` compile with no warning of ours); ctest 4/4 × 2; `plugin_checks.sh out/maschine-plus
   out/page1` all passed; native harness 12/12, 620/620, 18/18 states, 62/62, bit-identical;
   `web/build.sh` exit 0 (11 s), `site/` and `web/gen/` unchanged; web harness 601/601; `gen.py`
-  with `DESCRIBES` bumped to HASH_A: both pages regenerated, then a second run reproduces them byte
+  with `DESCRIBES` bumped to 18828a2: both pages regenerated, then a second run reproduces them byte
   for byte.
 
 ## 2026-12-21 — Architecture and principles pages to the final code (landing, `refactor/integrate`, 7b1ebd2)
