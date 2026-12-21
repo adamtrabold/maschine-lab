@@ -39,7 +39,7 @@ Read in this order: `CLAUDE.md` → this file → the bottom of `design/owner.md
   - `*Config.h`
   - `*Engine.*`, the shim that feeds upstream DSP the way the firmware does
   - `*Plugin.cpp`, the VST3 glue
-- **Shared code in `plugins/common/mi/`:** `RateAdapter.h` (48 kHz ↔ host rate), `VoiceAllocator.h`, `NoteEffect.h` (bend, CC1, pressure), `Modulation.h` (jacks, LFOs, ADSR, Note source), `Wander.h` (Random Mod), `DsoFinalize.cpp` (zig static-destructor fix), `exports.map`.
+- **Shared code in `plugins/core/`** (since 2026-12-21; `plugins/STRUCTURE.md` has the layout and rules): `engine/` (RateAdapter, VoiceAllocator, Modulation, Wander = Random Mod, Transport, Controls, DryWetMix, SharedRows), `params/` (the table format, PluginInfo, JSON export), `vst/` (ParamEffect, NoteEffect, NotePlugin, Factory, State, DsoFinalize, exports.map), `dsp/` (NI).
 - **Upstream** is compiled in place by `plugins/upstream/CMakeLists.txt` from `third_party/` (fetched by `plugins/fetch_third_party.sh`, at pinned commits). Never edit it.
 - **Toolchain:** zig 0.17.1 targeting glibc 2.35, x86-64-v2 (no AVX). NI's SDK download was blocked from the cloud sandbox.
 - **Web:** `web/build.sh` compiles a snapshot of the same engine sources plus `web/src/web_glue.cpp` to `site/mi.wasm`. `site/engine-worklet.js` runs it, and `site/index.html` is the page.
