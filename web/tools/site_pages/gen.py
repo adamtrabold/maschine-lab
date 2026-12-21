@@ -447,13 +447,25 @@ tests = [
     ('tools/check_so.sh', 'glibc ≤ 2.35, no AVX, only glibc NEEDED, 3 exports'),
 ]
 
-disagree = [
-    ('“The one parameter table” is two in ResonatorParams.h.',
-     f'Rings and Rings FX each have a table and a PluginInfo. {C(R(RS+"ResonatorParams.h","inline const auto kInstrumentParams = lab::params::concat("))} · {C(R(RS+"ResonatorParams.h","inline const auto kEffectParams = lab::params::concat("))}'),
-    ('“Shared code in plugins/core/: … dsp/” is mostly test code.',
-     f'Of core/dsp’s 15 NI headers, the plug-ins include only Denormals.h (NotePlugin.cpp); 12 serve NI’s common_tests, directly or through others; OnePole.h and Smoother.h are used by nothing. {C(R(VS+"NotePlugin.cpp","#include \"dsp/Denormals.h\""))} · {C(R("plugins/tests/common_tests.cpp","#include \"dsp/Allpass.h\""))} · {C(R(BL,"**Unused shared DSP headers**"))}'),
-    ('Two presets, not one toolchain.',
-     f'maschine-plus (NI’s SDK, no zig) sits beside maschine-plus-zig; it has never been built here. {C(R("plugins/CMakePresets.json","\"name\": \"maschine-plus\","))} · {C(R(BL,"**Build once with NI\'s SDK**"))}'),
+# The check of HANDOFF.md's "Architecture in brief" against the code. Each bullet is an anchor in
+# full: if HANDOFF's text changes at all, R() can't find it and the run stops, so this section is
+# rechecked whenever the paragraph is edited.
+HO_PLUGINS = "- `plugins/` is CMake on NI's maschine-plus-sdk-examples structure. Plug-ins: `plugins/plugins/pvoice/` (Plaits) and `plugins/plugins/resonator/` (Rings, built twice: instrument and FX). Each has `*Params.h` (the parameter table, row index = VST3 param ID; `ResonatorParams.h` holds two, `kInstrumentParams` and `kEffectParams`), `*Config.h`, `*Engine.*` (the shim that feeds upstream DSP the way the firmware does), `*Plugin.cpp` (hooks into `NotePlugin`), `ExportParams.cpp`."
+HO_CORE = "- Shared code in `plugins/core/`: `params/` (table format, export), `engine/` (shared engine pieces), `vst/` (the VST3 side), `dsp/` (NI's small DSP blocks; the plug-ins use only `Denormals.h`, 12 others are covered by `common_tests`, and `OnePole.h` and `Smoother.h` are unused: `docs/BACKLOG.md` 53)."
+HO_UPSTREAM = '- Upstream is compiled in place by `plugins/upstream/CMakeLists.txt` from `third_party/` (fetched by `plugins/fetch_third_party.sh` at pinned commits). Never edit it.'
+HO_TOOLCHAIN = "- Toolchain: zig 0.17.1 targeting glibc 2.35, x86-64-v2 (no AVX). Two CMake presets: `maschine-plus-zig` (the one used) and `maschine-plus` (NI's SDK toolchain; its download was blocked from the cloud sandbox, never built)."
+HO_WEB = '- Web: `web/build.sh` → `site/mi.wasm` and `site/param-tables.js`; details in `web/README.md`.'
+handoff = [
+    ('Plug-in folders, five files each; ResonatorParams.h holds two tables.', HO_PLUGINS,
+     f'{C(R("plugins/CMakeLists.txt","Built on NI\'s Maschine+ SDK example project"))} · {C(R(PV+"CMakeLists.txt","lab_add_plugin(Plaits"))} · {C(R(RS+"CMakeLists.txt","lab_add_plugin(RingsFX"))} · {C(R(PV+"ExportParams.cpp","exportMain("))} · {C(R(RS+"ResonatorParams.h","inline const auto kInstrumentParams = lab::params::concat("))} · {C(R(RS+"ResonatorParams.h","inline const auto kEffectParams = lab::params::concat("))} · {C(R(PV+"PVoicePlugin.cpp","class Plugin : public lab::vst::NotePlugin"))}'),
+    ('core/: params, engine, vst, dsp; the plug-ins use only Denormals.h from dsp.', HO_CORE,
+     f'{C(R(PA+"ParamExport.h","namespace lab::params {"))} · {C(R(VS+"NotePlugin.cpp","#include \"dsp/Denormals.h\""))} · {C(R("plugins/tests/common_tests.cpp","#include \"dsp/Allpass.h\""))} · {C(R(BL,"**Unused shared DSP headers**"))}'),
+    ('Upstream compiled in place, fetched at pinned commits, never edited.', HO_UPSTREAM,
+     f'{C(R("plugins/upstream/CMakeLists.txt","Nothing here edits or copies upstream files."))} · {C(R("plugins/fetch_third_party.sh","get eurorack https://github.com/pichenettes/eurorack.git"))}'),
+    ('zig 0.17.1, glibc 2.35, x86-64-v2; two presets, one never built.', HO_TOOLCHAIN,
+     f'{C(R("plugins/toolchain/zig-env.sh","ZIG_WANT=0.17.1"))} · {C(R("plugins/toolchain/zig-env.sh","ZIG_TARGET="))} · {C(R("plugins/toolchain/zig-env.sh","ZIG_CPU="))} · {C(R("plugins/CMakePresets.json","\"name\": \"maschine-plus-zig\""))} · {C(R("plugins/CMakePresets.json","\"name\": \"maschine-plus\","))}'),
+    ('web/build.sh writes site/mi.wasm and site/param-tables.js.', HO_WEB,
+     f'{C(R(WB+"build.sh","out=$ROOT/site/mi.wasm"))} · {C(R(WB+"build.sh","python3 -I \"$WEB/tools/make_param_tables.py\""))} · {C(R(WB+"tools/make_param_tables.py","OUT = "))}'),
 ]
 
 done = [
@@ -509,7 +521,7 @@ page('architecture.body.html', ROOT / 'site/architecture.html', {
     'BUILD': chain('bf', 'Build map: plug-ins with CMake, web page with shell scripts', build_flow),
     'TESTS': gaps([f'<b>{E(a)}</b> <span>· {E(b)}</span>' for a, b in tests]),
     'STATE': statefig(),
-    'DISAGREE': ''.join(f'<div class="uitem"><div class="num">{i+1}</div><div><h3>{E(t)}</h3><div class="ifno">{d}</div></div></div>' for i, (t, d) in enumerate(disagree)),
+    'HANDOFF': ''.join(f'<div class="uitem"><div class="num">{i+1}</div><div><h3>{E(t)}</h3><div class="ifno">Matches. HANDOFF {C(R("HANDOFF.md", line))} · code {d}</div></div></div>' for i, (t, line, d) in enumerate(handoff)),
     'DONE': gaps(done),
     'OPEN': gaps(still_open),
 })

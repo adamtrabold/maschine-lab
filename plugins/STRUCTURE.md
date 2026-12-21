@@ -26,7 +26,8 @@ plugins/
 │   └── resonator/            Rings and Rings FX (one source, built twice)
 ├── upstream/                 compiles Mutable's code (third_party/, never edited)
 ├── cmake/                    lab_add_plugin, lab_add_param_export (AddPlugin.cmake),
-│                             lab_target_warnings (LabWarnings.cmake), the VST3 SDK (Vst3Sdk.cmake)
+│                             lab_target_warnings (LabWarnings.cmake), the VST3 SDK (Vst3Sdk.cmake),
+│                             running the built SDK tools in a cross build (TargetLauncher.cmake)
 ├── tests/                    unit tests, end-to-end checks, exported tables, bit-identity harness
 └── tools/                    render host (vst3render), upstream reference (mi_render), scripts
 ```
@@ -46,7 +47,8 @@ plugins/
   and `core/engine` on its own, without the VST3 SDK, so a VST3 include in any of them fails the
   build. The links say the same: `lab_engine` uses `lab_params`, `lab_vst` uses `lab_engine`.
 - Nothing in `core/` includes anything from a plug-in folder.
-- In our own files, includes start at `core/`, inside `core/` too: `#include "engine/RateAdapter.h"`,
+- In our own files, includes start at `core/`, inside `core/` too (third-party library headers are
+  included by name, e.g. `#include "speex_resampler.h"`): `#include "engine/RateAdapter.h"`,
   `#include "vst/NotePlugin.h"`, never a bare sibling name like `"Modulation.h"`. Two exceptions:
   files taken from NI's examples keep their includes as shipped (bare siblings in `core/dsp/` and
   `core/vst/`, e.g. `#include "Math.h"`, `#include "State.h"`), and a `.cpp` may include its own

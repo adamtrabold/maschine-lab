@@ -15,6 +15,27 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Final delta review; architecture page's handoff check made true (landing, `refactor/integrate`)
+- **What:** the final delta review of 444413b, committed as
+  [`reviews/2026-12-21-final-delta.md`](reviews/2026-12-21-final-delta.md) (blocked on one item).
+  B1: the architecture page's section 5 listed three disagreements with `HANDOFF.md` that 18828a2
+  had fixed; it now checks each bullet of "Architecture in brief" against the code, with
+  evidence, and every bullet is an anchor in full, so `gen.py` stops if the paragraph's text
+  changes. One claim was still loose (`dsp/` "the rest is covered by `common_tests`": `OnePole.h`
+  and `Smoother.h` are used by nothing); `HANDOFF.md` now says so (BACKLOG 53). Also: BACKLOG 45
+  loses its stale note (F1); BACKLOG 5, BUILDING §2 and Known gaps 1 say a worktree-folder clone
+  *may* print the shallow-clone error (F2, didn't reproduce); `HANDOFF.md` says the page was
+  regenerated since 209e568; `STRUCTURE.md`'s `cmake/` line adds `TargetLauncher.cmake`;
+  BUILDING's "Verified on" names the review's full re-run at 444413b; the include rule
+  (STRUCTURE, STANDARDS §5) says third-party library headers are included by name
+  (`"speex_resampler.h"`).
+- **Why:** the page has to say what is true; the docs fixes are the review's findings.
+- **Owner:** 2026-12-21 (docs and process).
+- **Proof:** `gen.py` run twice, both pages byte for byte; a one-character edit to a HANDOFF
+  bullet stops it with `MISSING ANCHORS`; Playwright on `architecture.html` at 1440×900 and
+  390×844: no console errors, no horizontal scroll. Docs only otherwise; no code changed, so
+  `DESCRIBES` stays 18828a2.
+
 ## 2026-12-21 — Last fix round after the re-review (landing, `refactor/integrate`, 18828a2, and the pages' commit right after it)
 - **What (docs):** `BUILDING.md` header and Known gaps: `gen.py` runs again (gap 6 removed).
   `BACKLOG.md`: item 5 corrected (only a clone of a worktree folder shows the shallow-clone error);

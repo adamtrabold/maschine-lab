@@ -53,8 +53,7 @@ Move to "Done" once `fix/code` lands on `main`.
     `lab_engine` → `lab_params`, `lab_vst` → `lab_engine` declared. (final A, blocker B1)
 44. ~~**`-Wall -Wextra` only on the plug-ins**~~ fixed, **2ac45f8** (`lab_target_warnings`). (final A)
 45. ~~**NI-derived files without a dated "Modified" line**~~ (`tests/common_tests.cpp`,
-    `tests/CMakeLists.txt`) fixed, **2ac45f8**. The architecture page still lists it until it is
-    regenerated (item 57). (final A)
+    `tests/CMakeLists.txt`) fixed, **2ac45f8**. (final A)
 46. ~~**`kVendor` typed twice**~~ fixed, **ebc4733** (`lab::params::kVendor`). (final C)
 47. ~~**`package.sh` names the three plug-ins**~~ fixed, **4bb8af2** (packages every bundle in the
     build; use a clean build). (final A)
@@ -74,9 +73,9 @@ Move to "Done" once `fix/code` lands on `main`.
    sandbox must rebuild 3051426 and recapture it (`docs/BUILDING.md` §7, about 5 minutes). Why:
    the refactor gate depends on it; a durable home would save the recapture. (docs)
 5. **Sandbox repo is shallow** (history starts at 3051426). A clone of `/home/claude/maschine-lab`
-   works and has 3051426; only a clone of a **worktree folder** (`/home/claude/wt/<name>`) prints
-   `error: Could not read ecbf0dd…` / `fatal: Failed to traverse parents of commit 3051426…`
-   (`docs/BUILDING.md` §2 and Known gaps 1 say to clone the repo itself). Open only as: a GitHub
+   works and has 3051426; a clone of a **worktree folder** (`/home/claude/wt/<name>`) may print
+   `error: Could not read …` / `fatal: Failed to traverse parents …` (`docs/BUILDING.md` §2 and
+   Known gaps 1 say to clone the repo itself). Open only as: a GitHub
    clone is the one with full history. (docs; final C)
 7. **Engines read test hooks from the environment** (`LAB_TEST_NAN_AT_BLOCK` in
    `ResonatorEngine.cpp`, `LAB_TEST_WANDER_SEED` in `core/engine/Wander.h`, via `getenv` at

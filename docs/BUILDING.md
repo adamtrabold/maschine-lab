@@ -5,8 +5,10 @@
 x86-64, 2 cores), with the identity set as §2 says. Times from that run: `fetch_third_party.sh`
 16 s; native build 1 min 12 s; page-1 build 1 min 14 s; `plugin_checks.sh` 1 min 52 s; native
 harness 10 s; `web/build.sh` 12 s; web harness 22 s; the baseline capture (§7) about 5 minutes;
-§10 to the dry run. Re-run on `refactor/integrate` after the last fixes (both builds, ctest,
-`plugin_checks.sh`, both harnesses, `web/build.sh`, `gen.py`): see the top of [`LOG.md`](LOG.md).
+§10 to the dry run. Re-run in full on `refactor/integrate` at **444413b** by the final delta review
+(both builds, ctest, `plugin_checks.sh`, both harnesses, `web/build.sh`, `gen.py`, the page checks):
+[`reviews/2026-12-21-final-delta.md`](reviews/2026-12-21-final-delta.md); later runs at the top of
+[`LOG.md`](LOG.md).
 `gen.py` runs and reproduces both pages byte for byte since 7b1ebd2. Not run by agents: §10's real
 push (owner's yes only).
 
@@ -76,9 +78,8 @@ lands (owner's yes), it's `main`: skip the `checkout`. A branch that was never p
 in the repo it was made in: a clone **from GitHub** has only what was pushed (today, `main`). In
 the sandbox, clone the local repo instead, and clone the repo itself, not a worktree folder:
 `git clone /home/claude/maschine-lab maschine-lab` (then `git checkout <branch>`). Cloning a
-worktree folder (`/home/claude/wt/<name>`) prints `error: Could not read ecbf0dd…` and
-`fatal: Failed to traverse parents of commit 3051426…`: **expected** there, because the sandbox
-repo is shallow (Known gaps 1).
+worktree folder (`/home/claude/wt/<name>`) may print `error: Could not read …` or `fatal: Failed
+to traverse parents …`, because the sandbox repo is shallow (Known gaps 1); clone the repo itself.
 
 `fetch_third_party.sh` clones Mutable's eurorack (+ stmlib), Steinberg's VST3 SDK, SpeexDSP and
 NI's Maschine+ SDK examples at pinned commits into `plugins/third_party/` (git-ignored, never
@@ -364,8 +365,8 @@ Open on this tree; each is also in [`BACKLOG.md`](BACKLOG.md).
    corpora are 346 MB + 329 MB). A new sandbox has to recapture it (§7, about 5 minutes). The
    sandbox repo is shallow (history starts at 3051426). A clone of `/home/claude/maschine-lab`
    is fine (shallow too, but has 3051426, enough to build and recapture). A clone of a **worktree
-   folder** (`/home/claude/wt/<name>`) prints `error: Could not read ecbf0dd…` and `fatal: Failed
-   to traverse parents of commit 3051426…`: expected; clone the repo itself instead. A clone from
+   folder** (`/home/claude/wt/<name>`) may print `error: Could not read …` or `fatal: Failed to
+   traverse parents …`; clone the repo itself instead. A clone from
    GitHub has the full history back to 2366d2e.
 2. **NI's SDK preset** (`--preset maschine-plus`) never built: NI's download host is blocked from
    the sandbox.

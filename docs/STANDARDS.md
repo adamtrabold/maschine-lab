@@ -67,7 +67,7 @@ Detail and examples are in [`plugins/STRUCTURE.md`](../plugins/STRUCTURE.md); th
 | Rule | Source |
 |---|---|
 | Layers: plug-in folder → `core/vst` → `core/engine` → `core/params`. `params`, `engine`, `dsp` know nothing about VST3: the build enforces it for every header (`core_layer_check`, `plugins/core/CMakeLists.txt`). | `STRUCTURE` "Layers"; fix/code 8d445f4 |
-| Nothing in `core/` includes a plug-in folder. In our own files, includes start at `core/`, inside `core/` too (`#include "engine/RateAdapter.h"`, never a bare sibling name). Files from NI's examples keep their includes as shipped (bare siblings in `core/dsp/`, `core/vst/`), and a `.cpp` may include its own header bare. | `STRUCTURE`; fix/code ebc4733 |
+| Nothing in `core/` includes a plug-in folder. In our own files, includes start at `core/`, inside `core/` too (`#include "engine/RateAdapter.h"`, never a bare sibling name; third-party library headers are included by name, e.g. `"speex_resampler.h"`). Files from NI's examples keep their includes as shipped (bare siblings in `core/dsp/`, `core/vst/`), and a `.cpp` may include its own header bare. | `STRUCTURE`; fix/code ebc4733 |
 | Knob order (`kDisplayOrder`) lists every parameter ID exactly once; each `*Params.h` checks it with a `static_assert` (`lab::params::isValidDisplayOrder`). | `STRUCTURE` "Adding a plug-in"; fix/code ebc4733 |
 | `-Wall -Wextra` on every target of ours: `lab_add_plugin` and `lab_add_param_export` do it; any other new target calls `lab_target_warnings()` (`cmake/LabWarnings.cmake`). | `STRUCTURE`; fix/code 2ac45f8 |
 | Something moves into `core/` when a second plug-in needs it, not before. About to copy a block between plug-in folders? It belongs in `core/`. | `STRUCTURE` "What goes where" |
