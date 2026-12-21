@@ -60,3 +60,22 @@ the notes. Linked from the footer of `index.html` (one edit there, nothing else 
 - 2026-12-21, review round 1: all 17 fixes applied through the generator (code-map edges to the SDK
   and to upstream display names, Env-row count, build-map library and tool/test targets, web build
   steps, zig not pinned, state load order, wording). Checks re-run as above.
+
+# Architecture page to the refactor; principles page (2026-12-21, mapper)
+
+- `architecture.html` redrawn against the code at b5684bc (`refactor/integrate` + docs): NotePlugin
+  flow, the table → JSON → `param-tables.js` flow, the code map by layer (`core/{vst,engine,params,dsp}`),
+  the build map (two CMake functions, the repo-relative web build), the harnesses, state, a new
+  handoff check, and "Modularity: done / still open" (open items from the hand-backs' backlogs).
+- Code-map arrows now come from a scan of every `#include` in the mapped files; the generator stops
+  if the drawn arrows and the scan differ. Generator: `/home/claude/out/archgen2/gen2.py` (outside
+  the repo, like the first one).
+- New `principles.html`: plain-language summary of `plugins/STRUCTURE.md`, `docs/STANDARDS.md`,
+  `docs/PROCESS.md`, adding a plug-in, one layers diagram; links to the full docs on GitHub (main).
+  Same CSS as `architecture.html`, no new rules. Linked from the architecture page and from the
+  `index.html` footer (one edit, next to "how the code is built").
+- Checks: Playwright 1440×900 and 390×844, DPR 2, both new pages: no console errors, no horizontal
+  scroll; footer links open both pages. Impeccable 4.13.16: index.html = baseline (21);
+  architecture.html 10 and principles.html 6, all from the reused system (10.5 px section caps,
+  11.5 px legend, Inter, the ground colour). Native build + ctest 4/4 and `web/build.sh` re-run on
+  the branch: tables, `dist/` bundles and `site/mi.wasm` reproduce exactly.
