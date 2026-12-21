@@ -43,3 +43,5 @@
 - 2026-12-21 (landing the refactor): asked to merge refactor/integrate to main, push and publish the site → "Merge, push and publish"
 - 2026-12-21 (rules): "Don’t make rules for things that don’t need rules. This is true for every agent working"
 - 2026-12-21 (rules): "Also don’t delete rules that are my stated preference"
+- 2026-12-21 (questions): "Always ask me questions with buttons"
+- 2026-12-21 (standards): "Agents should be looking for opportunities to improve my standards by default"
