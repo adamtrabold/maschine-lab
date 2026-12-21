@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
-// P-Voice's engine for the web build: PVoiceEngine.cpp (snapshot, unmodified) compiled in this
-// translation unit, plus one function the plug-in doesn't need.
+// P-Voice's engine for the web build: PVoiceEngine.cpp (read from plugins/plugins/pvoice/,
+// unmodified) compiled in this translation unit, plus one function the plug-in doesn't need.
 //
 // webFlushDenormals: wasm has no flush-to-zero mode, and the plug-ins run with FTZ/DAZ set
 // (lab::dsp::ScopedFlushDenormals). Plaits' modal resonator (engine "Modal") lets its excitation filter and 24

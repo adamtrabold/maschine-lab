@@ -6,8 +6,8 @@
 //   - transport is set once per render call, before that call's notes,
 //   - the GeneratorAdapter / ProcessorAdapter (RateAdapter.h, SpeexDSP) convert 48 kHz <-> the
 //     context's rate exactly as in the plug-ins,
-//   - R-Res FX: Mix with the dry signal delayed by the adapter's latency (copied from
-//     ResonatorPlugin.cpp render(); the plug-in keeps it in its VST3 class, so it is forked here).
+//   - R-Res FX: non-finite input samples become 0, and Mix with the dry signal delayed by the
+//     adapter's latency: the same code as the plug-in (core/engine/DryWetMix.h).
 //
 // Memory: every allocation is zero-filled (operator new below), so engine state never starts
 // from leftovers, whatever the engines' constructors leave uninitialised (review finding,
@@ -26,7 +26,8 @@
 #include "PVoiceEngine.h"
 #include "ResonatorEngine.h"
 #undef private
-#include "RateAdapter.h"
+#include "engine/DryWetMix.h"
+#include "engine/RateAdapter.h"
 
 namespace pvoice { void webFlushDenormals(Engine &engine); }   // web_pvoice.cpp
 
@@ -78,10 +79,7 @@ struct RR
     lab::mi::GeneratorAdapter<resonator::Engine::kBlock> instrument;
     lab::mi::ProcessorAdapter<resonator::Engine::kBlock> processor;
     float inL[kMaxFrames], inR[kMaxFrames], outL[kMaxFrames], outR[kMaxFrames];
-    std::vector<float> dryL, dryR;
-    size_t dryPos = 0;
-    float mix = 1.f, mixCoefficient = 1.f;
-    bool mixSnap = true;
+    lab::mi::DryWetMix mix;
     int status[4 + 16];
 };
 
@@ -162,10 +160,7 @@ EXPORT(rr_new) RR *rr_new(double rate, int effect)
     RR *h = new RR(effect != 0);
     if (h->effect) {
         h->processor.prepare(rate);
-        const size_t delay = static_cast<size_t>(h->processor.latencySamples());
-        h->dryL.assign(delay + 1, 0.f);
-        h->dryR.assign(delay + 1, 0.f);
-        h->mixCoefficient = 1.f - std::exp(-1.f / (resonator::kMixSmoothingSeconds * static_cast<float>(rate)));
+        h->mix.prepare(rate, h->processor.latencySamples(), resonator::kMixSmoothingSeconds);
     } else {
         h->instrument.prepare(rate);
     }
@@ -181,10 +176,7 @@ EXPORT(rr_reset) void rr_reset(RR *h)
     h->engine.reset();
     if (h->effect) {
         h->processor.reset();
-        std::fill(h->dryL.begin(), h->dryL.end(), 0.f);
-        std::fill(h->dryR.begin(), h->dryR.end(), 0.f);
-        h->dryPos = 0;
-        h->mixSnap = true;
+        h->mix.reset();
     } else {
         h->instrument.reset();
     }
@@ -219,29 +211,14 @@ EXPORT(rr_render) void rr_render(RR *h, int offset, int frames)
         h->instrument.pull(outL, outR, frames, [h](float *l, float *r) { h->engine.process(nullptr, nullptr, l, r); });
         return;
     }
-    // Non-finite input samples become 0, as ResonatorPlugin.cpp render() (REVIEW4).
-    for (int k = offset; k < offset + frames; ++k) {
-        if (!std::isfinite(h->inL[k])) h->inL[k] = 0.f;
-        if (!std::isfinite(h->inR[k])) h->inR[k] = 0.f;
-    }
+    // Non-finite input samples become 0, as in the plug-in (REVIEW4). In place: the page reads
+    // nothing back from the input buffers.
+    lab::mi::copyFiniteOrZero(h->inL + offset, h->inL + offset, frames);
+    lab::mi::copyFiniteOrZero(h->inR + offset, h->inR + offset, frames);
     const float *inL = h->inL + offset, *inR = h->inR + offset;
     h->processor.process(inL, inR, outL, outR, frames,
                          [h](const float *l, const float *r, float *ol, float *orr) { h->engine.process(l, r, ol, orr); });
-    // Mix (ResonatorPlugin.cpp render(), unchanged logic).
-    const float target = std::clamp(h->engine.role(resonator::kRoleMix), 0.f, 1.f);
-    if (h->mixSnap)
-        h->mix = target;
-    h->mixSnap = false;
-    const size_t length = h->dryL.size();
-    for (int s = 0; s < frames; ++s) {
-        h->dryL[h->dryPos] = inL[s];
-        h->dryR[h->dryPos] = inR[s];
-        const size_t read = (h->dryPos + 1) % length;
-        h->dryPos = read;
-        h->mix += h->mixCoefficient * (target - h->mix);
-        outL[s] = h->mix * outL[s] + (1.f - h->mix) * h->dryL[read];
-        outR[s] = h->mix * outR[s] + (1.f - h->mix) * h->dryR[read];
-    }
+    h->mix.process(inL, inR, outL, outR, frames, h->engine.role(resonator::kRoleMix));
 }
 /// [strum count, polyphony, MIDI key held, 0, then the voices of the last 16 strums (index = count % 16)]
 EXPORT(rr_status) int *rr_status(RR *h)
