@@ -19,10 +19,9 @@ namespace pvoice {
 
 constexpr int kMaxVoices = PVOICE_MAX_VOICES;
 
-// Test-build names, owner decision 2026-12-18: the module names, to be changed before publishing
+// Test-build name, owner decision 2026-12-18: the module name, to be changed before publishing
 // (NOTES.md, "Names"). Mutable Instruments asks derivatives not to
-// use its name or module names.
-constexpr const char *kVendor = "WIP Lab";
+// use its name or module names. The vendor name is lab::params::kVendor (params/PluginInfo.h).
 constexpr const char *kName = "Plaits";
 
 // Output level, builder's choice (coordinator: "8 voices at full velocity can't clip").

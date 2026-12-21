@@ -20,6 +20,7 @@ endif()
 set(LAB_CORE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/core)
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 include(TargetLauncher)
+include(LabWarnings)
 include(Vst3Sdk)
 include(AddPlugin)
 

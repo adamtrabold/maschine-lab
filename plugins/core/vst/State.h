@@ -31,7 +31,9 @@ namespace lab::vst {
 /// default. The version changes only when the meaning of a stored value changes, for example
 /// a new range for an existing parameter.
 
-/// The magic for a four-character name, as it reads in a hex dump of the state.
+/// The magic for a four-character name, as it reads in a hex dump of the state. Kept for
+/// tests/common_tests.cpp (NI's test of this format); plug-ins use params::fourCharCode() in their
+/// PluginInfo.
 constexpr uint32_t stateMagic(char a, char b, char c, char d) { return params::fourCharCode(a, b, c, d); }
 
 /// Writes values[i] as the entry for parameter ID i. Returns false if the stream fails.

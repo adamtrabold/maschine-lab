@@ -66,8 +66,6 @@ protected:
     /// Hands every row with a role to setRole().
     void pushRoles();
 
-    const params::PluginInfo &info() const { return info_; }
-
 private:
     void handleEvent(const Steinberg::Vst::Event &event);
 

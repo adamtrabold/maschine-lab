@@ -13,10 +13,15 @@
 
 #include "params/ParamTable.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <span>
 
 namespace lab::params {
+
+/// The vendor name of every plug-in in this repository, as the host lists it. A test-build name
+/// (owner decision 2026-12-18, NOTES.md "Names"): to change before publishing, here, once.
+inline constexpr const char *kVendor = "WIP Lab";
 
 /// Four ASCII characters as a 32-bit value, the first in the lowest byte, so that it reads as
 /// text in a hex dump of a state (e.g. "PVOI").
@@ -39,5 +44,26 @@ struct PluginInfo
     std::span<const ParamSpec> params;        // the table; index = parameter ID
     std::span<const uint32_t> displayOrder;   // knob order (8 per page), as IDs; empty = ID order
 };
+
+/// True if `order` is empty (the knobs in ID order) or lists every ID 0..count-1 exactly once.
+/// Anything else is an error, not a fallback: the plug-in class refuses to initialize
+/// (ParamEffect) and the parameter export refuses to write the table, so the build fails. A
+/// plug-in can also check its own order at compile time:
+///     static_assert(lab::params::isValidDisplayOrder(kDisplayOrder, kNumParams));
+constexpr bool isValidDisplayOrder(std::span<const uint32_t> order, size_t count)
+{
+    if (order.empty())
+        return true;
+    if (order.size() != count)
+        return false;
+    for (size_t i = 0; i < order.size(); ++i) {
+        if (order[i] >= count)
+            return false;
+        for (size_t j = 0; j < i; ++j)
+            if (order[j] == order[i])
+                return false;
+    }
+    return true;
+}
 
 } // namespace lab::params

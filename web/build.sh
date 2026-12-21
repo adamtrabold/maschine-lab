@@ -9,6 +9,7 @@
 # plugins/third_party/ (plugins/fetch_third_party.sh). Works from any folder.
 # What gets compiled is listed in web/sources.sh. Objects go to web/out/ (not committed).
 set -eu
+export LC_ALL=C                  # file lists and globs in the same order everywhere
 
 WEB=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$WEB/.." && pwd)
@@ -46,9 +47,10 @@ T="-target wasm32-wasi"
 # x87, so float arithmetic follows the source as on x86-64-v2.
 # JON_CHORDS: the 17-chord table (spec v1.4), as the plug-ins' mi_plaits (PUBLIC definition).
 CF="-O2 -fno-fast-math -DTEST -DJON_CHORDS -w -ffunction-sections -fdata-sections"
-INC="-I$WEB/gen"
-for d in $ENGINE_INCLUDE_DIRS; do INC="$INC -I$ROOT/$d"; done
-INC="$INC -I$ROOT/$MI -I$ROOT/$SPX/include/speex"
+# The include flags are the positional parameters ("$@"), so a repo path with spaces stays whole.
+set -- "-I$WEB/gen"
+for d in $ENGINE_INCLUDE_DIRS; do set -- "$@" "-I$ROOT/$d"; done
+set -- "$@" "-I$ROOT/$MI" "-I$ROOT/$SPX/include/speex"
 
 # Upstream: one object per file, compiled in parallel. Object name = path with / -> _ .
 files=""
@@ -60,24 +62,23 @@ for s in $MI_SOURCES; do
 done
 for f in $files; do
     obj="$O/u-$(echo "${f%.cc}" | sed 's|/|_|g').o"
-    ( $ZIG c++ -std=c++17 -fno-exceptions -fno-rtti $T $CF $INC -c "$ROOT/$MI/$f" -o "$obj" \
+    ( $ZIG c++ -std=c++17 -fno-exceptions -fno-rtti $T $CF "$@" -c "$ROOT/$MI/$f" -o "$obj" \
         || { echo "build.sh: failed: $MI/$f" >&2; touch "$O/FAILED"; } ) &
 done
 wait
 [ ! -f "$O/FAILED" ] || { echo "build.sh: upstream compile failed" >&2; exit 1; }
-objs=$(ls "$O"/u-*.o | LC_ALL=C sort | tr '\n' ' ')
 
 $ZIG cc $T -O2 -w -DOUTSIDE_SPEEX -DRANDOM_PREFIX=lab -DFLOATING_POINT -DEXPORT= -I"$ROOT/$SPX/include/speex" \
     -c "$ROOT/$SPX/libspeexdsp/resample.c" -o "$O/resample.o"
 
 # The web's own code and the plug-ins' engines.
 P="c++ -DJON_CHORDS -DOUTSIDE_SPEEX -DRANDOM_PREFIX=lab -DFLOATING_POINT -std=c++17 -fno-exceptions -fno-rtti -O2 -fno-fast-math -DTEST -Wall -Wno-unused"
-$ZIG $P $T $INC -c "$WEB/src/web_pvoice.cpp" -o "$O/PVoiceEngine.o"   # = PVoiceEngine.cpp + webFlushDenormals
-$ZIG $P $T $INC -c "$WEB/gen/ResonatorEngine.cpp" -o "$O/ResonatorEngine.o"
-$ZIG $P $T $INC -c "$WEB/src/web_glue.cpp" -o "$O/web_glue.o"
+$ZIG $P $T "$@" -c "$WEB/src/web_pvoice.cpp" -o "$O/PVoiceEngine.o"   # = PVoiceEngine.cpp + webFlushDenormals
+$ZIG $P $T "$@" -c "$WEB/gen/ResonatorEngine.cpp" -o "$O/ResonatorEngine.o"
+$ZIG $P $T "$@" -c "$WEB/src/web_glue.cpp" -o "$O/web_glue.o"
 
 if [ "$PROF" = 1 ]; then strip=""; out=$WEB/out/mi-prof.wasm
 else strip="-s"; out=$ROOT/site/mi.wasm; fi
 $ZIG c++ $T -O2 -mexec-model=reactor -Wl,--gc-sections $strip -fno-exceptions \
-    $objs "$O/resample.o" "$O/PVoiceEngine.o" "$O/ResonatorEngine.o" "$O/web_glue.o" -o "$out"
+    "$O"/u-*.o "$O/resample.o" "$O/PVoiceEngine.o" "$O/ResonatorEngine.o" "$O/web_glue.o" -o "$out"
 echo "built ${out#$ROOT/} ($(wc -c < "$out") bytes)"

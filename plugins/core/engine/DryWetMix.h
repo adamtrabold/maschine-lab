@@ -44,9 +44,12 @@ public:
     }
 
     /// out = mix * out (the wet signal, in place) + (1 - mix) * dry delayed by the latency.
-    /// `mix` 0..1 is this block's target.
+    /// `mix` 0..1 is this block's target. Before prepare() there is no delay to read: the wet
+    /// signal is left as it is (a call that early is a bug of the caller, not a sound).
     void process(const float *dryL, const float *dryR, float *outL, float *outR, int n, float mix)
     {
+        if (dryL_.empty())
+            return;
         const float target = std::clamp(mix, 0.f, 1.f);
         if (snap_)
             mix_ = target;

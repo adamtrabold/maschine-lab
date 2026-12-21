@@ -17,7 +17,8 @@ Output, one global (browser, AudioWorklet) or module.exports (Node):
           default, defaultNormalized, stepCount, role, texts?, stableIds?, formatter?)
 
 The file is generated: never edit it by hand. Stops with an error if the two builds' tables
-disagree on anything but the Patch row and the layout.
+disagree on anything but the Patch row and the layout, or if the page-1 table adds anything but
+exactly one row titled Patch at the end.
 """
 import json
 import os
@@ -55,6 +56,10 @@ def main():
         rows = [strip(p) for p in page1['params']]
         if [strip(p) for p in main_t['params']] != rows[:len(main_t['params'])]:
             sys.exit(f'make_param_tables: {slug}: default and page-1 tables differ in a shared row')
+        extra = rows[len(main_t['params']):]
+        if len(extra) != 1 or extra[0]['title'] != 'Patch':
+            sys.exit(f'make_param_tables: {slug}: the page-1 table must add exactly one row, Patch, at the end '
+                     f'(it adds {[r["title"] for r in extra]})')
         if any(main_t[k] != page1[k] for k in IDENTITY):
             sys.exit(f'make_param_tables: {slug}: default and page-1 tables differ in identity')
         t = {k: main_t[k] for k in IDENTITY}

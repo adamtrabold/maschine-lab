@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: MIT
 //
 // Tests of core/engine (rate/block adapters, voice allocator) and of the table extensions in
-// common/vst/ParamTable. Plain asserts, no framework (as NI's common_tests.cpp).
+// core/params/ParamTable.h. Plain asserts, no framework (as NI's common_tests.cpp).
 
 #include "engine/RateAdapter.h"
 #include "engine/VoiceAllocator.h"
 #include "engine/Modulation.h"
 #include "engine/Wander.h"
+#include "engine/DryWetMix.h"
 #include "params/ParamTable.h"
-
+#include "params/PluginInfo.h"
 
 #include <cmath>
 #include <cstdio>
@@ -449,7 +450,6 @@ void testWanderClock()
                 inRange ? "yes" : "no");
 }
 
-
 // --- Spec v1.4 modulation: rate knob, LFO shapes and clock, ADSR, Note source, Follower ---------
 
 void testModulation()
@@ -585,6 +585,25 @@ void testModulation()
     CHECK(up > 0.99f && std::fabs(down - std::exp(-1.f)) < 0.01f);
 }
 
+// --- Knob order and the dry/wet mix guard (2026-12-21) ----------------------------------------
+
+void testDisplayOrderAndMix()
+{
+    using lab::params::isValidDisplayOrder;
+    const uint32_t good[] = {2, 0, 1}, shortOrder[] = {0, 1}, repeated[] = {0, 1, 1}, outside[] = {0, 1, 3};
+    CHECK(isValidDisplayOrder({}, 3));            // empty: ID order
+    CHECK(isValidDisplayOrder(good, 3));
+    CHECK(!isValidDisplayOrder(shortOrder, 3));   // was a silent fallback to ID order
+    CHECK(!isValidDisplayOrder(repeated, 3));
+    CHECK(!isValidDisplayOrder(outside, 3));
+
+    // process() before prepare(): no division by zero, the wet signal is left as it is.
+    lab::mi::DryWetMix mix;
+    float dry[4] = {1, 1, 1, 1}, l[4] = {0.5f, 0.5f, 0.5f, 0.5f}, r[4] = {0.25f, 0.25f, 0.25f, 0.25f};
+    mix.process(dry, dry, l, r, 4, 0.f);
+    CHECK(l[3] == 0.5f && r[3] == 0.25f);
+}
+
 } // namespace
 
 int main()
@@ -599,6 +618,7 @@ int main()
     testParamTable();
     testWanderClock();
     testModulation();
+    testDisplayOrderAndMix();
     std::printf(failures ? "%d FAILURES\n" : "all mi tests passed\n", failures);
     return failures ? 1 : 0;
 }

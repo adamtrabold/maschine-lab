@@ -16,7 +16,6 @@
 #include "params/PluginInfo.h"
 #include "engine/SharedRows.h"
 
-
 #include <array>
 #include <type_traits>
 
@@ -128,13 +127,14 @@ inline constexpr uint32_t kDisplayOrder[] = {
     17, 18, 19, 20, 21,                                    // page 7: Random Mod
 };
 static_assert(sizeof(kDisplayOrder) / sizeof(kDisplayOrder[0]) == kNumParams);
+static_assert(lab::params::isValidDisplayOrder(kDisplayOrder, kNumParams));
 static_assert(kNumParams <= lab::params::kMaxParams);
 
 // What the plug-in is (params/PluginInfo.h). Class ID: random, NOT frozen yet (owner decision
 // pending); freeze before the first shared release.
 // State version: 1 = spec v1.1-v1.3 (11 chords); 2 = spec v1.4 (17 chords, jacks, ADSR).
 inline const lab::params::PluginInfo kInfo = {
-    "plaits", kName, kVendor, "Instrument|Synth", /*effect*/ false,
+    "plaits", kName, lab::params::kVendor, "Instrument|Synth", /*effect*/ false,
     {0x3E9A5C21, 0x7B4D4F18, 0x9C02A6E3, 0x51D7B941},
     lab::params::fourCharCode('P', 'V', 'O', 'I'), /*stateVersion*/ 2,
     kParams, kDisplayOrder,

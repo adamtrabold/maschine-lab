@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include "params/FormatName.h"
 #include "params/PluginInfo.h"
 
 #include <initializer_list>
@@ -18,14 +19,6 @@
 #include <string>
 
 namespace lab::params {
-
-/// Names for the custom display functions (ParamSpec::format) that the JSON should name, e.g.
-/// {lab::mi::formatRate, "rate"}. A row whose function is not listed is exported as "custom".
-struct FormatName
-{
-    void (*format)(double plain, char *text, size_t size);
-    const char *name;
-};
 
 /// The JSON text of one plug-in.
 std::string exportJson(const PluginInfo &info, std::span<const FormatName> formats);

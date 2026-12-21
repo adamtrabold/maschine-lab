@@ -3,7 +3,8 @@
 
 #include "PVoiceParams.h"
 
-#include "engine/SharedRows.h"
+#include "engine/FormatNames.h"
+#include "params/ParamExport.h"
 
 int main(int argc, char **argv)
 {

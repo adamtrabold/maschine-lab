@@ -13,20 +13,16 @@
 
 #pragma once
 
-#include "Modulation.h"
-#include "Wander.h"
+#include "engine/Modulation.h"
+#include "engine/Wander.h"
 
-#include "params/ParamExport.h"
 #include "params/ParamTable.h"
 
-namespace lab::mi {
+#include <array>
+#include <cstddef>
+#include <cstdint>
 
-/// The custom display functions of the engine kit, by the name the exported tables use.
-inline constexpr lab::params::FormatName kFormatNames[] = {
-    {formatRate, "rate"},
-    {formatPitch, "pitch"},
-    {formatNotePlain, "note"},
-};
+namespace lab::mi {
 
 namespace rows {
 

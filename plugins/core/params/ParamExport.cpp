@@ -104,7 +104,7 @@ std::string exportJson(const PluginInfo &info, std::span<const FormatName> forma
     const size_t count = info.params.size();
     std::string order = "[";
     for (size_t i = 0; i < count; ++i) {
-        const uint32_t id = info.displayOrder.size() == count ? info.displayOrder[i] : static_cast<uint32_t>(i);
+        const uint32_t id = info.displayOrder.empty() ? static_cast<uint32_t>(i) : info.displayOrder[i];
         order += (i ? ", " : "") + std::to_string(id);
     }
     o << "  \"displayOrder\": " << order << "],\n";
@@ -166,6 +166,12 @@ int exportMain(int argc, char **argv, std::initializer_list<const PluginInfo *> 
     const std::string dir = argv[check ? 2 : 1];
     int status = 0;
     for (const PluginInfo *info : plugins) {
+        if (!isValidDisplayOrder(info->displayOrder, info->params.size())) {
+            fprintf(stderr, "%s: displayOrder must be empty or list every parameter ID once (%zu IDs)\n", info->slug,
+                    info->params.size());
+            status = 1;
+            continue;
+        }
         const std::string path = dir + "/" + info->slug + ".json";
         const std::string json = exportJson(*info, formats);
         if (!check) {
