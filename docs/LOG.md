@@ -15,6 +15,25 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Code: final-review fixes (landing, `fix/code`, 2ac45f8 … bef6830; merged into `fix/docs` fbcc9db)
+- **What:** `core_layer_check` compiles every `core/dsp`, `core/params`, `core/engine` header
+  without the VST3 SDK, and the layer links are declared (8d445f4); `-Wall -Wextra` on every
+  target of ours through `lab_target_warnings` (2ac45f8); dated "Modified" lines on the
+  NI-derived test files (2ac45f8); knob order checked (`isValidDisplayOrder`, a `static_assert`
+  per plug-in), one vendor name `lab::params::kVendor`, small clean-ups (ebc4733); `DryWetMix`
+  guard before `prepare` (ed7f039); `plugin_checks.sh` takes the page-1 build folder,
+  `package.sh` packages every bundle in the build (4bb8af2); `make_param_tables.py` checks the
+  page-1 row, a console error when `param-tables.js` is missing, `web/build.sh` quoting (bef6830).
+- **Why:** the three fresh reviews of `refactor/integrate` (reviewer A blocked on the layer rule).
+- **Owner:** 2026-12-21 (plan): "I want them built to best practices which your team is checking."
+- **Proof (code builder):** native harness 12/12, 620/620, 18/18, 62/62 both builds; web 601/601
+  (`mi.wasm` sha256 now `f405a0953a92…`, renders identical); validator 47/0 × 3 both builds;
+  ctest 4/4 both; `plugin_checks.sh` all passed with 17d; `check_so.sh` passes; page dump
+  identical, 26 stills identical, Impeccable 21. Each layer's negative test (a VST3 include) now
+  fails the build. Re-run on the merged tree: next entry.
+- **Open:** the architecture and principles pages describe 209e568 and must be regenerated
+  (`docs/BACKLOG.md` 57).
+
 ## 2026-12-21 — Docs: final-review fixes, backlog, process defers to the skill (landing, `fix/docs`, COMMIT_FIX)
 - **What:**
   - `docs/BUILDING.md`: commit identity set right after cloning (§2) and in the publish repo

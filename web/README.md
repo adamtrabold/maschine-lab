@@ -90,7 +90,8 @@ plays the same engine:
 
 1. `web/tools/make_param_tables.py`: add the new slug to `SLUGS` (its tables must be committed in
    `plugins/tests/param_tables/` and `page1/`).
-2. `web/sources.sh`: add the plug-in's folder to `ENGINE_INCLUDE_DIRS`, and any new upstream
+2. `web/sources.sh`: add the plug-in's folder to `ENGINE_INCLUDE_DIRS` (it holds the plug-in
+   folders and `plugins/core`), and any new upstream
    sources to `MI_SOURCES`.
 3. `web/src/web_glue.cpp`: export the engine's functions for the worklet, like Plaits' `pv_*`
    and Rings' `rr_*` (`_new`, `_reset`, `_set`, `_note_on`, `_note_off`, render…), with the

@@ -43,7 +43,7 @@ built to best practices…"; written into every refactor brief).
 |---|---|
 | "Plaits", "Rings", "Rings FX" are **temporary** module names; the owner renames before putting them on the device for real or publishing. | `owner` 2026-12-18 (names); `HANDOFF` |
 | Where every name lives, and the old→new map: `plugins/NOTES.md` → "Names". | `HANDOFF` |
-| Vendor "WIP Lab"; names and class IDs are **not frozen** yet. Freezing them is the owner's call (parked). | `plugins/NOTES.md`; guard rails |
+| Vendor "WIP Lab", written once: `lab::params::kVendor` (`core/params/PluginInfo.h`). Names and class IDs are **not frozen** yet. Freezing them is the owner's call (parked). | `plugins/NOTES.md`; guard rails |
 | A new plug-in gets **new random class IDs** and a new four-letter state magic; never reuse another's. | `STRUCTURE` "Adding a plug-in" |
 
 ## 4. What never moves (IDs, state, sound)
@@ -66,8 +66,10 @@ Detail and examples are in [`plugins/STRUCTURE.md`](../plugins/STRUCTURE.md); th
 
 | Rule | Source |
 |---|---|
-| Layers: plug-in folder → `core/vst` → `core/engine` → `core/params`. `params`, `engine`, `dsp` know nothing about VST3 (the build enforces it). | `STRUCTURE` "Layers" |
-| Nothing in `core/` includes a plug-in folder. Includes start at `core/` (`#include "engine/RateAdapter.h"`). | `STRUCTURE` |
+| Layers: plug-in folder → `core/vst` → `core/engine` → `core/params`. `params`, `engine`, `dsp` know nothing about VST3: the build enforces it for every header (`core_layer_check`, `plugins/core/CMakeLists.txt`). | `STRUCTURE` "Layers"; fix/code 8d445f4 |
+| Nothing in `core/` includes a plug-in folder. Includes start at `core/`, inside `core/` too (`#include "engine/RateAdapter.h"`, never a bare sibling name). | `STRUCTURE`; fix/code ebc4733 |
+| Knob order (`kDisplayOrder`) lists every parameter ID exactly once; each `*Params.h` checks it with a `static_assert` (`lab::params::isValidDisplayOrder`). | `STRUCTURE` "Adding a plug-in"; fix/code ebc4733 |
+| `-Wall -Wextra` on every target of ours: `lab_add_plugin` and `lab_add_param_export` do it; any other new target calls `lab_target_warnings()` (`cmake/LabWarnings.cmake`). | `STRUCTURE`; fix/code 2ac45f8 |
 | Something moves into `core/` when a second plug-in needs it, not before. About to copy a block between plug-in folders? It belongs in `core/`. | `STRUCTURE` "What goes where" |
 | Each plug-in folder has the same five files: `*Config.h`, `*Engine.h/.cpp`, `*Params.h`, `*Plugin.cpp`, `ExportParams.cpp`. | `STRUCTURE` |
 | The parameter table in `*Params.h` is the single source of truth for knobs; shared rows live once in `core/engine/SharedRows.h`. | `STRUCTURE` |
@@ -75,7 +77,7 @@ Detail and examples are in [`plugins/STRUCTURE.md`](../plugins/STRUCTURE.md); th
 | Naming: types `UpperCamelCase`, functions/variables `lowerCamelCase`, members end `_`, constants `kName`; roles `kRole…`, IDs `kParam…`, jacks `kJack…`. | `STRUCTURE` "Naming" |
 | Parameter titles: ASCII, at most 10 characters, same text as title and short title. | `STRUCTURE` |
 | The engine layer's namespace stays `lab::mi` until it's renamed together with `web/tools/make_gen.py`. | `STRUCTURE`; core hand-back |
-| C++20, no allocation on the audio thread, `-Wall -Wextra` clean in our code. | `STRUCTURE` "Conventions followed" |
+| C++20, no allocation on the audio thread, warning-free under `-Wall -Wextra`. | `STRUCTURE` "Conventions followed" |
 | Modern CMake: one library per layer, namespaced aliases (`lab::vst`), settings attached to targets. | `STRUCTURE` |
 | Target: Linux x86-64, glibc ≤ 2.35, x86-64-v2 (SSE4.2, **no AVX/FMA**): the Maschine+ Atom E3940. | `docs/CONTEXT.md`; `plugins/toolchain/zig-env.sh` |
 | zig is exactly **0.17.1** in **both** builds (other versions give other binaries): `plugins/toolchain/zig-env.sh` and `web/build.sh` stop on any other version. | `STRUCTURE`; `web/README`; integration 71755e8 |

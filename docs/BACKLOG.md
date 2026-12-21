@@ -36,39 +36,34 @@ at edb3122 plus this round's fixes).
    2, `NO_KNOB` in `site/engine-worklet.js` to 0. Inaudible today: the effect forces Vel Target
    off. Fixed for good by item 14. (int; final B)
 3c. **The page hard-depends on `site/param-tables.js`.** Delete or rename it and load the page:
-   the main script throws a `ReferenceError` and the panel is dead with no explanation. A console
-   error is being added on `fix/code`; whether the page should also *show* a message is a
-   *design call*. (final B)
+   the panel is dead. Since **bef6830** the page logs a clear console error and the worklet says
+   what it needs; whether the page should also *show* a message is a *design call*. (final B)
 
 ## Open tasks
 
-### Being fixed on `fix/code` (final review, 2026-12-21)
-Strike these through with the commit when `fix/code` lands; anything it doesn't fix stays open.
+### Fixed on `fix/code` (final review, 2026-12-21; merged into `fix/docs`)
+Move to "Done" once `fix/code` lands on `main`.
 
-43. **Layer rule not enforced for every header** ("`dsp`, `params`, `engine` know nothing about
-    VST3"): adding a VST3 include to `core/dsp/Math.h` or `core/engine/DryWetMix.h` still builds.
-    Why: STRUCTURE says the build enforces it. Plan: an SDK-less check target over every header,
-    and `lab_engine` / `lab_vst` linking what they include. (final A, blocker B1)
-44. **`-Wall -Wextra` only on the plug-ins**, not on `lab_params`, `lab_vst`, the export programs
-    and tests. (final A)
-45. **NI-derived files changed without a dated "Modified" line**: `plugins/tests/common_tests.cpp`,
-    `plugins/tests/CMakeLists.txt` (STANDARDS §2). (final A; also listed on the architecture page)
-46. **`kVendor = "WIP Lab"` typed twice** (`PVoiceConfig.h`, `ResonatorConfig.h`): one source per
-    fact. (final C)
-47. **`plugins/tools/package.sh` names the three plug-ins**: a new plug-in wouldn't reach `dist/`
-    without editing it. (final A)
-48. **`tests/plugin_checks.sh` §17d** hard-codes `out/page1` and silently skips out of tree.
-    (final A)
-49. **`DryWetMix::process` divides by the buffer size**, which is 0 before `prepare`. Guard it,
-    no audible change. (final A)
-50. **`ParamEffect` silently falls back to ID order** when `displayOrder` has the wrong length;
-    should fail for a new plug-in. (final A)
-51. **`make_param_tables.py`** doesn't check that the page-1 table has exactly one extra row and
-    that it's Patch. (final B)
-52. **Small code nits**: `FormatName` lives in `ParamExport.h` (pulled into `SharedRows.h`);
-    unused `NotePlugin::info()`; `kMaxParams` alias; stale header comments (`mi_tests.cpp`,
-    `render.js` usage); double blank lines; engine headers include siblings without the `core/`
-    root; `web/build.sh` unquoted paths (breaks with spaces in the repo path). (final A, B)
+43. ~~**Layer rule not enforced for every header**~~ fixed, **8d445f4**: `core_layer_check`
+    compiles every `core/dsp`, `core/params`, `core/engine` header without the VST3 SDK;
+    `lab_engine` → `lab_params`, `lab_vst` → `lab_engine` declared. (final A, blocker B1)
+44. ~~**`-Wall -Wextra` only on the plug-ins**~~ fixed, **2ac45f8** (`lab_target_warnings`). (final A)
+45. ~~**NI-derived files without a dated "Modified" line**~~ (`tests/common_tests.cpp`,
+    `tests/CMakeLists.txt`) fixed, **2ac45f8**. The architecture page still lists it until it is
+    regenerated (item 57). (final A)
+46. ~~**`kVendor` typed twice**~~ fixed, **ebc4733** (`lab::params::kVendor`). (final C)
+47. ~~**`package.sh` names the three plug-ins**~~ fixed, **4bb8af2** (packages every bundle in the
+    build; use a clean build). (final A)
+48. ~~**`plugin_checks.sh` §17d hard-codes `out/page1`**~~ fixed, **4bb8af2** (second argument or
+    `LAB_PAGE1_BUILD`). (final A)
+49. ~~**`DryWetMix::process` divides by zero before `prepare`**~~ fixed, **ed7f039** (renders
+    identical; `mi.wasm` bytes changed). (final A)
+50. ~~**`ParamEffect` silently falls back to ID order**~~ fixed, **ebc4733**
+    (`isValidDisplayOrder`, `static_assert` per plug-in). (final A)
+51. ~~**`make_param_tables.py` page-1 check**~~ fixed, **bef6830**. (final B)
+52. ~~**Small code nits**~~ fixed, **8d445f4, ebc4733, ed7f039, bef6830**: `FormatName` in its own
+    header, unused `NotePlugin::info()` and the `kMaxParams` alias removed, header comments,
+    blank lines, engine includes from `core/`, `web/build.sh` quoting, `render.js` usage. (final A, B)
 
 ### Engineering
 4. **The baseline lives outside the repo** (`/home/claude/baseline-3051426`, 1.2 GB). A new
@@ -126,6 +121,11 @@ Strike these through with the commit when `fix/code` lands; anything it doesn't 
     prints 8 `note (text may be tight): bf: "…" may not fit 165px` lines (build-flow boxes on the
     architecture page). Why: check them in the stills at 390 and 1440 px; a fix is a page change.
     (final C)
+57. **The architecture and principles pages are out of date** after `fix/code` (and this round's
+    doc edits shift their file:line references): `python3 web/tools/site_pages/gen.py` stops with
+    "the code changed since 209e568". Why: regenerate both pages against the merged code, update
+    their text (layer check, vendor, package.sh, item 45) and bump `DESCRIBES` (a site step, with
+    the page checks). (fix/docs round)
 56. **The principles page restates team process.** `web/tools/site_pages/gen.py` (the "Who
     decides" / "Keep records" principles and the Process evidence links) summarises how the team
     works; since 2026-12-21 the repo defers that to the owner's skill (owner, "process docs") and

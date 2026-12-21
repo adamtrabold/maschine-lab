@@ -39,10 +39,13 @@ plugins/
 ```
 
 - **`params`, `engine` and `dsp` know nothing about VST3.** That is what lets the web page and
-  the tools use them. The build enforces it: the table export programs and `mi_tests` are built
-  without the VST3 SDK, so a VST3 include in those layers fails the build.
+  the tools use them. The build enforces it: the target `core_layer_check`
+  (`core/CMakeLists.txt`, part of every build) compiles each header in `core/dsp`, `core/params`
+  and `core/engine` on its own, without the VST3 SDK, so a VST3 include in any of them fails the
+  build. The links say the same: `lab_engine` uses `lab_params`, `lab_vst` uses `lab_engine`.
 - Nothing in `core/` includes anything from a plug-in folder.
-- Includes start at `core/`: `#include "engine/RateAdapter.h"`, `#include "vst/NotePlugin.h"`.
+- Includes start at `core/`, inside `core/` too: `#include "engine/RateAdapter.h"`,
+  `#include "vst/NotePlugin.h"`, never a bare sibling name like `"Modulation.h"`.
 - Upstream code (`third_party/`) is never edited. Anything that adapts it is a "shim" in our code.
 
 ## Naming
@@ -160,24 +163,31 @@ built, tested plug-in; 8 ships it; 9–10 put it on the page.
    and `#if`s, and keep one build.
 2. In its `CMakeLists.txt`: `lab_add_plugin(<Name> VERSION 0.1.0 SOURCES ... LIBS <upstream lib>)`
    and `lab_add_param_export(<Name> SOURCES ExportParams.cpp SLUGS <slug>)`. Add the upstream
-   sources to `upstream/CMakeLists.txt` if they are new.
+   sources to `upstream/CMakeLists.txt` if they are new. Both helpers turn on the warnings
+   (`-Wall -Wextra`); any other new target of ours (a tool, a test) calls
+   `lab_target_warnings(<target>)` (`cmake/LabWarnings.cmake`).
 3. Write the engine shim: a `Role` enum, `setRole`, `reset`, note functions, `render`/`process`
    at 48 kHz. Use `engine/Controls.h` for smoothing and jacks, `engine/Modulation.h` for sources.
 4. Write the table and `PluginInfo` in `*Params.h`. Make **new random class IDs** and a new
-   four-letter state magic; never reuse another plug-in's.
+   four-letter state magic; never reuse another plug-in's. The vendor name is
+   `lab::params::kVendor` (`core/params/PluginInfo.h`), one for all plug-ins. Copy the
+   `static_assert`s at the end of the template's `*Params.h`: the knob order (`kDisplayOrder`) must
+   list every parameter ID exactly once (`lab::params::isValidDisplayOrder`), and the table must
+   fit `lab::params::kMaxParams`. A wrong order fails the build (and, failing that, the export and
+   `ParamEffect::initialize`).
 5. In `*Plugin.cpp`, derive from `lab::vst::NotePlugin`, connect the hooks, and end the file
    with `LAB_VST3_FACTORY(myplugin::kInfo, myplugin::Plugin)`.
 6. Build **both** builds (default and page-1, `docs/BUILDING.md` §3–4). The first ctest run fails
    on the missing tables: commit the new `tests/param_tables/<slug>.json` **and**
    `tests/param_tables/page1/<slug>.json` (from `out/maschine-plus/params/` and
    `out/page1/params/`). Then ctest passes in both builds.
-7. Add the new plug-in's checks to `tests/plugin_checks.sh` (it names each plug-in's binaries
-   and parameter IDs). The bit-identity harness covers only the plug-ins of the 3051426 baseline:
+7. Add the new plug-in's checks to `tests/plugin_checks.sh` (it names each plug-in's parameter
+   IDs and cases). The bit-identity harness covers only the plug-ins of the 3051426 baseline:
    a new plug-in has nothing to compare against until the owner moves the baseline.
-8. **Shipping:** `tools/package.sh` copies the bundles into the repo's `dist/` for the SD card.
-   If the script lists the plug-ins by name (it did at the time of writing), add the new bundle
-   to its list; if it derives the list from the build, nothing to do. Check `dist/` after running
-   it. `INSTALL.md` says how it goes on the Maschine+.
+8. **Shipping:** `tools/package.sh` copies every `<build>/VST3/Release/*.vst3` into the repo's
+   `dist/` for the SD card: nothing to edit for a new plug-in. Package from a **clean build**
+   (a bundle left over in the build folder would be packaged too), then check `dist/`.
+   `INSTALL.md` says how it goes on the Maschine+.
 9. **The web playground**, so the page plays the same engine (detail: `web/README.md`, "Adding a
    plug-in"): add the slug to `SLUGS` in `web/tools/make_param_tables.py`; the engine folder to
    `ENGINE_INCLUDE_DIRS` and any new upstream sources to `MI_SOURCES` in `web/sources.sh`; the
@@ -207,7 +217,7 @@ cmake --preset maschine-plus-zig && cmake --build out/maschine-plus      # valid
 cmake --preset maschine-plus-zig -B out/page1 -DLAB_PAGE1_PATCH=ON && cmake --build out/page1
 (cd out/maschine-plus && ctest)                                           # unit tests + table check
 (cd out/page1 && ctest)                                                   # the same for the page-1 build
-tests/plugin_checks.sh                                                    # end-to-end behaviour
+tests/plugin_checks.sh out/maschine-plus out/page1                        # end-to-end behaviour, both builds
 tests/bitidentity_refactor.sh out/maschine-plus /home/claude/baseline-3051426 out/page1
 ```
 
@@ -234,7 +244,7 @@ sound is a design decision for the owner, never part of a refactor.
 
 The web build (`web/build.sh`) compiles the same engine code to `mi.wasm`; `web/sources.sh`
 lists the folders it reads from `plugins/`. Since this layout, those are
-`plugins/plugins/resonator plugins/plugins/pvoice plugins/core/engine plugins/core`. The web glue
+`plugins/plugins/resonator plugins/plugins/pvoice plugins/core`. The web glue
 uses `core/engine` pieces directly (`DryWetMix.h`, `Transport.h`, `RateAdapter.h`) rather than
 copies.
 
