@@ -3,6 +3,9 @@
 from html import escape as E
 
 FS_T, FS_S, LH_T, LH_S = 13, 11.5, 17, 15
+# A split: lane headings sit at the top; the fan's horizontal runs below them (FAN_Y), so no line
+# crosses a heading; the lanes' boxes start at LANE_TOP.
+LANE_TOP, FAN_Y = 34, 20
 CW = 0.58   # rough Inter advance per px of font size, for fit warnings
 WARN = []
 
@@ -63,7 +66,7 @@ class Svg:
 def measure(it, w):
     if 'split' in it:
         cw = (w - 10) / 2
-        return max(sum(measure(c, cw) + 22 for c in lane) + 18 for _, lane in it['split']) - 22 + 0
+        return max(sum(measure(c, cw) + 22 for c in lane) + LANE_TOP for _, lane in it['split']) - 22 + 0
     h = 8 + LH_T * len(it.get('t', [])) + LH_S * len(it.get('s', [])) + 4
     if it.get('tag'):
         h += 13
@@ -78,8 +81,9 @@ def draw(svg, it, x, y, w):
         hmax = 0
         for i, (head, lane) in enumerate(it['split']):
             lx = x + i * (cw + 10)
+            svg.fit(head.upper(), 10.5, cw - 6, 500)
             svg.text(lx + 2, y + 10, head.upper(), size=10.5, weight=500)
-            yy = y + 18
+            yy = y + LANE_TOP
             for j, c in enumerate(lane):
                 if j and not c.get('na'):
                     arrow_between(svg, lx + cw / 2, yy - 22, yy, c.get('a'))
@@ -123,8 +127,10 @@ def chain(label, aria, items, w=400, pad=10, gap=22):
                 # fan out into the two lanes
                 cw = (w - 2 * pad - 10) / 2
                 lanes = [pad + cw / 2, pad + cw + 10 + cw / 2]
-                svg.line([(w / 2, y - gap + 1), (w / 2, y - gap / 2), (lanes[0], y - gap / 2), (lanes[0], y + 16)])
-                svg.line([(w / 2, y - gap / 2), (lanes[1], y - gap / 2), (lanes[1], y + 16)])
+                # down the gap between the lanes, then out under the headings
+                svg.line([(w / 2, y - gap + 1), (w / 2, y + FAN_Y)], arrow=False)
+                svg.line([(w / 2, y + FAN_Y), (lanes[0], y + FAN_Y), (lanes[0], y + LANE_TOP - 2)])
+                svg.line([(w / 2, y + FAN_Y), (lanes[1], y + FAN_Y), (lanes[1], y + LANE_TOP - 2)])
             elif prev_split:
                 my = y - gap - 12 + 1
                 for lx, lb in prev_split:

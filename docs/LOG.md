@@ -15,6 +15,15 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Architecture page: no arrow crosses a lane heading (landing, `refactor/integrate`)
+- **What:** in a two-lane diagram the fan from the box above now drops down the gap between the
+  lanes and turns out under the lane headings (`web/tools/site_pages/svg.py`, `LANE_TOP`, `FAN_Y`),
+  so no line crosses text. Affects "One table, two kinds of reader" and both splits of the Rings
+  flow; every figure on both pages checked in stills at 390 and 1440 px.
+- **Why:** legibility (orchestrator).
+- **Proof:** `gen.py` twice, byte for byte; Playwright at 1440×900 and 390×844: no console errors,
+  no horizontal scroll on either page; stills of every figure, both pages, both widths.
+
 ## 2026-12-21 — Final delta review; architecture page's handoff check made true (landing, `refactor/integrate`)
 - **What:** the final delta review of 444413b, committed as
   [`reviews/2026-12-21-final-delta.md`](reviews/2026-12-21-final-delta.md) (blocked on one item).
