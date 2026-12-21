@@ -20,9 +20,9 @@
 #pragma once
 
 #include "PVoiceConfig.h"
-#include "VoiceAllocator.h"
-#include "Modulation.h"
-#include "Wander.h"
+#include "engine/VoiceAllocator.h"
+#include "engine/Modulation.h"
+#include "engine/Wander.h"
 
 #include <cstdint>
 #include <memory>

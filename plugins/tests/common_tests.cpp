@@ -13,7 +13,7 @@
 #include "dsp/Random.h"
 #include "dsp/Saw.h"
 #include "dsp/SlowRandom.h"
-#include "vst/ParamTable.h"
+#include "params/ParamTable.h"
 #include "vst/State.h"
 
 #include "pluginterfaces/base/fstrdefs.h"
@@ -38,29 +38,29 @@ int failures = 0;
 
 using namespace lab;
 
-std::string format(const vst::ParamSpec &spec, double plain)
+std::string format(const params::ParamSpec &spec, double plain)
 {
     char text[32];
-    vst::formatValue(spec, vst::toNormalized(spec, plain), text, sizeof(text));
+    params::formatValue(spec, params::toNormalized(spec, plain), text, sizeof(text));
     return text;
 }
 
 void testParamTable()
 {
-    using vst::Display;
-    using vst::Scale;
-    const vst::ParamSpec percent = {STR16("P"), STR16("P"), STR16("%"), Scale::Linear, Display::Percent, 0, 1, 0.5};
-    const vst::ParamSpec hertz = {STR16("F"), STR16("F"), STR16(""), Scale::Exponential, Display::Frequency,
+    using params::Display;
+    using params::Scale;
+    const params::ParamSpec percent = {"P", "P", "%", Scale::Linear, Display::Percent, 0, 1, 0.5};
+    const params::ParamSpec hertz = {"F", "F", "", Scale::Exponential, Display::Frequency,
                                   20, 20000, 1000};
-    const vst::ParamSpec time = {STR16("T"), STR16("T"), STR16(""), Scale::Exponential, Display::Time, 0.001, 5, 0.1};
-    const vst::ParamSpec gain = {STR16("G"), STR16("G"), STR16("dB"), Scale::Squared, Display::Decibels, 0, 1, 0.5};
+    const params::ParamSpec time = {"T", "T", "", Scale::Exponential, Display::Time, 0.001, 5, 0.1};
+    const params::ParamSpec gain = {"G", "G", "dB", Scale::Squared, Display::Decibels, 0, 1, 0.5};
 
     CHECK(format(percent, 0.35) == "35 %");
     CHECK(format(hertz, 250) == "250 Hz");
     CHECK(format(hertz, 1200) == "1.2 kHz");
     // The boundary between the two units must not print "1000 Hz".
     CHECK(format(hertz, 999.7) == "1.0 kHz");
-    const vst::ParamSpec millis = {STR16("M"), STR16("M"), STR16("ms"), Scale::Exponential, Display::Milliseconds,
+    const params::ParamSpec millis = {"M", "M", "ms", Scale::Exponential, Display::Milliseconds,
                                    20, 2000, 320};
     CHECK(format(millis, 320) == "320 ms");
     CHECK(format(millis, 2000) == "2000 ms");
@@ -72,18 +72,18 @@ void testParamTable()
     CHECK(format(gain, 0.0) == "-inf dB");
 
     // Each scale must invert exactly, or a state would change a little on each save.
-    for (const vst::ParamSpec *spec : {&percent, &hertz, &time, &gain})
+    for (const params::ParamSpec *spec : {&percent, &hertz, &time, &gain})
         for (double v = 0.0; v <= 1.0; v += 0.125)
-            CHECK(std::fabs(vst::toNormalized(*spec, vst::toPlain(*spec, v)) - v) < 1e-12);
+            CHECK(std::fabs(params::toNormalized(*spec, params::toPlain(*spec, v)) - v) < 1e-12);
 
     double v = 0;
-    CHECK(vst::parseValue(hertz, "1.2 kHz", v) && std::fabs(vst::toPlain(hertz, v) - 1200) < 1e-6);
-    CHECK(vst::parseValue(hertz, "350", v) && std::fabs(vst::toPlain(hertz, v) - 350) < 1e-6);
-    CHECK(vst::parseValue(time, "12ms", v) && std::fabs(vst::toPlain(time, v) - 0.012) < 1e-9);
-    CHECK(vst::parseValue(time, "1.5 s", v) && std::fabs(vst::toPlain(time, v) - 1.5) < 1e-9);
-    CHECK(vst::parseValue(gain, "-inf dB", v) && v == 0.0);
-    CHECK(vst::parseValue(percent, "35 %", v) && std::fabs(v - 0.35) < 1e-12);
-    CHECK(!vst::parseValue(percent, "loud", v));
+    CHECK(params::parseValue(hertz, "1.2 kHz", v) && std::fabs(params::toPlain(hertz, v) - 1200) < 1e-6);
+    CHECK(params::parseValue(hertz, "350", v) && std::fabs(params::toPlain(hertz, v) - 350) < 1e-6);
+    CHECK(params::parseValue(time, "12ms", v) && std::fabs(params::toPlain(time, v) - 0.012) < 1e-9);
+    CHECK(params::parseValue(time, "1.5 s", v) && std::fabs(params::toPlain(time, v) - 1.5) < 1e-9);
+    CHECK(params::parseValue(gain, "-inf dB", v) && v == 0.0);
+    CHECK(params::parseValue(percent, "35 %", v) && std::fabs(v - 0.35) < 1e-12);
+    CHECK(!params::parseValue(percent, "loud", v));
 }
 
 void testState()

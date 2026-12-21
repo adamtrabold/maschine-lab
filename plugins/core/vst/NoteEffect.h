@@ -20,9 +20,9 @@
 
 #include <atomic>
 
-namespace lab::mi {
+namespace lab::vst {
 
-class NoteEffect : public lab::vst::ParamEffect, public Steinberg::Vst::IMidiMapping
+class NoteEffect : public ParamEffect, public Steinberg::Vst::IMidiMapping
 {
 public:
     static constexpr Steinberg::Vst::ParamID kPitchBendId = 0x10000;
@@ -92,4 +92,4 @@ private:
     std::atomic<float> channelPressure_{0.f};
 };
 
-} // namespace lab::mi
+} // namespace lab::vst

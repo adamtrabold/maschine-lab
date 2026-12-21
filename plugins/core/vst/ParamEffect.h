@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 inMusic NI GmbH
 // Modified 2026-12-18: see ParamEffect.cpp.
+// Modified 2026-12-21: the table format moved to params/ParamTable.h (namespace lab::params).
 
 #pragma once
 
-#include "ParamTable.h"
+#include "params/ParamTable.h"
 
 #include "public.sdk/source/vst/vstsinglecomponenteffect.h"
 
@@ -28,9 +29,9 @@ namespace lab::vst {
 class ParamEffect : public Steinberg::Vst::SingleComponentEffect
 {
 public:
-    /// `params` must outlive the object: pass a table with static storage. At most kMaxParams
-    /// rows. `stateMagic` and `stateVersion` are the header fields of State.h.
-    ParamEffect(std::span<const ParamSpec> params, uint32_t stateMagic, uint32_t stateVersion);
+    /// `params` must outlive the object: pass a table with static storage. At most
+    /// params::kMaxParams rows. `stateMagic` and `stateVersion` are the header fields of State.h.
+    ParamEffect(std::span<const params::ParamSpec> params, uint32_t stateMagic, uint32_t stateVersion);
 
     /// Optional (added 2026-12-18): the order in which the host lists the parameters (= the order of
     /// Maschine+'s knob pages), as parameter IDs; every ID exactly once. Call before initialize().
@@ -46,10 +47,10 @@ public:
     Steinberg::tresult PLUGIN_API getState(Steinberg::IBStream *state) override;
 
 protected:
-    static constexpr size_t kMaxParams = 64;
+    static constexpr size_t kMaxParams = params::kMaxParams;
 
     /// The current value of a parameter in its unit, e.g. Hz or seconds. Safe on any thread.
-    double plain(Steinberg::Vst::ParamID id) const { return toPlain(params_[id], normalized(id)); }
+    double plain(Steinberg::Vst::ParamID id) const { return params::toPlain(params_[id], normalized(id)); }
     double normalized(Steinberg::Vst::ParamID id) const { return values_[id].load(std::memory_order_relaxed); }
 
     /// Takes the last point of each parameter's queue for this block. The plug-ins smooth their
@@ -74,10 +75,10 @@ protected:
                                size_t size);
 
     size_t paramCount() const { return params_.size(); }
-    const ParamSpec &spec(Steinberg::Vst::ParamID id) const { return params_[id]; }
+    const params::ParamSpec &spec(Steinberg::Vst::ParamID id) const { return params_[id]; }
 
 private:
-    std::span<const ParamSpec> params_;
+    std::span<const params::ParamSpec> params_;
     std::span<const Steinberg::Vst::ParamID> displayOrder_;
     uint32_t stateMagic_;
     uint32_t stateVersion_;

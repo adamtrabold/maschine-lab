@@ -19,8 +19,3 @@ if(NOT RESONATOR_CHORD_SPACING STREQUAL "")
     target_compile_definitions(RingsFX PRIVATE RESONATOR_CHORD_SPACING=${RESONATOR_CHORD_SPACING})
 endif()
 
-# Spec v1.4 "Page-1 fallback" (option LAB_PAGE1_PATCH, defined in plugins/pvoice/CMakeLists.txt).
-if(LAB_PAGE1_PATCH)
-    target_compile_definitions(Rings PRIVATE LAB_PAGE1_PATCH=1)
-    target_compile_definitions(RingsFX PRIVATE LAB_PAGE1_PATCH=1)
-endif()

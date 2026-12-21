@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 inMusic NI GmbH
 // Modified 2026-12-18: stepped rows, List/Integer/Semitones/Cents/Number displays (see ParamTable.h).
+// Modified 2026-12-21: namespace lab::params, ASCII texts (see ParamTable.h).
 
-#include "ParamTable.h"
+#include "params/ParamTable.h"
 
 #include <algorithm>
 #include <cmath>
@@ -11,7 +12,7 @@
 #include <cstring>
 #include <strings.h>
 
-namespace lab::vst {
+namespace lab::params {
 
 double toPlain(const ParamSpec &spec, double normalized)
 {
@@ -172,4 +173,4 @@ int32_t listPosition(const ParamSpec &spec, int32_t stableId)
     return -1;
 }
 
-} // namespace lab::vst
+} // namespace lab::params

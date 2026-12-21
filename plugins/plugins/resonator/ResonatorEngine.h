@@ -22,8 +22,8 @@
 #pragma once
 
 #include "ResonatorConfig.h"
-#include "Modulation.h"
-#include "Wander.h"
+#include "engine/Modulation.h"
+#include "engine/Wander.h"
 
 #include <cmath>
 #include <cstdint>

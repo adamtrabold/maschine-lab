@@ -12,8 +12,8 @@
 #include "ResonatorEngine.h"
 #include "ResonatorParams.h"
 
-#include "NoteEffect.h"
-#include "RateAdapter.h"
+#include "vst/NoteEffect.h"
+#include "engine/RateAdapter.h"
 #include "dsp/Denormals.h"
 #include "vst/State.h"
 
@@ -65,7 +65,7 @@ constexpr bool kEffect = RESONATOR_EFFECT != 0;
 constexpr const char *kChordNames[11] = {"OCT", "5", "sus4", "m", "m7", "m9", "m11", "69", "M9", "M7", "M"};
 constexpr const char *kNoteNames[12] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
 
-class Plugin : public lab::mi::NoteEffect
+class Plugin : public lab::vst::NoteEffect
 {
 public:
     Plugin() : NoteEffect(RESONATOR_PARAMS, kStateMagic, kStateVersion), engine_(kEffect)
@@ -193,13 +193,13 @@ protected:
     bool formatDynamic(ParamID id, ParamValue value, char *text, size_t size) override
     {
         if (id == kStepsId) {
-            lab::mi::formatWanderSteps(lab::vst::toPlain(RESONATOR_PARAMS[kStepsId], value), text, size);
+            lab::mi::formatWanderSteps(lab::params::toPlain(RESONATOR_PARAMS[kStepsId], value), text, size);
             return true;
         }
         if (id == kStructureId) {
             const int model = static_cast<int>(std::lround(plain(kModelId)));
             const int polyphony = static_cast<int>(std::lround(plain(kPolyphonyId)));
-            const float s = static_cast<float>(lab::vst::toPlain(RESONATOR_PARAMS[kStructureId], value));
+            const float s = static_cast<float>(lab::params::toPlain(RESONATOR_PARAMS[kStructureId], value));
             const int chord = std::clamp(static_cast<int>(s * 10.f + 0.5f), 0, 10);   // cv_scaler.cc, no hysteresis
             // Sym Chord: part.cc's tables for polyphony 1 and 2 are these chords; for 3 and 4 they
             // are two-note intervals with no names in the source, so those show % (NOTES.md).
@@ -214,7 +214,7 @@ protected:
             }
         }
         if (kEffect && id == kFxNote) {
-            const int note = static_cast<int>(std::lround(lab::vst::toPlain(kEffectParams[kFxNote], value)));
+            const int note = static_cast<int>(std::lround(lab::params::toPlain(kEffectParams[kFxNote], value)));
             snprintf(text, size, "%s%d", kNoteNames[note % 12], note / 12 - 1);
             return true;
         }

@@ -3,15 +3,16 @@
 // Modified 2026-12-18 for the Plaits/Rings ports: stepped and list parameters (stepCount,
 // valueNames), more display kinds, and the `role` field that ties a row to an engine input.
 // Rows written for the original struct still compile unchanged (the new fields default).
+// Modified 2026-12-21: moved from common/vst to core/params, namespace lab::params, and the texts are
+// plain ASCII `const char *` instead of VST3's UTF-16 TChar, so the table no longer depends on the
+// VST3 SDK and the web build and the tools can read the same rows (STRUCTURE.md).
 
 #pragma once
-
-#include "pluginterfaces/vst/vsttypes.h"
 
 #include <cstddef>
 #include <cstdint>
 
-namespace lab::vst {
+namespace lab::params {
 
 /// How a normalized value (0..1) maps to the plain value in the parameter's unit.
 enum class Scale {
@@ -42,9 +43,10 @@ enum class Display {
 /// reorder or remove them once a version has shipped.
 struct ParamSpec
 {
-    const Steinberg::Vst::TChar *title;
-    const Steinberg::Vst::TChar *shortTitle;
-    const Steinberg::Vst::TChar *units;   // for ParameterInfo::units. Empty if the unit changes with the value
+    // ASCII. The VST3 side converts them to the host's UTF-16 (ParamEffect::initialize).
+    const char *title;
+    const char *shortTitle;
+    const char *units;    // for ParameterInfo::units. Empty if the unit changes with the value
     Scale scale;
     Display display;
     double min;           // plain
@@ -68,6 +70,12 @@ struct ParamSpec
     void (*format)(double plain, char *text, size_t size) = nullptr;
 };
 
+/// The most rows a table may have. The VST3 side keeps the values in fixed arrays of this size, so
+/// that neither the audio thread nor a state load allocates. Plaits uses 53 (54 with the page-1
+/// Patch row): 10 rows of headroom. Raising it costs 8 bytes per row per instance and nothing else;
+/// each table checks itself against it (static_assert next to the table).
+constexpr size_t kMaxParams = 64;
+
 /// List rows are stored in the state as stableId / kMaxStableId (see ParamEffect::getState).
 constexpr int32_t kMaxStableId = 1023;
 
@@ -87,4 +95,4 @@ void formatValue(const ParamSpec &spec, double normalized, char *text, size_t si
 /// Returns false if the text does not start with a number (or name a List entry).
 bool parseValue(const ParamSpec &spec, const char *text, double &normalized);
 
-} // namespace lab::vst
+} // namespace lab::params
