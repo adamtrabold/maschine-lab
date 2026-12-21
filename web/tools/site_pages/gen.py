@@ -485,9 +485,6 @@ still_open = [
     f'<b>From before the refactor, still open:</b> <span>no bypass on Rings FX; stmlib’s shared static Random; label redraw (device test 4); build once with NI’s SDK. {C(R("plugins/NOTES.md","Rings FX has no bypass parameter"))} · {C(R("plugins/NOTES.md",NISDK))}</span>',
 ]
 
-if MISSING:
-    print('MISSING ANCHORS:', MISSING)
-    sys.exit(1)
 
 PAGES = []
 
@@ -579,6 +576,10 @@ page('principles.body.html', ROOT / 'site/principles.html', {
     'NEVER': rulelist(rules_never), 'CODE': rulelist(rules_code), 'PROCESS': rulelist(rules_process),
     'EV': ev(pr_ev),
 })
+# The anchor check, after every page is built and before anything is written.
+if MISSING:
+    print('MISSING ANCHORS:', MISSING)
+    sys.exit(1)
 for out, html in PAGES:
     out.write_text(html)
     print('written', out.relative_to(ROOT), len(html.encode()), 'bytes')
