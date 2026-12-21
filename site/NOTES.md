@@ -68,8 +68,8 @@ the notes. Linked from the footer of `index.html` (one edit there, nothing else 
   the build map (two CMake functions, the repo-relative web build), the harnesses, state, a new
   handoff check, and "Modularity: done / still open" (open items from the hand-backs' backlogs).
 - Code-map arrows now come from a scan of every `#include` in the mapped files; the generator stops
-  if the drawn arrows and the scan differ. Generator: `/home/claude/out/archgen2/gen2.py` (outside
-  the repo, like the first one).
+  if the drawn arrows and the scan differ. Generator: now in the repo,
+  `web/tools/site_pages/` (its README says how to run it; the first one was never committed).
 - New `principles.html`: plain-language summary of `plugins/STRUCTURE.md`, `docs/STANDARDS.md`,
   `docs/PROCESS.md`, adding a plug-in, one layers diagram; links to the full docs on GitHub (main).
   Same CSS as `architecture.html`, no new rules. Linked from the architecture page and from the

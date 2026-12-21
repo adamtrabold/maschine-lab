@@ -181,6 +181,19 @@ Renders 30 cases through the page's worklet code in Node (`web/tools/render_case
 the plug-ins, and prints per-case differences: 48 kHz Plaits and several Rings / Rings FX cases
 exact, the rest more than 120 dB below the peak (wasm vs glibc maths in the resampler and LFOs).
 
+### The architecture and principles pages (generated)
+
+`site/architecture.html` and `site/principles.html` are generated from the repo; edit them through
+the generator, never by hand. Needs python3 and git only (no build):
+```sh
+python3 web/tools/site_pages/gen.py     # ran (fresh clone): both pages reproduced byte for byte
+git status                               # no change = the pages match the code
+```
+The run stops if any file:line anchor is missing, if the code map's arrows don't match the
+includes, or if the code changed since the commit the pages describe (`DESCRIBES` in `gen.py`).
+Detail: [`web/tools/site_pages/README.md`](../web/tools/site_pages/README.md). Then the page checks
+below (Playwright, Impeccable).
+
 ### Page checks (a page change is proven like a refactor)
 
 Serve the page, then run the tools (Playwright needed):

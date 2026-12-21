@@ -15,8 +15,8 @@ Related: [`STANDARDS.md`](STANDARDS.md) · [`BUILDING.md`](BUILDING.md) · [`LOG
 Read, in order: `CLAUDE.md` → `HANDOFF.md` → the bottom of `design/owner.md` → this folder
 (`STANDARDS.md`, `PROCESS.md`, the top of `LOG.md`) → `design/params-spec.md` →
 `plugins/STRUCTURE.md`. The owner-facing version of the principles is the site page
-[`site/principles.html`](../site/principles.html) (being added on `refactor/site`); keep it in
-step with `STANDARDS.md`. Then build and check from a fresh clone with [`BUILDING.md`](BUILDING.md)
+[`site/principles.html`](../site/principles.html); keep it in step with `STANDARDS.md` (it is
+generated: `web/tools/site_pages/`). Then build and check from a fresh clone with [`BUILDING.md`](BUILDING.md)
 before changing anything, so you know the tree you start from is green.
 
 ## The team (design-buds, summarised)

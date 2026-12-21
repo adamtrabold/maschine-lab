@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maschine+ plug-ins · how the code is built</title>
+<link rel="preload" href="fonts/inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="hgrid">
+    <div>
+      <div class="lampline"><i class="lamp snapshot" aria-hidden="true"></i><span class="cap">Read from the code · commit {{COMMIT}} · 21 Dec</span></div>
+      <div class="name">How the plug-ins are built</div>
+      <div class="sub">Plaits, Rings and Rings FX, and the web page that plays them · drawn from the source, not the notes</div>
+    </div>
+  </div>
+</header>
+
+<nav class="filters" aria-label="Sections">
+  <div class="navin">
+    <a href="index.html">← Play</a>
+    <a href="principles.html">Principles</a>
+    <a href="#flow">Flow</a>
+    <a href="#code">Code</a>
+    <a href="#build">Build</a>
+    <a href="#state">State</a>
+    <a href="#handoff">Handoff check</a>
+    <a href="#modular">Modularity</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section class="s" id="flow">
+  <div class="sgrid">
+    <div class="label">
+      <h2 class="sec">1 · Signal and control</h2>
+      <div class="lh"><b>One block of sound</b><span class="ink2">host → NotePlugin → shim → DSP → host</span></div>
+      <div class="lf">One VST3 class, NotePlugin, runs the block for all three plug-ins. Each plug-in wraps Mutable’s code in a “shim” that feeds it the way the module’s firmware does, with MIDI in place of CV.</div>
+      <div class="slip top"><b>48 kHz</b>the DSP always runs at 48 kHz; a resampler meets the host’s rate</div>
+      <div class="slip"><b>Blocks</b>Plaits 12 samples, Rings 24, as on the modules</div>
+      <div class="slip"><b>Knobs</b>read once per host block, smoothed once per DSP block</div>
+      <div class="slip"><b>Hover</b>a box to see the file and line it comes from</div>
+    </div>
+    <div class="work">
+      {{LEGEND}}
+      <div class="mini-h">Plaits (instrument)</div>
+      <div class="fig">{{PLAITS}}</div>
+      <div class="mini-h">Rings and Rings FX · the FX input path on the right</div>
+      <div class="fig">{{RINGS}}</div>
+      <div class="mini-h">The playable page</div>
+      <div class="fig">{{WEB}}</div>
+      <div class="mini-h">One table, two kinds of reader</div>
+      <div class="fig">{{TABLEFLOW}}</div>
+      {{EV_FLOW}}
+    </div>
+  </div>
+</section>
+
+<section class="s" id="code">
+  <div class="sgrid">
+    <div class="label">
+      <h2 class="sec">2 · Code map</h2>
+      <div class="lh"><b>Who uses whom</b><span class="ink2">by group of files</span></div>
+      <div class="lf">Arrows point at what a group includes. They come from a scan of every include in these files; the evidence list has each one.</div>
+      <div class="slip top"><b>Ours</b>plugins/plugins/, core/ (except below), the upstream build, web/</div>
+      <div class="slip"><b>NI</b>ParamEffect, State, ParamTable, core/dsp, cmake/, vst3render, and build files (top CMakeLists and Presets, core/ and tests/ CMakeLists, common_tests, wavstats), from NI’s SDK examples</div>
+      <div class="slip"><b>Upstream</b>fetched by fetch_third_party.sh at pinned commits, never edited</div>
+      <div class="slip"><b>Rules</b><a class="u" href="principles.html">the principles page</a> summarises them</div>
+    </div>
+    <div class="work">
+      <div class="fig wide">{{CODEMAP}}</div>
+      {{EV_CODE}}
+      {{FILES}}
+    </div>
+  </div>
+</section>
+
+<section class="s" id="build">
+  <div class="sgrid">
+    <div class="label">
+      <h2 class="sec">3 · Build and test</h2>
+      <div class="lh"><b>Two builds</b><span class="ink2">CMake for the plug-ins, shell for the page</span></div>
+      <div class="lf">Both run from a fresh clone, stop unless zig is exactly 0.17.1, and compile the same upstream files with the same optimisation and math flags (-O2, no fast-math, -DTEST), except SSE in the native resampler. The web build also turns off exceptions and RTTI and sets JON_CHORDS on every upstream file; native sets it on mi_plaits only. A second preset, maschine-plus, uses NI’s SDK instead of zig.</div>
+      <div class="slip top"><b>Page 1</b>-DLAB_PAGE1_PATCH=ON adds a Patch knob in slot 8 of all three, and checks the page1/ tables</div>
+      <div class="slip"><b>Voices</b>-DPVOICE_MAX_VOICES=n caps Plaits (default 8)</div>
+      <div class="slip"><b>Spacing</b>-DRESONATOR_CHORD_SPACING=144: 3 ms between chord strums</div>
+      <div class="slip"><b>Steps</b><a class="u" href="https://github.com/adamtrabold/maschine-lab/blob/main/docs/BUILDING.md">docs/BUILDING.md</a>, from a fresh clone</div>
+    </div>
+    <div class="work">
+      <div class="fig">{{BUILD}}</div>
+      <div class="mini-h">What each check proves</div>
+      {{TESTS}}
+    </div>
+  </div>
+</section>
+
+<section class="s" id="state">
+  <div class="sgrid">
+    <div class="label">
+      <h2 class="sec">4 · State and IDs</h2>
+      <div class="lh"><b>Row index = parameter ID</b><span class="ink2">append, never reorder</span></div>
+      <div class="lf">A saved project stores each parameter by ID. Page order is display only, set separately in the PluginInfo.</div>
+      <div class="slip top"><b>Plaits</b>53 rows · Patch = ID 53 · 7 pages · 54 roles · PVOI v2</div>
+      <div class="slip"><b>Rings</b>44 rows · Patch = ID 44 · 6 pages · 52 roles · RRES v2</div>
+      <div class="slip"><b>Rings FX</b>45 rows · Patch = ID 45 · 6 pages · 52 roles · RRFX v2</div>
+      <div class="slip"><b>Hidden</b>bend, CC1, pressure: IDs 65536–65538, not saved</div>
+    </div>
+    <div class="work">
+      <div class="fig">{{STATE}}</div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="handoff">
+  <div class="sgrid">
+    <div class="label">
+      <h2 class="sec">5 · Handoff check</h2>
+      <div class="lh"><b>Where the code disagrees</b><span class="ink2">with HANDOFF.md’s one paragraph</span></div>
+      <div class="lf">Checked against the paragraph as it reads on this branch. The rest of it matches the code.</div>
+    </div>
+    <div class="work">
+      <div class="ulist">{{DISAGREE}}</div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="modular">
+  <div class="sgrid">
+    <div class="label">
+      <h2 class="sec">6 · Modularity</h2>
+      <div class="lh"><b>What was done, what’s still open</b></div>
+      <div class="lf">The shared core was built from Plaits, Rings, Rings FX and the web playground, before the device test (owner, 2026-12-21). Nothing you can hear or see changed.</div>
+      <div class="slip top"><b>Snapshot</b>this page describes the code at {{COMMIT}}</div>
+      <div class="slip"><b>Guard</b>bit-identical renders, IDs and state never move, fresh review</div>
+    </div>
+    <div class="work">
+      <div class="mini-h">Done</div>
+      {{DONE}}
+      <div class="mini-h">Still open</div>
+      {{OPEN}}
+    </div>
+  </div>
+</section>
+
+<footer>Drawn from the source at commit {{COMMIT}}, 21 Dec 2026. Upstream: Mutable Instruments eurorack and stmlib (MIT), SpeexDSP (BSD), Steinberg VST3 SDK (MIT), NI’s Maschine+ SDK examples (MIT). Inter, SIL OFL. <a class="u" href="principles.html">Principles</a> · <a class="u" href="index.html">back to the playable page</a>.</footer>
+</main>
+</body>
+</html>

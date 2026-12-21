@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maschine+ plug-ins · principles</title>
+<link rel="preload" href="fonts/inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="hgrid">
+    <div>
+      <div class="lampline"><i class="lamp snapshot" aria-hidden="true"></i><span class="cap">Summary of the repo’s docs · 21 Dec</span></div>
+      <div class="name">How we build here</div>
+      <div class="sub">The structure, the rules and the process, for the owner and for whoever picks the work up next · the full docs are on GitHub</div>
+    </div>
+  </div>
+</header>
+
+<nav class="filters" aria-label="Sections">
+  <div class="navin">
+    <a href="index.html">← Play</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="#structure">Structure</a>
+    <a href="#add">Add a plug-in</a>
+    <a href="#rules">Rules</a>
+    <a href="#process">Process</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section class="s" id="structure">
+  <div class="sgrid">
+    <div class="label">
+      <h2 class="sec">1 · Structure</h2>
+      <div class="lh"><b>Shared core, small plug-ins</b></div>
+      <div class="lf">Think of core/ as a shared library every page imports, a plug-in folder as one page, and the parameter table as a JSON-like list that both the plug-in and the website read.</div>
+      <div class="slip top"><b>Table</b>one row per knob in *Params.h: the single source of truth</div>
+      <div class="slip"><b>Page</b>reads the same table, exported as JSON, through site/param-tables.js</div>
+      <div class="slip"><b>Full</b><a class="u" href="https://github.com/adamtrabold/maschine-lab/blob/main/plugins/STRUCTURE.md">plugins/STRUCTURE.md</a></div>
+    </div>
+    <div class="work">
+      <div class="fig">{{LAYERS}}</div>
+      <div class="mini-h">Each plug-in folder has the same five files</div>
+      <ul class="gaps">
+        <li><b>*Config.h</b> <span>· build-time choices and owner decisions, each in one place</span></li>
+        <li><b>*Engine.h / .cpp</b> <span>· the shim: how this module is fed. No VST3</span></li>
+        <li><b>*Params.h</b> <span>· the table and the PluginInfo (names, class ID, state format, knob order)</span></li>
+        <li><b>*Plugin.cpp</b> <span>· connects the engine to NotePlugin, plus texts that depend on other knobs and old-save conversion</span></li>
+        <li><b>ExportParams.cpp</b> <span>· five lines: writes the table as JSON</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="add">
+  <div class="sgrid">
+    <div class="label">
+      <h2 class="sec">2 · Add a plug-in</h2>
+      <div class="lh"><b>Six steps</b></div>
+      <div class="lf">The same structure is meant to carry the next plug-in. No next plug-in is planned yet.</div>
+      <div class="slip"><b>Full</b><a class="u" href="https://github.com/adamtrabold/maschine-lab/blob/main/plugins/STRUCTURE.md#adding-a-plug-in">STRUCTURE.md, “Adding a plug-in”</a></div>
+    </div>
+    <div class="work">
+      {{ADD}}
+    </div>
+  </div>
+</section>
+
+<section class="s" id="rules">
+  <div class="sgrid">
+    <div class="label">
+      <h2 class="sec">3 · Rules</h2>
+      <div class="lh"><b>What never moves, how code is written</b></div>
+      <div class="lf">One line each. Every rule has its source in docs/STANDARDS.md; if the two disagree, the source wins.</div>
+      <div class="slip"><b>Full</b><a class="u" href="https://github.com/adamtrabold/maschine-lab/blob/main/docs/STANDARDS.md">docs/STANDARDS.md</a></div>
+    </div>
+    <div class="work">
+      <div class="mini-h">Never moves, once shared</div>
+      {{NEVER}}
+      <div class="mini-h">Code and site</div>
+      {{CODE}}
+    </div>
+  </div>
+</section>
+
+<section class="s" id="process">
+  <div class="sgrid">
+    <div class="label">
+      <h2 class="sec">4 · Process</h2>
+      <div class="lh"><b>How work runs</b></div>
+      <div class="lf">The team works as the owner’s design-buds skill describes. Starting cold: CLAUDE.md, HANDOFF.md, the bottom of design/owner.md, docs/, then build from a fresh clone before changing anything.</div>
+      <div class="slip"><b>Full</b><a class="u" href="https://github.com/adamtrabold/maschine-lab/blob/main/docs/PROCESS.md">docs/PROCESS.md</a></div>
+      <div class="slip"><b>Build</b><a class="u" href="https://github.com/adamtrabold/maschine-lab/blob/main/docs/BUILDING.md">docs/BUILDING.md</a></div>
+      <div class="slip"><b>Log</b><a class="u" href="https://github.com/adamtrabold/maschine-lab/blob/main/docs/LOG.md">docs/LOG.md</a></div>
+    </div>
+    <div class="work">
+      {{PROCESS}}
+      {{EV}}
+    </div>
+  </div>
+</section>
+
+<footer>Summarised from plugins/STRUCTURE.md, docs/STANDARDS.md and docs/PROCESS.md, 21 Dec 2026, and generated with them (web/tools/site_pages); the GitHub links go to main. Inter, SIL OFL. <a class="u" href="architecture.html">How the code is built</a> · <a class="u" href="index.html">back to the playable page</a>.</footer>
+</main>
+</body>
+</html>

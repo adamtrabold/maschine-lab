@@ -34,6 +34,7 @@ to `site/mi.wasm` means it rebuilt byte for byte), or `sha256sum site/mi.wasm`.
 | `tools/make_param_tables.py` | writes `site/param-tables.js` (below); run by `build.sh` |
 | `gen/` | a copy of the Rings engine with the web's small additions, made by `tools/make_gen.py` on every build. `gen/ResonatorEngine.diff` shows exactly what differs from the plug-in |
 | `tools/` | test scripts (below) |
+| `tools/site_pages/` | generates `site/architecture.html` and `site/principles.html` from the repo (its own README) |
 | `out/` | build and test output; not committed |
 
 The engine code itself isn't copied here: the build reads it straight from `plugins/`, so the
