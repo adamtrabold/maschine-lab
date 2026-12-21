@@ -37,3 +37,4 @@
 - 2026-12-21 (agent rules in CLAUDE.md): asked to add three lines (read docs first; LOG entry and doc updates with every landing; reviewer blocks stale docs) → "Yes, add them (Recommended)"
 - 2026-12-21 (backlog): asked to start docs/BACKLOG.md → "Yes, start it (Recommended)"
 - 2026-12-21 (questions): "Always ask me questions with buttons when possible so I don’t have to type."
+- 2026-12-21 (team): "Yeah sure - parallelize as much as possible"
