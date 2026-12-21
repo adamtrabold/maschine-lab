@@ -1,0 +1,121 @@
+# Standards: the rules of this repo
+
+One line per rule, with where it comes from. If a rule here and its source ever disagree, the
+source wins: fix this file in the same commit. When you set a new rule while working, add it here
+(and in the source file it belongs to) in the same commit, and log it in [`LOG.md`](LOG.md).
+
+Related: [`BUILDING.md`](BUILDING.md) (how to build and check) · [`PROCESS.md`](PROCESS.md) (how
+work runs) · [`LOG.md`](LOG.md) (what changed and why) ·
+[`../plugins/STRUCTURE.md`](../plugins/STRUCTURE.md) (the code layout in detail).
+
+Sources, short names used below:
+`CLAUDE.md` · `STRUCTURE` = `plugins/STRUCTURE.md` · `HANDOFF` = `HANDOFF.md` ·
+`owner` = `design/owner.md` (dated, verbatim) · `web/README` · `web/NOTES` · `site/NOTES` ·
+`guard rails` = the refactor guard rails the owner's plan rests on (owner 2026-12-21, "I want them
+built to best practices…"; written into every refactor brief).
+
+## 1. Who decides what
+
+| Rule | Source |
+|---|---|
+| The team works as the owner's design-buds skill describes ([`PROCESS.md`](PROCESS.md)). | `CLAUDE.md` 1 |
+| `design/params-spec.md` is the source of truth for what a plug-in does (knobs, ranges, behaviour). | `CLAUDE.md` 2 |
+| An owner decision goes **verbatim, dated** at the bottom of `design/owner.md` first, then into the spec. | `CLAUDE.md` 2 |
+| `plugins/STRUCTURE.md` decides how the code is put together; the spec decides what it does. | `STRUCTURE` "Rules for whoever works here next" |
+| Anything that would change what the owner hears, sees on the device, or sees on the page is a **design call**: flag it, don't do it. | guard rails; `STRUCTURE` |
+| Earlier reasoning is history, not a rule, unless the owner set it. | design-buds skill, orchestrator rules |
+| The 2026-11-11 build order (hurdy-gurdy, drone, chords) is **not current**; the work is Plaits, Rings, Rings FX and the web playground. | `owner` 2026-12-21 (Job 3) |
+
+## 2. Upstream and licences
+
+| Rule | Source |
+|---|---|
+| Never edit upstream code in `plugins/third_party/` (Mutable, stmlib, VST3 SDK, SpeexDSP, NI examples). Adapting code is a "shim" in our folders. | `CLAUDE.md` 3; `STRUCTURE` |
+| Upstream is fetched at pinned commits by `plugins/fetch_third_party.sh`; it is never committed. | `plugins/fetch_third_party.sh`, `plugins/.gitignore` |
+| Files taken from NI's examples keep their copyright line and get a dated "Modified" line saying what changed. | `STRUCTURE` |
+| Don't copy Mutable's GPL-3 test drivers (`plaits_test.cc`, `rings_test.cc`). | `docs/CONTEXT.md` "Source" |
+| Licence texts travel inside each bundle (`Contents/Resources/`), made by `plugins/tools/package.sh`; the page's are in `site/LICENSES.txt`. | `package.sh`; `site/NOTES` |
+
+## 3. Names and identity
+
+| Rule | Source |
+|---|---|
+| "Plaits", "Rings", "Rings FX" are **temporary** module names; the owner renames before putting them on the device for real or publishing. | `owner` 2026-12-18 (names); `HANDOFF` |
+| Where every name lives, and the old→new map: `plugins/NOTES.md` → "Names". | `HANDOFF` |
+| Vendor "WIP Lab"; names and class IDs are **not frozen** yet. Freezing them is the owner's call (parked). | `plugins/NOTES.md`; guard rails |
+| A new plug-in gets **new random class IDs** and a new four-letter state magic; never reuse another's. | `STRUCTURE` "Adding a plug-in" |
+
+## 4. What never moves (IDs, state, sound)
+
+| Rule | Source |
+|---|---|
+| A parameter's **ID is its row position** in the table. Add rows at the end; never reorder or remove one. | `STRUCTURE` "What never changes" |
+| Knob order on the device is `displayOrder`, separate from IDs; knob order doesn't change in a refactor. | `STRUCTURE`; guard rails |
+| Class IDs and state magics (`PVOI`, `RRES`, `RRFX`) never change. | `STRUCTURE`; guard rails |
+| If a stored value changes meaning, raise `stateVersion` and convert in `migrateState`. Lists save by stable ID. | `STRUCTURE` |
+| A state saved by the 3051426 build must load into any later build with identical values. | guard rails |
+| Engine **role numbers** are append-only (the page sets engines by role number). | `STRUCTURE` |
+| A **refactor changes nothing you can hear or see**: every render byte-identical to the 3051426 baseline, native and web (`tests/bitidentity_refactor.sh`, `web/tools/bitidentity_web.js`, all sections 100 %). | guard rails; `STRUCTURE` |
+| Any difference in a refactor is a blocker unless explained exactly; explained differences go to the owner. | guard rails |
+| A change *meant* to change the sound is a design decision for the owner, never part of a refactor. | `STRUCTURE` "Checking a change" |
+
+## 5. Code
+
+Detail and examples are in [`plugins/STRUCTURE.md`](../plugins/STRUCTURE.md); these are the headlines.
+
+| Rule | Source |
+|---|---|
+| Layers: plug-in folder → `core/vst` → `core/engine` → `core/params`. `params`, `engine`, `dsp` know nothing about VST3 (the build enforces it). | `STRUCTURE` "Layers" |
+| Nothing in `core/` includes a plug-in folder. Includes start at `core/` (`#include "engine/RateAdapter.h"`). | `STRUCTURE` |
+| Something moves into `core/` when a second plug-in needs it, not before. About to copy a block between plug-in folders? It belongs in `core/`. | `STRUCTURE` "What goes where" |
+| Each plug-in folder has the same five files: `*Config.h`, `*Engine.h/.cpp`, `*Params.h`, `*Plugin.cpp`, `ExportParams.cpp`. | `STRUCTURE` |
+| The parameter table in `*Params.h` is the single source of truth for knobs; shared rows live once in `core/engine/SharedRows.h`. | `STRUCTURE` |
+| If an exported table changes on purpose, copy the new `<slug>.json` over `tests/param_tables/` in the same commit. | `STRUCTURE` |
+| Naming: types `UpperCamelCase`, functions/variables `lowerCamelCase`, members end `_`, constants `kName`; roles `kRole…`, IDs `kParam…`, jacks `kJack…`. | `STRUCTURE` "Naming" |
+| Parameter titles: ASCII, at most 10 characters, same text as title and short title. | `STRUCTURE` |
+| The engine layer's namespace stays `lab::mi` until it's renamed together with `web/tools/make_gen.py`. | `STRUCTURE`; core hand-back |
+| C++20, no allocation on the audio thread, `-Wall -Wextra` clean in our code. | `STRUCTURE` "Conventions followed" |
+| Modern CMake: one library per layer, namespaced aliases (`lab::vst`), settings attached to targets. | `STRUCTURE` |
+| Target: Linux x86-64, glibc ≤ 2.35, x86-64-v2 (SSE4.2, **no AVX/FMA**): the Maschine+ Atom E3940. | `docs/CONTEXT.md`; `plugins/toolchain/zig-env.sh` |
+| zig is exactly **0.17.1** (other versions give other binaries). | `STRUCTURE`; `web/README` |
+| Build output stays in `out/` (git-ignored); never commit it. `dist/` and `site/mi.wasm` are the only committed build products. | `STRUCTURE`; `web/.gitignore` |
+
+## 6. The web build and the site
+
+| Rule | Source |
+|---|---|
+| The web engine is the **same engine code** as the plug-ins, read straight from `plugins/`; no snapshot copies. | `web/NOTES` 2026-12-21 |
+| What the web build compiles is listed in **one** file, `web/sources.sh`; a restructure of `plugins/` changes only that file. | `web/README`; `web/sources.sh` |
+| `web/gen/` is generated by `web/tools/make_gen.py` on every build; `gen/ResonatorEngine.diff` shows exactly how it differs from the plug-in. | `web/README` |
+| The page itself has no build step: plain HTML/CSS/JS in `site/`. | `web/README` |
+| **Edit `site/index.html` in place; never regenerate or copy it wholesale.** (A wholesale copy once wiped the owner's Sound dialog, the single nav and the header Sound button.) | `HANDOFF` lessons; `web/NOTES` 2026-12-19 |
+| The site uses its own **Herbarium** visual system: palette tokens (ground `#E6E4DF` … ink `#1B1B19`), Inter (self-hosted), 1.5 px ink rules, word segments with a 2 px underline, lamp green only for "note held", 8 px grid, breakpoints 600/1024. New pieces reuse the tokens. | `site/NOTES`; `web/NOTES` "Conventions followed" |
+| The panel is a functional stand-in in the site's own style, **not a replica** of NI's hardware or screens. | `owner` 2026-12-18 (page); `HANDOFF` |
+| Light theme only for now; dark mode is a separate later job (parked). | `owner` 2026-12-21 (architecture page) |
+| Relative paths only; the site is served from GitHub Pages (`gh-pages` branch) and needs an http(s) origin for its fonts. | `site/NOTES` |
+| Everything the owner should see lives on the site as pages. | `HANDOFF` (owner preferences) |
+| **Impeccable is for the site only** (`site/`), never the plug-in code. Pinned: skill v4.13.20, detector `impeccable@4.13.16` (`.claude/skills/impeccable/VENDOR.txt`). | `owner` 2026-12-21 (Impeccable) |
+| On any change to how a page looks: run the detector before and after; new findings block until fixed or waived by the owner. | design-buds `tools/impeccable.md` |
+| Page checks: Playwright at 390×844 and 1440×900, DPR 2: no console errors, no horizontal scroll. | `site/NOTES`; `web/NOTES` |
+
+## 7. Checks that must pass
+
+| Rule | Source |
+|---|---|
+| Validator **47/0** for each of the three plug-ins (runs during the build), default and page-1 builds. | guard rails; `plugins/NOTES.md` |
+| `ctest` passes (unit tests + exported-table checks), default and page-1 builds. | guard rails; `STRUCTURE` |
+| `plugins/tests/plugin_checks.sh` passes. | guard rails |
+| Refactors: both bit-identity harnesses report `RESULT: bit-identical to the baseline`. | guard rails |
+| `site/mi.wasm` rebuilt with `web/build.sh` must match what's committed (`git status` shows no change) unless the engine changed on purpose. | `web/README` |
+
+## 8. Commits and records
+
+| Rule | Source |
+|---|---|
+| Commit **as the owner**: `Adam Trabold <adamtrabold@users.noreply.github.com>` (set in the repo config). | `CLAUDE.md` 4 |
+| **No Claude or AI attribution anywhere**: commit messages, code comments, files. | `CLAUDE.md` 4; `STRUCTURE` |
+| Small commits, each builds and passes the checks. | `STRUCTURE` |
+| Every change that lands gets an entry in [`LOG.md`](LOG.md): what, why, the owner decision, the proof. | owner 2026-12-21 (docs and process) |
+| A problem found outside your task: write it down (Bugs with repro / Open tasks with why / Next up), don't fix it in passing. | design-buds skill; `STRUCTURE` |
+| Don't edit `CLAUDE.md` without the owner's yes. | design-buds skill "Whose rules win" |
+| Publish the site, push, or merge to `main` only on the owner's yes. | `HANDOFF`; [`PROCESS.md`](PROCESS.md) |
