@@ -2,6 +2,7 @@
 # Builds site/mi.wasm (the page's audio engines) from this repo's own sources.
 #
 #   web/build.sh           -> site/mi.wasm           (stripped; the file the page loads)
+#                             and site/param-tables.js (the knob tables, from plugins/tests/param_tables/)
 #   web/build.sh --prof    -> web/out/mi-prof.wasm   (same build, symbols kept, for profiling)
 #
 # Needs: zig 0.17.1 as a Python package (pip install ziglang==0.17.1), and the upstream code in
@@ -27,6 +28,10 @@ have=$($ZIG version 2>/dev/null) || { echo "build.sh: zig not found (pip install
 [ "$have" = "$want" ] || { echo "build.sh: zig $have found, $want needed (other versions give a different mi.wasm)" >&2; exit 1; }
 [ -d "$MI/plaits" ] && [ -d "$SPX/libspeexdsp" ] || {
     echo "build.sh: upstream code missing in plugins/third_party/ (run plugins/fetch_third_party.sh)" >&2; exit 1; }
+
+# site/param-tables.js: the plug-ins' parameter tables for the page and its worklet, from the
+# committed exported tables (plugins/tests/param_tables/, checked against the plug-ins by ctest).
+python3 -I "$WEB/tools/make_param_tables.py"
 
 # A clean build every time: a full build takes well under a minute, and a stale object can't slip in.
 O=$WEB/out/obj

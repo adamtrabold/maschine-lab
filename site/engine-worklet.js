@@ -2,6 +2,8 @@
 // AudioWorklet that runs mi.wasm: the Plaits / Rings / Rings FX engines compiled from the same
 // source as the Maschine+ plug-ins (see NOTES.md). No SharedArrayBuffer: the page talks to it
 // through the port.
+// Needs param-tables.js loaded first (the page adds it to the worklet before this file; in Node
+// it is required): the knobs' defaults come from the plug-ins' own tables.
 //
 // Messages in (port):
 //   {t:'init', wasm:ArrayBuffer}
@@ -17,17 +19,27 @@
 // Messages out: {t:'ready'} · {t:'voice', id, voice} · {t:'strum', pl, voice, poly, src} · {t:'stats', load, peak, midi}
 "use strict";
 
-// Role defaults = kRoleDefaults of the snapshot's engines (spec v1.4: + ADSR, Pitch, Note Base, LFO
-// Phase, [Strum, Strum Rate,] the jacks (Src, Amt, Shape, Rate) and Patch).
-const JACK = [0, 0, 0, 3.5 / 34];
-const V14P = [.002, .2, .7, .3, 0, 48, 0, ...[0, 1, 2, 3, 4, 5].flatMap(() => JACK), 0];
-const V14R = [.002, .2, .7, .3, 0, 48, 0, 0, 8.5 / 34, ...[0, 1, 2, 3, 4].flatMap(() => JACK), 0, 1];   // ..., Patch, Pitch Hold (On)
-const DEFAULTS = {
-  P: [8, .5, .5, .5, 0, .5, 0, 0, .5, 0, 3, 1, .5, 0, 0, 2, 0, 0, 0, 3, .5, .2, ...V14P],
-  R: [0, .4, .5, .6, .3, 2, .6, .4, 0, 0, 2, 36, 0, 1, 0, 0, 0, 3, .5, .2, 1, ...V14R],
-  F: [0, .4, .5, .6, .3, 1, .6, .4, 0, 0, 2, 36, 0, 1, 0, 0, 0, 3, .5, .2, 1, ...V14R],
+// The plug-ins' parameter tables (param-tables.js, generated from the plug-ins' exported tables).
+// In the browser the page loads param-tables.js into the worklet scope first; in Node it is required.
+const TABLES = (typeof module !== 'undefined' && module.exports) ? require('./param-tables.js') : globalThis.LAB_PARAM_TABLES;
+const SLUG = { P: 'plaits', R: 'rings', F: 'rings-fx' };
+// Engine inputs (roles) that no knob of that plug-in drives, so its table doesn't carry them: the
+// engines' own defaults (kRoleDefaults in ResonatorEngine.h). Rings has no Note/Input/Mix/Fine,
+// Strum or Pitch Hold knob; Rings FX has no Velocity, Pressure, Vel Target, Tune, Pitch or Note Base.
+const NO_KNOB = {
+  P: {},
+  R: { 11: 36, 12: 0, 13: 1, 14: 0, 28: 0, 29: 8.5 / 34, 51: 1 },
+  F: { 6: .6, 7: .4, 8: 0, 9: 0, 25: 0, 26: 48 },
 };
-const ROLE_COUNT = { P: DEFAULTS.P.length, R: DEFAULTS.R.length, F: DEFAULTS.F.length };   // 54, 52, 52
+// Each role's starting value, by role number: the default of the knob that drives it, else NO_KNOB.
+function roleDefaults(pl) {
+  const d = [];
+  for (const row of TABLES[SLUG[pl]].params) d[row.role] = row.default;
+  for (const role in NO_KNOB[pl]) d[role] = NO_KNOB[pl][role];
+  for (let i = 0; i < d.length; i++) if (d[i] === undefined) throw new Error(`role ${i} of ${pl} has no default`);
+  return d;
+}
+const DEFAULTS = { P: roleDefaults('P'), R: roleDefaults('R'), F: roleDefaults('F') };   // 54, 52, 52 roles
 
 class Host {
   constructor(bytes, rate) {
