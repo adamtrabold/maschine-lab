@@ -1,6 +1,10 @@
 #!/bin/sh
 # End-to-end checks of the built plug-ins (spec v1 parameter tables), run on the build machine.
-#   tests/plugin_checks.sh [build dir]      (default out/maschine-plus)
+#   tests/plugin_checks.sh [build dir] [page-1 build dir]
+#     build dir         default out/maschine-plus
+#     page-1 build dir  the LAB_PAGE1_PATCH=ON build, for check 17d; also LAB_PAGE1_BUILD=<dir>.
+#                       Given (either way) and not built: that check fails. Not given: out/page1
+#                       is checked if it is built, else 17d is skipped with a note.
 # Needs python3 with numpy. Exit status 0 = all passed.
 #
 # Normalized parameter values used below (index = parameter ID, see the *Params.h tables):
@@ -22,6 +26,7 @@ set -u
 export LAB_TEST_WANDER_SEED=${LAB_TEST_WANDER_SEED:-12345}
 here=$(cd "$(dirname "$0")/.." && pwd)
 B=${1:-$here/out/maschine-plus}
+P1B=${2:-${LAB_PAGE1_BUILD:-}}
 R=$B/bin/Release/vst3render
 M=$B/bin/Release/mi_render
 V=$B/VST3/Release
@@ -682,15 +687,17 @@ for a in 0.1 0.3 0.5 1.0; do
     echo "Amt $a: +$got cents (Amt^4 x 24 st = +$want)"
     py -c "import sys; sys.exit(0 if abs($got-$want) < max(3, 0.01*$want) else 1)" || fail "Rings FM Amt $a not quartic"
 done
-echo "-- 17d. Tremolo fallback preset (page-1 Patch build in out/page1)"
-P1=$here/out/page1/VST3/Release/Plaits.vst3
-if [ -d "$P1" ]; then
+echo "-- 17d. Tremolo fallback preset (page-1 Patch build: ${P1B:-out/page1})"
+P1=${P1B:-$here/out/page1}/VST3/Release/Plaits.vst3
+if [ -n "$P1B" ] && [ ! -d "$P1" ]; then
+    fail "17d: page-1 build asked for, but $P1 not found"
+elif [ -d "$P1" ]; then
     "$R" --plugin "$P1" --rate 44100 --out "$T/t1.wav" --seconds 2 --params "53=1" --notes "48:0:1.5:1" >/dev/null
     "$R" --plugin "$PV" --rate 44100 --out "$T/t2.wav" --seconds 2 --params "4=$(n 1/3),49=$(n 2/7),50=0.75,51=0,52=$(n 11.5/34)" --notes "48:0:1.5:1" >/dev/null
     show "$P1" "53=1" " 53 Patch"
     cmp_ "$T/t2.wav" "$T/t1.wav" >/dev/null && echo "Patch Tremolo == Mode Gate + Level Src LFO, Sine, 1/8, Amt 50 % set by hand" || fail "Tremolo preset"
 else
-    echo "out/page1 not built: skipped (cmake --preset maschine-plus-zig -B out/page1 -DLAB_PAGE1_PATCH=ON)"
+    echo "SKIPPED: out/page1 not built and no page-1 build dir given (cmake --preset maschine-plus-zig -B out/page1 -DLAB_PAGE1_PATCH=ON)"
 fi
 
 echo "## 18. Review 3 fixes"

@@ -1,19 +1,19 @@
 #!/bin/sh
-# Copies the three built bundles into the repo's dist/ and makes one archive to share or copy
-# to the SD card.
+# Copies every plug-in bundle the build made (<build dir>/VST3/Release/*.vst3) into the repo's
+# dist/ and makes one archive to share or copy to the SD card. A new plug-in needs no change here.
 #   plugins/tools/package.sh [build dir]     (any folder; default plugins/out/maschine-plus)
 # On the card, the .vst3 folders go into "Native Instruments/VST/" (see NOTES.md, "Install").
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)      # plugins/
 dist=$(cd "$here/.." && pwd)/dist           # the repo's top-level dist/
 B=${1:-$here/out/maschine-plus}
-for b in Plaits Rings RingsFX; do
-    [ -d "$B/VST3/Release/$b.vst3" ] || { echo "package.sh: $B/VST3/Release/$b.vst3 not found (build first)" >&2; exit 1; }
-done
+export LC_ALL=C                             # the same bundle order everywhere
+set -- "$B"/VST3/Release/*.vst3
+[ -d "$1" ] || { echo "package.sh: no bundles in $B/VST3/Release (build first)" >&2; exit 1; }
 rm -rf "$dist"
 mkdir -p "$dist/VST"
-for b in Plaits Rings RingsFX; do
-    cp -r "$B/VST3/Release/$b.vst3" "$dist/VST/"
+for b in "$@"; do
+    cp -r "$b" "$dist/VST/"
 done
 tp="$here/third_party"
 {
