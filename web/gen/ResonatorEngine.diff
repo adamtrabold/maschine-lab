@@ -36,7 +36,7 @@
  #include "ResonatorEngine.h"
  
  #include "rings/dsp/dsp.h"
-@@ -403,6 +409,9 @@
+@@ -388,6 +394,9 @@
      // comes too soon, the block is cut into 1-sample calls until 8 control steps have passed
      // (8 samples, 0.17 ms), then the strum. A chord's notes start 9 samples (0.19 ms) apart. A
      // single note, or notes 4 ms or more apart, take the firmware's own 24-sample cadence.
@@ -46,7 +46,7 @@
      float out[kBlock], aux[kBlock];
      int pos = 0;
      while (pos < kBlock) {
-@@ -445,6 +454,8 @@
+@@ -430,6 +439,8 @@
          callsSinceStrum_ = strum ? 0 : std::min(callsSinceStrum_ + 1, kSettleCalls);
          samplesSinceStrum_ = strum ? size : std::min(samplesSinceStrum_ + size, 1 << 20);
          pos += size;
@@ -55,7 +55,7 @@
      }
  
      // Recovery guard (REVIEW4 B1): if the DSP produced a non-finite sample in this 24-sample block,
-@@ -483,3 +494,6 @@
+@@ -468,3 +479,6 @@
  }
  
  } // namespace resonator

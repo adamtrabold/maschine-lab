@@ -145,19 +145,12 @@ void Engine::noteOff(int pitch)
 
 lab::mi::JackSettings Engine::jackSettings(int jack) const
 {
-    lab::mi::JackSettings j;
-    j.src = static_cast<int>(std::lround(targets_[jackRole(jack, kJackSrc)]));
-    j.amt = smoothed_[jackRole(jack, kJackAmt)];
-    j.shape = static_cast<int>(std::lround(targets_[jackRole(jack, kJackShape)]));
-    j.rate = targets_[jackRole(jack, kJackRate)];
+    lab::mi::JackSettings j = lab::mi::readJack(targets_, smoothed_, jackRole(jack, kJackSrc));
     const int patch = static_cast<int>(std::lround(targets_[kRolePatch]));
     const PatchPreset *presets = effect_ ? kFxPatchPresets : kPatchPresets;
     const int count = effect_ ? kNumFxPatchPresets : kNumPatchPresets;
-    if (patch > 0 && patch < count) {   // page-1 fallback: the named setup overrides its jack
-        const PatchCable &c = presets[patch].cable;
-        if (c.jack == jack && c.src != 0)
-            j = lab::mi::JackSettings{c.src, c.amt, c.shape, static_cast<float>(c.rate)};
-    }
+    if (patch > 0 && patch < count)   // page-1 fallback: the named setup overrides its jack
+        lab::mi::applyPatchCable(j, presets[patch].cable, jack);
     return j;
 }
 
@@ -209,12 +202,7 @@ void Engine::configure(int modelId, int polyphony)
 void Engine::process(const float *inLeft, const float *inRight, float *outLeft, float *outRight)
 {
     PartState &p = *p_;
-    for (int r = 0; r < kNumRoles; ++r) {
-        if (snap_)
-            smoothed_[r] = targets_[r];   // exact: no glide after loading a state or a reset
-        else
-            smoothed_[r] += smoothingCoefficient(r) * (targets_[r] - smoothed_[r]);
-    }
+    lab::mi::smoothRoles(targets_, smoothed_, kNumRoles, snap_, smoothingCoefficient);
     float pressure = channelPressure_;
     for (int n = 0; n < 128; ++n)
         pressure = std::max(pressure, notePressure_[n]);
@@ -234,13 +222,10 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
 
     // ---- Jacks (spec v1.4). A source picked on any jack stops doing its default job. ----
     lab::mi::JackSettings jacks[kNumJacks];
-    bool usesStrip = false, usesBend = false, usesPressure = false;
-    for (int j = 0; j < kNumJacks; ++j) {
+    for (int j = 0; j < kNumJacks; ++j)
         jacks[j] = jackSettings(j);
-        usesStrip = usesStrip || jacks[j].src == lab::mi::kSrcStrip;
-        usesBend = usesBend || jacks[j].src == lab::mi::kSrcBend;
-        usesPressure = usesPressure || jacks[j].src == lab::mi::kSrcPressure;
-    }
+    const lab::mi::JackUse uses = lab::mi::jackUse(jacks, kNumJacks);
+    const bool usesStrip = uses.strip, usesBend = uses.bend, usesPressure = uses.pressure;
     const bool chordModel = isChordModel(modelId);
     // The strip's default job: add to Position; on Sym Chord and the Peace models step through
     // Structure's chords (ResonatorConfig.h kStripStepsChords, owner question 1).

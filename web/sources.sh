@@ -7,7 +7,7 @@ SPX=plugins/third_party/speexdsp
 
 # The plug-ins' engine code (not the VST3 classes). Searched for headers in this order,
 # after web/gen/ (which holds the web copy of ResonatorEngine.{h,cpp}).
-ENGINE_INCLUDE_DIRS="plugins/plugins/resonator plugins/plugins/pvoice plugins/common/mi"
+ENGINE_INCLUDE_DIRS="plugins/plugins/resonator plugins/plugins/pvoice plugins/core/engine plugins/core"
 
 # The folder web/tools/make_gen.py reads ResonatorEngine.{h,cpp} from.
 RESONATOR_ENGINE_DIR=plugins/plugins/resonator
