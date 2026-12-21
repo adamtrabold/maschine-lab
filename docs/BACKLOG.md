@@ -121,16 +121,12 @@ Move to "Done" once `fix/code` lands on `main`.
     prints 8 `note (text may be tight): bf: "…" may not fit 165px` lines (build-flow boxes on the
     architecture page). Why: check them in the stills at 390 and 1440 px; a fix is a page change.
     (final C)
-57. **The architecture and principles pages are out of date** after `fix/code` (and this round's
-    doc edits shift their file:line references): `python3 web/tools/site_pages/gen.py` stops with
-    "the code changed since 209e568". Why: regenerate both pages against the merged code, update
-    their text (layer check, vendor, package.sh, item 45) and bump `DESCRIBES` (a site step, with
-    the page checks). (fix/docs round)
-56. **The principles page restates team process.** `web/tools/site_pages/gen.py` (the "Who
-    decides" / "Keep records" principles and the Process evidence links) summarises how the team
-    works; since 2026-12-21 the repo defers that to the owner's skill (owner, "process docs") and
-    `docs/PROCESS.md` holds only project specifics. Why: bring the page's text in line (site
-    step). (fix/docs round)
+57. ~~**The architecture and principles pages are out of date** after `fix/code`~~ fixed: both
+    regenerated against 22f46ad, `DESCRIBES` bumped (docs/LOG.md, "Architecture and principles
+    pages to the final code"). (fix/docs round)
+56. ~~**The principles page restates team process.**~~ fixed: its Process section now points to
+    the owner's skill (design-buds) and keeps only this project's specifics, as `docs/PROCESS.md`
+    does (same LOG entry). (fix/docs round)
 
 ### Owner / design decisions waiting (flag, don't decide)
 25. **Rings FX has no bypass parameter** (validator note). *Parked by the owner.* (p; HO; R1)

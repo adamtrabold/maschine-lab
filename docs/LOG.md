@@ -15,6 +15,29 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Architecture and principles pages to the final code (landing, `refactor/integrate`)
+- **What:** both pages regenerated through `web/tools/site_pages/gen.py` against 22f46ad
+  (`DESCRIBES` bumped from 209e568). Architecture page: `core_layer_check` and the declared layer
+  links, `FormatName.h` / `FormatNames.h`, `cmake/LabWarnings.cmake`, `kVendor` and
+  `isValidDisplayOrder` in `PluginInfo.h`, `plugin_checks.sh`'s page-1 argument, `package.sh`
+  packaging every bundle, the page-1 Patch check in `make_param_tables.py`, the `DryWetMix` guard,
+  the `mi.wasm` hash (computed by the generator); "Modularity" done / still open taken from
+  `BACKLOG.md`; handoff check redone against `HANDOFF.md` "Architecture in brief". Two errors
+  fixed (final review B): the `core/dsp` claims (12 headers serve `common_tests`, directly or
+  through others; `OnePole.h` and `Smoother.h` are unused) and the "every row has a knob"
+  evidence (now `fromTable`'s "page has no knob for" throw). Principles page: the Process section
+  points to the owner's skill (design-buds) and keeps only this project's specifics; "Add a
+  plug-in" follows `STRUCTURE.md`'s ten steps, web side included. `BACKLOG.md` 56 and 57 done.
+- **Why:** the pages describe the code as it is; process stays the skill's.
+- **Owner:** 2026-12-21 (process docs): "Let’s just not pull in rules that would have a conflict
+  like that… I don’t know if we need to define in this document revisions and stuff like that,
+  like what I wanna see when I may wanna load a different skill for that sort of thing?"
+- **Proof:** generator run with every anchor found, the code map equal to the include scan, and
+  the `DESCRIBES` check passing; from a fresh clone of this commit the generator reproduces both
+  pages byte for byte. Playwright 1440×900 and 390×844: no console errors, no horizontal scroll on
+  either page. Impeccable: `index.html` 21 (= baseline); the two pages only findings from the
+  reused system.
+
 ## 2026-12-21 — Code: final-review fixes (landing, `fix/code`, 2ac45f8 … bef6830; merged into `fix/docs` fbcc9db)
 - **What:** `core_layer_check` compiles every `core/dsp`, `core/params`, `core/engine` header
   without the VST3 SDK, and the layer links are declared (8d445f4); `-Wall -Wextra` on every
