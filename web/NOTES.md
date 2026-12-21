@@ -355,3 +355,7 @@ How-to for newcomers: `web/README.md`.
 **Open:** `tools/chromium_render.js` (used by `fidelity.py`) opens `test/offline.html`, which was
 never committed (it lived only in the old sandbox), so `fidelity.py` can't run from a clone yet.
 `render.js` (Node, same worklet code) still works.
+`plugins/tools/package.sh` run from the clone on a fresh `maschine-plus-zig` build of this tree:
+`dist/VST/` identical to the committed one (`diff -r`), archive contents identical (only the
+`.tar.gz` bytes differ: gzip and file times). Validator 47/0 × 3, ctest 2/2,
+`tests/plugin_checks.sh` passed.
