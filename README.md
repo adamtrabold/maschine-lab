@@ -19,6 +19,7 @@ New to the repo (person or agent)? Read in this order:
    - [`BUILDING.md`](docs/BUILDING.md) — from a fresh clone to everything built and checked
    - [`STANDARDS.md`](docs/STANDARDS.md) — the rules, and where each comes from
    - [`PROCESS.md`](docs/PROCESS.md) — this project's way of working (team process: the owner's design-buds skill)
+   - [`HOUSE-RULES.md`](docs/HOUSE-RULES.md) — the owner's rules for all his projects, from [adamtrabold/housekeeping](https://github.com/adamtrabold/housekeeping)
    - [`LOG.md`](docs/LOG.md) — what changed, why, and the proof; add an entry with every change
    - [`BACKLOG.md`](docs/BACKLOG.md) — known bugs, open tasks, next up
 5. [`design/params-spec.md`](design/params-spec.md) — what the plug-ins do (source of truth)

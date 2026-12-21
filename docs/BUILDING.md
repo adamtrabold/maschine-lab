@@ -9,8 +9,8 @@ harness 10 s; `web/build.sh` 12 s; web harness 22 s; the baseline capture (§7) 
 (both builds, ctest, `plugin_checks.sh`, both harnesses, `web/build.sh`, `gen.py`, the page checks):
 [`reviews/2026-12-21-final-delta.md`](reviews/2026-12-21-final-delta.md); later runs at the top of
 [`LOG.md`](LOG.md).
-`gen.py` runs and reproduces both pages byte for byte since 7b1ebd2. Not run by agents: §10's real
-push (owner's yes only).
+`gen.py` runs and reproduces both pages byte for byte since 7b1ebd2. §10 run in full, real push
+included, on 2026-12-21 (`docs/LOG.md`, "House rules adopted").
 
 Related: [`STANDARDS.md`](STANDARDS.md) (the rules) · [`PROCESS.md`](PROCESS.md) (how work runs) ·
 [`LOG.md`](LOG.md) (what changed) · [`BACKLOG.md`](BACKLOG.md) (known problems) ·
@@ -69,12 +69,11 @@ REPO=$PWD                              # the clone's absolute path; set it again
 # sandbox's global identity is not the owner's: set it in every clone and worktree.
 git config user.name "Adam Trabold"
 git config user.email adamtrabold@users.noreply.github.com
-git checkout refactor/integrate        # until it lands; see "Which branch"
 plugins/fetch_third_party.sh           # "third_party ready", about 10 s
 ```
 
-**Which branch.** Until the refactor lands, the current work is on `refactor/integrate`; once it
-lands (owner's yes), it's `main`: skip the `checkout`. A branch that was never pushed exists only
+**Which branch.** The current work is `main` (the refactor landed on 2026-12-21). To build another
+branch, `git checkout <branch>` after cloning. A branch that was never pushed exists only
 in the repo it was made in: a clone **from GitHub** has only what was pushed (today, `main`). In
 the sandbox, clone the local repo instead, and clone the repo itself, not a worktree folder:
 `git clone /home/claude/maschine-lab maschine-lab` (then `git checkout <branch>`). Cloning a
@@ -304,21 +303,26 @@ copies to the SD card). From an unchanged tree `dist/VST/` comes out identical t
 one; only the `.tar.gz` bytes differ (gzip and file times). If you weren't repackaging on purpose,
 undo it with `git checkout dist/`.
 
-## 10. Publish the site (`gh-pages`) — only on the owner's yes
+## 10. Publish the site (`gh-pages`)
 
 The page is served from the `gh-pages` branch at https://adamtrabold.github.io/maschine-lab/.
-Publish a fresh copy of `site/` as a one-commit branch. Everything up to a **dry run**:
+Agents publish without asking once the work has landed on `main` ([`PROCESS.md`](PROCESS.md)
+"Landing and publishing"). Publish a fresh copy of `site/` as a one-commit branch, **without the
+agents' notes**: `site/` has no Markdown pages, so every `.md` file in it (`site/NOTES.md` today)
+is internal and stays off the site (owner, 2026-12-21: "Keep them off"). First a **dry run**:
 
 ```sh
 cd "$REPO"
 PUB=$(mktemp -d)                       # a new empty folder (parallel agents never share one)
 cp -r site/. "$PUB"/ && cd "$PUB"
+find . -name '*.md' -delete            # agents' notes (NOTES.md) are never published
 touch .nojekyll                        # keep it: GitHub Pages must serve the files as they are
 git init -q -b gh-pages
 git config user.name "Adam Trabold"    # a new repo has no identity of its own: set the owner's
 git config user.email adamtrabold@users.noreply.github.com
 git add -A && git commit -qm "Publish site: <what changed>"
 git log -1 --format='%an <%ae>'        # must print: Adam Trabold <adamtrabold@users.noreply.github.com>
+git ls-tree -r --name-only HEAD | grep '\.md$' && echo "STOP: notes in the publish"   # must print nothing
 git remote add origin https://github.com/adamtrabold/maschine-lab
 git -c push.negotiate=true push --dry-run -f origin gh-pages
 ```
@@ -326,9 +330,13 @@ The dry run prints `+ <old>...<new> gh-pages -> gh-pages (forced update)`. It ma
 `fatal: expected 'acknowledgments', received 'packfile'` and `warning: push negotiation failed;
 proceeding anyway with push`: harmless (exit 0).
 
-**Only on the owner's yes**, from the same `$PUB` folder, the real push:
+Then, from the same `$PUB` folder, the real push (forced: `gh-pages` is always one fresh commit;
+never force-push `main`):
 
-> `git -c push.negotiate=true push -f origin gh-pages`
+```sh
+git -c push.negotiate=true push -f origin gh-pages
+git ls-remote origin gh-pages          # the new commit's hash
+```
 
 In the sandbox, `github.io` can't be opened from the shell, so check the live page from a browser.
 
@@ -372,6 +380,5 @@ Open on this tree; each is also in [`BACKLOG.md`](BACKLOG.md).
    the sandbox.
 3. **Page scrolls sideways on phones** by 3 px (`smoke.js`: `phone scroll [ 393, 390 ]`).
    Pre-existing; an exception to [`STANDARDS.md`](STANDARDS.md) §6 until fixed.
-4. **The real publish push** is never run by an agent without the owner's yes; only `--dry-run`.
-5. **`plugin_checks.sh` types ~300 parameter IDs by hand** instead of reading the tables (ctest
+4. **`plugin_checks.sh` types ~300 parameter IDs by hand** instead of reading the tables (ctest
    already fails if an ID moves).

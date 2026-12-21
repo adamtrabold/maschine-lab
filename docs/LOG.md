@@ -15,6 +15,84 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — House rules adopted; land and publish freely; notes off the site; STANDARDS pruned (landed, `main`)
+- **What:**
+  - `docs/HOUSE-RULES.md` (synced from github.com/adamtrabold/housekeeping at 5dbb4ba by its
+    `scripts/adopt.sh`; `scripts/check.sh` reports it current) and `CLAUDE.md` rule 8 pointing to
+    it. `adopt.sh` also added the template's `docs/reviews/.gitkeep`.
+  - **Landing and publishing** (house rule GIT-4): `docs/PROCESS.md` ("Landing and publishing",
+    replacing "Publishing and pushing"; "Parallel builders"), `docs/BUILDING.md` (header, §2, §10,
+    Known gaps), `docs/STANDARDS.md` §8, `HANDOFF.md` and the generated pages no longer say
+    "only on the owner's yes": once reviewed, agents merge to `main`, push and publish; they wait
+    only for what needs his answer.
+  - **Notes off the site** (SITE-4): BUILDING §10 deletes every `.md` from the publish copy
+    (`site/` has no Markdown pages; today that is `site/NOTES.md`) and checks the commit with
+    `git ls-tree` before pushing. BACKLOG 59 closed. The site was republished this way.
+  - **`docs/STANDARDS.md` pruned from 73 rules to 29** against house rule HR-1. Kept: every rule
+    that records the owner's words, and those that prevent a real, costly problem here (upstream
+    never edited, licences, temporary names and unfrozen IDs, IDs/state/role numbers never move,
+    the bit-identical refactor, the Atom target, zig 0.17.1, generated files, one source per fact,
+    no snapshot engine, generated pages, the checks, the commit identity). Cut or merged, each
+    with its source and where it now lives:
+    - §1: owner decision verbatim then spec (`CLAUDE.md` 2) → still `CLAUDE.md` 2, house rule
+      REC-2. "STRUCTURE decides how the code is put together" (`STRUCTURE`) → merged into the
+      spec row. "Anything that changes what the owner hears or sees is a design call" (guard
+      rails; `STRUCTURE`) → house rule QA-1, GIT-4 and design-buds.
+    - §2: upstream fetched at pinned commits, never committed (`fetch_third_party.sh`,
+      `plugins/.gitignore`) → enforced by `.gitignore`, described in BUILDING §2. NI copyright
+      line, no GPL-3 test drivers, licence texts in the bundles (`STRUCTURE`; `docs/CONTEXT.md`;
+      `package.sh`; `site/NOTES`) → merged into one licences row.
+    - §3: where every name lives (`HANDOFF`) → `HANDOFF.md` and `plugins/NOTES.md` "Names".
+      Vendor "WIP Lab" in `kVendor` (`plugins/NOTES.md`; guard rails) → `STRUCTURE`; its "not
+      frozen, the owner's call" part merged into the names row.
+    - §4: knob order is `displayOrder` (`STRUCTURE`; guard rails) → merged into the ID row. "Any
+      difference is a blocker; explained ones go to the owner" (guard rails) and "a change meant
+      to change the sound is a design decision" (`STRUCTURE`) → house rule QA-1, cited in the
+      byte-identical row.
+    - §5, all restating `plugins/STRUCTURE.md`, which keeps them: layers and `core_layer_check`
+      (8d445f4; the build enforces it), the include rule (ebc4733), the `kDisplayOrder`
+      `static_assert` (ebc4733; the compiler enforces it), `-Wall -Wextra` (2ac45f8), "into
+      `core/` when a second plug-in needs it", the five files per plug-in, the table as the
+      single source (→ also "one source per fact", §6), copying changed JSON over
+      `tests/param_tables/` (ctest enforces it), naming, parameter titles ≤ 10 ASCII characters,
+      the `lab::mi` namespace (core hand-back), C++20 / no allocation on the audio thread,
+      modern CMake. §5 now points to `STRUCTURE`.
+    - §6: `site/param-tables.js` and `web/gen/` generated (`web/README`) → merged into the §5
+      generated-files row; the knob-change steps stay in `web/README`. `ROWKEY` (`web/README`)
+      → the page checks it at load. `web/sources.sh` is the one list (`web/README`) → stays in
+      `web/README`. "The page has no build step" (`web/README`) → house rule SITE-2. The
+      architecture-page/`DESCRIBES` row (`gen.py`; `CLAUDE.md` 6) → merged with the generated
+      pages row. "Edit `site/index.html` in place" (first HANDOFF; `web/NOTES`) → house rule
+      SITE-5, which cites this incident. Relative paths, GitHub Pages (`site/NOTES`) → house
+      rule SITE-1 and `site/NOTES.md`. Impeccable "site only" and "latest version" (owner) →
+      merged into one row, both kept. When Impeccable runs (`CLAUDE.md` 1) → the skill's
+      `tools/impeccable.md`, BUILDING §8. "A page change is proven like a refactor"
+      (`STRUCTURE`, 3da698b) → house rule QA-1 and `PROCESS.md` "Site changes".
+    - §7: validator, ctest, `plugin_checks.sh`, the harnesses, the `mi.wasm` rebuild (guard
+      rails; `web/README`) → merged into one row (the harnesses are §4's).
+    - §8: commit identity and no AI attribution (`CLAUDE.md` 4) → merged into one row (house rules
+      GIT-1, GIT-2). Small commits that each build (`STRUCTURE`) → ordinary practice. LOG entry,
+      new rule the same day, BACKLOG, reviewer blocks stale docs (`CLAUDE.md` 5–7, owner-approved)
+      → merged into one records row; still `CLAUDE.md` 5–7 and REC-3. "Publish, push or merge
+      only on the owner's yes" (`HANDOFF`; `PROCESS.md`) → replaced by his answer (GIT-4).
+  - `design/owner.md`: his answers on landing and publishing and on notes files, and his choice
+    to adopt the house rules here, verbatim. `HANDOFF.md` "Now" and "Next" no longer wait on
+    landing the refactor (it landed at 99d7367, published); BACKLOG Next up 0 marked done;
+    BUILDING §2 no longer checks out the unpushed `refactor/integrate`. `README.md` and
+    `PROCESS.md` "Starting cold" list `docs/HOUSE-RULES.md`.
+  - Generated pages (`web/tools/site_pages/gen.py`, `principles.body.html`): the build map's
+    publish box, the principles page's Commits and new "Landing and publishing" lines, a link to
+    the house rules (github.com/adamtrabold/housekeeping), the rules' source now "STANDARDS.md or
+    STRUCTURE.md", and anchors for the renamed STANDARDS §8 and PROCESS section.
+- **Why:** the owner's house rules and his answers of 2026-12-21; `docs/STANDARDS.md` had grown to
+  rules he didn't need ("Don’t make rules for things that don’t need rules").
+- **Owner:** 2026-12-21 (house rules Q1, Q7; "Adopt into maschine-lab"; rules; standards).
+- **Proof:** `check.sh`: rules current, OK. `gen.py` run twice, both pages byte for byte (no
+  `MISSING ANCHORS`); `DESCRIBES` stays 18828a2 (no code changed). Playwright on both generated
+  pages at 390×844 and 1440×900, DPR 2: no console errors, no horizontal scroll; stills of the
+  changed build-map box and the rules section. Docs and generated pages only; no build needed.
+  Published `gh-pages` commit checked with `git ls-tree`: no `NOTES.md`.
+
 ## 2026-12-21 — Architecture page: no arrow crosses a lane heading (landing, `refactor/integrate`)
 - **What:** in a two-lane diagram the fan from the box above now drops down the gap between the
   lanes and turns out under the lane headings (`web/tools/site_pages/svg.py`, `LANE_TOP`, `FAN_Y`),

@@ -133,10 +133,10 @@ Move to "Done" once `fix/code` lands on `main`.
     does (same LOG entry). (fix/docs round)
 
 ### Owner / design decisions waiting (flag, don't decide)
-59. **Should the published site include `site/NOTES.md`?** `docs/BUILDING.md` §10 publishes all
-    of `site/` to `gh-pages`, so the builders' internal notes are public at
-    `…/maschine-lab/NOTES.md`. *Owner question*: publish as now, or leave NOTES out of the
-    publish. (final code re-review)
+59. ~~**Should the published site include `site/NOTES.md`?**~~ closed 2026-12-21: the owner
+    answered "Keep them off (Recommended)" (house rules Q7, `design/owner.md`); `docs/BUILDING.md`
+    §10 now leaves every `.md` in `site/` out of the publish, and the site was republished
+    without it (`docs/LOG.md`, "House rules adopted"). (final code re-review)
 25. **Rings FX has no bypass parameter** (validator note). *Parked by the owner.* (p; HO; R1)
 26. **Freeze names, class IDs and row order before sharing**; rename (Mutable asks derivatives not
     to keep the module names). *Parked until after the device test.* (p; HO)
@@ -163,8 +163,8 @@ Move to "Done" once `fix/code` lands on `main`.
 
 ## Next up
 
-0. **Land the refactor**: a fresh review of `refactor/integrate` (with `fix/code` and `fix/docs`
-   merged in), then, on the owner's yes, merge to `main`, publish the site, push. (HANDOFF)
+0. ~~**Land the refactor**~~ done 2026-12-21: merged to `main` (99d7367; owner decision logged at
+   9d1031c), pushed, site published. (HANDOFF)
 58. **Mark the VST3 SDK headers as system headers** (`SYSTEM` include directories), so the build
     stops printing the SDK's pre-existing `-Wpragma-pack` warnings around our own. Why: our
     warnings get lost in that noise. (final code re-review)

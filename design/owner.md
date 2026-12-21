@@ -45,3 +45,6 @@
 - 2026-12-21 (rules): "Also don’t delete rules that are my stated preference"
 - 2026-12-21 (questions): "Always ask me questions with buttons"
 - 2026-12-21 (standards): "Agents should be looking for opportunities to improve my standards by default"
+- 2026-12-21 (house rules, Q1: when agents push, merge to `main` and publish; asked for all his projects, recorded in github.com/adamtrabold/housekeeping `DECISIONS.md`): "Agents can land and publish freely (not sure the difference) unless it’s something that needs my answer. The site is our visual workspace." → replaces "publish, push or merge only on the owner's yes" in `docs/PROCESS.md`, `docs/BUILDING.md` §10 and `docs/STANDARDS.md`
+- 2026-12-21 (house rules, Q7: builders' notes files on published sites): "Keep them off (Recommended)" → `site/NOTES.md` is left out of the `gh-pages` publish (BACKLOG 59 closed)
+- 2026-12-21 (house rules follow-ups): chose "Adopt into maschine-lab" → `docs/HOUSE-RULES.md`, `CLAUDE.md` rule 8, `docs/STANDARDS.md` pruned to his decisions and costly problems

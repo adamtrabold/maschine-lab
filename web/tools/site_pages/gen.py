@@ -277,7 +277,7 @@ build_flow = [
             dict(t=['compile, wasm32'], s=['-O2, no fast-math, -DTEST;', 'resampler without SSE'],
                  ref=f"{R(WB+'build.sh','CF=')} · {R(WB+'build.sh','$SPX/libspeexdsp/resample.c')}"),
             dict(t=['site/mi.wasm'], s=['written in place', 'sha256 ' + WASM[:12] + '…'], ref=R(WB+'build.sh', 'out=$ROOT/site/mi.wasm')),
-            dict(k='ext', t=['site/ → gh-pages'], s=['owner’s yes only'], ref='docs/BUILDING.md §10'),
+            dict(k='ext', t=['site/ → gh-pages'], s=['agents publish;', 'NOTES.md left out'], ref='docs/BUILDING.md §10'),
         ]),
     ]),
 ]
@@ -571,7 +571,8 @@ rules_process = [
     ('Generated pages', 'a change to the code updates this site’s architecture and principles pages through their generator, or logs them as out of date.'),
     ('Parallel work', 'one git worktree and branch per builder, own ports and temp folders, then an integration branch.'),
     ('Keep records as you go', 'what landed → LOG.md; a new rule → STANDARDS.md; a new command → BUILDING.md; a problem found → BACKLOG.md; a review’s report → docs/reviews/. Same commit as the work.'),
-    ('Commits', 'as the owner, no AI attribution; no push, merge or publish without the owner’s yes.'),
+    ('Commits', 'as the owner, no AI attribution.'),
+    ('Landing and publishing', 'once reviewed, agents merge to main, push and publish the site without asking; they wait only for what needs the owner’s answer. NOTES.md files never go on the site.'),
 ]
 def rulelist(rs):
     return gaps([f'<b>{E(a)}</b> <span>· {E(b)}</span>' for a, b in rs])
@@ -579,9 +580,10 @@ pr_ev = [
     ('Layout and layers', R('plugins/STRUCTURE.md', '## The layout')), ('Five files per folder', R('plugins/STRUCTURE.md', '**In a plug-in folder:**')),
     ('Adding a plug-in, end to end', R('plugins/STRUCTURE.md', '## Adding a plug-in')), ('What never changes', R('plugins/STRUCTURE.md', '## What never changes')),
     ('Standards: code', R('docs/STANDARDS.md', '## 5. Code')), ('Standards: web and site', R('docs/STANDARDS.md', '## 6. The web build and the site')),
-    ('Standards: records', R('docs/STANDARDS.md', '## 8. Commits and records')),
+    ('Standards: records', R('docs/STANDARDS.md', '## 8. Commits, records, landing')),
     ('Process: team process is the skill’s', R('docs/PROCESS.md', 'currently **design-buds**')), ('Process: owner decisions', R('docs/PROCESS.md', '### Owner decisions')),
     ('Process: parallel builders', R('docs/PROCESS.md', '### Parallel builders')), ('Process: bit-identity gate', R('docs/PROCESS.md', '### The bit-identity gate')),
+    ('Process: landing and publishing', R('docs/PROCESS.md', '### Landing and publishing')),
     ('Process: keeping records', R('docs/PROCESS.md', '### Keeping records as you go (every agent)')),
     ('Owner’s words on process docs', R('docs/PROCESS.md', 'Let’s just not pull in rules that would have a conflict like that')),
     ('Fresh-clone build steps', R('docs/BUILDING.md', '## Everything in one go')),

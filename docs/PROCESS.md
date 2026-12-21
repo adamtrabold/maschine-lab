@@ -10,7 +10,9 @@ define in this document revisions and stuff like that, like what I wanna see whe
 a different skill for that sort of thing?")
 
 How the product is built, tested and shipped is this project's: `CLAUDE.md`,
-[`STANDARDS.md`](STANDARDS.md), [`BUILDING.md`](BUILDING.md) and this page.
+[`STANDARDS.md`](STANDARDS.md), [`BUILDING.md`](BUILDING.md) and this page, on top of the rules
+for all the owner's projects in [`HOUSE-RULES.md`](HOUSE-RULES.md) (from
+github.com/adamtrabold/housekeeping; this repo's docs win where they differ).
 
 Related: [`STANDARDS.md`](STANDARDS.md) · [`BUILDING.md`](BUILDING.md) · [`LOG.md`](LOG.md) ·
 [`BACKLOG.md`](BACKLOG.md) · [`../HANDOFF.md`](../HANDOFF.md) (where things stand) ·
@@ -23,7 +25,7 @@ Read, in this order (the same order as `README.md` "Start here" and `HANDOFF.md`
 1. `CLAUDE.md`
 2. `HANDOFF.md` (where things stand, what's next)
 3. the bottom of `design/owner.md` (the owner's latest decisions, verbatim)
-4. `docs/BUILDING.md`, `docs/STANDARDS.md`, this file, the top of `docs/LOG.md`, `docs/BACKLOG.md`
+4. `docs/BUILDING.md`, `docs/STANDARDS.md`, this file, `docs/HOUSE-RULES.md`, the top of `docs/LOG.md`, `docs/BACKLOG.md`
 5. `design/params-spec.md` (what the plug-ins do)
 6. `plugins/STRUCTURE.md` (how the code is put together)
 
@@ -79,9 +81,8 @@ Owner, 2026-12-21 (team, `design/owner.md`): "Yeah sure - parallelize as much as
 - Split the work so branches touch different files (e.g. one on `plugins/`, one on `web/`
   scripts, one on `docs/`).
 - An **integration branch** (e.g. `refactor/integrate`) merges them in order, resolves the seams,
-  and re-runs every check on the merged tree. Then a fresh review of the integrated tree, then the
-  owner.
-- Nothing merges to `main` and nothing is pushed without the owner's yes.
+  and re-runs every check on the merged tree. Then a fresh review of the integrated tree, then it
+  lands (below).
 
 ### The bit-identity gate
 
@@ -103,11 +104,16 @@ isn't a refactor: it's a design decision and goes through the spec.
   the same change, or logs the update as open in [`BACKLOG.md`](BACKLOG.md) (the generator
   refuses to run otherwise).
 
-### Publishing and pushing
+### Landing and publishing
 
-Only on the owner's **yes**: publishing the site (`gh-pages`), any push, any merge to `main`.
-Procedure: [`BUILDING.md`](BUILDING.md) §10 (dry run first; check the commit identity with
-`git log -1 --format='%an <%ae>'`).
+The owner, 2026-12-21: "Agents can land and publish freely (not sure the difference) unless it’s
+something that needs my answer. The site is our visual workspace." (house rule GIT-4.) So once a
+change has passed its review, agents merge it to `main`, push, and publish the site without
+asking. They wait only for what needs his answer: a design call, his taste, or a page meant to look
+different (its stills go to him first, above). Procedure: [`BUILDING.md`](BUILDING.md) §10 (check
+the commit identity with `git log -1 --format='%an <%ae>'` before any push; never force-push
+`main`). The publish leaves out `site/NOTES.md` and any other agent notes (owner: "Keep them
+off"; house rule SITE-4).
 
 ### Keeping records as you go (every agent)
 
@@ -127,7 +133,8 @@ work**:
   they're out of date);
 - what's next or where things stand changed → `HANDOFF.md`;
 - a problem found outside the task → [`BACKLOG.md`](BACKLOG.md) (below);
-- the builder's running notes stay in `plugins/NOTES.md` / `web/NOTES.md` / `site/NOTES.md`.
+- the builder's running notes stay in `plugins/NOTES.md` / `web/NOTES.md` / `site/NOTES.md`
+  (never published: BUILDING §10).
 
 A reviewer blocks a change whose docs aren't updated (`CLAUDE.md` rule 7).
 
