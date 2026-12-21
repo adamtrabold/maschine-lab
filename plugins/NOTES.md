@@ -209,7 +209,7 @@ bit-identical to v1.3 (`bitidentity_v14.sh`: 289/289, + the 12 FX+MIDI renders c
   Default settings stay ≤ −0.4 dBFS (section 7). Fixing it would mean a limiter or less gain;
   that's a level decision for the owner, not a bug fix.
 
-**Tree under review next (frozen at hand-back):** build tree hash `99b0d5a1f3beaefa`, web tree hash `4f84348f21a39c48`,
+**Tree under review next (frozen at hand-back; historical: the paths below are the pre-repo working folder `/home/claude/mplus`, kept as recorded):** build tree hash `99b0d5a1f3beaefa`, web tree hash `4f84348f21a39c48`,
 `dist/plaits-rings-wip.tar.gz` `fe5be4ca3ba47806` (first 16 hex of sha256). Recompute:
 `cd /home/claude/mplus/build && find . -type f ! -path './out/*' ! -path './dist/*' ! -name NOTES.md ! -name 'REVIEW*.md' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum`
 (web: `cd ../web && find . -type f ! -path './out/*' ! -path './shots/*' ! -path './native/*' ! -name NOTES.md -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum`).
@@ -656,6 +656,7 @@ No file was moved or renamed; the engine-wrapper layout is unchanged.
   Rings FX 1.6 %. The spec's estimate for the Atom (4 voices FM ≈ 8 %) implies ~3.5× slower.
 
 ## Rebuild / re-check
+(Historical, as run before the repo existed, from `/home/claude/mplus/build`. Today: `plugins/STRUCTURE.md`, "Checking a change".)
 ```
 cd /home/claude/mplus/build
 cmake --preset maschine-plus-zig && cmake --build --preset maschine-plus-zig   # validator runs per plug-in

@@ -1,6 +1,6 @@
 # Site build notes (builder, 2026-12-18)
 
-Single static page: `index.html` (inline CSS/JS) + `fonts/` (Inter subset, self-hosted woff2, OFL licence alongside). Relative paths only; ready for GitHub Pages. Needs an http(s) origin for the fonts (file:// blocks them via CORS; Pages is fine). Screenshot script: `/home/claude/mplus/tools/shots.js` (serve the folder on :8765 first).
+Single static page: `index.html` (inline CSS/JS) + `fonts/` (Inter subset, self-hosted woff2, OFL licence alongside). Relative paths only; ready for GitHub Pages. Needs an http(s) origin for the fonts (file:// blocks them via CORS; Pages is fine). Screenshot script: `/home/claude/mplus/tools/shots.js` (historical path, before the repo; now `web/tools/shots.js`) (serve the folder on :8765 first).
 
 ## Conventions followed
 - Herbarium system: palette from the brief (ground #E6E4DF … ink #1B1B19), lamp (green only for "note held"), snapshot rule in the header, label + slips on the right at desktop (work left, 372 px label), sticky filter row with 2 px underline, A/B word toggles, 44×20 ink switch, 8 px grid, 16/48 px margins, breakpoints 600/1024.
@@ -38,7 +38,7 @@ The page now plays sound: the Plaits / Rings / Rings FX engines, compiled to Web
 same source as the plug-ins, run in an AudioWorklet (`engine-worklet.js` + `mi.wasm`). The deck at
 the top is a functional stand-in for the unit (two windows, 8 knobs, pads, strips, transport) in
 this site's own style, not a replica. Build, fidelity numbers and decisions:
-`/home/claude/mplus/web/NOTES.md`. Licenses for the code in `mi.wasm`: `LICENSES.txt`.
+`/home/claude/mplus/web/NOTES.md` (historical path; now `web/NOTES.md` in this repo). Licenses for the code in `mi.wasm`: `LICENSES.txt`.
 
 # Architecture page (2026-12-21, mapper, Job 1)
 
