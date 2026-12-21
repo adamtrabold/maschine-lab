@@ -15,6 +15,22 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Architecture page to the new layout; principles page (landing, `refactor/site`)
+- **What:** `site/architecture.html` redrawn from the code at b5684bc (NotePlugin, `core/` layers,
+  PluginInfo, the JSON export, DryWetMix, `site/param-tables.js`, the repo-relative web build, the
+  harnesses; modularity as "done / still open"). New `site/principles.html` summarising
+  `plugins/STRUCTURE.md`, `docs/STANDARDS.md` and `docs/PROCESS.md`. One footer link added in
+  `site/index.html`.
+- **Why:** so the owner and the next agent can see the structure and the rules on the site.
+- **Owner:** 2026-12-21: "I want them to follow principles and approaches I can use in the future. I
+  want the website playground to be built the same." and "I want to make sure there are clear build
+  directions for any agent to pick things up in the future…"
+- **Proof:** every file:line on the pages looked up at generation time; code-map arrows checked
+  against a scan of every include. Playwright 1440×900 and 390×844: no console errors, no horizontal
+  scroll on either page. Impeccable: index.html = baseline (21); new findings only from the reused
+  system. Native build, ctest 4/4 and `web/build.sh` on the branch reproduce the committed tables,
+  `dist/` and `site/mi.wasm`.
+
 ## 2026-12-21 — Docs: build directions, standards, process, this log (landing, `refactor/docs`)
 - **What:** `docs/BUILDING.md`, `docs/STANDARDS.md`, `docs/PROCESS.md`, `docs/LOG.md`; a "Start
   here" section in `README.md`. A backlog draft was written outside the repo for the owner to

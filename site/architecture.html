@@ -72,7 +72,7 @@ h2.sec{font-size:10.5px;font-weight:500;letter-spacing:.09em;text-transform:uppe
 .gaps li span{color:var(--ink2)}
 footer{font-size:12px;color:var(--ink2);padding-top:32px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-/* ---- architecture page only (new rules; everything above is copied from index.html) ---- */
+/* ---- architecture and principles pages only (new rules; everything above is copied from index.html) ---- */
 .fig+.fig,.fig+.legend+.fig{margin-top:10px}
 .fig svg{max-width:560px;margin:0 auto}
 .fig.wide svg{max-width:none}
@@ -92,7 +92,7 @@ details.ev .gaps li{font-size:12.5px}
 <header class="band">
   <div class="hgrid">
     <div>
-      <div class="lampline"><i class="lamp snapshot" aria-hidden="true"></i><span class="cap">Read from the code · commit 3051426 · 21 Dec</span></div>
+      <div class="lampline"><i class="lamp snapshot" aria-hidden="true"></i><span class="cap">Read from the code · commit b5684bc · 21 Dec</span></div>
       <div class="name">How the plug-ins are built</div>
       <div class="sub">Plaits, Rings and Rings FX, and the web page that plays them · drawn from the source, not the notes</div>
     </div>
@@ -102,6 +102,7 @@ details.ev .gaps li{font-size:12.5px}
 <nav class="filters" aria-label="Sections">
   <div class="navin">
     <a href="index.html">← Play</a>
+    <a href="principles.html">Principles</a>
     <a href="#flow">Flow</a>
     <a href="#code">Code</a>
     <a href="#build">Build</a>
@@ -117,8 +118,8 @@ details.ev .gaps li{font-size:12.5px}
   <div class="sgrid">
     <div class="label">
       <h2 class="sec">1 · Signal and control</h2>
-      <div class="lh"><b>One block of sound</b><span class="ink2">host → shim → DSP → host</span></div>
-      <div class="lf">Every plug-in wraps Mutable’s code in a “shim” that feeds it the way the module’s firmware does, with MIDI in place of CV.</div>
+      <div class="lh"><b>One block of sound</b><span class="ink2">host → NotePlugin → shim → DSP → host</span></div>
+      <div class="lf">One VST3 class, NotePlugin, runs the block for all three plug-ins. Each plug-in wraps Mutable’s code in a “shim” that feeds it the way the module’s firmware does, with MIDI in place of CV.</div>
       <div class="slip top"><b>48 kHz</b>the DSP always runs at 48 kHz; a resampler meets the host’s rate</div>
       <div class="slip"><b>Blocks</b>Plaits 12 samples, Rings 24, as on the modules</div>
       <div class="slip"><b>Knobs</b>read once per host block, smoothed once per DSP block</div>
@@ -127,185 +128,240 @@ details.ev .gaps li{font-size:12.5px}
     <div class="work">
       <div class="legend"><span><svg width="22" height="14" aria-hidden="true"><rect x="1" y="1" width="20" height="12" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></svg>Our code</span><span><svg width="22" height="14" aria-hidden="true"><rect x="1" y="1" width="20" height="12" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/></svg>From NI’s SDK examples</span><span><svg width="22" height="14" aria-hidden="true"><rect x="1" y="1" width="20" height="12" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/></svg>Upstream, unmodified</span><span><svg width="22" height="14" aria-hidden="true"><rect x="1" y="1" width="20" height="12" fill="none" stroke="var(--rule)" stroke-width="1"/></svg>Outside: host, browser</span></div>
       <div class="mini-h">Plaits (instrument)</div>
-      <div class="fig"><svg viewBox="0 0 400 919" role="img" aria-label="Plaits: from host through the shim and upstream DSP back to the host"><defs><marker id="pf" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1.3"/></marker></defs>
+      <div class="fig"><svg viewBox="0 0 400 910" role="img" aria-label="Plaits: from the host through NotePlugin, the shim and upstream DSP back to the host"><defs><marker id="pf" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1.3"/></marker></defs>
 <g><rect x="10.0" y="10.0" width="380.0" height="59.0" fill="none" stroke="var(--rule)" stroke-width="1"/></g>
 <text x="20.0" y="30.0" font-size="13" font-weight="600" fill="var(--ink)">Host (Maschine+)</text>
 <text x="20.0" y="46.0" font-size="11.5" font-weight="400" fill="var(--ink2)">MIDI notes, knob moves, transport,</text>
 <text x="20.0" y="61.0" font-size="11.5" font-weight="400" fill="var(--ink2)">audio blocks at 44.1 kHz, any size</text>
 <path d="M200.0 70.0 L200.0 89.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#pf)"/>
 <text x="208.0" y="84.0" font-size="11" font-weight="400" fill="var(--ink2)">process()</text>
-<g><rect x="10.0" y="91.0" width="380.0" height="178.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoicePlugin.cpp:107 · plugins/plugins/pvoice/PVoicePlugin.cpp:108 · plugins/plugins/pvoice/PVoicePlugin.cpp:133</title></g>
-<text x="20.0" y="111.0" font-size="13" font-weight="600" fill="var(--ink)">PVoicePlugin.cpp · VST3 glue</text>
-<text x="20.0" y="127.0" font-size="11.5" font-weight="400" fill="var(--ink2)">knob values → engine roles, every block</text>
-<text x="20.0" y="142.0" font-size="11.5" font-weight="400" fill="var(--ink2)">splits the block at each note event</text>
-<g><rect x="20.0" y="150.0" width="360.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/common/mi/NoteEffect.h:52 · plugins/common/mi/NoteEffect.h:79</title></g>
-<text x="30.0" y="170.0" font-size="13" font-weight="600" fill="var(--ink)">NoteEffect.h</text>
-<text x="30.0" y="186.0" font-size="11.5" font-weight="400" fill="var(--ink2)">bend, CC1, channel pressure</text>
-<text x="30.0" y="201.0" font-size="11.5" font-weight="400" fill="var(--ink2)">arrive as hidden parameters</text>
-<g><rect x="20.0" y="215.0" width="360.0" height="44.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/common/vst/ParamEffect.cpp:29 · plugins/common/vst/ParamEffect.cpp:118</title></g>
-<text x="30.0" y="235.0" font-size="13" font-weight="600" fill="var(--ink)">ParamEffect · ParamTable</text>
-<text x="30.0" y="251.0" font-size="11.5" font-weight="400" fill="var(--ink2)">table rows → VST3 params, state</text>
-<path d="M200.0 270.0 L200.0 289.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#pf)"/>
-<text x="208.0" y="284.0" font-size="11" font-weight="400" fill="var(--ink2)">pull(frames)</text>
-<g><rect x="10.0" y="291.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoicePlugin.cpp:142 · plugins/common/mi/RateAdapter.h:98</title></g>
-<text x="20.0" y="311.0" font-size="13" font-weight="600" fill="var(--ink)">GeneratorAdapter · RateAdapter.h</text>
-<text x="20.0" y="327.0" font-size="11.5" font-weight="400" fill="var(--ink2)">asks the engine for 12-sample</text>
-<text x="20.0" y="342.0" font-size="11.5" font-weight="400" fill="var(--ink2)">blocks at a fixed 48 kHz</text>
-<path d="M200.0 351.0 L200.0 370.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#pf)"/>
-<text x="208.0" y="365.0" font-size="11" font-weight="400" fill="var(--ink2)">render() per 12 samples</text>
-<g><rect x="10.0" y="372.0" width="380.0" height="228.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceEngine.cpp:250 · plugins/plugins/pvoice/PVoiceEngine.cpp:256</title></g>
-<text x="20.0" y="392.0" font-size="13" font-weight="600" fill="var(--ink)">Engine shim · PVoiceEngine.cpp</text>
-<text x="20.0" y="408.0" font-size="11.5" font-weight="400" fill="var(--ink2)">smooths knobs like the module’s pots</text>
-<text x="20.0" y="423.0" font-size="11.5" font-weight="400" fill="var(--ink2)">then feeds each voice the module’s CVs</text>
-<g><rect x="20.0" y="431.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceEngine.cpp:182 · plugins/common/mi/VoiceAllocator.h:74</title></g>
-<text x="30.0" y="451.0" font-size="13" font-weight="600" fill="var(--ink)">VoiceAllocator.h</text>
-<text x="30.0" y="467.0" font-size="11.5" font-weight="400" fill="var(--ink2)">note → voice: steal, mono, legato</text>
-<g><rect x="20.0" y="481.0" width="360.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceEngine.cpp:284 · plugins/plugins/pvoice/PVoiceEngine.cpp:321 · plugins/common/mi/Modulation.h:272</title></g>
-<text x="30.0" y="501.0" font-size="13" font-weight="600" fill="var(--ink)">Modulation.h · jacks</text>
-<text x="30.0" y="517.0" font-size="11.5" font-weight="400" fill="var(--ink2)">ADSR, LFO, Note, strip, bend,</text>
-<text x="30.0" y="532.0" font-size="11.5" font-weight="400" fill="var(--ink2)">velocity, pressure → 6 inputs</text>
-<g><rect x="20.0" y="546.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceEngine.cpp:339 · plugins/common/mi/Wander.h:201</title></g>
-<text x="30.0" y="566.0" font-size="13" font-weight="600" fill="var(--ink)">Wander.h · Random Mod</text>
-<text x="30.0" y="582.0" font-size="11.5" font-weight="400" fill="var(--ink2)">adds to Timbre and Morph</text>
-<path d="M200.0 601.0 L200.0 620.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#pf)"/>
-<text x="208.0" y="615.0" font-size="11" font-weight="400" fill="var(--ink2)">Patch + Modulations</text>
-<g><rect x="10.0" y="622.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/plugins/pvoice/PVoiceEngine.cpp:482 · plugins/plugins/pvoice/PVoiceEngine.cpp:65</title></g>
-<text x="20.0" y="642.0" font-size="13" font-weight="600" fill="var(--ink)">plaits::Voice::Render</text>
-<text x="20.0" y="658.0" font-size="11.5" font-weight="400" fill="var(--ink2)">×8 voices, each with its own 16 KB</text>
-<text x="20.0" y="673.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Mutable’s code, compiled as is</text>
-<path d="M200.0 682.0 L200.0 701.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#pf)"/>
-<text x="208.0" y="696.0" font-size="11" font-weight="400" fill="var(--ink2)">16-bit frames</text>
-<g><rect x="10.0" y="703.0" width="380.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceEngine.cpp:491 · plugins/plugins/pvoice/PVoiceEngine.cpp:498 · plugins/plugins/pvoice/PVoiceEngine.cpp:501 · plugins/plugins/pvoice/PVoiceEngine.cpp:509</title></g>
-<text x="20.0" y="723.0" font-size="13" font-weight="600" fill="var(--ink)">Output stage (in the shim)</text>
-<text x="20.0" y="739.0" font-size="11.5" font-weight="400" fill="var(--ink2)">un-invert, Out &gt; Aux crossfade,</text>
-<text x="20.0" y="754.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Drone fade, ×1/8 per voice, sum, L = R</text>
-<text x="20.0" y="769.0" font-size="11.5" font-weight="400" fill="var(--ink2)">no Clip and no DC filter on Plaits</text>
-<path d="M200.0 778.0 L200.0 797.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#pf)"/>
-<text x="208.0" y="792.0" font-size="11" font-weight="400" fill="var(--ink2)">48 kHz</text>
-<g><rect x="10.0" y="799.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/common/mi/RateAdapter.h:103 · plugins/common/mi/RateAdapter.h:78</title></g>
-<text x="20.0" y="819.0" font-size="13" font-weight="600" fill="var(--ink)">SpeexDSP resampler</text>
-<text x="20.0" y="835.0" font-size="11.5" font-weight="400" fill="var(--ink2)">48 kHz → host rate (bypassed at 48)</text>
-<text x="20.0" y="850.0" font-size="11.5" font-weight="400" fill="var(--ink2)">wrapped by RateAdapter.h</text>
-<path d="M200.0 859.0 L200.0 878.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#pf)"/>
-<text x="208.0" y="873.0" font-size="11" font-weight="400" fill="var(--ink2)">stereo out</text>
-<g><rect x="10.0" y="880.0" width="380.0" height="29.0" fill="none" stroke="var(--rule)" stroke-width="1"/></g>
-<text x="20.0" y="900.0" font-size="13" font-weight="600" fill="var(--ink)">Host</text>
+<g><rect x="10.0" y="91.0" width="380.0" height="163.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/core/vst/NotePlugin.cpp:68 · plugins/core/vst/NotePlugin.cpp:73 · plugins/core/vst/NotePlugin.cpp:98</title></g>
+<text x="20.0" y="111.0" font-size="13" font-weight="600" fill="var(--ink)">NotePlugin::process · core/vst</text>
+<text x="20.0" y="127.0" font-size="11.5" font-weight="400" fill="var(--ink2)">the same loop for all three plug-ins:</text>
+<text x="20.0" y="142.0" font-size="11.5" font-weight="400" fill="var(--ink2)">knobs → setRole, then split at events</text>
+<g><rect x="20.0" y="150.0" width="360.0" height="44.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/core/vst/ParamEffect.cpp:42 · plugins/core/vst/ParamEffect.cpp:132</title></g>
+<text x="30.0" y="170.0" font-size="13" font-weight="600" fill="var(--ink)">ParamEffect · State</text>
+<text x="30.0" y="186.0" font-size="11.5" font-weight="400" fill="var(--ink2)">table rows → VST3 params, saved state</text>
+<g><rect x="20.0" y="200.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/core/vst/NoteEffect.h:52 · plugins/core/vst/NoteEffect.h:79</title></g>
+<text x="30.0" y="220.0" font-size="13" font-weight="600" fill="var(--ink)">NoteEffect</text>
+<text x="30.0" y="236.0" font-size="11.5" font-weight="400" fill="var(--ink2)">bend, CC1, pressure as hidden params</text>
+<path d="M200.0 255.0 L200.0 274.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#pf)"/>
+<text x="208.0" y="269.0" font-size="11" font-weight="400" fill="var(--ink2)">hooks</text>
+<g><rect x="10.0" y="276.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoicePlugin.cpp:113 · plugins/plugins/pvoice/PVoicePlugin.cpp:119 · plugins/plugins/pvoice/PVoicePlugin.cpp:126</title></g>
+<text x="20.0" y="296.0" font-size="13" font-weight="600" fill="var(--ink)">PVoicePlugin.cpp · Plaits’ own</text>
+<text x="20.0" y="312.0" font-size="11.5" font-weight="400" fill="var(--ink2)">setRole, startBlock, render, notes:</text>
+<text x="20.0" y="327.0" font-size="11.5" font-weight="400" fill="var(--ink2)">one line each, into the engine</text>
+<path d="M200.0 336.0 L200.0 355.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#pf)"/>
+<text x="208.0" y="350.0" font-size="11" font-weight="400" fill="var(--ink2)">pull(frames)</text>
+<g><rect x="10.0" y="357.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoicePlugin.cpp:130 · plugins/core/engine/RateAdapter.h:98</title></g>
+<text x="20.0" y="377.0" font-size="13" font-weight="600" fill="var(--ink)">GeneratorAdapter · engine/RateAdapter.h</text>
+<text x="20.0" y="393.0" font-size="11.5" font-weight="400" fill="var(--ink2)">asks the engine for 12-sample</text>
+<text x="20.0" y="408.0" font-size="11.5" font-weight="400" fill="var(--ink2)">blocks at a fixed 48 kHz</text>
+<path d="M200.0 417.0 L200.0 436.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#pf)"/>
+<text x="208.0" y="431.0" font-size="11" font-weight="400" fill="var(--ink2)">render() per 12 samples</text>
+<g><rect x="10.0" y="438.0" width="380.0" height="198.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceEngine.cpp:245</title></g>
+<text x="20.0" y="458.0" font-size="13" font-weight="600" fill="var(--ink)">Engine shim · PVoiceEngine.cpp</text>
+<text x="20.0" y="474.0" font-size="11.5" font-weight="400" fill="var(--ink2)">feeds each voice the module’s CVs</text>
+<g><rect x="20.0" y="482.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceEngine.cpp:247 · plugins/plugins/pvoice/PVoiceEngine.cpp:139 · plugins/plugins/pvoice/PVoiceEngine.cpp:278</title></g>
+<text x="30.0" y="502.0" font-size="13" font-weight="600" fill="var(--ink)">engine/Controls.h</text>
+<text x="30.0" y="518.0" font-size="11.5" font-weight="400" fill="var(--ink2)">knob smoothing, jack knobs, Patch cables</text>
+<g><rect x="20.0" y="532.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceEngine.cpp:177</title></g>
+<text x="30.0" y="552.0" font-size="13" font-weight="600" fill="var(--ink)">engine/VoiceAllocator.h</text>
+<text x="30.0" y="568.0" font-size="11.5" font-weight="400" fill="var(--ink2)">note → voice: steal, mono, legato</text>
+<g><rect x="20.0" y="582.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceEngine.cpp:332 · plugins/plugins/pvoice/PVoiceEngine.cpp:327</title></g>
+<text x="30.0" y="602.0" font-size="13" font-weight="600" fill="var(--ink)">engine/Modulation.h · Wander.h</text>
+<text x="30.0" y="618.0" font-size="11.5" font-weight="400" fill="var(--ink2)">ADSR, LFO, Note, Random Mod → 6 inputs</text>
+<path d="M200.0 637.0 L200.0 656.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#pf)"/>
+<text x="208.0" y="651.0" font-size="11" font-weight="400" fill="var(--ink2)">Patch + Modulations</text>
+<g><rect x="10.0" y="658.0" width="380.0" height="44.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/plugins/pvoice/PVoiceEngine.cpp:470</title></g>
+<text x="20.0" y="678.0" font-size="13" font-weight="600" fill="var(--ink)">plaits::Voice::Render</text>
+<text x="20.0" y="694.0" font-size="11.5" font-weight="400" fill="var(--ink2)">×8 voices · Mutable’s code, as is</text>
+<path d="M200.0 703.0 L200.0 722.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#pf)"/>
+<text x="208.0" y="717.0" font-size="11" font-weight="400" fill="var(--ink2)">16-bit frames</text>
+<g><rect x="10.0" y="724.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceEngine.cpp:479 · plugins/plugins/pvoice/PVoiceEngine.cpp:486 · plugins/plugins/pvoice/PVoiceEngine.cpp:489 · plugins/plugins/pvoice/PVoiceEngine.cpp:497</title></g>
+<text x="20.0" y="744.0" font-size="13" font-weight="600" fill="var(--ink)">Output stage (in the shim)</text>
+<text x="20.0" y="760.0" font-size="11.5" font-weight="400" fill="var(--ink2)">un-invert, Out &gt; Aux, Drone fade,</text>
+<text x="20.0" y="775.0" font-size="11.5" font-weight="400" fill="var(--ink2)">×1/8 per voice, sum, L = R</text>
+<path d="M200.0 784.0 L200.0 803.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#pf)"/>
+<text x="208.0" y="798.0" font-size="11" font-weight="400" fill="var(--ink2)">48 kHz</text>
+<g><rect x="10.0" y="805.0" width="380.0" height="44.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/core/engine/RateAdapter.h:103 · plugins/core/engine/RateAdapter.h:78</title></g>
+<text x="20.0" y="825.0" font-size="13" font-weight="600" fill="var(--ink)">SpeexDSP resampler</text>
+<text x="20.0" y="841.0" font-size="11.5" font-weight="400" fill="var(--ink2)">48 kHz → host rate (bypassed at 48)</text>
+<path d="M200.0 850.0 L200.0 869.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#pf)"/>
+<text x="208.0" y="864.0" font-size="11" font-weight="400" fill="var(--ink2)">stereo out</text>
+<g><rect x="10.0" y="871.0" width="380.0" height="29.0" fill="none" stroke="var(--rule)" stroke-width="1"/></g>
+<text x="20.0" y="891.0" font-size="13" font-weight="600" fill="var(--ink)">Host</text>
 </svg></div>
       <div class="mini-h">Rings and Rings FX · the FX input path on the right</div>
-      <div class="fig"><svg viewBox="0 0 400 986" role="img" aria-label="Rings and Rings FX: instrument and effect paths"><defs><marker id="rf" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1.3"/></marker></defs>
+      <div class="fig"><svg viewBox="0 0 400 1186" role="img" aria-label="Rings and Rings FX: instrument and effect paths"><defs><marker id="rf" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1.3"/></marker></defs>
 <g><rect x="10.0" y="10.0" width="380.0" height="44.0" fill="none" stroke="var(--rule)" stroke-width="1"/></g>
 <text x="20.0" y="30.0" font-size="13" font-weight="600" fill="var(--ink)">Host</text>
 <text x="20.0" y="46.0" font-size="11.5" font-weight="400" fill="var(--ink2)">MIDI, knobs, transport; FX: audio in</text>
 <path d="M200.0 55.0 L200.0 74.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
 <text x="208.0" y="69.0" font-size="11" font-weight="400" fill="var(--ink2)">process()</text>
-<g><rect x="10.0" y="76.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorPlugin.cpp:42 · plugins/plugins/resonator/ResonatorPlugin.cpp:309 · plugins/plugins/resonator/ResonatorPlugin.cpp:174</title></g>
-<text x="20.0" y="96.0" font-size="13" font-weight="600" fill="var(--ink)">ResonatorPlugin.cpp · one file, two builds</text>
-<text x="20.0" y="112.0" font-size="11.5" font-weight="400" fill="var(--ink2)">RESONATOR_EFFECT 0 = Rings, 1 = Rings FX</text>
-<text x="20.0" y="127.0" font-size="11.5" font-weight="400" fill="var(--ink2)">same role push and event split as Plaits</text>
-<path d="M200.0 136.0 L200.0 146.0 L102.5 146.0 L102.5 173.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
-<path d="M200.0 146.0 L297.5 146.0 L297.5 173.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
-<text x="12.0" y="167.0" font-size="10.5" font-weight="500" fill="var(--ink2)">RINGS</text>
-<g><rect x="10.0" y="175.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorPlugin.cpp:228</title></g>
-<text x="20.0" y="195.0" font-size="13" font-weight="600" fill="var(--ink)">GeneratorAdapter</text>
-<text x="20.0" y="211.0" font-size="11.5" font-weight="400" fill="var(--ink2)">pulls 24-sample</text>
-<text x="20.0" y="226.0" font-size="11.5" font-weight="400" fill="var(--ink2)">blocks</text>
-<path d="M102.5 235.0 L102.5 254.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
-<g><rect x="10.0" y="256.0" width="185.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorEngine.cpp:266 · plugins/plugins/resonator/ResonatorEngine.cpp:430</title></g>
-<text x="20.0" y="276.0" font-size="13" font-weight="600" fill="var(--ink)">IN: silent</text>
-<text x="20.0" y="292.0" font-size="11.5" font-weight="400" fill="var(--ink2)">+ Strike click (Vel</text>
-<text x="20.0" y="307.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Target Strike; not</text>
-<text x="20.0" y="322.0" font-size="11.5" font-weight="400" fill="var(--ink2)">on Peace models)</text>
-<text x="207.0" y="167.0" font-size="10.5" font-weight="500" fill="var(--ink2)">RINGS FX · INPUT PATH</text>
-<g><rect x="205.0" y="175.0" width="185.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorPlugin.cpp:249 · plugins/plugins/resonator/ResonatorPlugin.cpp:336</title></g>
-<text x="215.0" y="195.0" font-size="13" font-weight="600" fill="var(--ink)">NaN → 0</text>
-<text x="215.0" y="211.0" font-size="11.5" font-weight="400" fill="var(--ink2)">in ≤ 4096 pieces</text>
-<path d="M297.5 220.0 L297.5 239.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
-<g><rect x="205.0" y="241.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorPlugin.cpp:256 · plugins/common/mi/RateAdapter.h:177</title></g>
-<text x="215.0" y="261.0" font-size="13" font-weight="600" fill="var(--ink)">ProcessorAdapter</text>
-<text x="215.0" y="277.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Speex up to 48 kHz,</text>
-<text x="215.0" y="292.0" font-size="11.5" font-weight="400" fill="var(--ink2)">FIFO of 24 samples</text>
-<path d="M297.5 301.0 L297.5 320.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
-<g><rect x="205.0" y="322.0" width="185.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorEngine.cpp:252 · plugins/plugins/resonator/ResonatorEngine.cpp:255 · plugins/plugins/resonator/ResonatorEngine.cpp:262</title></g>
-<text x="215.0" y="342.0" font-size="13" font-weight="600" fill="var(--ink)">Input (in the shim)</text>
-<text x="215.0" y="358.0" font-size="11.5" font-weight="400" fill="var(--ink2)">L+R / 2 × Input,</text>
-<text x="215.0" y="373.0" font-size="11.5" font-weight="400" fill="var(--ink2)">clip ±1, noise gate</text>
-<text x="215.0" y="388.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Follower: level</text>
-<path d="M102.5 331.0 L102.5 409.0 L200.0 409.0" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
-<path d="M297.5 397.0 L297.5 409.0 L200.0 409.0" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
-<path d="M200.0 409.0 L200.0 440.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
-<text x="208.0" y="436.0" font-size="11" font-weight="400" fill="var(--ink2)">process() per 24 samples</text>
-<g><rect x="10.0" y="442.0" width="380.0" height="213.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorEngine.cpp:203 · plugins/plugins/resonator/ResonatorEngine.cpp:119 · plugins/plugins/resonator/ResonatorEngine.cpp:413</title></g>
-<text x="20.0" y="462.0" font-size="13" font-weight="600" fill="var(--ink)">Engine shim · ResonatorEngine.cpp</text>
-<text x="20.0" y="478.0" font-size="11.5" font-weight="400" fill="var(--ink2)">one Rings: its own polyphony, no allocator</text>
-<text x="20.0" y="493.0" font-size="11.5" font-weight="400" fill="var(--ink2)">notes queue up, strums 9 samples apart</text>
-<g><rect x="20.0" y="501.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/plugins/resonator/ResonatorEngine.cpp:311</title></g>
-<text x="30.0" y="521.0" font-size="13" font-weight="600" fill="var(--ink)">1 · rings::Strummer</text>
-<text x="30.0" y="537.0" font-size="11.5" font-weight="400" fill="var(--ink2)">FX Onset: the module’s detector</text>
-<g><rect x="20.0" y="551.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorEngine.cpp:347 · plugins/plugins/resonator/ResonatorEngine.cpp:391</title></g>
-<text x="30.0" y="571.0" font-size="13" font-weight="600" fill="var(--ink)">2 · Modulation.h · Wander.h</text>
-<text x="30.0" y="587.0" font-size="11.5" font-weight="400" fill="var(--ink2)">5 jacks, one ADSR, Random Mod</text>
-<g><rect x="20.0" y="601.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/plugins/resonator/ResonatorEngine.cpp:444 · plugins/plugins/resonator/ResonatorEngine.cpp:442</title></g>
-<text x="30.0" y="621.0" font-size="13" font-weight="600" fill="var(--ink)">3 · rings::Part / StringSynthPart</text>
-<text x="30.0" y="637.0" font-size="11.5" font-weight="400" fill="var(--ink2)">the 6 models / the 6 Peace models</text>
-<path d="M200.0 656.0 L200.0 675.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
-<text x="208.0" y="670.0" font-size="11" font-weight="400" fill="var(--ink2)">OUT, AUX</text>
-<g><rect x="10.0" y="677.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorEngine.cpp:457 · plugins/plugins/resonator/ResonatorEngine.cpp:467 · plugins/plugins/resonator/ResonatorEngine.cpp:476</title></g>
-<text x="20.0" y="697.0" font-size="13" font-weight="600" fill="var(--ink)">NaN guard → Clip → DC filter</text>
-<text x="20.0" y="713.0" font-size="11.5" font-weight="400" fill="var(--ink2)">non-finite block: silence + reset</text>
-<text x="20.0" y="728.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Clip ±1 (knob), then 10 Hz high-pass</text>
-<path d="M200.0 737.0 L200.0 747.0 L102.5 747.0 L102.5 774.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
-<path d="M200.0 747.0 L297.5 747.0 L297.5 774.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
-<text x="12.0" y="768.0" font-size="10.5" font-weight="500" fill="var(--ink2)">RINGS</text>
-<g><rect x="10.0" y="776.0" width="185.0" height="46.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/common/mi/RateAdapter.h:98</title></g>
-<text x="20.0" y="796.0" font-size="13" font-weight="600" fill="var(--ink)">Speex 48 kHz →</text>
-<text x="20.0" y="813.0" font-size="13" font-weight="600" fill="var(--ink)">host rate</text>
-<text x="207.0" y="768.0" font-size="10.5" font-weight="500" fill="var(--ink2)">RINGS FX</text>
-<g><rect x="205.0" y="776.0" width="185.0" height="44.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/common/mi/RateAdapter.h:177 · plugins/common/mi/RateAdapter.h:272 · plugins/plugins/resonator/ResonatorPlugin.cpp:140</title></g>
-<text x="215.0" y="796.0" font-size="13" font-weight="600" fill="var(--ink)">Speex → host rate</text>
-<text x="215.0" y="812.0" font-size="11.5" font-weight="400" fill="var(--ink2)">latency reported</text>
-<path d="M297.5 821.0 L297.5 840.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
-<g><rect x="205.0" y="842.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorPlugin.cpp:260 · plugins/plugins/resonator/ResonatorPlugin.cpp:266</title></g>
-<text x="215.0" y="862.0" font-size="13" font-weight="600" fill="var(--ink)">Mix (plug-in class)</text>
-<text x="215.0" y="878.0" font-size="11.5" font-weight="400" fill="var(--ink2)">wet + dry delayed</text>
-<text x="215.0" y="893.0" font-size="11.5" font-weight="400" fill="var(--ink2)">by the latency</text>
-<path d="M102.5 823.0 L102.5 914.0 L200.0 914.0" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
-<path d="M297.5 902.0 L297.5 914.0 L200.0 914.0" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
-<path d="M200.0 914.0 L200.0 945.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
-<text x="208.0" y="941.0" font-size="11" font-weight="400" fill="var(--ink2)">stereo out</text>
-<g><rect x="10.0" y="947.0" width="380.0" height="29.0" fill="none" stroke="var(--rule)" stroke-width="1"/></g>
-<text x="20.0" y="967.0" font-size="13" font-weight="600" fill="var(--ink)">Host</text>
+<g><rect x="10.0" y="76.0" width="380.0" height="163.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/core/vst/NotePlugin.cpp:68 · plugins/core/vst/NotePlugin.cpp:73 · plugins/core/vst/NotePlugin.cpp:98</title></g>
+<text x="20.0" y="96.0" font-size="13" font-weight="600" fill="var(--ink)">NotePlugin::process · core/vst</text>
+<text x="20.0" y="112.0" font-size="11.5" font-weight="400" fill="var(--ink2)">the same loop for all three plug-ins:</text>
+<text x="20.0" y="127.0" font-size="11.5" font-weight="400" fill="var(--ink2)">knobs → setRole, then split at events</text>
+<g><rect x="20.0" y="135.0" width="360.0" height="44.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/core/vst/ParamEffect.cpp:42 · plugins/core/vst/ParamEffect.cpp:132</title></g>
+<text x="30.0" y="155.0" font-size="13" font-weight="600" fill="var(--ink)">ParamEffect · State</text>
+<text x="30.0" y="171.0" font-size="11.5" font-weight="400" fill="var(--ink2)">table rows → VST3 params, saved state</text>
+<g><rect x="20.0" y="185.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/core/vst/NoteEffect.h:52 · plugins/core/vst/NoteEffect.h:79</title></g>
+<text x="30.0" y="205.0" font-size="13" font-weight="600" fill="var(--ink)">NoteEffect</text>
+<text x="30.0" y="221.0" font-size="11.5" font-weight="400" fill="var(--ink2)">bend, CC1, pressure as hidden params</text>
+<path d="M200.0 240.0 L200.0 259.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
+<text x="208.0" y="254.0" font-size="11" font-weight="400" fill="var(--ink2)">hooks</text>
+<g><rect x="10.0" y="261.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorPlugin.cpp:42 · plugins/plugins/resonator/ResonatorPlugin.cpp:139</title></g>
+<text x="20.0" y="281.0" font-size="13" font-weight="600" fill="var(--ink)">ResonatorPlugin.cpp · one file, 2 builds</text>
+<text x="20.0" y="297.0" font-size="11.5" font-weight="400" fill="var(--ink2)">RESONATOR_EFFECT 0 = Rings, 1 = Rings FX</text>
+<text x="20.0" y="312.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Rings’ own: adapters, FX input and Mix</text>
+<path d="M200.0 321.0 L200.0 331.0 L102.5 331.0 L102.5 358.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
+<path d="M200.0 331.0 L297.5 331.0 L297.5 358.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
+<text x="12.0" y="352.0" font-size="10.5" font-weight="500" fill="var(--ink2)">RINGS</text>
+<g><rect x="10.0" y="360.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorPlugin.cpp:144</title></g>
+<text x="20.0" y="380.0" font-size="13" font-weight="600" fill="var(--ink)">GeneratorAdapter</text>
+<text x="20.0" y="396.0" font-size="11.5" font-weight="400" fill="var(--ink2)">pulls 24-sample</text>
+<text x="20.0" y="411.0" font-size="11.5" font-weight="400" fill="var(--ink2)">blocks</text>
+<path d="M102.5 420.0 L102.5 439.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
+<g><rect x="10.0" y="441.0" width="185.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorEngine.cpp:251 · plugins/plugins/resonator/ResonatorEngine.cpp:415</title></g>
+<text x="20.0" y="461.0" font-size="13" font-weight="600" fill="var(--ink)">IN: silent</text>
+<text x="20.0" y="477.0" font-size="11.5" font-weight="400" fill="var(--ink2)">+ Strike click (Vel</text>
+<text x="20.0" y="492.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Target Strike; not</text>
+<text x="20.0" y="507.0" font-size="11.5" font-weight="400" fill="var(--ink2)">on Peace models)</text>
+<text x="207.0" y="352.0" font-size="10.5" font-weight="500" fill="var(--ink2)">RINGS FX · INPUT PATH</text>
+<g><rect x="205.0" y="360.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorPlugin.cpp:167 · plugins/core/engine/DryWetMix.h:19 · plugins/plugins/resonator/ResonatorPlugin.cpp:186</title></g>
+<text x="215.0" y="380.0" font-size="13" font-weight="600" fill="var(--ink)">NaN → 0</text>
+<text x="215.0" y="396.0" font-size="11.5" font-weight="400" fill="var(--ink2)">copyFiniteOrZero</text>
+<text x="215.0" y="411.0" font-size="11.5" font-weight="400" fill="var(--ink2)">(DryWetMix.h), ≤ 4096</text>
+<path d="M297.5 420.0 L297.5 439.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
+<g><rect x="205.0" y="441.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorPlugin.cpp:173 · plugins/core/engine/RateAdapter.h:177</title></g>
+<text x="215.0" y="461.0" font-size="13" font-weight="600" fill="var(--ink)">ProcessorAdapter</text>
+<text x="215.0" y="477.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Speex up to 48 kHz,</text>
+<text x="215.0" y="492.0" font-size="11.5" font-weight="400" fill="var(--ink2)">FIFO of 24 samples</text>
+<path d="M297.5 501.0 L297.5 520.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
+<g><rect x="205.0" y="522.0" width="185.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorEngine.cpp:237 · plugins/plugins/resonator/ResonatorEngine.cpp:240 · plugins/plugins/resonator/ResonatorEngine.cpp:247</title></g>
+<text x="215.0" y="542.0" font-size="13" font-weight="600" fill="var(--ink)">Input (in the shim)</text>
+<text x="215.0" y="558.0" font-size="11.5" font-weight="400" fill="var(--ink2)">L+R / 2 × Input,</text>
+<text x="215.0" y="573.0" font-size="11.5" font-weight="400" fill="var(--ink2)">clip ±1, noise gate</text>
+<text x="215.0" y="588.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Follower: level</text>
+<path d="M102.5 516.0 L102.5 609.0 L200.0 609.0" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
+<path d="M297.5 597.0 L297.5 609.0 L200.0 609.0" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
+<path d="M200.0 609.0 L200.0 640.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
+<text x="208.0" y="636.0" font-size="11" font-weight="400" fill="var(--ink2)">process() per 24 samples</text>
+<g><rect x="10.0" y="642.0" width="380.0" height="213.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorEngine.cpp:196 · plugins/plugins/resonator/ResonatorEngine.cpp:389</title></g>
+<text x="20.0" y="662.0" font-size="13" font-weight="600" fill="var(--ink)">Engine shim · ResonatorEngine.cpp</text>
+<text x="20.0" y="678.0" font-size="11.5" font-weight="400" fill="var(--ink2)">one Rings: its own polyphony, no allocator</text>
+<text x="20.0" y="693.0" font-size="11.5" font-weight="400" fill="var(--ink2)">notes queue up, strums 9 samples apart</text>
+<g><rect x="20.0" y="701.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/plugins/resonator/ResonatorEngine.cpp:296</title></g>
+<text x="30.0" y="721.0" font-size="13" font-weight="600" fill="var(--ink)">1 · rings::Strummer</text>
+<text x="30.0" y="737.0" font-size="11.5" font-weight="400" fill="var(--ink2)">FX Onset: the module’s detector</text>
+<g><rect x="20.0" y="751.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorEngine.cpp:199 · plugins/plugins/resonator/ResonatorEngine.cpp:332 · plugins/plugins/resonator/ResonatorEngine.cpp:376</title></g>
+<text x="30.0" y="771.0" font-size="13" font-weight="600" fill="var(--ink)">2 · Controls.h · Modulation.h · Wander.h</text>
+<text x="30.0" y="787.0" font-size="11.5" font-weight="400" fill="var(--ink2)">5 jacks, one ADSR, Random Mod</text>
+<g><rect x="20.0" y="801.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/plugins/resonator/ResonatorEngine.cpp:429 · plugins/plugins/resonator/ResonatorEngine.cpp:427</title></g>
+<text x="30.0" y="821.0" font-size="13" font-weight="600" fill="var(--ink)">3 · rings::Part / StringSynthPart</text>
+<text x="30.0" y="837.0" font-size="11.5" font-weight="400" fill="var(--ink2)">the 6 models / the 6 Peace models</text>
+<path d="M200.0 856.0 L200.0 875.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
+<text x="208.0" y="870.0" font-size="11" font-weight="400" fill="var(--ink2)">OUT, AUX</text>
+<g><rect x="10.0" y="877.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorEngine.cpp:442 · plugins/plugins/resonator/ResonatorEngine.cpp:452 · plugins/plugins/resonator/ResonatorEngine.cpp:461</title></g>
+<text x="20.0" y="897.0" font-size="13" font-weight="600" fill="var(--ink)">NaN guard → Clip → DC filter</text>
+<text x="20.0" y="913.0" font-size="11.5" font-weight="400" fill="var(--ink2)">non-finite block: silence + reset</text>
+<text x="20.0" y="928.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Clip ±1 (knob), then 10 Hz high-pass</text>
+<path d="M200.0 937.0 L200.0 947.0 L102.5 947.0 L102.5 974.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
+<path d="M200.0 947.0 L297.5 947.0 L297.5 974.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
+<text x="12.0" y="968.0" font-size="10.5" font-weight="500" fill="var(--ink2)">RINGS</text>
+<g><rect x="10.0" y="976.0" width="185.0" height="46.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/core/engine/RateAdapter.h:98</title></g>
+<text x="20.0" y="996.0" font-size="13" font-weight="600" fill="var(--ink)">Speex 48 kHz →</text>
+<text x="20.0" y="1013.0" font-size="13" font-weight="600" fill="var(--ink)">host rate</text>
+<text x="207.0" y="968.0" font-size="10.5" font-weight="500" fill="var(--ink2)">RINGS FX</text>
+<g><rect x="205.0" y="976.0" width="185.0" height="44.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/core/engine/RateAdapter.h:272 · plugins/plugins/resonator/ResonatorPlugin.cpp:75</title></g>
+<text x="215.0" y="996.0" font-size="13" font-weight="600" fill="var(--ink)">Speex → host rate</text>
+<text x="215.0" y="1012.0" font-size="11.5" font-weight="400" fill="var(--ink2)">latency reported</text>
+<path d="M297.5 1021.0 L297.5 1040.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
+<g><rect x="205.0" y="1042.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/resonator/ResonatorPlugin.cpp:177 · plugins/core/engine/DryWetMix.h:25</title></g>
+<text x="215.0" y="1062.0" font-size="13" font-weight="600" fill="var(--ink)">DryWetMix (core/engine)</text>
+<text x="215.0" y="1078.0" font-size="11.5" font-weight="400" fill="var(--ink2)">wet + dry delayed</text>
+<text x="215.0" y="1093.0" font-size="11.5" font-weight="400" fill="var(--ink2)">by the latency</text>
+<path d="M102.5 1023.0 L102.5 1114.0 L200.0 1114.0" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
+<path d="M297.5 1102.0 L297.5 1114.0 L200.0 1114.0" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
+<path d="M200.0 1114.0 L200.0 1145.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#rf)"/>
+<text x="208.0" y="1141.0" font-size="11" font-weight="400" fill="var(--ink2)">stereo out</text>
+<g><rect x="10.0" y="1147.0" width="380.0" height="29.0" fill="none" stroke="var(--rule)" stroke-width="1"/></g>
+<text x="20.0" y="1167.0" font-size="13" font-weight="600" fill="var(--ink)">Host</text>
 </svg></div>
       <div class="mini-h">The playable page</div>
       <div class="fig"><svg viewBox="0 0 400 418" role="img" aria-label="The web page: same engines in an AudioWorklet"><defs><marker id="wf" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1.3"/></marker></defs>
-<g><rect x="10.0" y="10.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>site/index.html:1429 · site/index.html:1440</title></g>
+<g><rect x="10.0" y="10.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>site/index.html:651 · site/index.html:660 · site/index.html:1460</title></g>
 <text x="20.0" y="30.0" font-size="13" font-weight="600" fill="var(--ink)">index.html · the page</text>
-<text x="20.0" y="46.0" font-size="11.5" font-weight="400" fill="var(--ink2)">knobs → role values (its own table)</text>
-<text x="20.0" y="61.0" font-size="11.5" font-weight="400" fill="var(--ink2)">pads, keys, Web MIDI → notes</text>
+<text x="20.0" y="46.0" font-size="11.5" font-weight="400" fill="var(--ink2)">knob names, ranges, defaults, lists,</text>
+<text x="20.0" y="61.0" font-size="11.5" font-weight="400" fill="var(--ink2)">pages, roles: from param-tables.js</text>
 <path d="M200.0 70.0 L200.0 89.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#wf)"/>
 <text x="208.0" y="84.0" font-size="11" font-weight="400" fill="var(--ink2)">postMessage</text>
-<g><rect x="10.0" y="91.0" width="380.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>site/engine-worklet.js:121 · site/engine-worklet.js:182 · site/engine-worklet.js:11 · site/engine-worklet.js:146</title></g>
+<g><rect x="10.0" y="91.0" width="380.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>site/engine-worklet.js:24 · site/engine-worklet.js:29 · site/engine-worklet.js:136 · site/engine-worklet.js:158</title></g>
 <text x="20.0" y="111.0" font-size="13" font-weight="600" fill="var(--ink)">engine-worklet.js · AudioWorklet</text>
-<text x="20.0" y="127.0" font-size="11.5" font-weight="400" fill="var(--ink2)">sets every role each block, splits at</text>
-<text x="20.0" y="142.0" font-size="11.5" font-weight="400" fill="var(--ink2)">events; FX input: loop, Plaits, mic</text>
-<text x="20.0" y="157.0" font-size="11.5" font-weight="400" fill="var(--ink2)">or samples</text>
+<text x="20.0" y="127.0" font-size="11.5" font-weight="400" fill="var(--ink2)">start values from the tables + NO_KNOB;</text>
+<text x="20.0" y="142.0" font-size="11.5" font-weight="400" fill="var(--ink2)">sets every role each block; FX input:</text>
+<text x="20.0" y="157.0" font-size="11.5" font-weight="400" fill="var(--ink2)">loop, Plaits, mic or samples</text>
 <path d="M200.0 166.0 L200.0 185.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#wf)"/>
 <text x="208.0" y="180.0" font-size="11" font-weight="400" fill="var(--ink2)">C calls</text>
-<g><rect x="10.0" y="187.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/src/web_glue.cpp:134 · web/src/web_glue.cpp:230</title></g>
+<g><rect x="10.0" y="187.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/src/web_glue.cpp:29 · web/src/web_glue.cpp:82 · web/src/web_glue.cpp:216</title></g>
 <text x="20.0" y="207.0" font-size="13" font-weight="600" fill="var(--ink)">web_glue.cpp · the C ABI</text>
-<text x="20.0" y="223.0" font-size="11.5" font-weight="400" fill="var(--ink2)">same engines and adapters as the</text>
-<text x="20.0" y="238.0" font-size="11.5" font-weight="400" fill="var(--ink2)">plug-ins; Mix copied from the plug-in</text>
+<text x="20.0" y="223.0" font-size="11.5" font-weight="400" fill="var(--ink2)">uses core/engine’s RateAdapter and</text>
+<text x="20.0" y="238.0" font-size="11.5" font-weight="400" fill="var(--ink2)">DryWetMix, as the plug-ins do</text>
 <path d="M200.0 247.0 L200.0 266.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#wf)"/>
-<g><rect x="10.0" y="268.0" width="380.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/src/web_pvoice.cpp:22 · web/tools/make_gen.py:16</title></g>
-<text x="20.0" y="288.0" font-size="13" font-weight="600" fill="var(--ink)">Engine shims, web builds</text>
+<g><rect x="10.0" y="268.0" width="380.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/src/web_pvoice.cpp:22 · web/sources.sh:10 · web/build.sh:42</title></g>
+<text x="20.0" y="288.0" font-size="13" font-weight="600" fill="var(--ink)">Engine shims, read from plugins/</text>
 <text x="20.0" y="304.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Plaits: PVoiceEngine.cpp #included,</text>
 <text x="20.0" y="319.0" font-size="11.5" font-weight="400" fill="var(--ink2)">+ denormal flush · Rings: generated copy</text>
 <text x="20.0" y="334.0" font-size="11.5" font-weight="400" fill="var(--ink2)">gen/ResonatorEngine.* (+ accessors, guard)</text>
 <path d="M200.0 343.0 L200.0 362.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#wf)"/>
-<g><rect x="10.0" y="364.0" width="380.0" height="44.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>web/build.sh:25</title></g>
-<text x="20.0" y="384.0" font-size="13" font-weight="600" fill="var(--ink)">Same upstream DSP → mi.wasm</text>
+<g><rect x="10.0" y="364.0" width="380.0" height="44.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>web/sources.sh:18</title></g>
+<text x="20.0" y="384.0" font-size="13" font-weight="600" fill="var(--ink)">Same upstream DSP → site/mi.wasm</text>
 <text x="20.0" y="400.0" font-size="11.5" font-weight="400" fill="var(--ink2)">plaits, rings, marbles, stmlib, Speex</text>
 </svg></div>
-      <details class="ev"><summary>Evidence (26)</summary><ul class="gaps"><li>Plaits block loop: params, roles, events <code>plugins/plugins/pvoice/PVoicePlugin.cpp:103-147</code></li><li>Hidden bend / CC1 / pressure parameters <code>plugins/common/mi/NoteEffect.h:42</code></li><li>Bend, CC1, pressure handed to the engine each block <code>plugins/plugins/pvoice/PVoicePlugin.cpp:120</code></li><li>Transport read from ProcessContext <code>plugins/plugins/pvoice/PVoicePlugin.cpp:123</code></li><li>Plaits renders 12 samples a block <code>plugins/plugins/pvoice/PVoiceEngine.h:121</code></li><li>Rings renders 24 samples a block <code>plugins/plugins/resonator/ResonatorEngine.h:127</code></li><li>Knob smoothing: one-pole per block, coefficients from ui.cc <code>plugins/plugins/pvoice/PVoiceEngine.cpp:21</code></li><li>Allocator only in Plaits <code>plugins/plugins/pvoice/PVoiceEngine.h:159</code></li><li>Rings has no allocator: one Part, its own polyphony <code>plugins/plugins/resonator/ResonatorEngine.h:6</code></li><li>Jacks evaluated inside the shim (per voice on Plaits) <code>plugins/plugins/pvoice/PVoiceEngine.cpp:344</code></li><li>Plaits output: un-invert, crossfade, ×1/8 <code>plugins/plugins/pvoice/PVoiceEngine.cpp:491</code></li><li>Plaits voice gain = 1/8 <code>plugins/plugins/pvoice/PVoiceConfig.h:32</code></li><li>FX input: clamp ±1 then noise gate <code>plugins/plugins/resonator/ResonatorEngine.cpp:252</code></li><li>FX Follower reads the input before Input gain <code>plugins/plugins/resonator/ResonatorEngine.cpp:258</code></li><li>Strummer runs every block (FX onset detector) <code>plugins/plugins/resonator/ResonatorEngine.cpp:311</code></li><li>Notes queue; chord strums 9 samples apart <code>plugins/plugins/resonator/ResonatorEngine.cpp:404 · plugins/plugins/resonator/ResonatorEngine.h:184</code></li><li>NaN guard resets the engine <code>plugins/plugins/resonator/ResonatorEngine.cpp:460</code></li><li>Clip before DC removal <code>plugins/plugins/resonator/ResonatorEngine.cpp:466</code></li><li>DC filter corner 10 Hz <code>plugins/plugins/resonator/ResonatorConfig.h:51</code></li><li>Mix lives in the plug-in class, not the engine <code>plugins/plugins/resonator/ResonatorPlugin.cpp:266</code></li><li>FX non-finite host input → 0 <code>plugins/plugins/resonator/ResonatorPlugin.cpp:246</code></li><li>FX reports latency to the host <code>plugins/plugins/resonator/ResonatorPlugin.cpp:142</code></li><li>Web: roles set every render call <code>site/engine-worklet.js:124</code></li><li>Web: Mix copied from the plug-in <code>web/src/web_glue.cpp:9</code></li><li>Web: Plaits engine compiled by #include <code>web/src/web_pvoice.cpp:22</code></li><li>Web: Rings engine is a generated copy <code>web/gen/ResonatorEngine.diff:26</code></li></ul></details>
+      <div class="mini-h">One table, two kinds of reader</div>
+      <div class="fig"><svg viewBox="0 0 400 511" role="img" aria-label="One parameter table, read by the plug-ins and, through the JSON export, by the page"><defs><marker id="tf" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1.3"/></marker></defs>
+<g><rect x="10.0" y="10.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceParams.h:72 · plugins/plugins/pvoice/PVoiceParams.h:95 · plugins/core/params/ParamTable.h:84</title></g>
+<text x="20.0" y="30.0" font-size="13" font-weight="600" fill="var(--ink)">*Params.h · the table</text>
+<text x="20.0" y="46.0" font-size="11.5" font-weight="400" fill="var(--ink2)">own rows + shared rows (SharedRows.h),</text>
+<text x="20.0" y="61.0" font-size="11.5" font-weight="400" fill="var(--ink2)">joined with concat; row index = ID</text>
+<path d="M200.0 70.0 L200.0 89.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#tf)"/>
+<g><rect x="10.0" y="91.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/core/params/PluginInfo.h:29 · plugins/plugins/pvoice/PVoiceParams.h:136</title></g>
+<text x="20.0" y="111.0" font-size="13" font-weight="600" fill="var(--ink)">PluginInfo · kInfo</text>
+<text x="20.0" y="127.0" font-size="11.5" font-weight="400" fill="var(--ink2)">name, class ID, state magic/version,</text>
+<text x="20.0" y="142.0" font-size="11.5" font-weight="400" fill="var(--ink2)">table, knob order: plain data</text>
+<path d="M200.0 151.0 L200.0 161.0 L102.5 161.0 L102.5 188.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#tf)"/>
+<path d="M200.0 161.0 L297.5 161.0 L297.5 188.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#tf)"/>
+<text x="12.0" y="182.0" font-size="10.5" font-weight="500" fill="var(--ink2)">VST3 (THE DEVICE)</text>
+<g><rect x="10.0" y="190.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/core/vst/NotePlugin.cpp:16 · plugins/core/vst/NotePlugin.cpp:18</title></g>
+<text x="20.0" y="210.0" font-size="13" font-weight="600" fill="var(--ink)">NotePlugin, ParamEffect</text>
+<text x="20.0" y="226.0" font-size="11.5" font-weight="400" fill="var(--ink2)">VST3 parameters,</text>
+<text x="20.0" y="241.0" font-size="11.5" font-weight="400" fill="var(--ink2)">display texts, state</text>
+<g><rect x="10.0" y="271.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/core/vst/Factory.h:18</title></g>
+<text x="20.0" y="291.0" font-size="13" font-weight="600" fill="var(--ink)">LAB_VST3_FACTORY</text>
+<text x="20.0" y="307.0" font-size="11.5" font-weight="400" fill="var(--ink2)">also reads it: class ID,</text>
+<text x="20.0" y="322.0" font-size="11.5" font-weight="400" fill="var(--ink2)">name, category</text>
+<text x="207.0" y="182.0" font-size="10.5" font-weight="500" fill="var(--ink2)">JSON (THE PAGE, THE TESTS)</text>
+<g><rect x="205.0" y="190.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/ExportParams.cpp:10 · plugins/cmake/AddPlugin.cmake:85</title></g>
+<text x="215.0" y="210.0" font-size="13" font-weight="600" fill="var(--ink)">ExportParams.cpp</text>
+<text x="215.0" y="226.0" font-size="11.5" font-weight="400" fill="var(--ink2)">→ out/&lt;preset&gt;/</text>
+<text x="215.0" y="241.0" font-size="11.5" font-weight="400" fill="var(--ink2)">params/&lt;slug&gt;.json</text>
+<path d="M297.5 250.0 L297.5 269.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#tf)"/>
+<g><rect x="205.0" y="271.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/cmake/AddPlugin.cmake:90</title></g>
+<text x="215.0" y="291.0" font-size="13" font-weight="600" fill="var(--ink)">tests/param_tables/</text>
+<text x="215.0" y="307.0" font-size="11.5" font-weight="400" fill="var(--ink2)">committed copies;</text>
+<text x="215.0" y="322.0" font-size="11.5" font-weight="400" fill="var(--ink2)">ctest compares</text>
+<path d="M297.5 331.0 L297.5 350.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#tf)"/>
+<g><rect x="205.0" y="352.0" width="185.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/build.sh:34</title></g>
+<text x="215.0" y="372.0" font-size="13" font-weight="600" fill="var(--ink)">make_param_tables.py</text>
+<text x="215.0" y="388.0" font-size="11.5" font-weight="400" fill="var(--ink2)">run by web/build.sh</text>
+<path d="M297.5 397.0 L297.5 416.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#tf)"/>
+<g><rect x="205.0" y="418.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/tools/make_param_tables.py:28 · site/engine-worklet.js:24</title></g>
+<text x="215.0" y="438.0" font-size="13" font-weight="600" fill="var(--ink)">site/param-tables.js</text>
+<text x="215.0" y="454.0" font-size="11.5" font-weight="400" fill="var(--ink2)">page, worklet and</text>
+<text x="215.0" y="469.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Node harnesses</text>
+</svg></div>
+      <details class="ev"><summary>Evidence (22)</summary><ul class="gaps"><li>One process loop for all three plug-ins <code>plugins/core/vst/NotePlugin.cpp:68-103</code></li><li>Plug-in classes derive from NotePlugin <code>plugins/plugins/pvoice/PVoicePlugin.cpp:38 · plugins/plugins/resonator/ResonatorPlugin.cpp:54</code></li><li>Hooks a plug-in connects <code>plugins/core/vst/NotePlugin.h:53-64</code></li><li>Every row with a role → setRole <code>plugins/core/vst/NotePlugin.cpp:112</code></li><li>Hidden bend / CC1 / pressure parameters <code>plugins/core/vst/NoteEffect.h:42</code></li><li>Transport read from ProcessContext, in core/engine <code>plugins/core/vst/NotePlugin.cpp:85 · plugins/core/engine/Transport.h:25</code></li><li>Plaits renders 12 samples a block, Rings 24 <code>plugins/plugins/pvoice/PVoiceEngine.h:121 · plugins/plugins/resonator/ResonatorEngine.h:127</code></li><li>Knob smoothing shared, coefficients per engine <code>plugins/core/engine/Controls.h:23 · plugins/plugins/pvoice/PVoiceEngine.cpp:21</code></li><li>Allocator only in Plaits <code>plugins/plugins/pvoice/PVoiceEngine.h:159</code></li><li>Plaits voice gain = 1/8 <code>plugins/plugins/pvoice/PVoiceConfig.h:34</code></li><li>Strummer runs every block (FX onset detector) <code>plugins/plugins/resonator/ResonatorEngine.cpp:296</code></li><li>Notes queue; chord strums 9 samples apart <code>plugins/plugins/resonator/ResonatorEngine.cpp:389 · plugins/plugins/resonator/ResonatorEngine.h:184</code></li><li>NaN guard resets the engine <code>plugins/plugins/resonator/ResonatorEngine.cpp:445</code></li><li>Clip before DC removal; 10 Hz corner <code>plugins/plugins/resonator/ResonatorEngine.cpp:451 · plugins/plugins/resonator/ResonatorConfig.h:53</code></li><li>Mix: core/engine/DryWetMix.h, used by the FX plug-in and the web glue <code>plugins/core/engine/DryWetMix.h:25 · plugins/plugins/resonator/ResonatorPlugin.cpp:185 · web/src/web_glue.cpp:82</code></li><li>FX reports latency to the host <code>plugins/plugins/resonator/ResonatorPlugin.cpp:77</code></li><li>Factory from PluginInfo <code>plugins/plugins/pvoice/PVoicePlugin.cpp:142 · plugins/plugins/resonator/ResonatorPlugin.cpp:192</code></li><li>Page loads the tables before its code; worklet too <code>site/index.html:651 · site/index.html:1643</code></li><li>Page checks every row has a knob <code>site/index.html:670</code></li><li>Roles no knob drives, typed in page and worklet <code>site/index.html:1452 · site/engine-worklet.js:29</code></li><li>Web: Plaits engine compiled by #include <code>web/src/web_pvoice.cpp:22</code></li><li>Web: Rings engine is a generated copy <code>web/gen/ResonatorEngine.diff:2</code></li></ul></details>
     </div>
   </div>
 </section>
@@ -315,74 +371,86 @@ details.ev .gaps li{font-size:12.5px}
     <div class="label">
       <h2 class="sec">2 · Code map</h2>
       <div class="lh"><b>Who uses whom</b><span class="ink2">by group of files</span></div>
-      <div class="lf">Arrows point at what a group includes, from the glue at the top to upstream code at the bottom. Nothing lower reaches back up. Every include edge between these files is in the evidence list.</div>
-      <div class="slip top"><b>Ours</b>plugins/plugins/, common/mi, the upstream build, web/</div>
-      <div class="slip"><b>NI</b>cmake/, common/vst, common/dsp, vst3render, and build files (top CMakeLists and Presets, common/ and tests/ CMakeLists, common_tests, wavstats), from NI’s SDK examples</div>
+      <div class="lf">Arrows point at what a group includes. They come from a scan of every include in these files; the evidence list has each one.</div>
+      <div class="slip top"><b>Ours</b>plugins/plugins/, core/ (except below), the upstream build, web/</div>
+      <div class="slip"><b>NI</b>ParamEffect, State, ParamTable, core/dsp, cmake/, vst3render, and build files (top CMakeLists and Presets, core/ and tests/ CMakeLists, common_tests, wavstats), from NI’s SDK examples</div>
       <div class="slip"><b>Upstream</b>fetched by fetch_third_party.sh at pinned commits, never edited</div>
+      <div class="slip"><b>Rules</b><a class="u" href="principles.html">the principles page</a> summarises them</div>
     </div>
     <div class="work">
-      <div class="fig wide"><svg viewBox="0 0 720 593" role="img" aria-label="Code map: groups of files and which group includes which, from the glue at the top to upstream code at the bottom"><defs><marker id="cm" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1.3"/></marker></defs>
-<g><rect x="40.0" y="10.0" width="290.0" height="80.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoicePlugin.cpp · plugins/plugins/resonator/ResonatorPlugin.cpp</title></g>
-<text x="50.0" y="29.0" font-size="10.5" font-weight="500" fill="var(--ink2)">PLUG-IN GLUE (VST3)</text>
-<text x="50.0" y="46.0" font-size="13" font-weight="600" fill="var(--ink)">PVoicePlugin.cpp</text>
-<text x="50.0" y="63.0" font-size="13" font-weight="600" fill="var(--ink)">ResonatorPlugin.cpp</text>
-<text x="50.0" y="80.0" font-size="13" font-weight="400" fill="var(--ink2)">Rings and Rings FX: one file, 2 builds</text>
-<g><rect x="400.0" y="10.0" width="290.0" height="63.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/src/</title></g>
-<text x="410.0" y="29.0" font-size="10.5" font-weight="500" fill="var(--ink2)">WEB GLUE (WASM)</text>
-<text x="410.0" y="46.0" font-size="13" font-weight="600" fill="var(--ink)">web_glue.cpp</text>
-<text x="410.0" y="63.0" font-size="13" font-weight="600" fill="var(--ink)">web_pvoice.cpp</text>
-<g><rect x="40.0" y="140.0" width="290.0" height="63.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceParams.h · plugins/plugins/resonator/ResonatorParams.h</title></g>
-<text x="50.0" y="159.0" font-size="10.5" font-weight="500" fill="var(--ink2)">PARAMETER TABLES</text>
-<text x="50.0" y="176.0" font-size="13" font-weight="600" fill="var(--ink)">PVoiceParams.h</text>
-<text x="50.0" y="193.0" font-size="13" font-weight="600" fill="var(--ink)">ResonatorParams.h</text>
-<g><rect x="400.0" y="140.0" width="290.0" height="80.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceEngine.* · plugins/plugins/resonator/ResonatorEngine.* · web/gen/</title></g>
-<text x="410.0" y="159.0" font-size="10.5" font-weight="500" fill="var(--ink2)">ENGINE SHIMS</text>
-<text x="410.0" y="176.0" font-size="13" font-weight="600" fill="var(--ink)">PVoiceEngine.h / .cpp</text>
-<text x="410.0" y="193.0" font-size="13" font-weight="600" fill="var(--ink)">ResonatorEngine.h / .cpp</text>
-<text x="410.0" y="210.0" font-size="13" font-weight="600" fill="var(--ink)">web: gen/ResonatorEngine.*</text>
-<g><rect x="400.0" y="270.0" width="290.0" height="63.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceConfig.h · plugins/plugins/resonator/ResonatorConfig.h</title></g>
-<text x="410.0" y="289.0" font-size="10.5" font-weight="500" fill="var(--ink2)">BUILD CHOICES</text>
-<text x="410.0" y="306.0" font-size="13" font-weight="600" fill="var(--ink)">PVoiceConfig.h</text>
-<text x="410.0" y="323.0" font-size="13" font-weight="600" fill="var(--ink)">ResonatorConfig.h</text>
-<g><rect x="40.0" y="300.0" width="290.0" height="80.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/common/mi/NoteEffect.h (ours) · plugins/common/vst/ (NI) · plugins/common/dsp/Denormals.h (NI)</title></g>
-<text x="50.0" y="319.0" font-size="10.5" font-weight="500" fill="var(--ink2)">HOST SIDE · NOTEEFFECT OURS, REST NI</text>
-<text x="50.0" y="336.0" font-size="13" font-weight="600" fill="var(--ink)">NoteEffect.h (common/mi)</text>
-<text x="50.0" y="353.0" font-size="13" font-weight="600" fill="var(--ink)">ParamEffect · ParamTable</text>
-<text x="50.0" y="370.0" font-size="13" font-weight="600" fill="var(--ink)">State · dsp/Denormals.h</text>
-<g><rect x="400.0" y="385.0" width="290.0" height="80.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/common/mi/</title></g>
-<text x="410.0" y="404.0" font-size="10.5" font-weight="500" fill="var(--ink2)">SOUND SIDE (COMMON/MI)</text>
-<text x="410.0" y="421.0" font-size="13" font-weight="600" fill="var(--ink)">RateAdapter.h</text>
-<text x="410.0" y="438.0" font-size="13" font-weight="600" fill="var(--ink)">VoiceAllocator.h</text>
-<text x="410.0" y="455.0" font-size="13" font-weight="600" fill="var(--ink)">Modulation.h → Wander.h</text>
-<g><rect x="40.0" y="520.0" width="290.0" height="46.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/third_party/vst3sdk</title></g>
-<text x="50.0" y="539.0" font-size="10.5" font-weight="500" fill="var(--ink2)">UPSTREAM</text>
-<text x="50.0" y="556.0" font-size="13" font-weight="600" fill="var(--ink)">Steinberg VST3 SDK</text>
-<g><rect x="400.0" y="520.0" width="290.0" height="63.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/third_party/eurorack, speexdsp</title></g>
-<text x="410.0" y="539.0" font-size="10.5" font-weight="500" fill="var(--ink2)">UPSTREAM</text>
-<text x="410.0" y="556.0" font-size="13" font-weight="600" fill="var(--ink)">plaits · rings · stmlib</text>
-<text x="410.0" y="573.0" font-size="13" font-weight="600" fill="var(--ink)">marbles lag · SpeexDSP</text>
-<path d="M127.0 90.0 L127.0 140.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
-<path d="M127.0 203.0 L127.0 300.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
-<path d="M127.0 380.0 L127.0 520.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
-<path d="M40.0 78.0 L8.0 78.0" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
-<path d="M40.0 193.6 L8.0 193.6" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
-<path d="M8.0 78.0 L8.0 542.0 L38.0 542.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
-<text x="12.0" y="512.0" font-size="11" font-weight="400" fill="var(--ink2)">SDK headers</text>
-<path d="M40.0 54.0 L18.0 54.0 L18.0 320.0 L38.0 320.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
-<path d="M487.0 73.0 L487.0 140.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
-<path d="M487.0 220.0 L487.0 270.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
-<path d="M690.0 172.0 L704.0 172.0 L704.0 405.0 L692.0 405.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
-<path d="M690.0 200.0 L716.0 200.0 L716.0 540.0 L692.0 540.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
-<path d="M487.0 465.0 L487.0 520.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
-<path d="M330.0 82.0 L389.0 82.0 L389.0 534.0 L398.0 534.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
-<text x="385.0" y="512.0" font-size="11" font-weight="400" fill="var(--ink2)" text-anchor="end">display names</text>
-<path d="M330.0 38.0 L365.0 38.0 L365.0 158.0 L398.0 158.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
-<path d="M330.0 171.5 L398.0 171.5" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
-<path d="M330.0 66.0 L377.0 66.0 L377.0 405.0 L398.0 405.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
-<path d="M690.0 41.5 L704.0 41.5 L704.0 172.0" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
+      <div class="fig wide"><svg viewBox="0 0 740 547" role="img" aria-label="Code map: groups of files and which group includes which, from the plug-in classes at the top to upstream code at the bottom"><defs><marker id="cm" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1.3"/></marker></defs>
+<g><rect x="44.0" y="10.0" width="276.0" height="80.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoicePlugin.cpp · plugins/plugins/resonator/ResonatorPlugin.cpp</title></g>
+<text x="54.0" y="29.0" font-size="10.5" font-weight="500" fill="var(--ink2)">PLUG-IN CLASSES</text>
+<text x="54.0" y="46.0" font-size="13" font-weight="600" fill="var(--ink)">PVoicePlugin.cpp</text>
+<text x="54.0" y="63.0" font-size="13" font-weight="600" fill="var(--ink)">ResonatorPlugin.cpp</text>
+<text x="54.0" y="80.0" font-size="13" font-weight="400" fill="var(--ink2)">the hooks NotePlugin calls</text>
+<g><rect x="410.0" y="10.0" width="280.0" height="63.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/src/web_glue.cpp · web/src/web_pvoice.cpp</title></g>
+<text x="420.0" y="29.0" font-size="10.5" font-weight="500" fill="var(--ink2)">WEB GLUE (WASM)</text>
+<text x="420.0" y="46.0" font-size="13" font-weight="600" fill="var(--ink)">web_glue.cpp</text>
+<text x="420.0" y="63.0" font-size="13" font-weight="600" fill="var(--ink)">web_pvoice.cpp</text>
+<g><rect x="44.0" y="124.0" width="276.0" height="80.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceParams.h · plugins/plugins/resonator/ResonatorParams.h · plugins/plugins/pvoice/ExportParams.cpp · plugins/plugins/resonator/ExportParams.cpp</title></g>
+<text x="54.0" y="143.0" font-size="10.5" font-weight="500" fill="var(--ink2)">TABLES + PLUGININFO</text>
+<text x="54.0" y="160.0" font-size="13" font-weight="600" fill="var(--ink)">PVoiceParams.h</text>
+<text x="54.0" y="177.0" font-size="13" font-weight="600" fill="var(--ink)">ResonatorParams.h</text>
+<text x="54.0" y="194.0" font-size="13" font-weight="600" fill="var(--ink)">ExportParams.cpp ×2</text>
+<g><rect x="410.0" y="124.0" width="280.0" height="80.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceEngine.h · plugins/plugins/pvoice/PVoiceEngine.cpp · plugins/plugins/resonator/ResonatorEngine.h · plugins/plugins/resonator/ResonatorEngine.cpp · web/gen/ResonatorEngine.h · web/gen/ResonatorEngine.cpp</title></g>
+<text x="420.0" y="143.0" font-size="10.5" font-weight="500" fill="var(--ink2)">ENGINE SHIMS</text>
+<text x="420.0" y="160.0" font-size="13" font-weight="600" fill="var(--ink)">PVoiceEngine.h / .cpp</text>
+<text x="420.0" y="177.0" font-size="13" font-weight="600" fill="var(--ink)">ResonatorEngine.h / .cpp</text>
+<text x="420.0" y="194.0" font-size="13" font-weight="600" fill="var(--ink)">web: gen/ResonatorEngine.*</text>
+<g><rect x="44.0" y="238.0" width="276.0" height="80.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/core/vst/DsoFinalize.cpp · plugins/core/vst/Factory.h · plugins/core/vst/NoteEffect.h · plugins/core/vst/NotePlugin.cpp · plugins/core/vst/NotePlugin.h · plugins/core/vst/ParamEffect.cpp · plugins/core/vst/ParamEffect.h · plugins/core/vst/State.cpp · plugins/core/vst/State.h</title></g>
+<text x="54.0" y="257.0" font-size="10.5" font-weight="500" fill="var(--ink2)">CORE/VST · VST3 SIDE</text>
+<text x="54.0" y="274.0" font-size="13" font-weight="600" fill="var(--ink)">NotePlugin · NoteEffect</text>
+<text x="54.0" y="291.0" font-size="13" font-weight="600" fill="var(--ink)">Factory · DsoFinalize</text>
+<text x="54.0" y="308.0" font-size="13" font-weight="600" fill="var(--ink)">ParamEffect · State (NI)</text>
+<g><rect x="410.0" y="238.0" width="280.0" height="63.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoiceConfig.h · plugins/plugins/resonator/ResonatorConfig.h</title></g>
+<text x="420.0" y="257.0" font-size="10.5" font-weight="500" fill="var(--ink2)">BUILD CHOICES</text>
+<text x="420.0" y="274.0" font-size="13" font-weight="600" fill="var(--ink)">PVoiceConfig.h</text>
+<text x="420.0" y="291.0" font-size="13" font-weight="600" fill="var(--ink)">ResonatorConfig.h</text>
+<g><rect x="44.0" y="352.0" width="133.0" height="46.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/core/dsp/Allpass.h · plugins/core/dsp/DelayLine.h · plugins/core/dsp/Denormals.h · plugins/core/dsp/Envelope.h · plugins/core/dsp/EnvelopeFollower.h · plugins/core/dsp/Halfband.h · plugins/core/dsp/LadderFilter.h · plugins/core/dsp/Math.h · plugins/core/dsp/OnePole.h · plugins/core/dsp/Random.h · plugins/core/dsp/Saturation.h · plugins/core/dsp/Saw.h · plugins/core/dsp/Simd.h · plugins/core/dsp/SlowRandom.h · plugins/core/dsp/Smoother.h</title></g>
+<text x="54.0" y="371.0" font-size="10.5" font-weight="500" fill="var(--ink2)">CORE/DSP (NI)</text>
+<text x="54.0" y="388.0" font-size="13" font-weight="600" fill="var(--ink)">Denormals.h</text>
+<g><rect x="187.0" y="352.0" width="133.0" height="80.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/core/params/ParamExport.cpp · plugins/core/params/ParamExport.h · plugins/core/params/ParamTable.cpp · plugins/core/params/ParamTable.h · plugins/core/params/PluginInfo.h</title></g>
+<text x="197.0" y="371.0" font-size="10.5" font-weight="500" fill="var(--ink2)">CORE/PARAMS</text>
+<text x="197.0" y="388.0" font-size="13" font-weight="600" fill="var(--ink)">ParamTable</text>
+<text x="197.0" y="405.0" font-size="13" font-weight="600" fill="var(--ink)">PluginInfo</text>
+<text x="197.0" y="422.0" font-size="13" font-weight="600" fill="var(--ink)">ParamExport</text>
+<g><rect x="410.0" y="335.0" width="280.0" height="97.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/core/engine/Controls.h · plugins/core/engine/DryWetMix.h · plugins/core/engine/Modulation.h · plugins/core/engine/RateAdapter.h · plugins/core/engine/SharedRows.h · plugins/core/engine/Transport.h · plugins/core/engine/VoiceAllocator.h · plugins/core/engine/Wander.h</title></g>
+<text x="420.0" y="354.0" font-size="10.5" font-weight="500" fill="var(--ink2)">CORE/ENGINE · NO VST3</text>
+<text x="420.0" y="371.0" font-size="13" font-weight="600" fill="var(--ink)">Controls · Modulation · Wander</text>
+<text x="420.0" y="388.0" font-size="13" font-weight="600" fill="var(--ink)">Transport · RateAdapter</text>
+<text x="420.0" y="405.0" font-size="13" font-weight="600" fill="var(--ink)">VoiceAllocator · DryWetMix</text>
+<text x="420.0" y="422.0" font-size="13" font-weight="600" fill="var(--ink)">SharedRows</text>
+<g><rect x="44.0" y="472.0" width="276.0" height="46.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/third_party/vst3sdk</title></g>
+<text x="54.0" y="491.0" font-size="10.5" font-weight="500" fill="var(--ink2)">UPSTREAM</text>
+<text x="54.0" y="508.0" font-size="13" font-weight="600" fill="var(--ink)">Steinberg VST3 SDK</text>
+<g><rect x="410.0" y="472.0" width="280.0" height="63.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/third_party/eurorack, speexdsp</title></g>
+<text x="420.0" y="491.0" font-size="10.5" font-weight="500" fill="var(--ink2)">UPSTREAM</text>
+<text x="420.0" y="508.0" font-size="13" font-weight="600" fill="var(--ink)">plaits · rings · stmlib</text>
+<text x="420.0" y="525.0" font-size="13" font-weight="600" fill="var(--ink)">marbles lag · SpeexDSP</text>
+<path d="M126.8 90.0 L126.8 124.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M494.0 73.0 L494.0 124.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M494.0 204.0 L494.0 238.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M494.0 301.0 L494.0 335.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M494.0 432.0 L494.0 472.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M110.5 318.0 L110.5 350.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M226.9 318.0 L226.9 350.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M320.0 148.0 L408.0 148.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M44.0 54.0 L28.0 54.0 L28.0 260.0 L42.0 260.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M44.0 302.0 L14.0 302.0 L14.0 494.0 L42.0 494.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M320.0 30.0 L330.0 30.0 L330.0 138.0 L408.0 138.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M320.0 46.0 L341.0 46.0 L341.0 351.0 L408.0 351.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M320.0 66.0 L352.0 66.0 L352.0 488.0 L408.0 488.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M320.0 172.0 L363.0 172.0 L363.0 377.0 L408.0 377.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M320.0 192.0 L374.0 192.0 L374.0 416.0 L322.0 416.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M320.0 278.0 L385.0 278.0 L385.0 403.0 L408.0 403.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M410.0 388.0 L322.0 388.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M690.0 41.5 L702.0 41.5 L702.0 353.0 L692.0 353.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M690.0 164.0 L714.0 164.0 L714.0 369.0 L692.0 369.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
+<path d="M690.0 188.0 L726.0 188.0 L726.0 490.0 L692.0 490.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cm)"/>
 </svg></div>
-      <details class="ev"><summary>Evidence (53)</summary><ul class="gaps"><li>PVoicePlugin → PVoiceParams <code>plugins/plugins/pvoice/PVoicePlugin.cpp:10</code></li><li>PVoicePlugin → PVoiceEngine <code>plugins/plugins/pvoice/PVoicePlugin.cpp:9</code></li><li>PVoicePlugin → NoteEffect <code>plugins/plugins/pvoice/PVoicePlugin.cpp:12</code></li><li>PVoicePlugin → RateAdapter <code>plugins/plugins/pvoice/PVoicePlugin.cpp:13</code></li><li>PVoicePlugin → Denormals <code>plugins/plugins/pvoice/PVoicePlugin.cpp:14</code></li><li>PVoicePlugin → State <code>plugins/plugins/pvoice/PVoicePlugin.cpp:15</code></li><li>ResonatorPlugin → ResonatorParams <code>plugins/plugins/resonator/ResonatorPlugin.cpp:13</code></li><li>ResonatorPlugin → ResonatorEngine <code>plugins/plugins/resonator/ResonatorPlugin.cpp:12</code></li><li>ResonatorPlugin → NoteEffect <code>plugins/plugins/resonator/ResonatorPlugin.cpp:15</code></li><li>ResonatorPlugin → RateAdapter <code>plugins/plugins/resonator/ResonatorPlugin.cpp:16</code></li><li>ResonatorPlugin → Denormals <code>plugins/plugins/resonator/ResonatorPlugin.cpp:17</code></li><li>ResonatorPlugin → State <code>plugins/plugins/resonator/ResonatorPlugin.cpp:18</code></li><li>web_glue → PVoiceEngine <code>web/src/web_glue.cpp:26</code></li><li>web_glue → gen/ResonatorEngine <code>web/src/web_glue.cpp:27 (-I web/gen first: build.sh INC)</code></li><li>web_glue → RateAdapter <code>web/src/web_glue.cpp:29</code></li><li>web_pvoice → PVoiceEngine <code>web/src/web_pvoice.cpp:22</code></li><li>PVoiceParams → PVoiceEngine <code>plugins/plugins/pvoice/PVoiceParams.h:13</code></li><li>PVoiceParams → ParamTable <code>plugins/plugins/pvoice/PVoiceParams.h:15</code></li><li>ResonatorParams → ResonatorEngine <code>plugins/plugins/resonator/ResonatorParams.h:12</code></li><li>ResonatorParams → ParamTable <code>plugins/plugins/resonator/ResonatorParams.h:14</code></li><li>gen/ResonatorEngine → ResonatorConfig <code>web/gen/ResonatorEngine.h:24</code></li><li>PVoiceEngine → PVoiceConfig <code>plugins/plugins/pvoice/PVoiceEngine.h:22</code></li><li>PVoiceEngine → VoiceAllocator <code>plugins/plugins/pvoice/PVoiceEngine.h:23</code></li><li>PVoiceEngine → Modulation <code>plugins/plugins/pvoice/PVoiceEngine.h:24</code></li><li>PVoiceEngine → plaits <code>plugins/plugins/pvoice/PVoiceEngine.cpp:6</code></li><li>ResonatorEngine → ResonatorConfig <code>plugins/plugins/resonator/ResonatorEngine.h:24</code></li><li>ResonatorEngine → Modulation <code>plugins/plugins/resonator/ResonatorEngine.h:25</code></li><li>ResonatorEngine → rings <code>plugins/plugins/resonator/ResonatorEngine.cpp:6</code></li><li>gen/ResonatorEngine → Modulation <code>web/gen/ResonatorEngine.h:25</code></li><li>gen/ResonatorEngine → rings <code>web/gen/ResonatorEngine.cpp:12</code></li><li>Modulation → Wander <code>plugins/common/mi/Modulation.h:12</code></li><li>Wander → marbles <code>plugins/common/mi/Wander.h:23</code></li><li>RateAdapter → SpeexDSP <code>plugins/common/mi/RateAdapter.h:27</code></li><li>NoteEffect → ParamEffect <code>plugins/common/mi/NoteEffect.h:16</code></li><li>ParamEffect → ParamTable <code>plugins/common/vst/ParamEffect.h:7</code></li><li>ParamEffect → State <code>plugins/common/vst/ParamEffect.cpp:8</code></li><li>ParamEffect → VST3 SDK <code>plugins/common/vst/ParamEffect.h:9</code></li><li>ParamTable → VST3 SDK <code>plugins/common/vst/ParamTable.h:9</code></li><li>State → VST3 SDK <code>plugins/common/vst/State.h:6</code></li><li>PVoicePlugin → VST3 SDK <code>plugins/plugins/pvoice/PVoicePlugin.cpp:20</code></li><li>ResonatorPlugin → VST3 SDK <code>plugins/plugins/resonator/ResonatorPlugin.cpp:24</code></li><li>PVoicePlugin → plaits <code>plugins/plugins/pvoice/PVoicePlugin.cpp:17 (DX7 patch names)</code></li><li>ResonatorPlugin → rings <code>plugins/plugins/resonator/ResonatorPlugin.cpp:20 (FM ratio display) · plugins/plugins/resonator/ResonatorPlugin.cpp:21</code></li><li>PVoiceEngine → Wander <code>plugins/plugins/pvoice/PVoiceEngine.h:25</code></li><li>ResonatorEngine → Wander <code>plugins/plugins/resonator/ResonatorEngine.h:26</code></li><li>gen/ResonatorEngine → Wander <code>web/gen/ResonatorEngine.h:26</code></li><li>NoteEffect → VST3 SDK <code>plugins/common/mi/NoteEffect.h:19</code></li><li>PVoiceParams → VST3 SDK <code>plugins/plugins/pvoice/PVoiceParams.h:17</code></li><li>ResonatorParams → VST3 SDK <code>plugins/plugins/resonator/ResonatorParams.h:16</code></li><li>PVoiceEngine → stmlib <code>plugins/plugins/pvoice/PVoiceEngine.cpp:7</code></li><li>NI-derived vs ours: by diff against NI’s repo at the pinned commit (third_party/maschine-plus-sdk-examples); some changed files carry no “Modified” note, e.g. CMakeLists.txt <code>plugins/fetch_third_party.sh:11</code></li><li>Plug-ins link lab_dsp, lab_vst, lab_mi <code>plugins/cmake/AddPlugin.cmake:26</code></li><li>lab_mi links lab_vst and the resampler <code>plugins/common/CMakeLists.txt:32</code></li></ul></details>
-      <div class="mini-h">Plaits · plugins/plugins/pvoice/</div><ul class="gaps"><li><b>PVoicePlugin.cpp</b> <span>· VST3 class: buses, process loop, events, display texts, migrateState, factory · ours</span></li><li><b>PVoiceParams.h</b> <span>· 53 rows (54 with Patch), 7 knob pages, jack row macro · ours</span></li><li><b>PVoiceEngine.h / .cpp</b> <span>· roles, voices, jacks, Wander, LPG modes, output stage · ours</span></li><li><b>PVoiceConfig.h</b> <span>· max voices, gain, ping pulse, Patch setups · ours</span></li><li><b>CMakeLists.txt</b> <span>· Plaits target, PVOICE_MAX_VOICES, defines LAB_PAGE1_PATCH · ours</span></li></ul><div class="mini-h">Rings, Rings FX · plugins/plugins/resonator/</div><ul class="gaps"><li><b>ResonatorPlugin.cpp</b> <span>· both VST3 classes (RESONATOR_EFFECT), FX Mix + dry delay · ours</span></li><li><b>ResonatorParams.h</b> <span>· Rings 44 rows, FX 45 (+1 with Patch), display order · ours</span></li><li><b>ResonatorEngine.h / .cpp</b> <span>· one Part, strum queue, FX input stage, Clip, DC, NaN guard · ours</span></li><li><b>ResonatorConfig.h</b> <span>· tonic base, strike gain, chord spacing, Patch setups · ours</span></li><li><b>CMakeLists.txt</b> <span>· Rings and RingsFX targets from the same sources · ours</span></li></ul><div class="mini-h">Shared · plugins/common/mi/</div><ul class="gaps"><li><b>NoteEffect.h</b> <span>· base class: ParamEffect + IMidiMapping (bend, CC1, pressure) · ours</span></li><li><b>RateAdapter.h</b> <span>· 48 kHz ↔ host rate and block size; FX latency · ours</span></li><li><b>VoiceAllocator.h</b> <span>· note → voice (Plaits only) · ours</span></li><li><b>Modulation.h</b> <span>· sources, LFO, ADSR, Follower, Note source, Rate knob · ours</span></li><li><b>Wander.h</b> <span>· Random Mod, the clock, Transport, per-instance random seed · ours, wraps upstream marbles</span></li><li><b>DsoFinalize.cpp · exports.map</b> <span>· static destructors on unload; export only 3 symbols · ours</span></li></ul><div class="mini-h">Shared · plugins/common/vst/, dsp/</div><ul class="gaps"><li><b>ParamEffect.h / .cpp</b> <span>· table → VST3 params, display, state load/save, migrate hook · NI, modified</span></li><li><b>ParamTable.h / .cpp</b> <span>· row format, scales, displays, text parsing, stable IDs · NI, modified</span></li><li><b>State.h / .cpp</b> <span>· the state byte layout · NI, unchanged</span></li><li><b>dsp/*.h (15 files)</b> <span>· only Denormals.h is used by the plug-ins; the rest serve common_tests · NI, unchanged</span></li></ul><div class="mini-h">Build · plugins/</div><ul class="gaps"><li><b>CMakeLists.txt · CMakePresets.json</b> <span>· project, options, the two presets · NI, modified</span></li><li><b>cmake/AddPlugin · Vst3Sdk · TargetLauncher</b> <span>· lab_add_plugin, SDK fetch, running the validator · NI (2 modified)</span></li><li><b>common/CMakeLists.txt</b> <span>· lab_dsp, lab_vst, lab_mi · NI, modified</span></li><li><b>tests/CMakeLists.txt</b> <span>· common_tests, mi_tests · NI, modified</span></li><li><b>tools/vst3render/CMakeLists.txt</b> <span>· the vst3render target · NI, unchanged</span></li><li><b>tools/mi_render/CMakeLists.txt</b> <span>· the mi_render target · ours (not in NI’s repo)</span></li><li><b>upstream/CMakeLists.txt</b> <span>· compiles eurorack, stmlib, marbles, SpeexDSP unedited · ours</span></li><li><b>toolchain/</b> <span>· zig wrappers, glibc 2.35, x86-64-v2, empty stdc++fs stub · ours</span></li><li><b>fetch_third_party.sh</b> <span>· clones the 4 pinned upstreams into third_party/ · ours</span></li></ul><div class="mini-h">Tests and tools · plugins/</div><ul class="gaps"><li><b>tests/common_tests.cpp</b> <span>· NI’s unit tests of common/dsp and vst · NI, unchanged</span></li><li><b>tests/mi_tests.cpp</b> <span>· unit tests of common/mi and the table extensions · ours</span></li><li><b>tests/plugin_checks.sh</b> <span>· end-to-end checks on the built bundles · ours</span></li><li><b>tests/bitidentity_v14.sh · chord_spacing_variant.sh</b> <span>· v1.3 = v1.4 sound; the 3 ms chord build · ours</span></li><li><b>tools/vst3render</b> <span>· offline host: render, state, transport · NI, modified</span></li><li><b>tools/mi_render</b> <span>· the unmodified DSP fed like the firmware (reference) · ours</span></li><li><b>tools/*.py · check_so.sh · package.sh</b> <span>· WAV measurements, binary checks, dist/ · ours (wavstats.py: NI)</span></li></ul><div class="mini-h">Web · web/</div><ul class="gaps"><li><b>src/web_glue.cpp</b> <span>· C ABI for the worklet; zero-filling operator new · ours</span></li><li><b>src/web_pvoice.cpp</b> <span>· PVoiceEngine.cpp + a denormal flush for wasm · ours</span></li><li><b>gen/ResonatorEngine.* · .diff</b> <span>· generated copy of the Rings shim with web additions · ours, generated</span></li><li><b>build.sh · tools/snapshot.sh · make_gen.py</b> <span>· snapshot → generated copy → mi.wasm · ours</span></li><li><b>tools/*.js · *.py</b> <span>· fidelity vs the plug-ins, screenshots, smoke tests · ours</span></li></ul><div class="mini-h">Site · site/</div><ul class="gaps"><li><b>index.html</b> <span>· the playable page; its own knob tables and role map · ours</span></li><li><b>engine-worklet.js</b> <span>· AudioWorklet host for mi.wasm; role defaults copy · ours</span></li><li><b>mi.wasm</b> <span>· the engines + upstream DSP, built by web/build.sh · built</span></li></ul>
+      <details class="ev"><summary>Evidence (73)</summary><ul class="gaps"><li>build choices → core/engine: &quot;engine/Controls.h&quot; <code>plugins/plugins/pvoice/PVoiceConfig.h:9</code></li><li>build choices → core/engine: &quot;engine/Controls.h&quot; <code>plugins/plugins/resonator/ResonatorConfig.h:10</code></li><li>core/engine → core/params: &quot;params/ParamExport.h&quot; <code>plugins/core/engine/SharedRows.h:19</code></li><li>core/engine → core/params: &quot;params/ParamTable.h&quot; <code>plugins/core/engine/SharedRows.h:20</code></li><li>core/engine → Mutable / Speex: &quot;speex_resampler.h&quot; <code>plugins/core/engine/RateAdapter.h:27</code></li><li>core/engine → Mutable / Speex: &quot;marbles/random/lag_processor.h&quot; <code>plugins/core/engine/Wander.h:25</code></li><li>plug-in classes → core/engine: &quot;engine/RateAdapter.h&quot; <code>plugins/plugins/pvoice/PVoicePlugin.cpp:14</code></li><li>plug-in classes → core/engine: &quot;engine/RateAdapter.h&quot; <code>plugins/plugins/resonator/ResonatorPlugin.cpp:19</code></li><li>plug-in classes → core/engine: &quot;engine/DryWetMix.h&quot; <code>plugins/plugins/resonator/ResonatorPlugin.cpp:20</code></li><li>plug-in classes → engine shims: &quot;PVoiceEngine.h&quot; <code>plugins/plugins/pvoice/PVoicePlugin.cpp:10</code></li><li>plug-in classes → engine shims: &quot;ResonatorEngine.h&quot; <code>plugins/plugins/resonator/ResonatorPlugin.cpp:15</code></li><li>plug-in classes → tables: &quot;PVoiceParams.h&quot; <code>plugins/plugins/pvoice/PVoicePlugin.cpp:11</code></li><li>plug-in classes → tables: &quot;ResonatorParams.h&quot; <code>plugins/plugins/resonator/ResonatorPlugin.cpp:16</code></li><li>plug-in classes → Mutable / Speex: &quot;plaits/resources.h&quot; <code>plugins/plugins/pvoice/PVoicePlugin.cpp:17</code></li><li>plug-in classes → Mutable / Speex: &quot;rings/resources.h&quot; <code>plugins/plugins/resonator/ResonatorPlugin.cpp:23</code></li><li>plug-in classes → Mutable / Speex: &quot;stmlib/dsp/dsp.h&quot; <code>plugins/plugins/resonator/ResonatorPlugin.cpp:24</code></li><li>plug-in classes → core/vst: &quot;vst/NotePlugin.h&quot; <code>plugins/plugins/pvoice/PVoicePlugin.cpp:13</code></li><li>plug-in classes → core/vst: &quot;vst/Factory.h&quot; <code>plugins/plugins/pvoice/PVoicePlugin.cpp:15</code></li><li>plug-in classes → core/vst: &quot;vst/NotePlugin.h&quot; <code>plugins/plugins/resonator/ResonatorPlugin.cpp:18</code></li><li>plug-in classes → core/vst: &quot;vst/Factory.h&quot; <code>plugins/plugins/resonator/ResonatorPlugin.cpp:21</code></li><li>engine shims → build choices: &quot;PVoiceConfig.h&quot; <code>plugins/plugins/pvoice/PVoiceEngine.h:22</code></li><li>engine shims → build choices: &quot;ResonatorConfig.h&quot; <code>plugins/plugins/resonator/ResonatorEngine.h:24</code></li><li>engine shims → build choices: &quot;ResonatorConfig.h&quot; <code>web/gen/ResonatorEngine.h:24</code></li><li>engine shims → core/engine: &quot;engine/VoiceAllocator.h&quot; <code>plugins/plugins/pvoice/PVoiceEngine.h:23</code></li><li>engine shims → core/engine: &quot;engine/Modulation.h&quot; <code>plugins/plugins/pvoice/PVoiceEngine.h:24</code></li><li>engine shims → core/engine: &quot;engine/Wander.h&quot; <code>plugins/plugins/pvoice/PVoiceEngine.h:25</code></li><li>engine shims → core/engine: &quot;engine/Modulation.h&quot; <code>plugins/plugins/resonator/ResonatorEngine.h:25</code></li><li>engine shims → core/engine: &quot;engine/Wander.h&quot; <code>plugins/plugins/resonator/ResonatorEngine.h:26</code></li><li>engine shims → core/engine: &quot;engine/Modulation.h&quot; <code>web/gen/ResonatorEngine.h:25</code></li><li>engine shims → core/engine: &quot;engine/Wander.h&quot; <code>web/gen/ResonatorEngine.h:26</code></li><li>engine shims → Mutable / Speex: &quot;plaits/dsp/dsp.h&quot; <code>plugins/plugins/pvoice/PVoiceEngine.cpp:5</code></li><li>engine shims → Mutable / Speex: &quot;plaits/dsp/voice.h&quot; <code>plugins/plugins/pvoice/PVoiceEngine.cpp:6</code></li><li>engine shims → Mutable / Speex: &quot;stmlib/utils/buffer_allocator.h&quot; <code>plugins/plugins/pvoice/PVoiceEngine.cpp:7</code></li><li>engine shims → Mutable / Speex: &quot;rings/dsp/dsp.h&quot; <code>plugins/plugins/resonator/ResonatorEngine.cpp:5</code></li><li>engine shims → Mutable / Speex: &quot;rings/dsp/part.h&quot; <code>plugins/plugins/resonator/ResonatorEngine.cpp:6</code></li><li>engine shims → Mutable / Speex: &quot;rings/dsp/string_synth_part.h&quot; <code>plugins/plugins/resonator/ResonatorEngine.cpp:7</code></li><li>engine shims → Mutable / Speex: &quot;rings/dsp/strummer.h&quot; <code>plugins/plugins/resonator/ResonatorEngine.cpp:8</code></li><li>engine shims → Mutable / Speex: &quot;rings/dsp/dsp.h&quot; <code>web/gen/ResonatorEngine.cpp:11</code></li><li>engine shims → Mutable / Speex: &quot;rings/dsp/part.h&quot; <code>web/gen/ResonatorEngine.cpp:12</code></li><li>engine shims → Mutable / Speex: &quot;rings/dsp/string_synth_part.h&quot; <code>web/gen/ResonatorEngine.cpp:13</code></li><li>engine shims → Mutable / Speex: &quot;rings/dsp/strummer.h&quot; <code>web/gen/ResonatorEngine.cpp:14</code></li><li>tables → core/engine: &quot;engine/SharedRows.h&quot; <code>plugins/plugins/pvoice/PVoiceParams.h:17</code></li><li>tables → core/engine: &quot;engine/SharedRows.h&quot; <code>plugins/plugins/resonator/ResonatorParams.h:16</code></li><li>tables → core/engine: &quot;engine/SharedRows.h&quot; <code>plugins/plugins/pvoice/ExportParams.cpp:6</code></li><li>tables → core/engine: &quot;engine/SharedRows.h&quot; <code>plugins/plugins/resonator/ExportParams.cpp:7</code></li><li>tables → core/params: &quot;params/ParamTable.h&quot; <code>plugins/plugins/pvoice/PVoiceParams.h:15</code></li><li>tables → core/params: &quot;params/PluginInfo.h&quot; <code>plugins/plugins/pvoice/PVoiceParams.h:16</code></li><li>tables → core/params: &quot;params/ParamTable.h&quot; <code>plugins/plugins/resonator/ResonatorParams.h:14</code></li><li>tables → core/params: &quot;params/PluginInfo.h&quot; <code>plugins/plugins/resonator/ResonatorParams.h:15</code></li><li>tables → engine shims: &quot;PVoiceEngine.h&quot; <code>plugins/plugins/pvoice/PVoiceParams.h:13</code></li><li>tables → engine shims: &quot;ResonatorEngine.h&quot; <code>plugins/plugins/resonator/ResonatorParams.h:12</code></li><li>core/vst → core/dsp: &quot;dsp/Denormals.h&quot; <code>plugins/core/vst/NotePlugin.cpp:5</code></li><li>core/vst → core/engine: &quot;engine/Transport.h&quot; <code>plugins/core/vst/NotePlugin.h:25</code></li><li>core/vst → core/params: &quot;params/PluginInfo.h&quot; <code>plugins/core/vst/Factory.h:13</code></li><li>core/vst → core/params: &quot;params/PluginInfo.h&quot; <code>plugins/core/vst/NotePlugin.h:26</code></li><li>core/vst → core/params: &quot;params/ParamTable.h&quot; <code>plugins/core/vst/ParamEffect.h:8</code></li><li>core/vst → core/params: &quot;params/PluginInfo.h&quot; <code>plugins/core/vst/State.h:8</code></li><li>core/vst → VST3 SDK: &quot;pluginterfaces/vst/ivstaudioprocessor.h&quot; <code>plugins/core/vst/Factory.h:15</code></li><li>core/vst → VST3 SDK: &quot;public.sdk/source/main/pluginfactory.h&quot; <code>plugins/core/vst/Factory.h:16</code></li><li>core/vst → VST3 SDK: &quot;pluginterfaces/vst/ivsteditcontroller.h&quot; <code>plugins/core/vst/NoteEffect.h:18</code></li><li>core/vst → VST3 SDK: &quot;pluginterfaces/vst/ivstmidicontrollers.h&quot; <code>plugins/core/vst/NoteEffect.h:19</code></li><li>core/vst → VST3 SDK: &quot;pluginterfaces/vst/ivstaudioprocessor.h&quot; <code>plugins/core/vst/NotePlugin.h:28</code></li><li>core/vst → VST3 SDK: &quot;pluginterfaces/vst/ivstevents.h&quot; <code>plugins/core/vst/NotePlugin.h:29</code></li><li>core/vst → VST3 SDK: &quot;pluginterfaces/base/ustring.h&quot; <code>plugins/core/vst/ParamEffect.cpp:11</code></li><li>core/vst → VST3 SDK: &quot;pluginterfaces/vst/ivstparameterchanges.h&quot; <code>plugins/core/vst/ParamEffect.cpp:12</code></li><li>core/vst → VST3 SDK: &quot;public.sdk/source/vst/vstsinglecomponenteffect.h&quot; <code>plugins/core/vst/ParamEffect.h:10</code></li><li>core/vst → VST3 SDK: &quot;base/source/fstreamer.h&quot; <code>plugins/core/vst/State.cpp:6</code></li><li>core/vst → VST3 SDK: &quot;pluginterfaces/base/ibstream.h&quot; <code>plugins/core/vst/State.h:10</code></li><li>web glue → core/engine: &quot;engine/DryWetMix.h&quot; <code>web/src/web_glue.cpp:29</code></li><li>web glue → core/engine: &quot;engine/RateAdapter.h&quot; <code>web/src/web_glue.cpp:30</code></li><li>web glue → engine shims: &quot;PVoiceEngine.h&quot; <code>web/src/web_glue.cpp:26</code></li><li>web glue → engine shims: &quot;ResonatorEngine.h&quot; <code>web/src/web_glue.cpp:27</code></li><li>web glue → engine shims: &quot;PVoiceEngine.cpp&quot; <code>web/src/web_pvoice.cpp:22</code></li></ul></details>
+      <div class="mini-h">Plaits · plugins/plugins/pvoice/</div><ul class="gaps"><li><b>PVoicePlugin.cpp</b> <span>· connects the engine to NotePlugin; display texts; migrateState; factory · ours</span></li><li><b>PVoiceParams.h</b> <span>· the table (53 rows, 54 with Patch), PluginInfo kInfo, knob pages · ours</span></li><li><b>PVoiceEngine.h / .cpp</b> <span>· roles, voices, jacks, Random Mod, LPG modes, output stage · ours</span></li><li><b>PVoiceConfig.h</b> <span>· max voices, gain, ping pulse, Patch setups · ours</span></li><li><b>ExportParams.cpp</b> <span>· writes the table as JSON · ours</span></li><li><b>CMakeLists.txt</b> <span>· Plaits target, PVOICE_MAX_VOICES, the export · ours</span></li></ul><div class="mini-h">Rings, Rings FX · plugins/plugins/resonator/</div><ul class="gaps"><li><b>ResonatorPlugin.cpp</b> <span>· both plug-in classes (RESONATOR_EFFECT): adapters, FX input, Mix · ours</span></li><li><b>ResonatorParams.h</b> <span>· two tables: Rings 44 rows, FX 45 (+1 with Patch), two PluginInfos · ours</span></li><li><b>ResonatorEngine.h / .cpp</b> <span>· one Part, strum queue, FX input stage, Clip, DC, NaN guard · ours</span></li><li><b>ResonatorConfig.h</b> <span>· tonic base, strike gain, chord spacing, Patch setups · ours</span></li><li><b>ExportParams.cpp</b> <span>· writes both tables as JSON · ours</span></li><li><b>CMakeLists.txt</b> <span>· Rings and RingsFX from the same sources, the export · ours</span></li></ul><div class="mini-h">core/vst · lab::vst (VST3)</div><ul class="gaps"><li><b>NotePlugin.h / .cpp</b> <span>· buses, process loop, events, role push, reset · ours</span></li><li><b>NoteEffect.h</b> <span>· IMidiMapping: bend, CC1, channel pressure · ours</span></li><li><b>Factory.h</b> <span>· LAB_VST3_FACTORY from a PluginInfo · ours</span></li><li><b>ParamEffect.h / .cpp</b> <span>· table → VST3 params, display, state load/save, migrate hook · NI, modified</span></li><li><b>State.h / .cpp</b> <span>· the state byte layout · NI (State.h modified)</span></li><li><b>DsoFinalize.cpp · exports.map</b> <span>· static destructors on unload; export only 3 symbols · ours</span></li></ul><div class="mini-h">core/engine · namespace lab::mi (no VST3)</div><ul class="gaps"><li><b>Controls.h</b> <span>· smoothRoles, readJack, PatchCable, jackUse · ours</span></li><li><b>Modulation.h · Wander.h</b> <span>· sources, LFO, ADSR, Follower, Note source; Random Mod · ours, wraps upstream marbles</span></li><li><b>Transport.h</b> <span>· host transport, read from a ProcessContext-like struct · ours</span></li><li><b>RateAdapter.h · VoiceAllocator.h</b> <span>· 48 kHz ↔ host rate and blocks; note → voice · ours</span></li><li><b>DryWetMix.h</b> <span>· Mix with the dry delayed; copyFiniteOrZero · ours</span></li><li><b>SharedRows.h</b> <span>· rows every plug-in shares: Random Mod, envelope, jacks, Pitch, Bend, LFO Phase · ours</span></li></ul><div class="mini-h">core/params · lab::params (no VST3)</div><ul class="gaps"><li><b>ParamTable.h / .cpp</b> <span>· row format (ASCII texts), scales, displays, parsing, concat · NI, modified</span></li><li><b>PluginInfo.h</b> <span>· what a plug-in is, as plain data · ours</span></li><li><b>ParamExport.h / .cpp</b> <span>· the JSON export and its --check · ours</span></li></ul><div class="mini-h">core/dsp · lab::dsp</div><ul class="gaps"><li><b>15 headers</b> <span>· only Denormals.h is used (by NotePlugin.cpp); the rest serve common_tests · NI, unchanged</span></li></ul><div class="mini-h">Build · plugins/</div><ul class="gaps"><li><b>CMakeLists.txt · CMakePresets.json</b> <span>· project, options (LAB_PAGE1_PATCH for every plug-in), presets · NI, modified</span></li><li><b>cmake/AddPlugin.cmake</b> <span>· lab_add_plugin, lab_add_param_export · NI, modified</span></li><li><b>cmake/Vst3Sdk · TargetLauncher</b> <span>· SDK fetch; running the validator · NI (Vst3Sdk modified)</span></li><li><b>core/CMakeLists.txt</b> <span>· the four libraries · NI, modified</span></li><li><b>upstream/CMakeLists.txt</b> <span>· eurorack, stmlib, marbles, SpeexDSP, unedited · ours</span></li><li><b>toolchain/ · fetch_third_party.sh</b> <span>· zig wrappers (pinned 0.17.1); upstream at pinned commits · ours</span></li></ul><div class="mini-h">Tests and tools · plugins/</div><ul class="gaps"><li><b>tests/CMakeLists.txt · common_tests.cpp</b> <span>· NI’s unit tests of core/dsp and the table · NI, modified</span></li><li><b>tests/mi_tests.cpp</b> <span>· core/engine and core/params, built without VST3 · ours</span></li><li><b>tests/param_tables/ (+ page1/)</b> <span>· committed exported tables, checked by ctest · generated, committed</span></li><li><b>tests/plugin_checks.sh</b> <span>· end-to-end checks on the built bundles · ours</span></li><li><b>tests/bitidentity_refactor.sh</b> <span>· the refactor gate, native side · ours</span></li><li><b>tests/bitidentity_v14.sh · chord_spacing_variant.sh</b> <span>· v1.3 = v1.4 sound; the 3 ms chord build · ours</span></li><li><b>tools/vst3render</b> <span>· offline host: render, state, transport · NI, modified</span></li><li><b>tools/mi_render</b> <span>· the unmodified DSP fed like the firmware · ours</span></li><li><b>tools/*.py · check_so.sh · package.sh</b> <span>· WAV measurements, binary checks, dist/ · ours (wavstats.py: NI)</span></li></ul><div class="mini-h">Web · web/</div><ul class="gaps"><li><b>build.sh · sources.sh</b> <span>· the wasm build, from the repo; what it compiles · ours</span></li><li><b>src/web_glue.cpp · web_pvoice.cpp</b> <span>· C ABI for the worklet; Plaits + a denormal flush · ours</span></li><li><b>gen/ResonatorEngine.* · .diff</b> <span>· generated copy of the Rings shim with web additions · ours, generated</span></li><li><b>tools/make_gen.py · make_param_tables.py</b> <span>· the two generators build.sh runs · ours</span></li><li><b>tools/*.js · *.py</b> <span>· bit-identity, fidelity, page dump, panel stills, smoke · ours</span></li></ul><div class="mini-h">Site · site/</div><ul class="gaps"><li><b>index.html</b> <span>· the playable page; its knob tables from param-tables.js · ours</span></li><li><b>engine-worklet.js</b> <span>· AudioWorklet host for mi.wasm · ours</span></li><li><b>param-tables.js · mi.wasm</b> <span>· generated by web/build.sh, committed · built</span></li></ul>
     </div>
   </div>
 </section>
@@ -392,85 +460,92 @@ details.ev .gaps li{font-size:12.5px}
     <div class="label">
       <h2 class="sec">3 · Build and test</h2>
       <div class="lh"><b>Two builds</b><span class="ink2">CMake for the plug-ins, shell for the page</span></div>
-      <div class="lf">Both use zig (0.17.1 used; the version isn’t pinned) and compile the same upstream files with the same optimisation and math flags (-O2, no fast-math, -DTEST), except SSE in the native resampler. The web build also turns off exceptions and RTTI and sets JON_CHORDS on every upstream file; native sets it on mi_plaits only. A second preset, maschine-plus, uses NI’s SDK instead of zig.</div>
-      <div class="slip top"><b>Page 1</b>-DLAB_PAGE1_PATCH=ON adds a Patch knob in slot 8 of all three</div>
+      <div class="lf">Both run from a fresh clone, stop unless zig is exactly 0.17.1, and compile the same upstream files with the same optimisation and math flags (-O2, no fast-math, -DTEST), except SSE in the native resampler. The web build also turns off exceptions and RTTI and sets JON_CHORDS on every upstream file; native sets it on mi_plaits only. A second preset, maschine-plus, uses NI’s SDK instead of zig.</div>
+      <div class="slip top"><b>Page 1</b>-DLAB_PAGE1_PATCH=ON adds a Patch knob in slot 8 of all three, and checks the page1/ tables</div>
       <div class="slip"><b>Voices</b>-DPVOICE_MAX_VOICES=n caps Plaits (default 8)</div>
       <div class="slip"><b>Spacing</b>-DRESONATOR_CHORD_SPACING=144: 3 ms between chord strums</div>
+      <div class="slip"><b>Steps</b><a class="u" href="https://github.com/adamtrabold/maschine-lab/blob/main/docs/BUILDING.md">docs/BUILDING.md</a>, from a fresh clone</div>
     </div>
     <div class="work">
-      <div class="fig"><svg viewBox="0 0 400 765" role="img" aria-label="Build map: plug-ins with CMake, web page with shell scripts"><defs><marker id="bf" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1.3"/></marker></defs>
+      <div class="fig"><svg viewBox="0 0 400 748" role="img" aria-label="Build map: plug-ins with CMake, web page with shell scripts"><defs><marker id="bf" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1.3"/></marker></defs>
 <text x="12.0" y="20.0" font-size="10.5" font-weight="500" fill="var(--ink2)">PLUG-INS (CMAKE)</text>
 <g><rect x="10.0" y="28.0" width="185.0" height="59.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/CMakePresets.json:6</title></g>
 <text x="20.0" y="48.0" font-size="13" font-weight="600" fill="var(--ink)">CMakePresets.json</text>
 <text x="20.0" y="64.0" font-size="11.5" font-weight="400" fill="var(--ink2)">maschine-plus-zig</text>
 <text x="20.0" y="79.0" font-size="11.5" font-weight="400" fill="var(--ink2)">maschine-plus (NI SDK)</text>
 <path d="M102.5 88.0 L102.5 107.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
-<g><rect x="10.0" y="109.0" width="185.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/toolchain/zig-env.sh:2 · plugins/toolchain/zig-env.sh:5 · plugins/toolchain/maschine-plus-zig.cmake:8</title></g>
+<g><rect x="10.0" y="109.0" width="185.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/toolchain/zig-env.sh:5 · plugins/toolchain/zig-env.sh:12</title></g>
 <text x="20.0" y="129.0" font-size="13" font-weight="600" fill="var(--ink)">zig toolchain</text>
-<text x="20.0" y="145.0" font-size="11.5" font-weight="400" fill="var(--ink2)">pip ziglang, not pinned</text>
-<text x="20.0" y="160.0" font-size="11.5" font-weight="400" fill="var(--ink2)">(0.17.1 used) · glibc 2.35</text>
+<text x="20.0" y="145.0" font-size="11.5" font-weight="400" fill="var(--ink2)">stops unless zig is</text>
+<text x="20.0" y="160.0" font-size="11.5" font-weight="400" fill="var(--ink2)">0.17.1 · glibc 2.35</text>
 <text x="20.0" y="175.0" font-size="11.5" font-weight="400" fill="var(--ink2)">x86-64-v2 · static libc++</text>
 <path d="M102.5 184.0 L102.5 203.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
-<g><rect x="10.0" y="205.0" width="185.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/upstream/CMakeLists.txt:30 · plugins/upstream/CMakeLists.txt:38</title></g>
+<g><rect x="10.0" y="205.0" width="185.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/upstream/CMakeLists.txt:30 · plugins/upstream/CMakeLists.txt:62</title></g>
 <text x="20.0" y="225.0" font-size="13" font-weight="600" fill="var(--ink)">upstream/CMakeLists</text>
 <text x="20.0" y="241.0" font-size="11.5" font-weight="400" fill="var(--ink2)">mi_plaits (JON_CHORDS)</text>
 <text x="20.0" y="256.0" font-size="11.5" font-weight="400" fill="var(--ink2)">mi_rings · mi_marbles</text>
-<text x="20.0" y="271.0" font-size="11.5" font-weight="400" fill="var(--ink2)">mi_stmlib · speex</text>
+<text x="20.0" y="271.0" font-size="11.5" font-weight="400" fill="var(--ink2)">mi_stmlib · speex (SSE)</text>
 <path d="M102.5 280.0 L102.5 299.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
-<g><rect x="10.0" y="301.0" width="185.0" height="44.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/common/CMakeLists.txt:9 · plugins/common/CMakeLists.txt:14 · plugins/common/CMakeLists.txt:29</title></g>
-<text x="20.0" y="321.0" font-size="13" font-weight="600" fill="var(--ink)">common/CMakeLists</text>
-<text x="20.0" y="337.0" font-size="11.5" font-weight="400" fill="var(--ink2)">lab_dsp · lab_vst · lab_mi</text>
-<path d="M102.5 346.0 L102.5 365.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
-<g><rect x="10.0" y="367.0" width="185.0" height="59.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/cmake/AddPlugin.cmake:19 · plugins/cmake/AddPlugin.cmake:26 · plugins/plugins/resonator/CMakeLists.txt:9</title></g>
-<text x="20.0" y="387.0" font-size="13" font-weight="600" fill="var(--ink)">lab_add_plugin()</text>
-<text x="20.0" y="403.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Plaits · Rings · RingsFX</text>
-<text x="20.0" y="418.0" font-size="11.5" font-weight="400" fill="var(--ink2)">links lab_dsp, lab_vst, lab_mi</text>
-<path d="M102.5 427.0 L102.5 446.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
-<g><rect x="10.0" y="448.0" width="185.0" height="76.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/><title>plugins/cmake/AddPlugin.cmake:48</title></g>
-<text x="20.0" y="468.0" font-size="13" font-weight="600" fill="var(--ink)">validator,</text>
-<text x="20.0" y="485.0" font-size="13" font-weight="600" fill="var(--ink)">moduleinfotool</text>
-<text x="20.0" y="501.0" font-size="11.5" font-weight="400" fill="var(--ink2)">run after each build;</text>
-<text x="20.0" y="516.0" font-size="11.5" font-weight="400" fill="var(--ink2)">a failed test fails it</text>
-<path d="M102.5 525.0 L102.5 544.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
-<g><rect x="10.0" y="546.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/tools/package.sh:11</title></g>
-<text x="20.0" y="566.0" font-size="13" font-weight="600" fill="var(--ink)">tools/package.sh</text>
-<text x="20.0" y="582.0" font-size="11.5" font-weight="400" fill="var(--ink2)">→ dist/VST/*.vst3</text>
-<text x="20.0" y="597.0" font-size="11.5" font-weight="400" fill="var(--ink2)">+ licence texts</text>
-<g><rect x="10.0" y="627.0" width="185.0" height="104.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/CMakeLists.txt:29 · plugins/CMakeLists.txt:30 · plugins/tests/CMakeLists.txt:4 · plugins/tests/CMakeLists.txt:11</title></g>
-<text x="20.0" y="647.0" font-size="13" font-weight="600" fill="var(--ink)">Also built: tools, tests</text>
-<text x="20.0" y="663.0" font-size="11.5" font-weight="400" fill="var(--ink2)">vst3render · mi_render</text>
-<text x="20.0" y="678.0" font-size="11.5" font-weight="400" fill="var(--ink2)">common_tests · mi_tests</text>
-<text x="20.0" y="693.0" font-size="11.5" font-weight="400" fill="var(--ink2)">(vst3render, common_tests: NI)</text>
-<text x="20.0" y="708.0" font-size="11.5" font-weight="400" fill="var(--ink2)">options LAB_BUILD_TOOLS,</text>
-<text x="20.0" y="723.0" font-size="11.5" font-weight="400" fill="var(--ink2)">LAB_BUILD_TESTS (both on)</text>
+<g><rect x="10.0" y="301.0" width="185.0" height="59.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/core/CMakeLists.txt:13 · plugins/core/CMakeLists.txt:47</title></g>
+<text x="20.0" y="321.0" font-size="13" font-weight="600" fill="var(--ink)">core/CMakeLists</text>
+<text x="20.0" y="337.0" font-size="11.5" font-weight="400" fill="var(--ink2)">lab::dsp · lab::params</text>
+<text x="20.0" y="352.0" font-size="11.5" font-weight="400" fill="var(--ink2)">lab::engine · lab::vst</text>
+<path d="M102.5 361.0 L102.5 380.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
+<g><rect x="10.0" y="382.0" width="185.0" height="59.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/cmake/AddPlugin.cmake:21 · plugins/cmake/AddPlugin.cmake:53</title></g>
+<text x="20.0" y="402.0" font-size="13" font-weight="600" fill="var(--ink)">lab_add_plugin()</text>
+<text x="20.0" y="418.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Plaits · Rings · RingsFX</text>
+<text x="20.0" y="433.0" font-size="11.5" font-weight="400" fill="var(--ink2)">+ validator, moduleinfo</text>
+<path d="M102.5 442.0 L102.5 461.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
+<g><rect x="10.0" y="463.0" width="185.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/cmake/AddPlugin.cmake:68 · plugins/plugins/resonator/CMakeLists.txt:23</title></g>
+<text x="20.0" y="483.0" font-size="13" font-weight="600" fill="var(--ink)">lab_add_param_export()</text>
+<text x="20.0" y="499.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Plaits_params, Rings_params</text>
+<text x="20.0" y="514.0" font-size="11.5" font-weight="400" fill="var(--ink2)">→ out/&lt;preset&gt;/params</text>
+<text x="20.0" y="529.0" font-size="11.5" font-weight="400" fill="var(--ink2)">+ a ctest per folder</text>
+<path d="M102.5 538.0 L102.5 557.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
+<g><rect x="10.0" y="559.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/tools/package.sh:8</title></g>
+<text x="20.0" y="579.0" font-size="13" font-weight="600" fill="var(--ink)">tools/package.sh</text>
+<text x="20.0" y="595.0" font-size="11.5" font-weight="400" fill="var(--ink2)">→ dist/VST/*.vst3</text>
+<text x="20.0" y="610.0" font-size="11.5" font-weight="400" fill="var(--ink2)">+ licence texts</text>
+<g><rect x="10.0" y="640.0" width="185.0" height="74.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/CMakeLists.txt:37 · plugins/tests/CMakeLists.txt:4 · plugins/tests/CMakeLists.txt:11</title></g>
+<text x="20.0" y="660.0" font-size="13" font-weight="600" fill="var(--ink)">Also built: tools, tests</text>
+<text x="20.0" y="676.0" font-size="11.5" font-weight="400" fill="var(--ink2)">vst3render · mi_render</text>
+<text x="20.0" y="691.0" font-size="11.5" font-weight="400" fill="var(--ink2)">common_tests · mi_tests</text>
+<text x="20.0" y="706.0" font-size="11.5" font-weight="400" fill="var(--ink2)">(vst3render, common_tests: NI)</text>
 <text x="207.0" y="20.0" font-size="10.5" font-weight="500" fill="var(--ink2)">WEB PAGE (SHELL)</text>
-<g><rect x="205.0" y="28.0" width="185.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/tools/snapshot.sh:4 · web/tools/snapshot.sh:6</title></g>
-<text x="215.0" y="48.0" font-size="13" font-weight="600" fill="var(--ink)">tools/snapshot.sh</text>
-<text x="215.0" y="64.0" font-size="11.5" font-weight="400" fill="var(--ink2)">copies …/mplus/build</text>
-<text x="215.0" y="79.0" font-size="11.5" font-weight="400" fill="var(--ink2)">to …/mplus/web/snapshot</text>
-<text x="215.0" y="94.0" font-size="11.5" font-weight="400" fill="var(--ink2)">(hardcoded, not this repo)</text>
-<path d="M297.5 103.0 L297.5 122.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
-<g><rect x="205.0" y="124.0" width="185.0" height="89.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/build.sh:10 · web/build.sh:16 · web/build.sh:34 · web/build.sh:39</title></g>
-<text x="215.0" y="144.0" font-size="13" font-weight="600" fill="var(--ink)">build.sh · wasm32</text>
-<text x="215.0" y="160.0" font-size="11.5" font-weight="400" fill="var(--ink2)">runs make_gen.py →</text>
-<text x="215.0" y="175.0" font-size="11.5" font-weight="400" fill="var(--ink2)">gen/ResonatorEngine.*;</text>
-<text x="215.0" y="190.0" font-size="11.5" font-weight="400" fill="var(--ink2)">-O2, no fast-math, -DTEST;</text>
-<text x="215.0" y="205.0" font-size="11.5" font-weight="400" fill="var(--ink2)">resampler without SSE</text>
-<path d="M297.5 214.0 L297.5 233.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
-<g><rect x="205.0" y="235.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/build.sh:40</title></g>
-<text x="215.0" y="255.0" font-size="13" font-weight="600" fill="var(--ink)">mi.wasm</text>
-<text x="215.0" y="271.0" font-size="11.5" font-weight="400" fill="var(--ink2)">written to web/site/,</text>
-<text x="215.0" y="286.0" font-size="11.5" font-weight="400" fill="var(--ink2)">copied to site/ by hand</text>
-<path d="M297.5 295.0 L297.5 314.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
-<g><rect x="205.0" y="316.0" width="185.0" height="59.0" fill="none" stroke="var(--rule)" stroke-width="1"/><title>HANDOFF.md, “Publish”</title></g>
-<text x="215.0" y="336.0" font-size="13" font-weight="600" fill="var(--ink)">site/ → gh-pages</text>
-<text x="215.0" y="352.0" font-size="11.5" font-weight="400" fill="var(--ink2)">index.html, worklet,</text>
-<text x="215.0" y="367.0" font-size="11.5" font-weight="400" fill="var(--ink2)">fonts, mi.wasm</text>
+<g><rect x="205.0" y="28.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/sources.sh:10</title></g>
+<text x="215.0" y="48.0" font-size="13" font-weight="600" fill="var(--ink)">web/sources.sh</text>
+<text x="215.0" y="64.0" font-size="11.5" font-weight="400" fill="var(--ink2)">what to compile, from</text>
+<text x="215.0" y="79.0" font-size="11.5" font-weight="400" fill="var(--ink2)">plugins/ (one file)</text>
+<path d="M297.5 88.0 L297.5 107.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
+<g><rect x="205.0" y="109.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/build.sh:14 · web/build.sh:26</title></g>
+<text x="215.0" y="129.0" font-size="13" font-weight="600" fill="var(--ink)">web/build.sh</text>
+<text x="215.0" y="145.0" font-size="11.5" font-weight="400" fill="var(--ink2)">from any folder; stops</text>
+<text x="215.0" y="160.0" font-size="11.5" font-weight="400" fill="var(--ink2)">unless zig is 0.17.1</text>
+<path d="M297.5 169.0 L297.5 188.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
+<g><rect x="205.0" y="190.0" width="185.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/build.sh:34</title></g>
+<text x="215.0" y="210.0" font-size="13" font-weight="600" fill="var(--ink)">make_param_tables.py</text>
+<text x="215.0" y="226.0" font-size="11.5" font-weight="400" fill="var(--ink2)">→ site/param-tables.js</text>
+<path d="M297.5 235.0 L297.5 254.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
+<g><rect x="205.0" y="256.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/build.sh:42</title></g>
+<text x="215.0" y="276.0" font-size="13" font-weight="600" fill="var(--ink)">make_gen.py</text>
+<text x="215.0" y="292.0" font-size="11.5" font-weight="400" fill="var(--ink2)">→ web/gen/Resonator-</text>
+<text x="215.0" y="307.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Engine.* + its .diff</text>
+<path d="M297.5 316.0 L297.5 335.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
+<g><rect x="205.0" y="337.0" width="185.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/build.sh:48 · web/build.sh:71</title></g>
+<text x="215.0" y="357.0" font-size="13" font-weight="600" fill="var(--ink)">compile, wasm32</text>
+<text x="215.0" y="373.0" font-size="11.5" font-weight="400" fill="var(--ink2)">-O2, no fast-math, -DTEST;</text>
+<text x="215.0" y="388.0" font-size="11.5" font-weight="400" fill="var(--ink2)">resampler without SSE</text>
+<path d="M297.5 397.0 L297.5 416.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
+<g><rect x="205.0" y="418.0" width="185.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>web/build.sh:80</title></g>
+<text x="215.0" y="438.0" font-size="13" font-weight="600" fill="var(--ink)">site/mi.wasm</text>
+<text x="215.0" y="454.0" font-size="11.5" font-weight="400" fill="var(--ink2)">written in place</text>
+<path d="M297.5 463.0 L297.5 482.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#bf)"/>
+<g><rect x="205.0" y="484.0" width="185.0" height="44.0" fill="none" stroke="var(--rule)" stroke-width="1"/><title>docs/BUILDING.md §10</title></g>
+<text x="215.0" y="504.0" font-size="13" font-weight="600" fill="var(--ink)">site/ → gh-pages</text>
+<text x="215.0" y="520.0" font-size="11.5" font-weight="400" fill="var(--ink2)">owner’s yes only</text>
 </svg></div>
-      <div class="mini-h">What each test proves</div>
-      <ul class="gaps"><li><b>ctest: common_tests</b> <span>· NI’s DSP blocks, parameter table and state format still behave</span></li><li><b>ctest: mi_tests</b> <span>· rate adapters (bypass, resampled, FX latency), voice allocation, table extensions, Wander clock, jacks</span></li><li><b>validator (every build)</b> <span>· Steinberg’s 47 conformance tests on each bundle; a failure fails the build</span></li><li><b>plugin_checks.sh §0–2</b> <span>· clean start on a dirty heap; glibc ≤ 2.35, no AVX, only 3 exports; validator</span></li><li><b>§3 Fidelity</b> <span>· plug-in at 48 kHz = upstream DSP via mi_render, sample for sample (Plaits 24 engines, Rings 12 models, FX)</span></li><li><b>§4–5</b> <span>· pitch right at 44.1 and 48 kHz; host block size doesn’t change the output</span></li><li><b>§6</b> <span>· save, reload, same sound; Lists saved by stable ID</span></li><li><b>§7–15</b> <span>· headroom, modes, pressure, voices, display texts, Random Mod timing, host edge cases, chords, Clip</span></li><li><b>§16–19</b> <span>· jacks = the DSP with that CV, LFO grid, ADSR, drum kit, old saves, Strum, Level jack, Pitch Hold, NaN guard</span></li><li><b>§17d</b> <span>· Tremolo preset: needs a page-1 build in out/page1, else skipped</span></li><li><b>bitidentity_v14.sh</b> <span>· v1.3 bundles and these render byte-identical WAVs, except the by-design chord and strip cases (needs out/baseline-v13)</span></li><li><b>chord_spacing_variant.sh</b> <span>· builds the 3 ms strum gap and checks it lands within 1 dB</span></li><li><b>web/tools/fidelity.py</b> <span>· page’s worklet + mi.wasm in headless Chromium vs the native plug-ins</span></li></ul>
-      <div class="mini-h">Run for this page, on the frozen tree</div>
-      <ul class="gaps"><li><b>Native rebuild of the frozen tree</b> <span>· Plaits, Rings, RingsFX .so identical to dist/ (sha256)</span></li><li><b>ctest</b> <span>· 2 of 2 passed</span></li><li><b>plugin_checks.sh</b> <span>· all passed; §17d skipped (no page-1 build there)</span></li><li><b>Page-1 build (-DLAB_PAGE1_PATCH=ON)</b> <span>· all three built and passed the validator</span></li><li><b>web/build.sh, paths pointed at this clone</b> <span>· mi.wasm byte-identical to site/mi.wasm</span></li></ul>
+      <div class="mini-h">What each check proves</div>
+      <ul class="gaps"><li><b>ctest (4)</b> <span>· common_tests, mi_tests, and Plaits_param_tables / Rings_param_tables: each exported table equals its committed copy</span></li><li><b>validator (every build)</b> <span>· Steinberg’s 47 conformance tests on each bundle; a failure fails the build</span></li><li><b>tests/plugin_checks.sh</b> <span>· end-to-end behaviour: fidelity to the upstream DSP, pitch, block sizes, state, headroom, modes, jacks, Random Mod, NaN guard</span></li><li><b>tests/bitidentity_refactor.sh</b> <span>· the refactor gate: tables, 620 renders, saved states and vst3render against the 3051426 baseline, byte for byte</span></li><li><b>web/tools/bitidentity_web.js</b> <span>· the same gate for mi.wasm: 601 renders through the worklet’s own code</span></li><li><b>web/tools/fidelity.py + render_cases.js</b> <span>· web vs the plug-ins, sample by sample</span></li><li><b>web/tools/page_dump.js · panel_shots.js</b> <span>· a page change: the knob panel as text before/after, and stills</span></li><li><b>web/tools/smoke.js · shots.js · probe.js · samples_test.js</b> <span>· the page loads and plays at phone and desktop width; screenshots; the Samples source</span></li><li><b>tests/bitidentity_v14.sh</b> <span>· v1.3 bundles and these render byte-identical WAVs, except the by-design chord and strip cases (needs out/baseline-v13)</span></li><li><b>tests/chord_spacing_variant.sh</b> <span>· builds the 3 ms strum gap and checks it lands within 1 dB</span></li><li><b>tools/check_so.sh</b> <span>· glibc ≤ 2.35, no AVX, only glibc NEEDED, 3 exports</span></li></ul>
     </div>
   </div>
 </section>
@@ -480,7 +555,7 @@ details.ev .gaps li{font-size:12.5px}
     <div class="label">
       <h2 class="sec">4 · State and IDs</h2>
       <div class="lh"><b>Row index = parameter ID</b><span class="ink2">append, never reorder</span></div>
-      <div class="lf">A saved project stores each parameter by ID. Page order is display only, set separately.</div>
+      <div class="lf">A saved project stores each parameter by ID. Page order is display only, set separately in the PluginInfo.</div>
       <div class="slip top"><b>Plaits</b>53 rows · Patch = ID 53 · 7 pages · 54 roles · PVOI v2</div>
       <div class="slip"><b>Rings</b>44 rows · Patch = ID 44 · 6 pages · 52 roles · RRES v2</div>
       <div class="slip"><b>Rings FX</b>45 rows · Patch = ID 45 · 6 pages · 52 roles · RRFX v2</div>
@@ -489,52 +564,52 @@ details.ev .gaps li{font-size:12.5px}
     <div class="work">
       <div class="fig"><svg viewBox="0 0 400 546" role="img" aria-label="State format and the steps that load a saved state"><defs><marker id="st" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1.3"/></marker></defs>
 <text x="10.0" y="20.0" font-size="10.5" font-weight="500" fill="var(--ink2)">WHAT getState() WRITES (little-endian)</text>
-<g><rect x="10.0" y="28.0" width="52.0" height="40.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/common/vst/State.h:17</title></g>
+<g><rect x="10.0" y="28.0" width="52.0" height="40.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/core/vst/State.h:21</title></g>
 <text x="36.0" y="45.0" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">magic</text>
 <text x="36.0" y="60.0" font-size="11" font-weight="400" fill="var(--ink2)" text-anchor="middle">4 B</text>
-<g><rect x="66.0" y="28.0" width="60.0" height="40.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/common/vst/State.h:17</title></g>
+<g><rect x="66.0" y="28.0" width="60.0" height="40.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/core/vst/State.h:21</title></g>
 <text x="96.0" y="45.0" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">version</text>
 <text x="96.0" y="60.0" font-size="11" font-weight="400" fill="var(--ink2)" text-anchor="middle">4 B</text>
-<g><rect x="130.0" y="28.0" width="52.0" height="40.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/common/vst/State.h:17</title></g>
+<g><rect x="130.0" y="28.0" width="52.0" height="40.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/core/vst/State.h:21</title></g>
 <text x="156.0" y="45.0" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">count</text>
 <text x="156.0" y="60.0" font-size="11" font-weight="400" fill="var(--ink2)" text-anchor="middle">4 B</text>
-<g><rect x="186.0" y="28.0" width="92.0" height="40.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/common/vst/State.h:17</title></g>
+<g><rect x="186.0" y="28.0" width="92.0" height="40.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/core/vst/State.h:21</title></g>
 <text x="232.0" y="45.0" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">ID · value</text>
 <text x="232.0" y="60.0" font-size="11" font-weight="400" fill="var(--ink2)" text-anchor="middle">4 + 8 B</text>
-<g><rect x="282.0" y="28.0" width="92.0" height="40.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/common/vst/State.h:17</title></g>
+<g><rect x="282.0" y="28.0" width="92.0" height="40.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/core/vst/State.h:21</title></g>
 <text x="328.0" y="45.0" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">ID · value</text>
 <text x="328.0" y="60.0" font-size="11" font-weight="400" fill="var(--ink2)" text-anchor="middle">…</text>
-<text x="10.0" y="86.0" font-size="11.5" font-weight="400" fill="var(--ink2)">PVOI · RRES · RRFX, version 2 for all three; Lists by stable ID</text>
+<text x="10.0" y="86.0" font-size="11.5" font-weight="400" fill="var(--ink2)">magic and version come from PluginInfo: PVOI · RRES · RRFX, v2</text>
 <g><rect x="10.0" y="102.0" width="380.0" height="29.0" fill="none" stroke="var(--rule)" stroke-width="1"/></g>
 <text x="20.0" y="122.0" font-size="13" font-weight="600" fill="var(--ink)">Host loads a project or preset</text>
 <path d="M200.0 132.0 L200.0 151.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#st)"/>
 <text x="208.0" y="146.0" font-size="11" font-weight="400" fill="var(--ink2)">setState()</text>
-<g><rect x="10.0" y="153.0" width="380.0" height="44.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/common/vst/ParamEffect.cpp:78 · plugins/common/vst/ParamEffect.cpp:86</title></g>
+<g><rect x="10.0" y="153.0" width="380.0" height="44.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/core/vst/ParamEffect.cpp:92</title></g>
 <text x="20.0" y="173.0" font-size="13" font-weight="600" fill="var(--ink)">readState: magic must match</text>
 <text x="20.0" y="189.0" font-size="11.5" font-weight="400" fill="var(--ink2)">IDs it doesn’t know: skipped</text>
 <path d="M200.0 198.0 L200.0 217.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#st)"/>
-<g><rect x="10.0" y="219.0" width="380.0" height="59.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/common/vst/ParamEffect.cpp:81 · plugins/common/vst/ParamEffect.cpp:86</title></g>
+<g><rect x="10.0" y="219.0" width="380.0" height="59.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/core/vst/ParamEffect.cpp:95 · plugins/core/vst/ParamEffect.cpp:100</title></g>
 <text x="20.0" y="239.0" font-size="13" font-weight="600" fill="var(--ink)">Version check, then defaults</text>
 <text x="20.0" y="255.0" font-size="11.5" font-weight="400" fill="var(--ink2)">0, or newer than this build: refused</text>
 <text x="20.0" y="270.0" font-size="11.5" font-weight="400" fill="var(--ink2)">IDs not in the save: default</text>
 <path d="M200.0 279.0 L200.0 298.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#st)"/>
-<g><rect x="10.0" y="300.0" width="380.0" height="59.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/common/vst/ParamEffect.cpp:88 · plugins/common/vst/ParamTable.cpp:162</title></g>
+<g><rect x="10.0" y="300.0" width="380.0" height="59.0" fill="var(--cell)" stroke="var(--ink2)" stroke-width="1"/><title>plugins/core/vst/ParamEffect.cpp:102 · plugins/core/params/ParamTable.cpp:163</title></g>
 <text x="20.0" y="320.0" font-size="13" font-weight="600" fill="var(--ink)">List rows by stable ID</text>
 <text x="20.0" y="336.0" font-size="11.5" font-weight="400" fill="var(--ink2)">valueIds unset everywhere,</text>
 <text x="20.0" y="351.0" font-size="11.5" font-weight="400" fill="var(--ink2)">so stable ID = list position</text>
 <path d="M200.0 360.0 L200.0 379.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#st)"/>
 <text x="208.0" y="374.0" font-size="11" font-weight="400" fill="var(--ink2)">if version 1</text>
-<g><rect x="10.0" y="381.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoicePlugin.cpp:197 · plugins/plugins/resonator/ResonatorPlugin.cpp:59</title></g>
+<g><rect x="10.0" y="381.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/plugins/pvoice/PVoicePlugin.cpp:97</title></g>
 <text x="20.0" y="401.0" font-size="13" font-weight="600" fill="var(--ink)">migrateState()</text>
 <text x="20.0" y="417.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Plaits: old 11-chord Harmonics →</text>
 <text x="20.0" y="432.0" font-size="11.5" font-weight="400" fill="var(--ink2)">same-named chord of 17 · Rings: none</text>
 <path d="M200.0 441.0 L200.0 460.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#st)"/>
 <text x="208.0" y="455.0" font-size="11" font-weight="400" fill="var(--ink2)">next process()</text>
-<g><rect x="10.0" y="462.0" width="380.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/common/vst/ParamTable.h:60 · plugins/plugins/pvoice/PVoicePlugin.cpp:86 · plugins/plugins/pvoice/PVoicePlugin.cpp:96 · plugins/plugins/pvoice/PVoicePlugin.cpp:108 · plugins/plugins/resonator/ResonatorPlugin.cpp:152 · plugins/plugins/resonator/ResonatorPlugin.cpp:286</title></g>
-<text x="20.0" y="482.0" font-size="13" font-weight="600" fill="var(--ink)">pushRoles() → engine roles</text>
+<g><rect x="10.0" y="462.0" width="380.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/core/vst/NotePlugin.cpp:52 · plugins/core/vst/NotePlugin.cpp:62 · plugins/core/vst/NotePlugin.cpp:73 · plugins/core/vst/NotePlugin.cpp:107</title></g>
+<text x="20.0" y="482.0" font-size="13" font-weight="600" fill="var(--ink)">NotePlugin::pushRoles()</text>
 <text x="20.0" y="498.0" font-size="11.5" font-weight="400" fill="var(--ink2)">not called by setState: runs at the next</text>
 <text x="20.0" y="513.0" font-size="11.5" font-weight="400" fill="var(--ink2)">process / setActive / setProcessing;</text>
-<text x="20.0" y="528.0" font-size="11.5" font-weight="400" fill="var(--ink2)">row.role names the engine input (ID ≠ role)</text>
+<text x="20.0" y="528.0" font-size="11.5" font-weight="400" fill="var(--ink2)">row.role names the engine input</text>
 </svg></div>
     </div>
   </div>
@@ -545,10 +620,10 @@ details.ev .gaps li{font-size:12.5px}
     <div class="label">
       <h2 class="sec">5 · Handoff check</h2>
       <div class="lh"><b>Where the code disagrees</b><span class="ink2">with HANDOFF.md’s one paragraph</span></div>
-      <div class="lf">The rest of that paragraph matches the code.</div>
+      <div class="lf">Checked against the paragraph as it reads on this branch. The rest of it matches the code.</div>
     </div>
     <div class="work">
-      <div class="ulist"><div class="uitem"><div class="num">1</div><div><h3>Shared code is not only common/mi.</h3><div class="ifno">common/vst (NI-derived, modified) holds the parameter table, state and migration hook; common/dsp gives Denormals.h. <code>plugins/cmake/AddPlugin.cmake:26</code></div></div></div><div class="uitem"><div class="num">2</div><div><h3>VoiceAllocator is Plaits-only.</h3><div class="ifno">Rings uses Mutable’s own polyphony in rings::Part and a strum queue in the shim. <code>plugins/plugins/resonator/ResonatorEngine.h:185</code></div></div></div><div class="uitem"><div class="num">3</div><div><h3>Modulation is not a stage between allocator and shim.</h3><div class="ifno">The shim calls it inside its own render, per voice on Plaits, once on Rings. <code>plugins/plugins/pvoice/PVoiceEngine.cpp:344</code></div></div></div><div class="uitem"><div class="num">4</div><div><h3>Clip / DC / Mix is Rings-only, and split.</h3><div class="ifno">Plaits has neither Clip nor DC filter (un-invert, crossfade, ×1/8). Clip and DC are in the Rings shim; Mix is in the Rings FX plug-in class. <code>plugins/plugins/resonator/ResonatorPlugin.cpp:266</code></div></div></div><div class="uitem"><div class="num">5</div><div><h3>Wander.h is more than Random Mod.</h3><div class="ifno">It also holds Transport, transportFrom and the clock that every LFO uses. <code>plugins/common/mi/Wander.h:256</code></div></div></div><div class="uitem"><div class="num">6</div><div><h3>NoteEffect is the VST base class, not a signal stage.</h3><div class="ifno">It derives ParamEffect and adds IMidiMapping; poly pressure is handled by each plug-in. <code>plugins/common/mi/NoteEffect.h:25</code></div></div></div><div class="uitem"><div class="num">7</div><div><h3>upstream/CMakeLists also builds SpeexDSP and sets JON_CHORDS.</h3><div class="ifno"><code>plugins/upstream/CMakeLists.txt:59</code></div></div></div><div class="uitem"><div class="num">8</div><div><h3>Two presets, not one toolchain.</h3><div class="ifno">maschine-plus (NI’s SDK, no zig) sits beside maschine-plus-zig. And zig’s version isn’t pinned: zig-env.sh takes whatever pip’s ziglang gives; 0.17.1 is what was used. <code>plugins/CMakePresets.json:14</code> · <code>plugins/toolchain/zig-env.sh:2</code></div></div></div><div class="uitem"><div class="num">9</div><div><h3>web/build.sh doesn’t run from a clone.</h3><div class="ifno">It reads upstream from /home/claude/mplus/build/third_party and the engines from web/snapshot/, which isn’t in the repo; it writes web/site/mi.wasm, not site/. tools/snapshot.sh, which fills the snapshot, is hardcoded too: it copies /home/claude/mplus/build into /home/claude/mplus/web/snapshot, not this repo’s web/. <code>web/build.sh:6</code> · <code>web/tools/snapshot.sh:4</code></div></div></div><div class="uitem"><div class="num">10</div><div><h3>The web build isn’t the engine source unchanged.</h3><div class="ifno">Plaits is #included with private and protected made public, plus a denormal flush; Rings is a generated copy with a −400 dB guard, accessors, and a strum log (which voice each strum went to). <code>web/gen/ResonatorEngine.diff:43</code> · <code>web/tools/make_gen.py:43</code></div></div></div><div class="uitem"><div class="num">11</div><div><h3>“The one parameter table” isn’t one.</h3><div class="ifno">ResonatorParams.h holds two tables (Rings and Rings FX), and the same rows are typed again for the page and its worklet (see Modularity). <code>plugins/plugins/resonator/ResonatorParams.h:93</code> · <code>plugins/plugins/resonator/ResonatorParams.h:144</code></div></div></div></div>
+      <div class="ulist"><div class="uitem"><div class="num">1</div><div><h3>Each plug-in folder has five files, not four.</h3><div class="ifno">ExportParams.cpp writes the table as JSON, and *Params.h holds the PluginInfo too. <code>plugins/plugins/pvoice/ExportParams.cpp:10</code> · <code>plugins/plugins/pvoice/PVoiceParams.h:136</code></div></div></div><div class="uitem"><div class="num">2</div><div><h3>“*Plugin.cpp, the VST3 glue” is now small.</h3><div class="ifno">The process loop, buses, events and role push live in core/vst/NotePlugin; *Plugin.cpp only connects its engine through hooks. <code>plugins/core/vst/NotePlugin.h:53</code></div></div></div><div class="uitem"><div class="num">3</div><div><h3>“The one parameter table” is still two in ResonatorParams.h.</h3><div class="ifno">Rings and Rings FX each have a table and a PluginInfo. <code>plugins/plugins/resonator/ResonatorParams.h:91</code> · <code>plugins/plugins/resonator/ResonatorParams.h:139</code></div></div></div><div class="uitem"><div class="num">4</div><div><h3>core/engine depends on core/params.</h3><div class="ifno">SharedRows.h builds table rows, so the engine layer includes params/. The paragraph lists them side by side. <code>plugins/core/engine/SharedRows.h:20</code></div></div></div><div class="uitem"><div class="num">5</div><div><h3>core/dsp is almost unused.</h3><div class="ifno">Only Denormals.h is included by our code (NotePlugin.cpp); the other 14 headers serve NI’s common_tests. <code>plugins/core/vst/NotePlugin.cpp:5</code></div></div></div><div class="uitem"><div class="num">6</div><div><h3>Two presets, not one toolchain.</h3><div class="ifno">maschine-plus (NI’s SDK, no zig) sits beside maschine-plus-zig. <code>plugins/CMakePresets.json:14</code></div></div></div><div class="uitem"><div class="num">7</div><div><h3>The web build isn’t the engine source unchanged.</h3><div class="ifno">Plaits is #included with private and protected made public, plus a denormal flush; Rings is a generated copy with a −400 dB guard, accessors and a strum log. <code>web/src/web_pvoice.cpp:20</code> · <code>web/tools/make_gen.py:47</code></div></div></div><div class="uitem"><div class="num">8</div><div><h3>The page and worklet don’t take everything from param-tables.js.</h3><div class="ifno">Roles no knob drives are still typed (ROLEDEF, NO_KNOB), and they differ on Rings FX Vel Target (2 vs 0); DX7, chord names and the page’s own texts stay in the page. <code>site/index.html:1452</code> · <code>site/engine-worklet.js:29</code></div></div></div></div>
     </div>
   </div>
 </section>
@@ -556,69 +631,22 @@ details.ev .gaps li{font-size:12.5px}
 <section class="s" id="modular">
   <div class="sgrid">
     <div class="label">
-      <h2 class="sec">6 · Modularity findings</h2>
-      <div class="lh"><b>A plan, not a refactor</b><span class="ink2">no code was changed</span></div>
-      <div class="lf">How much is duplicated, measured as what a second plug-in would copy today, and the shared-core boundary.</div>
-      <div class="slip top"><b>Now</b>the shared core is being built from Plaits, Rings, Rings FX and the web playground, before the device test (owner, 2026-12-21)</div>
-      <div class="slip"><b>Snapshot</b>this page describes the code at 3051426; it will be updated after the refactor</div>
+      <h2 class="sec">6 · Modularity</h2>
+      <div class="lh"><b>What was done, what’s still open</b></div>
+      <div class="lf">The shared core was built from Plaits, Rings, Rings FX and the web playground, before the device test (owner, 2026-12-21). Nothing you can hear or see changed.</div>
+      <div class="slip top"><b>Snapshot</b>this page describes the code at b5684bc</div>
       <div class="slip"><b>Guard</b>bit-identical renders, IDs and state never move, fresh review</div>
     </div>
     <div class="work">
-      <div class="mini-h">Tangled, duplicated or one-off</div>
-      <ul class="gaps"><li><b>Plug-in classes repeat each other.</b> <span>pushRoles, handleEvent, the event-split loop, the flush path, setActive/setProcessing reset, canProcessSampleSize. <code>plugins/plugins/pvoice/PVoicePlugin.cpp:212-221</code> vs <code>plugins/plugins/resonator/ResonatorPlugin.cpp:309-318</code></span></li><li><b>Engines repeat the control layer.</b> <span>Role smoothing with snap, jackSettings with the Patch override, the uses-Strip/Bend/Pressure scan. <code>plugins/plugins/pvoice/PVoiceEngine.cpp:137-149</code> vs <code>plugins/plugins/resonator/ResonatorEngine.cpp:140-155</code></span></li><li><b>PatchCable and the jack row macro exist twice.</b> <span><code>plugins/plugins/pvoice/PVoiceConfig.h:47</code> · <code>plugins/plugins/resonator/ResonatorConfig.h:64</code> · <code>plugins/plugins/pvoice/PVoiceParams.h:65</code> · <code>plugins/plugins/resonator/ResonatorParams.h:53</code></span></li><li><b>Random Mod rows typed three times; Env rows twice</b> <span>(Plaits, and RR_ENV shared by Rings and Rings FX). <code>plugins/plugins/pvoice/PVoiceParams.h:93</code> · <code>plugins/plugins/resonator/ResonatorParams.h:107</code> · <code>plugins/plugins/resonator/ResonatorParams.h:158</code> · Env <code>plugins/plugins/pvoice/PVoiceParams.h:99-102</code> vs <code>plugins/plugins/resonator/ResonatorParams.h:67</code>, used <code>plugins/plugins/resonator/ResonatorParams.h:115</code> and <code>plugins/plugins/resonator/ResonatorParams.h:169</code></span></li><li><b>Note names twice.</b> <span><code>plugins/plugins/resonator/ResonatorPlugin.cpp:66</code> vs <code>plugins/common/mi/Modulation.h:80</code></span></li><li><b>Mix and FX input clean-up forked into the web glue.</b> <span><code>web/src/web_glue.cpp:222-243</code> copies <code>plugins/plugins/resonator/ResonatorPlugin.cpp:266-280</code></span></li><li><b>The parameter table lives in four places.</b> <span>C++ rows; the page’s knob tables <code>site/index.html:737</code>; its role map <code>site/index.html:1429</code>; the worklet’s defaults <code>site/engine-worklet.js:25</code>. Tests type IDs by hand too <code>plugins/tests/plugin_checks.sh:6</code>.</span></li><li><b>One-offs.</b> <span>“#define private public” to read engine state: <code>web/src/web_glue.cpp:25</code>, <code>web/src/web_pvoice.cpp:20</code> (plus protected, <code>web/src/web_pvoice.cpp:21</code>), and injected into the generated Rings copy <code>web/tools/make_gen.py:35</code>; test hooks read from the environment inside engines <code>plugins/plugins/resonator/ResonatorEngine.cpp:73</code>; LAB_PAGE1_PATCH defined in the Plaits folder but used by Rings <code>plugins/plugins/resonator/CMakeLists.txt:22</code>; build-prof.sh lacks JON_CHORDS <code>web/tools/build-prof.sh:15</code>; package.sh writes plugins/dist, the repo keeps dist/ at the top <code>plugins/tools/package.sh:8</code>; a comment cites tests/rate_tests.cpp, which doesn’t exist <code>plugins/common/mi/RateAdapter.h:211</code>.</span></li><li><b>Engine library drags VST in.</b> <span>lab_mi links lab_vst, though only NoteEffect.h needs it; ParamTable uses VST’s TChar, so the page can’t share the rows. <code>plugins/common/CMakeLists.txt:32</code> · <code>plugins/common/vst/ParamTable.h:45</code></span></li><li><b>A 64-row cap.</b> <span>Plaits uses 54 with Patch. <code>plugins/common/vst/ParamEffect.h:49</code></span></li></ul>
-      <div class="mini-h">What a second plug-in copies today</div>
-      <ul class="gaps"><li><b>A Plugin.cpp</b> <span>~200 lines of bus setup, process loop, event handling, role push, reset, factory: today copied from PVoicePlugin.cpp.</span></li><li><b>A Params.h</b> <span>its own jack macro, Env, LFO Phase, Random Mod and Patch rows, display order, kNumParams logic.</span></li><li><b>An Engine.h role enum</b> <span>shared roles (Wander, Env, Pitch, Note Base, LFO Phase, jacks, Patch) renumbered by hand, plus a matching kRoleDefaults.</span></li><li><b>An Engine.cpp control layer</b> <span>smoothing loop, jackSettings + Patch override, clock set-up in setTransport, sources and the uses-scan.</span></li><li><b>A Config.h</b> <span>PatchCable / PatchPreset again.</span></li><li><b>Web</b> <span>new xx_* exports in web_glue.cpp, a DEFAULTS row in the worklet, a ROLEMAP and knob table in index.html, a build.sh entry, maybe a make_gen patch.</span></li><li><b>Tests</b> <span>a new mi_render mode and new plugin_checks sections with typed IDs.</span></li><li><b>Free already</b> <span>lab_add_plugin, NoteEffect, RateAdapter, Modulation, Wander, VoiceAllocator, state format, DsoFinalize.</span></li></ul>
-      <div class="mini-h">Proposed shared-core boundary</div>
-      <div class="fig"><svg viewBox="0 0 400 671" role="img" aria-label="Proposed boundary: per plug-in code on top of a shared core on top of upstream"><defs><marker id="cf" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1.3"/></marker></defs>
-<g><rect x="10.0" y="10.0" width="380.0" height="209.0" fill="none" stroke="var(--rule)" stroke-width="1"/></g>
-<text x="20.0" y="27.0" font-size="10.5" font-weight="500" fill="var(--ink2)">PER PLUG-IN (STAYS)</text>
-<g><rect x="20.0" y="35.0" width="360.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></g>
-<text x="30.0" y="55.0" font-size="13" font-weight="600" fill="var(--ink)">Engine shim</text>
-<text x="30.0" y="71.0" font-size="11.5" font-weight="400" fill="var(--ink2)">how this module is fed: its CVs, its</text>
-<text x="30.0" y="86.0" font-size="11.5" font-weight="400" fill="var(--ink2)">output stage, its smoothing table</text>
-<g><rect x="20.0" y="100.0" width="360.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></g>
-<text x="30.0" y="120.0" font-size="13" font-weight="600" fill="var(--ink)">Param rows · Config · names</text>
-<text x="30.0" y="136.0" font-size="11.5" font-weight="400" fill="var(--ink2)">rows, roles, defaults, Patch setups,</text>
-<text x="30.0" y="151.0" font-size="11.5" font-weight="400" fill="var(--ink2)">formatDynamic, migrateState, class ID</text>
-<g><rect x="20.0" y="165.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></g>
-<text x="30.0" y="185.0" font-size="13" font-weight="600" fill="var(--ink)">Fidelity case in mi_render</text>
-<text x="30.0" y="201.0" font-size="11.5" font-weight="400" fill="var(--ink2)">the reference feed for its DSP</text>
-<path d="M200.0 220.0 L200.0 239.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cf)"/>
-<text x="208.0" y="234.0" font-size="11" font-weight="400" fill="var(--ink2)">uses</text>
-<g><rect x="10.0" y="241.0" width="380.0" height="354.0" fill="none" stroke="var(--rule)" stroke-width="1"/></g>
-<text x="20.0" y="258.0" font-size="10.5" font-weight="500" fill="var(--ink2)">SHARED CORE (PROPOSED)</text>
-<g><rect x="20.0" y="266.0" width="360.0" height="74.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 3"/></g>
-<text x="30.0" y="286.0" font-size="13" font-weight="600" fill="var(--ink)">core/engine (no VST)</text>
-<text x="30.0" y="302.0" font-size="11.5" font-weight="400" fill="var(--ink2)">role targets + smoothing, JackBank with</text>
-<text x="30.0" y="317.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Patch override, Wander, ADSR/LFO, Transport,</text>
-<text x="30.0" y="332.0" font-size="11.5" font-weight="400" fill="var(--ink2)">VoiceAllocator, RateAdapter, Mix stage</text>
-<g><rect x="20.0" y="346.0" width="360.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 3"/></g>
-<text x="30.0" y="366.0" font-size="13" font-weight="600" fill="var(--ink)">core/params (one source)</text>
-<text x="30.0" y="382.0" font-size="11.5" font-weight="400" fill="var(--ink2)">rows written once; makes the VST3 table</text>
-<text x="30.0" y="397.0" font-size="11.5" font-weight="400" fill="var(--ink2)">and the page’s table + worklet defaults</text>
-<g><rect x="20.0" y="411.0" width="360.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 3"/></g>
-<text x="30.0" y="431.0" font-size="13" font-weight="600" fill="var(--ink)">core/vst</text>
-<text x="30.0" y="447.0" font-size="11.5" font-weight="400" fill="var(--ink2)">instrument / effect base: event split,</text>
-<text x="30.0" y="462.0" font-size="11.5" font-weight="400" fill="var(--ink2)">flush, reset, role push, factory macro</text>
-<g><rect x="20.0" y="476.0" width="360.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 3"/></g>
-<text x="30.0" y="496.0" font-size="13" font-weight="600" fill="var(--ink)">core/web</text>
-<text x="30.0" y="512.0" font-size="11.5" font-weight="400" fill="var(--ink2)">generic C ABI, diagnostics through an</text>
-<text x="30.0" y="527.0" font-size="11.5" font-weight="400" fill="var(--ink2)">interface, repo-relative build</text>
-<g><rect x="20.0" y="541.0" width="360.0" height="44.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 3"/></g>
-<text x="30.0" y="561.0" font-size="13" font-weight="600" fill="var(--ink)">core/test</text>
-<text x="30.0" y="577.0" font-size="11.5" font-weight="400" fill="var(--ink2)">IDs read from the table, not typed in</text>
-<path d="M200.0 596.0 L200.0 615.0" fill="none" stroke="var(--ink)" stroke-width="1.3" marker-end="url(#cf)"/>
-<text x="208.0" y="610.0" font-size="11" font-weight="400" fill="var(--ink2)">uses</text>
-<g><rect x="10.0" y="617.0" width="380.0" height="44.0" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.2" stroke-dasharray="4 3"/></g>
-<text x="20.0" y="637.0" font-size="13" font-weight="600" fill="var(--ink)">Upstream (never edited)</text>
-<text x="20.0" y="653.0" font-size="11.5" font-weight="400" fill="var(--ink2)">eurorack DSP, stmlib, SpeexDSP, VST3 SDK</text>
-</svg></div>
-      <div class="cap2">Dark dashed boxes are proposed, not built. Grey dashed: upstream.</div>
+      <div class="mini-h">Done</div>
+      <ul class="gaps"><li><b>One process loop.</b> <span>pushRoles, events, flush path, reset and buses moved into core/vst/NotePlugin; the factory into LAB_VST3_FACTORY. <code>plugins/core/vst/NotePlugin.cpp:68-103</code> · <code>plugins/core/vst/Factory.h:18</code></span></li><li><b>One control layer.</b> <span>Smoothing, jack knobs, Patch cables and the uses-scan are in engine/Controls.h, called by both engines. <code>plugins/core/engine/Controls.h:23</code> · <code>plugins/plugins/pvoice/PVoiceEngine.cpp:247</code> · <code>plugins/plugins/resonator/ResonatorEngine.cpp:199</code></span></li><li><b>Shared rows written once.</b> <span>Random Mod, envelope, jacks, Pitch, Bend and LFO Phase rows come from SharedRows.h. <code>plugins/core/engine/SharedRows.h:42</code> · <code>plugins/plugins/resonator/ResonatorParams.h:108</code></span></li><li><b>What a plug-in is, as data.</b> <span>PluginInfo holds names, class ID, state magic/version, table and knob order; NotePlugin and the export read it. <code>plugins/core/params/PluginInfo.h:29</code></span></li><li><b>Mix and input clean-up shared.</b> <span>DryWetMix.h is used by Rings FX and by the web glue instead of a copy. <code>plugins/plugins/resonator/ResonatorPlugin.cpp:177</code> · <code>web/src/web_glue.cpp:82</code></span></li><li><b>One table for plug-ins and page.</b> <span>Tables are exported as JSON, checked by ctest, and turned into site/param-tables.js for the page and worklet. <code>plugins/cmake/AddPlugin.cmake:68</code> · <code>site/index.html:660</code></span></li><li><b>Layers without VST3.</b> <span>params, engine and dsp don’t include the SDK; mi_tests and the exporters build without it. <code>plugins/core/CMakeLists.txt:37</code> · <code>plugins/tests/CMakeLists.txt:12</code></span></li><li><b>Web build from the repo.</b> <span>No snapshot and no /home/claude paths: build.sh reads plugins/ through sources.sh and writes site/ directly. <code>web/build.sh:14</code> · <code>web/sources.sh:10</code></span></li><li><b>Small fixes.</b> <span>zig pinned to 0.17.1 in both builds; LAB_PAGE1_PATCH is one top-level option; package.sh writes the top-level dist/; note names from formatNoteName. <code>plugins/toolchain/zig-env.sh:5</code> · <code>plugins/CMakeLists.txt:14</code> · <code>plugins/tools/package.sh:8</code> · <code>plugins/plugins/resonator/ResonatorPlugin.cpp:108</code></span></li><li><b>Proof.</b> <span>Both bit-identity harnesses report identical to 3051426 (native 12/12 tables, 620/620 renders, 18/18 states, 62/62 vst3render; web 601/601), per the core and integration hand-backs; recorded in docs/LOG.md. <code>docs/LOG.md:32</code></span></li></ul>
+      <div class="mini-h">Still open</div>
+      <ul class="gaps"><li><b>Roles no knob drives are typed twice</b> <span>(ROLEDEF, NO_KNOB) and disagree on Rings FX Vel Target; export engine role defaults with the tables. <code>site/index.html:1452</code> · <code>site/engine-worklet.js:29</code> · <code>plugins/NOTES.md:706</code></span></li><li><b>plugin_checks.sh types ~300 IDs by hand.</b> <span>Read them by name from the exported tables (ctest already catches an ID change). <code>plugins/tests/plugin_checks.sh:6</code> · <code>plugins/NOTES.md:709</code></span></li><li><b>Texts the tables don’t carry</b> <span>stay typed in the page: DX7 patch names, chord names, the FM ratio table, range texts; whether the page should match the device exactly is a design call. <code>plugins/NOTES.md:711</code></span></li><li><b>“#define private public”</b> <span>to read engine state in the web glue, web_pvoice and the generated Rings copy; give the engines a read-only status accessor. <code>web/src/web_glue.cpp:25</code> · <code>web/src/web_pvoice.cpp:21</code> · <code>web/tools/make_gen.py:39</code></span></li><li><b>Engine namespace still lab::mi</b> <span>in core/engine; rename together with make_gen.py’s anchors. <code>plugins/core/engine/Controls.h:17</code> · <code>plugins/NOTES.md:717</code></span></li><li><b>Test hooks read from the environment inside engines</b> <span>(LAB_TEST_NAN_AT_BLOCK, LAB_TEST_WANDER_SEED). <code>plugins/plugins/resonator/ResonatorEngine.cpp:73</code> · <code>plugins/core/engine/Wander.h:224</code></span></li><li><b>make_gen.py anchors on lines of ResonatorEngine.cpp</b> <span>and fails loudly if they change. <code>web/tools/make_gen.py:20</code></span></li><li><b>NI files changed without a “Modified” line:</b> <span>tests/common_tests.cpp and tests/CMakeLists.txt differ from NI’s repo but don’t say so (STANDARDS §2). <code>plugins/tests/common_tests.cpp:2</code> · <code>docs/STANDARDS.md:35</code></span></li><li><b>A 64-row cap.</b> <span>Plaits uses 54 with Patch. <code>plugins/core/params/ParamTable.h:78</code></span></li><li><b>Bug (page wording, a design call):</b> <span>fallback on, page 1, the note says “Random Mod swapped in” but the slot shows Patch. <code>plugins/NOTES.md:703</code></span></li><li><b>From before the refactor, still open:</b> <span>no bypass on Rings FX; stmlib’s shared static Random; label redraw (device test 4); build once with NI’s SDK. <code>plugins/NOTES.md:695</code> · <code>plugins/NOTES.md:702</code></span></li></ul>
     </div>
   </div>
 </section>
 
-<footer>Drawn from the source at commit 3051426 (tree 178c53f), 21 Dec 2026. Upstream: Mutable Instruments eurorack and stmlib (MIT), SpeexDSP (BSD), Steinberg VST3 SDK (MIT), NI’s Maschine+ SDK examples (MIT). Inter, SIL OFL. <a class="u" href="index.html">Back to the playable page</a>.</footer>
+<footer>Drawn from the source at commit b5684bc, 21 Dec 2026. Upstream: Mutable Instruments eurorack and stmlib (MIT), SpeexDSP (BSD), Steinberg VST3 SDK (MIT), NI’s Maschine+ SDK examples (MIT). Inter, SIL OFL. <a class="u" href="principles.html">Principles</a> · <a class="u" href="index.html">back to the playable page</a>.</footer>
 </main>
 </body>
 </html>
