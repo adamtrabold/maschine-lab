@@ -1,0 +1,5 @@
+Impeccable (github.com/pbakaus/impeccable), Apache-2.0
+Skill tag: skill-v4.13.20
+Installed: 2026-12-21
+Detector (npm): impeccable@4.13.16
+Scope: the site only (site/). Not used on plug-in code. Owner, 2026-12-21: "well maybe we clone impeccable but not for the plugin but for the site"

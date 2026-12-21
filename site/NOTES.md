@@ -39,3 +39,24 @@ same source as the plug-ins, run in an AudioWorklet (`engine-worklet.js` + `mi.w
 the top is a functional stand-in for the unit (two windows, 8 knobs, pads, strips, transport) in
 this site's own style, not a replica. Build, fidelity numbers and decisions:
 `/home/claude/mplus/web/NOTES.md`. Licenses for the code in `mi.wasm`: `LICENSES.txt`.
+
+# Architecture page (2026-12-21, mapper, Job 1)
+
+`architecture.html`: signal/control flow, code map, build and test map, state and IDs, where the code
+disagrees with HANDOFF.md, modularity findings. Read from the code at commit 3051426 (tree 178c53f), not
+the notes. Linked from the footer of `index.html` (one edit there, nothing else changed).
+- Made by a generator kept outside the repo (`/home/claude/out/archgen/gen.py`): every file:line on the page is
+  looked up at generation time and the build stops if an anchor is missing. Boxes carry their
+  file:line as a hover title; each section has an "Evidence" list.
+- Same system: CSS copied verbatim from `index.html` (tokens, type, label + slips, `.fig`, `.gaps`,
+  `.uitem`, nav). New rules, marked in the file: figure max-width, the wide code map scrolls inside its
+  frame on phones, `<details>` evidence lists. Box kinds use existing tokens only: ours = ink 1.5,
+  NI = cell fill + ink2, upstream = ink2 dashed, outside = rule, proposed = ink dashed.
+- Light only for now (owner, 2026-12-21); dark mode is a separate later job.
+- Checks: Playwright 1440×900 and 390×844, DPR 2: no console errors, no horizontal page scroll
+  (the code map scrolls inside its frame on phones), the footer link opens the page.
+  Impeccable 4.13.16: index.html findings identical to the baseline (21); architecture.html 11, all
+  from the reused system (10.5 px section caps, 11.5 px legend/caption, Inter, the ground colour).
+- 2026-12-21, review round 1: all 17 fixes applied through the generator (code-map edges to the SDK
+  and to upstream display names, Env-row count, build-map library and tool/test targets, web build
+  steps, zig not pinned, state load order, wording). Checks re-run as above.

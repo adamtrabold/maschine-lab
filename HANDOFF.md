@@ -100,6 +100,8 @@ Then fix what the device shows, through the designer → builder → fresh revie
 
 ### Job 3 — Pull out a shared core while building plug-in #2
 
+> **Superseded 2026-12-21 (see the bottom of `design/owner.md`).** No next plug-in is planned; the hurdy-gurdy/drone/chords order predates the Custom VSTs route. The shared core is being built now from Plaits, Rings, Rings FX and the web playground, before the device test, with the same guard rails (bit-identical, IDs and state fixed, fresh review). The text below is kept as history.
+
 - **Adam's order after Plaits and Rings:** hurdy-gurdy, then the drone (Lyra-8 / Subharmonicon ideas: cross-mod voices, subharmonics, autonomous drift), then the ChoralRoot-style chord instrument (lowest).
 - **Build the hurdy-gurdy on a shared core** extracted from Job 1's findings: the engine-shim pattern, jacks/LFO/ADSR, RateAdapter, NoteEffect, param-table conventions, state versioning, web glue, test harness. Whatever #2 actually reuses becomes the core. Don't over-abstract ahead of that.
 - **Guard rails:**
