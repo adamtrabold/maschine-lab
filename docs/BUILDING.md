@@ -1,13 +1,14 @@
 # Building and checking: from a fresh clone to everything built
 
 **Verified on** 2026-12-21: every block below run as written, from a fresh clone
-(`git clone /home/claude/maschine-lab`, branch `fix/docs` at 11ae223 = `refactor/integrate` plus the
-final-review fixes `fix/code` and `fix/docs`), in the cloud sandbox (Linux x86-64, 2 cores), with
-the identity set as §2 says. Times from that run: `fetch_third_party.sh` 16 s; native build 1 min
-12 s; page-1 build 1 min 14 s; `plugin_checks.sh` 1 min 52 s; native harness 10 s; `web/build.sh`
-12 s; web harness 22 s; the baseline capture (§7, run from the first clone of this round at 2c49539: same harness
-scripts) about 5 minutes; §10 to the dry run on that clone too. Not run: §10's real push (owner's
-yes only) and `gen.py`, which stops on this tree until the pages are regenerated (Known gaps 6).
+(`git clone /home/claude/maschine-lab`, branch `fix/docs` at 11ae223), in the cloud sandbox (Linux
+x86-64, 2 cores), with the identity set as §2 says. Times from that run: `fetch_third_party.sh`
+16 s; native build 1 min 12 s; page-1 build 1 min 14 s; `plugin_checks.sh` 1 min 52 s; native
+harness 10 s; `web/build.sh` 12 s; web harness 22 s; the baseline capture (§7) about 5 minutes;
+§10 to the dry run. Re-run on `refactor/integrate` after the last fixes (both builds, ctest,
+`plugin_checks.sh`, both harnesses, `web/build.sh`, `gen.py`): see the top of [`LOG.md`](LOG.md).
+`gen.py` runs and reproduces both pages byte for byte since 7b1ebd2. Not run by agents: §10's real
+push (owner's yes only).
 
 Related: [`STANDARDS.md`](STANDARDS.md) (the rules) · [`PROCESS.md`](PROCESS.md) (how work runs) ·
 [`LOG.md`](LOG.md) (what changed) · [`BACKLOG.md`](BACKLOG.md) (known problems) ·
@@ -373,6 +374,3 @@ Open on this tree; each is also in [`BACKLOG.md`](BACKLOG.md).
 4. **The real publish push** is never run by an agent without the owner's yes; only `--dry-run`.
 5. **`plugin_checks.sh` types ~300 parameter IDs by hand** instead of reading the tables (ctest
    already fails if an ID moves).
-6. **`gen.py` stops on this tree** ("the code changed since 209e568"): the code changed with
-   `fix/code` and the architecture and principles pages haven't been regenerated yet (a later site
-   step; [`BACKLOG.md`](BACKLOG.md) item 57). Until then, skip the `gen.py` line.

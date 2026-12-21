@@ -59,8 +59,12 @@ Twice, changes landed while a review was running (REVIEW3, REVIEW4). So:
    recomputes the hash, and reviews and builds only that copy.
 3. Nothing lands on the reviewed branch until the review is back. Fixes start a new round on a new
    hash (a "delta review", like REVIEW4 round 2).
-4. Reviews are written as `plugins/REVIEW<n>.md`-style reports with the checks run and the
-   evidence; problems outside the work go to [`BACKLOG.md`](BACKLOG.md).
+4. **Every review's report is committed**, from now on, as `docs/reviews/<date>-<topic>.md`
+   (e.g. `docs/reviews/2026-12-22-integrate.md`): verdict, blockers with evidence, findings, the
+   checks run. The builder's hand-back for a round goes in the same folder or in the round's LOG
+   entry. Older reviews: `plugins/REVIEW.md` … `REVIEW4.md`; the 2026-12-21 refactor's reviews and
+   hand-backs weren't committed, and their results are in [`LOG.md`](LOG.md). Problems outside the
+   work go to [`BACKLOG.md`](BACKLOG.md).
 
 ### Parallel builders
 

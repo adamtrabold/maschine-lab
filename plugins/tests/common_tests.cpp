@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 inMusic NI GmbH
 // Modified 2026-12-21: the table format is params::ParamSpec (params/ParamTable.h), with ASCII
-// texts in place of STR16; vst:: -> params:: for the table functions.
+// texts in place of STR16 (so no fstrdefs.h); vst:: -> params:: for the table functions.
 
 // Tests of the common code. No test framework: each CHECK that fails prints its line, and the
 // exit status is the number of failures.
@@ -18,7 +18,6 @@
 #include "params/ParamTable.h"
 #include "vst/State.h"
 
-#include "pluginterfaces/base/fstrdefs.h"
 #include "public.sdk/source/common/memorystream.h"
 
 #include <cmath>
@@ -52,8 +51,7 @@ void testParamTable()
     using params::Display;
     using params::Scale;
     const params::ParamSpec percent = {"P", "P", "%", Scale::Linear, Display::Percent, 0, 1, 0.5};
-    const params::ParamSpec hertz = {"F", "F", "", Scale::Exponential, Display::Frequency,
-                                  20, 20000, 1000};
+    const params::ParamSpec hertz = {"F", "F", "", Scale::Exponential, Display::Frequency, 20, 20000, 1000};
     const params::ParamSpec time = {"T", "T", "", Scale::Exponential, Display::Time, 0.001, 5, 0.1};
     const params::ParamSpec gain = {"G", "G", "dB", Scale::Squared, Display::Decibels, 0, 1, 0.5};
 
@@ -62,8 +60,7 @@ void testParamTable()
     CHECK(format(hertz, 1200) == "1.2 kHz");
     // The boundary between the two units must not print "1000 Hz".
     CHECK(format(hertz, 999.7) == "1.0 kHz");
-    const params::ParamSpec millis = {"M", "M", "ms", Scale::Exponential, Display::Milliseconds,
-                                   20, 2000, 320};
+    const params::ParamSpec millis = {"M", "M", "ms", Scale::Exponential, Display::Milliseconds, 20, 2000, 320};
     CHECK(format(millis, 320) == "320 ms");
     CHECK(format(millis, 2000) == "2000 ms");
     CHECK(format(time, 0.0012) == "1.2 ms");

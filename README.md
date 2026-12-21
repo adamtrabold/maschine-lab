@@ -24,7 +24,8 @@ New to the repo (person or agent)? Read in this order:
 5. [`design/params-spec.md`](design/params-spec.md) — what the plug-ins do (source of truth)
 6. [`plugins/STRUCTURE.md`](plugins/STRUCTURE.md) — how the code is put together
 
-The same principles as pages on the site: [`site/principles.html`](site/principles.html) and
+On the site, generated from these files: the rules and way of working in short,
+[`site/principles.html`](site/principles.html), and how the code fits together,
 [`site/architecture.html`](site/architecture.html).
 
 Also:

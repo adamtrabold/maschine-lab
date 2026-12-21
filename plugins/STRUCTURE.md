@@ -12,19 +12,21 @@ plug-in and the website read.
 
 ```
 plugins/
-├── core/                     shared by every plug-in
-│   ├── dsp/       lab::dsp      small signal-processing blocks (from NI's SDK examples)
-│   ├── params/    lab::params   the parameter table format, PluginInfo, the JSON export
-│   ├── engine/    lab::engine   what the engines share: 48 kHz rate adapters, voice allocator,
-│   │                            modulation (ADSR, LFO, Random Mod), knob smoothing, dry/wet mix,
-│   │                            and the shared parameter rows (SharedRows.h)
-│   └── vst/       lab::vst      the VST3 side: parameters and state, MIDI controllers, the
-│                                plug-in class (NotePlugin), the factory, linker settings
+├── core/         shared by every plug-in. Each folder: CMake target · C++ namespace
+│   ├── dsp/      lab::dsp · lab::dsp: small signal-processing blocks from NI's SDK examples
+│   │             (the plug-ins use Denormals.h; common_tests covers the rest)
+│   ├── params/   lab::params · lab::params: the parameter table format, PluginInfo, the JSON export
+│   ├── engine/   lab::engine · lab::mi: what the engines share: 48 kHz rate adapters, voice
+│   │             allocator, modulation (ADSR, LFO, Random Mod), knob smoothing, dry/wet mix,
+│   │             and the shared parameter rows (SharedRows.h)
+│   └── vst/      lab::vst · lab::vst: the VST3 side: parameters and state, MIDI controllers, the
+│                 plug-in class (NotePlugin), the factory, linker settings
 ├── plugins/
 │   ├── pvoice/               Plaits
 │   └── resonator/            Rings and Rings FX (one source, built twice)
 ├── upstream/                 compiles Mutable's code (third_party/, never edited)
-├── cmake/                    lab_add_plugin, lab_add_param_export
+├── cmake/                    lab_add_plugin, lab_add_param_export (AddPlugin.cmake),
+│                             lab_target_warnings (LabWarnings.cmake), the VST3 SDK (Vst3Sdk.cmake)
 ├── tests/                    unit tests, end-to-end checks, exported tables, bit-identity harness
 └── tools/                    render host (vst3render), upstream reference (mi_render), scripts
 ```
@@ -44,8 +46,11 @@ plugins/
   and `core/engine` on its own, without the VST3 SDK, so a VST3 include in any of them fails the
   build. The links say the same: `lab_engine` uses `lab_params`, `lab_vst` uses `lab_engine`.
 - Nothing in `core/` includes anything from a plug-in folder.
-- Includes start at `core/`, inside `core/` too: `#include "engine/RateAdapter.h"`,
-  `#include "vst/NotePlugin.h"`, never a bare sibling name like `"Modulation.h"`.
+- In our own files, includes start at `core/`, inside `core/` too: `#include "engine/RateAdapter.h"`,
+  `#include "vst/NotePlugin.h"`, never a bare sibling name like `"Modulation.h"`. Two exceptions:
+  files taken from NI's examples keep their includes as shipped (bare siblings in `core/dsp/` and
+  `core/vst/`, e.g. `#include "Math.h"`, `#include "State.h"`), and a `.cpp` may include its own
+  header bare (`State.cpp` → `"State.h"`).
 - Upstream code (`third_party/`) is never edited. Anything that adapts it is a "shim" in our code.
 
 ## Naming

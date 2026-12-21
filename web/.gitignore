@@ -1,4 +1,5 @@
-# Build output and test output (web/build.sh, web/tools/*). site/mi.wasm and site/param-tables.js are the committed build products.
+# Build output and test output (web/build.sh, web/tools/*). Ignores nothing that is committed: the build's committed
+# products are site/mi.wasm, site/param-tables.js and web/gen/* (docs/STANDARDS.md §5).
 out/
 node_modules/
 __pycache__/

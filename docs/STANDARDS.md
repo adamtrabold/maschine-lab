@@ -67,7 +67,7 @@ Detail and examples are in [`plugins/STRUCTURE.md`](../plugins/STRUCTURE.md); th
 | Rule | Source |
 |---|---|
 | Layers: plug-in folder → `core/vst` → `core/engine` → `core/params`. `params`, `engine`, `dsp` know nothing about VST3: the build enforces it for every header (`core_layer_check`, `plugins/core/CMakeLists.txt`). | `STRUCTURE` "Layers"; fix/code 8d445f4 |
-| Nothing in `core/` includes a plug-in folder. Includes start at `core/`, inside `core/` too (`#include "engine/RateAdapter.h"`, never a bare sibling name). | `STRUCTURE`; fix/code ebc4733 |
+| Nothing in `core/` includes a plug-in folder. In our own files, includes start at `core/`, inside `core/` too (`#include "engine/RateAdapter.h"`, never a bare sibling name). Files from NI's examples keep their includes as shipped (bare siblings in `core/dsp/`, `core/vst/`), and a `.cpp` may include its own header bare. | `STRUCTURE`; fix/code ebc4733 |
 | Knob order (`kDisplayOrder`) lists every parameter ID exactly once; each `*Params.h` checks it with a `static_assert` (`lab::params::isValidDisplayOrder`). | `STRUCTURE` "Adding a plug-in"; fix/code ebc4733 |
 | `-Wall -Wextra` on every target of ours: `lab_add_plugin` and `lab_add_param_export` do it; any other new target calls `lab_target_warnings()` (`cmake/LabWarnings.cmake`). | `STRUCTURE`; fix/code 2ac45f8 |
 | Something moves into `core/` when a second plug-in needs it, not before. About to copy a block between plug-in folders? It belongs in `core/`. | `STRUCTURE` "What goes where" |
@@ -81,7 +81,7 @@ Detail and examples are in [`plugins/STRUCTURE.md`](../plugins/STRUCTURE.md); th
 | Modern CMake: one library per layer, namespaced aliases (`lab::vst`), settings attached to targets. | `STRUCTURE` |
 | Target: Linux x86-64, glibc ≤ 2.35, x86-64-v2 (SSE4.2, **no AVX/FMA**): the Maschine+ Atom E3940. | `docs/CONTEXT.md`; `plugins/toolchain/zig-env.sh` |
 | zig is exactly **0.17.1** in **both** builds (other versions give other binaries): `plugins/toolchain/zig-env.sh` and `web/build.sh` stop on any other version. | `STRUCTURE`; `web/README`; integration 71755e8 |
-| Build output stays in `out/` (git-ignored); never commit it. `dist/` and `site/mi.wasm` are the only committed build products. | `STRUCTURE`; `web/.gitignore` |
+| Build output stays in `out/` (git-ignored); never commit it. The only committed build products, each rebuilt by a script and checked by `git status` after it: `dist/` (`plugins/tools/package.sh`), `site/mi.wasm` and `site/param-tables.js` and `web/gen/*` (`web/build.sh`), `plugins/tests/param_tables/**/*.json` (copied from the build's export; ctest checks them), `site/architecture.html` and `site/principles.html` (`web/tools/site_pages/gen.py`). | `STRUCTURE`; `web/.gitignore`; [`BUILDING.md`](BUILDING.md) |
 
 ## 6. The web build and the site
 
@@ -96,12 +96,12 @@ Detail and examples are in [`plugins/STRUCTURE.md`](../plugins/STRUCTURE.md); th
 | The page itself has no build step: plain HTML/CSS/JS in `site/`. | `web/README` |
 | **`site/architecture.html` and `site/principles.html` are generated** by `web/tools/site_pages/gen.py`; edits go through the generator, never into the pages. Every run checks each file:line anchor, the code map against the includes, and that the code hasn't changed since the commit the pages describe. | `web/tools/site_pages/README.md`; owner 2026-12-21 (docs and process) |
 | **A change to code under `plugins/`, `web/` or the playable page** (`site/index.html`, `site/engine-worklet.js`, `site/param-tables.js`, `site/mi.wasm`) updates `site/architecture.html` (through the generator) and bumps `DESCRIBES` in `web/tools/site_pages/gen.py` **in the same change**, or logs the update as open in [`BACKLOG.md`](BACKLOG.md). The generator refuses to run while they're out of step. | `web/tools/site_pages/gen.py`; `CLAUDE.md` 6 |
-| **Edit `site/index.html` in place; never regenerate or copy it wholesale.** (A wholesale copy once wiped the owner's Sound dialog, the single nav and the header Sound button.) | `HANDOFF` lessons; `web/NOTES` 2026-12-19 |
+| **Edit `site/index.html` in place; never regenerate or copy it wholesale.** (A wholesale copy once wiped the owner's Sound dialog, the single nav and the header Sound button.) | the first HANDOFF's lessons (`git show 3051426:HANDOFF.md`); `web/NOTES` 2026-12-19 |
 | The site uses its own **Herbarium** visual system: palette tokens (ground `#E6E4DF` … ink `#1B1B19`), Inter (self-hosted), 1.5 px ink rules, word segments with a 2 px underline, lamp green only for "note held", 8 px grid, breakpoints 600/1024. New pieces reuse the tokens. | `site/NOTES`; `web/NOTES` "Conventions followed" |
 | The panel is a functional stand-in in the site's own style, **not a replica** of NI's hardware or screens. | `owner` 2026-12-18 (page); `HANDOFF` |
 | Light theme only for now; dark mode is a separate later job (parked). | `owner` 2026-12-21 (architecture page) |
 | Relative paths only; the site is served from GitHub Pages (`gh-pages` branch) and needs an http(s) origin for its fonts. | `site/NOTES` |
-| Everything the owner should see lives on the site as pages. | `HANDOFF` (owner preferences) |
+| Everything the owner should see lives on the site as pages. | `owner` 2026-12-18: "i want to make it a page"; the first HANDOFF (`git show 3051426:HANDOFF.md`, owner preferences) |
 | **Impeccable is for the site only** (`site/`), never the plug-in code. | `owner` 2026-12-21 (Impeccable) |
 | **Impeccable is not pinned:** it is kept at the newest `skill-v*` tag of github.com/pbakaus/impeccable, updated in place by the skill's `tools/impeccable.md` steps. The installed tag and detector version are **recorded** in `.claude/skills/impeccable/VENDOR.txt` (2026-12-21: `skill-v4.13.20`, the newest tag that day; detector `impeccable@4.13.16`); commands read the version from there. | `owner` 2026-12-21 (Impeccable version): "Impeccable should be the latest version." |
 | When and how Impeccable runs (before/after a visual change, what blocks) is the skill's `tools/impeccable.md`; the command is in [`BUILDING.md`](BUILDING.md) §8. | `CLAUDE.md` 1 |

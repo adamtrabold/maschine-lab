@@ -20,7 +20,7 @@ Read in this order (the same as `README.md` "Start here" and `docs/PROCESS.md` "
   - **The web playground built the same way:** `web/build.sh` compiles the plug-ins' own engine code from `plugins/`; the page reads its knob tables from the plug-ins' exported tables (`site/param-tables.js`).
   - **Proof:** every render bit-identical to the pre-refactor build 3051426, native and web; IDs and saved states unchanged; validator 47/0 × 3, ctest, `plugin_checks.sh` all pass.
   - **Docs:** `docs/` (build directions, standards, process, log, backlog); `CLAUDE.md` rules 5–7.
-- **Now:** `refactor/integrate` and the final-review fixes (`fix/code`, `fix/docs`) wait on a fresh review and then **Adam's yes** to merge to `main`, publish the site and push.
+- **Now:** `refactor/integrate` (the final-review fixes are merged into it) waits on a fresh review and then **Adam's yes** to merge to `main`, publish the site and push.
 - **Nothing has run on a Maschine+ yet.** Adam hasn't updated to OS 2.4 yet. The biggest unknown is **test 1: does a non-NKS plug-in show more than one page of 8 knobs?** Plaits has 7 pages; Rings and Rings FX have 6 each.
 - **Built output:** `dist/VST/{Plaits,Rings,RingsFX}.vst3` and `dist/plaits-rings-wip.tar.gz`. Install and on-device test: `INSTALL.md`.
 - **Playable web page** (`site/`): the same engine code compiled to WebAssembly in an AudioWorklet; a groovebox-like panel in the project's own style (not a copy of NI's design), diagrams that react to playing, laptop keys and Web MIDI, Rings FX with samples from a folder.
@@ -29,10 +29,10 @@ Read in this order (the same as `README.md` "Start here" and `docs/PROCESS.md` "
 ## Architecture in brief
 
 The full picture, checked against the code, is `site/architecture.html`; the layout and rules are `plugins/STRUCTURE.md`.
-- `plugins/` is CMake on NI's maschine-plus-sdk-examples structure. Plug-ins: `plugins/plugins/pvoice/` (Plaits) and `plugins/plugins/resonator/` (Rings, built twice: instrument and FX). Each has `*Params.h` (the one parameter table; row index = VST3 param ID), `*Config.h`, `*Engine.*` (the shim that feeds upstream DSP the way the firmware does), `*Plugin.cpp` (hooks into `NotePlugin`), `ExportParams.cpp`.
-- Shared code in `plugins/core/`: `params/`, `engine/`, `vst/`, `dsp/`.
+- `plugins/` is CMake on NI's maschine-plus-sdk-examples structure. Plug-ins: `plugins/plugins/pvoice/` (Plaits) and `plugins/plugins/resonator/` (Rings, built twice: instrument and FX). Each has `*Params.h` (the parameter table, row index = VST3 param ID; `ResonatorParams.h` holds two, `kInstrumentParams` and `kEffectParams`), `*Config.h`, `*Engine.*` (the shim that feeds upstream DSP the way the firmware does), `*Plugin.cpp` (hooks into `NotePlugin`), `ExportParams.cpp`.
+- Shared code in `plugins/core/`: `params/` (table format, export), `engine/` (shared engine pieces), `vst/` (the VST3 side), `dsp/` (NI's small DSP blocks; the plug-ins use only `Denormals.h`, the rest is covered by `common_tests`).
 - Upstream is compiled in place by `plugins/upstream/CMakeLists.txt` from `third_party/` (fetched by `plugins/fetch_third_party.sh` at pinned commits). Never edit it.
-- Toolchain: zig 0.17.1 targeting glibc 2.35, x86-64-v2 (no AVX). NI's SDK download was blocked from the cloud sandbox.
+- Toolchain: zig 0.17.1 targeting glibc 2.35, x86-64-v2 (no AVX). Two CMake presets: `maschine-plus-zig` (the one used) and `maschine-plus` (NI's SDK toolchain; its download was blocked from the cloud sandbox, never built).
 - Web: `web/build.sh` → `site/mi.wasm` and `site/param-tables.js`; details in `web/README.md`.
 
 ## How work runs

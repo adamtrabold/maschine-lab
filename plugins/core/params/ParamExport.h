@@ -20,7 +20,9 @@
 
 namespace lab::params {
 
-/// The JSON text of one plug-in.
+/// The JSON text of one plug-in. Precondition: `info.displayOrder` is valid
+/// (isValidDisplayOrder); exportJson() writes it as given. exportMain() checks it before calling
+/// this, and each plug-in's *Params.h static_asserts it.
 std::string exportJson(const PluginInfo &info, std::span<const FormatName> formats);
 
 /// The main() of an export program:

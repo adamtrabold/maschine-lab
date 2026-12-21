@@ -554,12 +554,11 @@ rules_code = [
     ('The site', 'edit index.html in place, never regenerate it; Herbarium tokens; light only for now; Impeccable on site pages only.'),
 ]
 rules_process = [
-    ('How the team works', 'by the skill the owner uses, currently design-buds; roles, rounds, reviews and what the owner sees are defined there, not here.'),
     ('Decisions', 'the owner’s words, verbatim and dated, at the bottom of design/owner.md first; then the spec or STANDARDS.md; then logged.'),
     ('The bit-identity gate', 'a refactor of plugins/ or web/ lands only when both harnesses report identical to the 3051426 baseline.'),
     ('Generated pages', 'a change to the code updates this site’s architecture and principles pages through their generator, or logs them as out of date.'),
     ('Parallel work', 'one git worktree and branch per builder, own ports and temp folders, then an integration branch.'),
-    ('Keep records as you go', 'what landed → LOG.md; a new rule → STANDARDS.md; a new command → BUILDING.md; a problem found → BACKLOG.md. Same commit as the work.'),
+    ('Keep records as you go', 'what landed → LOG.md; a new rule → STANDARDS.md; a new command → BUILDING.md; a problem found → BACKLOG.md; a review’s report → docs/reviews/. Same commit as the work.'),
     ('Commits', 'as the owner, no AI attribution; no push, merge or publish without the owner’s yes.'),
 ]
 def rulelist(rs):

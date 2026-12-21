@@ -15,7 +15,36 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
-## 2026-12-21 — Architecture and principles pages to the final code (landing, `refactor/integrate`)
+## 2026-12-21 — Last fix round after the re-review (landing, `refactor/integrate`, HASH_A, HASH_B)
+- **What (docs):** `BUILDING.md` header and Known gaps: `gen.py` runs again (gap 6 removed).
+  `BACKLOG.md`: item 5 corrected (only a clone of a worktree folder shows the shallow-clone error);
+  55 counts 6 `bf`, 1 `rf`, 1 `tf` notes; commits on 56 and 57; item 0 and `HANDOFF.md` "Now"
+  say the fixes are merged; new 58 (VST3 SDK headers as system headers) and 59 (owner question:
+  publish `site/NOTES.md`?); sources cite LOG entries instead of uncommitted hand-backs.
+  `STANDARDS.md` §5: the include rule is for our own files (NI's files keep their bare sibling
+  includes; a `.cpp` may include its own header bare), the full list of committed build products;
+  §6 sources fixed (owner 2026-12-18, the first HANDOFF at 3051426). `PROCESS.md`: from now on
+  every review's report is committed as `docs/reviews/<date>-<topic>.md`. `HANDOFF.md`
+  "Architecture in brief": two tables in `ResonatorParams.h`, what `core/dsp` serves, two presets.
+  `STRUCTURE.md`: include rule, the tree's CMake targets vs namespaces (`lab::engine` target,
+  `lab::mi` namespace), `cmake/` files. README's site-pages line; `INSTALL.md` names
+  `dist/plaits-rings-wip.tar.gz`; `web/README` build time 15–20 s; `web/.gitignore` comment.
+  Principles page: "how the team works" said once (`gen.py`), reviews → `docs/reviews/`.
+- **What (code, no behaviour change):** `lab_target_warnings(mi_render)`; `exportJson()`'s
+  precondition (a valid knob order) documented in `ParamExport.h`; `common_tests.cpp` without the
+  unused `fstrdefs.h`, continuation lines joined (Modified line kept); `DryWetMix.h` header
+  comment mentions the guard.
+- **Why:** the fresh re-review of `refactor/integrate` at 7b1ebd2 (blocked on two stale docs).
+- **Owner:** 2026-12-21 (docs and process): "I want to make sure there are clear build directions
+  for any agent to pick things up in the future…"
+- **Proof (this tree):** both builds exit 0, validator 47/0 × 3 each (`mi_render` and
+  `common_tests` compile with no warning of ours); ctest 4/4 × 2; `plugin_checks.sh out/maschine-plus
+  out/page1` all passed; native harness 12/12, 620/620, 18/18 states, 62/62, bit-identical;
+  `web/build.sh` exit 0 (11 s), `site/` and `web/gen/` unchanged; web harness 601/601; `gen.py`
+  with `DESCRIBES` bumped to HASH_A: both pages regenerated, then a second run reproduces them byte
+  for byte.
+
+## 2026-12-21 — Architecture and principles pages to the final code (landing, `refactor/integrate`, 7b1ebd2)
 - **What:** both pages regenerated through `web/tools/site_pages/gen.py` against 22f46ad
   (`DESCRIBES` bumped from 209e568). Architecture page: `core_layer_check` and the declared layer
   links, `FormatName.h` / `FormatNames.h`, `cmake/LabWarnings.cmake`, `kVendor` and

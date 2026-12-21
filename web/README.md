@@ -13,7 +13,7 @@ From the repo root (any folder works):
 ```sh
 plugins/fetch_third_party.sh      # once: downloads the upstream Mutable Instruments code
 pip install ziglang==0.17.1       # once: the compiler (zig, packaged for Python)
-web/build.sh                      # -> site/mi.wasm and site/param-tables.js, about 15 s
+web/build.sh                      # -> site/mi.wasm and site/param-tables.js, about 15–20 s
 ```
 
 `zig` must be exactly 0.17.1: another version gives a slightly different `mi.wasm`, and the

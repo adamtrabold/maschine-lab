@@ -4,7 +4,8 @@ These are test builds. Nothing here can damage your sounds or projects, but the 
 in step 2 is NI's own warning-protected setting, so read its notice.
 
 You need: the Maschine+, its SD card, a computer with a card reader, and the file
-`plaits-rings-wip.tar.gz` (or the `dist/VST` folder).
+`dist/plaits-rings-wip.tar.gz` from this repo (or the `dist/VST/` folder; both are made by
+`plugins/tools/package.sh`, `docs/BUILDING.md` §9).
 
 ## 1. Update to OS 2.4
 1. On the Maschine+, press **SETTINGS**, open the **SYSTEM** tab and check the version.

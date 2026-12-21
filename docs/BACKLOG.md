@@ -12,12 +12,16 @@ abc1234`); move it to "Done" at the next tidy-up. Items marked *design call* or 
 decisions for the owner, not for an agent: flag them, don't decide them. Numbers are stable
 labels for this file only; don't reuse a number.
 
-Sources, short names: `pN` = `plugins/NOTES.md` "Backlog" (history) · `w` = `web/NOTES.md`
-"Backlog"/"Known gaps" (history) · `HO` = the first `HANDOFF.md` (2026-12-21) · `R1`…`R4` =
-`plugins/REVIEW*.md` · `core`, `int`, `map` = the core, integration and mapper builders'
-hand-backs · `docs` = found running `docs/BUILDING.md` from a fresh clone · `final A/B/C` = the
-three fresh reviews of `refactor/integrate` (2026-12-21: A native, B web and site, C docs) ·
-`spike` = `research/spike-summary-2026-11-11.md`.
+Sources, short names (every one can be opened from a clone): `pN` = `plugins/NOTES.md` "Backlog"
+(history) · `w` = `web/NOTES.md` "Backlog"/"Known gaps" (history) · `HO` = the first `HANDOFF.md`
+(`git show 3051426:HANDOFF.md`) · `R1`…`R4` = `plugins/REVIEW*.md` · `core`, `int`, `map` = the
+`docs/LOG.md` entries "Shared core for the plug-ins", "Integration of the refactor branches" and
+"Architecture page; Impeccable for the site" (the builders' hand-backs themselves weren't
+committed) · `docs` = found running `docs/BUILDING.md` from a fresh clone · `final A/B/C` = the
+three fresh reviews of `refactor/integrate` on 2026-12-21 (A native, B web and site, C docs),
+recorded in the `docs/LOG.md` entries "Code: final-review fixes" and "Docs: final-review fixes"
+(the review reports weren't committed; from now on they are, `docs/PROCESS.md`) · `spike` =
+`research/spike-summary-2026-11-11.md`.
 
 Started 2026-12-21 from a draft kept outside the repo during the refactor (state: `refactor/integrate`
 at edb3122 plus this round's fixes).
@@ -69,10 +73,11 @@ Move to "Done" once `fix/code` lands on `main`.
 4. **The baseline lives outside the repo** (`/home/claude/baseline-3051426`, 1.2 GB). A new
    sandbox must rebuild 3051426 and recapture it (`docs/BUILDING.md` §7, about 5 minutes). Why:
    the refactor gate depends on it; a durable home would save the recapture. (docs)
-5. **Sandbox clones are shallow.** `git clone /home/claude/maschine-lab` prints `error: Could not
-   read ecbf0dd…` and `fatal: Failed to traverse parents of commit …` (expected); such a clone
-   can't build 3051426. Use the repo itself (`git worktree add`) or a GitHub clone for anything
-   that needs history. Why: confuses a cold agent. (docs; final C)
+5. **Sandbox repo is shallow** (history starts at 3051426). A clone of `/home/claude/maschine-lab`
+   works and has 3051426; only a clone of a **worktree folder** (`/home/claude/wt/<name>`) prints
+   `error: Could not read ecbf0dd…` / `fatal: Failed to traverse parents of commit 3051426…`
+   (`docs/BUILDING.md` §2 and Known gaps 1 say to clone the repo itself). Open only as: a GitHub
+   clone is the one with full history. (docs; final C)
 7. **Engines read test hooks from the environment** (`LAB_TEST_NAN_AT_BLOCK` in
    `ResonatorEngine.cpp`, `LAB_TEST_WANDER_SEED` in `core/engine/Wander.h`, via `getenv` at
    construction). Why: test-only paths in shipping binaries; inert unless set (R4 round 2). (core)
@@ -118,17 +123,21 @@ Move to "Done" once `fix/code` lands on `main`.
     `docs/BUILDING.md` §8 now passes a port and folder where the tools allow it. Why: let every
     tool take an output folder. (final C)
 55. **The generated pages' "text may be tight" notes.** `python3 web/tools/site_pages/gen.py`
-    prints 8 `note (text may be tight): bf: "…" may not fit 165px` lines (build-flow boxes on the
-    architecture page). Why: check them in the stills at 390 and 1440 px; a fix is a page change.
+    prints 8 `note (text may be tight): …` lines: 6 `bf` (build-flow boxes), 1 `rf` and 1 `tf`
+    on the architecture page. Why: check them in the stills at 390 and 1440 px; a fix is a page change.
     (final C)
-57. ~~**The architecture and principles pages are out of date** after `fix/code`~~ fixed: both
+57. ~~**The architecture and principles pages are out of date** after `fix/code`~~ fixed, **7b1ebd2**: both
     regenerated against 22f46ad, `DESCRIBES` bumped (docs/LOG.md, "Architecture and principles
     pages to the final code"). (fix/docs round)
-56. ~~**The principles page restates team process.**~~ fixed: its Process section now points to
+56. ~~**The principles page restates team process.**~~ fixed, **7b1ebd2**: its Process section now points to
     the owner's skill (design-buds) and keeps only this project's specifics, as `docs/PROCESS.md`
     does (same LOG entry). (fix/docs round)
 
 ### Owner / design decisions waiting (flag, don't decide)
+59. **Should the published site include `site/NOTES.md`?** `docs/BUILDING.md` §10 publishes all
+    of `site/` to `gh-pages`, so the builders' internal notes are public at
+    `…/maschine-lab/NOTES.md`. *Owner question*: publish as now, or leave NOTES out of the
+    publish. (final code re-review)
 25. **Rings FX has no bypass parameter** (validator note). *Parked by the owner.* (p; HO; R1)
 26. **Freeze names, class IDs and row order before sharing**; rename (Mutable asks derivatives not
     to keep the module names). *Parked until after the device test.* (p; HO)
@@ -155,8 +164,11 @@ Move to "Done" once `fix/code` lands on `main`.
 
 ## Next up
 
-0. **Land the refactor**: a fresh review of `refactor/integrate` with `fix/code` and `fix/docs`,
-   then, on the owner's yes, merge to `main`, publish the site, push. (HANDOFF)
+0. **Land the refactor**: a fresh review of `refactor/integrate` (with `fix/code` and `fix/docs`
+   merged in), then, on the owner's yes, merge to `main`, publish the site, push. (HANDOFF)
+58. **Mark the VST3 SDK headers as system headers** (`SYSTEM` include directories), so the build
+    stops printing the SDK's pre-existing `-Wpragma-pack` warnings around our own. Why: our
+    warnings get lost in that noise. (final code re-review)
 37. **Device test** (`INSTALL.md`; HANDOFF Job 2): page 2+ visible?, per-note pressure, MIDI into
     an insert effect, label redraw, tempo/song position, CPU on the Atom, transport cutting Rings
     tails, Pitch Hold by ear, pad 1's note number, note-name octave (R3 finding 5), whether the
