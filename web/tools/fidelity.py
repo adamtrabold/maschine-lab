@@ -1,5 +1,6 @@
-# Renders every case natively (the VST3 plug-ins via vst3render) and in headless Chromium (the
-# page's worklet + mi.wasm in an OfflineAudioContext), then compares. Needs the web root served on :8766.
+# Renders every case natively (the VST3 plug-ins via vst3render) and through the page's worklet code
+# + mi.wasm (render_cases.js: the worklet's Host, offline in Node, 128-frame calls), then compares
+# sample by sample. Needs node and the plug-ins built; serves nothing.
 import json, math, os, subprocess, sys
 import numpy as np
 #   python3 web/tools/fidelity.py      (any folder; LAB_BUILD = the plug-ins' build folder,
@@ -29,8 +30,9 @@ for i, c in enumerate(CASES):
     if c.get('input'): cmd += ['--in', T + '/in.wav']
     subprocess.run(cmd, check=True, capture_output=True)
 json.dump(CASES, open(T + '/cases.json', 'w'))
-r = subprocess.run(['node', HERE + '/chromium_render.js', T + '/cases.json', T], capture_output=True, text=True)
-print(r.stdout.strip().splitlines()[-1], r.stderr[-500:])
+r = subprocess.run(['node', HERE + '/render_cases.js', T + '/cases.json', T], capture_output=True, text=True)
+if r.returncode: sys.exit('fidelity: render_cases.js failed\n' + r.stderr[-2000:])
+print(r.stdout.strip())
 rows = []
 for c in CASES:
     ra, a = read_wav(f"{T}/{c['id']}.native.wav"); rb, b = read_wav(f"{T}/{c['id']}.web.wav")
