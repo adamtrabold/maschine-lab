@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 
@@ -75,6 +76,22 @@ struct ParamSpec
 /// Patch row): 10 rows of headroom. Raising it costs 8 bytes per row per instance and nothing else;
 /// each table checks itself against it (static_assert next to the table).
 constexpr size_t kMaxParams = 64;
+
+/// Joins groups of rows into one table, in the order given (like [...a, ...b] in JavaScript), so
+/// that rows shared by several plug-ins can be written once (engine/SharedRows.h):
+///     inline const auto kParams = concat(std::array{P{...}, P{...}}, rows::envelope({...}));
+template <size_t... N>
+constexpr std::array<ParamSpec, (N + ...)> concat(const std::array<ParamSpec, N> &...groups)
+{
+    std::array<ParamSpec, (N + ...)> table{};
+    size_t i = 0;
+    ((void)[&] {
+         for (const ParamSpec &row : groups)
+             table[i++] = row;
+     }(),
+     ...);
+    return table;
+}
 
 /// List rows are stored in the state as stableId / kMaxStableId (see ParamEffect::getState).
 constexpr int32_t kMaxStableId = 1023;
