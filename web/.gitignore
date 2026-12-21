@@ -1,3 +1,4 @@
-# Build output and test output (web/build.sh, web/tools/*). site/mi.wasm is the one committed build product.
+# Build output and test output (web/build.sh, web/tools/*). site/mi.wasm and site/param-tables.js are the committed build products.
 out/
 node_modules/
+__pycache__/
