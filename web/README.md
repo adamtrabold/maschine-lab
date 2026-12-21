@@ -13,7 +13,7 @@ From the repo root (any folder works):
 ```sh
 plugins/fetch_third_party.sh      # once: downloads the upstream Mutable Instruments code
 pip install ziglang==0.17.1       # once: the compiler (zig, packaged for Python)
-web/build.sh                      # -> site/mi.wasm, about a minute
+web/build.sh                      # -> site/mi.wasm and site/param-tables.js, about a minute
 ```
 
 `zig` must be exactly 0.17.1: another version gives a slightly different `mi.wasm`, and the
@@ -31,12 +31,38 @@ to `site/mi.wasm` means it rebuilt byte for byte), or `sha256sum site/mi.wasm`.
 | `sources.sh` | **the list of what gets compiled** and where it lives. If the plug-in folders move, edit this file only |
 | `src/web_glue.cpp` | the functions the page calls (`engine-worklet.js` → `mi.wasm`); does the job the VST3 classes do in the plug-ins |
 | `src/web_pvoice.cpp` | the Plaits engine plus one web-only function (clears tiny numbers browsers are slow at) |
+| `tools/make_param_tables.py` | writes `site/param-tables.js` (below); run by `build.sh` |
 | `gen/` | a copy of the Rings engine with the web's small additions, made by `tools/make_gen.py` on every build. `gen/ResonatorEngine.diff` shows exactly what differs from the plug-in |
 | `tools/` | test scripts (below) |
 | `out/` | build and test output; not committed |
 
 The engine code itself isn't copied here: the build reads it straight from `plugins/`, so the
-page and the plug-ins can't drift apart.
+page and the plug-ins can't drift apart. The same goes for the shared pieces around the engines:
+`web_glue.cpp` uses the plug-ins' own `core/engine/DryWetMix.h` (Rings FX's Mix and input clean-up)
+and `Transport.h`.
+
+## The knob tables: one source for plug-ins and page
+
+Each plug-in's parameter table (its `*Params.h`) is exported as JSON by the plug-in build and
+committed in `plugins/tests/param_tables/` (ctest fails if the plug-in and the committed file
+differ). `build.sh` turns those files into **`site/param-tables.js`** (generated, never edit), and:
+
+- `site/index.html` takes every knob's **name, default, range, list texts and page** from it, and
+  which engine input (role) each knob drives. The page keeps only what is its own: its short key
+  for each row (`ROWKEY`, in row-ID order), the explanations, dims and notes, and value texts that
+  read better on the page (`C♯3` with a real sharp, `−` minus signs) or depend on other knobs (DX7
+  patch and chord names, which the tables don't carry).
+- `site/engine-worklet.js` takes each engine input's starting value from it.
+
+A JS file rather than fetching the JSON: it loads with a plain `<script>` before the page's own
+code (no waiting), the AudioWorklet can load it the same way (`addModule`), and Node can
+`require` it for the test harnesses.
+
+**Changing a knob** (name, range, default, list): change the plug-in's `*Params.h`, rebuild the
+plug-ins, copy the new `out/<preset>/params/*.json` over `plugins/tests/param_tables/` (and
+`page1/`), then `web/build.sh`. The page follows. Adding a knob also needs its key in `ROWKEY` and
+its explanation in the page's knob list; the page stops with a console error if a row has no knob
+or a knob no row.
 
 ## Test it
 
@@ -48,6 +74,10 @@ for the page tests, the site served locally (`python3 -m http.server 8765 -d sit
 | `node web/tools/render.js case.json out.wav` | renders one case through the page's own worklet code, no browser |
 | `node web/tools/smoke.js` | loads the page at phone and desktop width, plays pads, reports console errors; screenshots in `web/out/shots/` |
 | `node web/tools/shots.js` | screenshots of the deck and diagrams |
-| `python3 web/tools/fidelity.py` | web vs plug-in, sample by sample, for every case in `tools/cases.py`. Needs the plug-ins built (`plugins/out/maschine-plus`, or set `LAB_BUILD`) and is currently missing its test page (see `NOTES.md`, 2026-12-21) |
+| `python3 web/tools/fidelity.py` | web vs plug-in, sample by sample, for every case in `tools/cases.py` (web side: `render_cases.js`, the worklet's code in Node). Needs the plug-ins built (`plugins/out/maschine-plus`, or set `LAB_BUILD`); no server |
+| `node web/tools/bitidentity_web.js site/mi.wasm <baseline> --worklet site/engine-worklet.js` | the refactor guard: 601 renders byte for byte against a baseline build (see `/home/claude/baseline-3051426/README.md` for the one of commit 3051426) |
+| `node web/tools/page_dump.js [url] > after.txt` | everything the knob panel shows, as text (every knob, position, engine/model context, page layout, the role values sent). Dump before and after a page change and `diff` |
+| `node web/tools/panel_shots.js <dir> [url]` | stills of the knob panel, every plug-in, pages 1–2, fallback off/on, 1440×900 and 390×844 (DPR 2) |
+| `node web/tools/probe.js`, `node web/tools/samples_test.js <folder>` | worklet messages for one note; the Samples source with a folder of WAVs |
 
 Details, measurements and the history of every decision: `NOTES.md`.

@@ -42,7 +42,7 @@ Read in this order: `CLAUDE.md` → this file → the bottom of `design/owner.md
 - **Shared code in `plugins/core/`** (since 2026-12-21; `plugins/STRUCTURE.md` has the layout and rules): `engine/` (RateAdapter, VoiceAllocator, Modulation, Wander = Random Mod, Transport, Controls, DryWetMix, SharedRows), `params/` (the table format, PluginInfo, JSON export), `vst/` (ParamEffect, NoteEffect, NotePlugin, Factory, State, DsoFinalize, exports.map), `dsp/` (NI).
 - **Upstream** is compiled in place by `plugins/upstream/CMakeLists.txt` from `third_party/` (fetched by `plugins/fetch_third_party.sh`, at pinned commits). Never edit it.
 - **Toolchain:** zig 0.17.1 targeting glibc 2.35, x86-64-v2 (no AVX). NI's SDK download was blocked from the cloud sandbox.
-- **Web:** `web/build.sh` compiles a snapshot of the same engine sources plus `web/src/web_glue.cpp` to `site/mi.wasm`. `site/engine-worklet.js` runs it, and `site/index.html` is the page.
+- **Web:** `web/build.sh` compiles the same engine sources, read straight from `plugins/` (list in `web/sources.sh`), plus `web/src/web_glue.cpp` to `site/mi.wasm`, and writes `site/param-tables.js` from the plug-ins' exported tables. `site/engine-worklet.js` runs the engines, and `site/index.html` is the page; both take their knob tables from `param-tables.js`. Details: `web/README.md`.
 
 ## Team and process (Adam's design-buds skill — read it)
 

@@ -127,8 +127,11 @@ Breaking these breaks people's projects.
 - **The meaning of a stored value.** If a range or a list changes meaning, raise
   `stateVersion` and convert old values in `migrateState` (Plaits does this for its chords).
   Lists are saved by stable ID (`valueIds`), so a list can be reordered without a new version.
-- **Engine roles** are not saved, but the web page sets engines by role number: treat the
-  role enums like IDs (append only) until the page reads roles from the exported tables.
+- **Engine roles** are not saved, but the web build and its tests set engines by role number:
+  treat the role enums like IDs (append only). The page reads which role each knob drives from
+  the exported tables; only the few roles no knob drives are listed by number (`ROLEDEF` in
+  `site/index.html`, `NO_KNOB` in `site/engine-worklet.js`), and `bitidentity_web.js` cases use
+  role numbers.
 
 The state format itself is in `core/vst/State.h`: magic, version, then (ID, value) pairs. A
 newer plug-in reads an older state; unknown IDs are skipped and missing ones get defaults.
@@ -181,6 +184,14 @@ tests/plugin_checks.sh                                                    # end-
 tests/bitidentity_refactor.sh out/maschine-plus /home/claude/baseline-3051426 out/page1
 ```
 
+And the web side, from the repo root (node; Playwright for the page checks):
+
+```
+web/build.sh                                                              # site/mi.wasm + site/param-tables.js
+node web/tools/bitidentity_web.js site/mi.wasm /home/claude/baseline-3051426 --worklet site/engine-worklet.js
+python3 web/tools/fidelity.py                                             # web vs plug-ins (needs the build above)
+```
+
 **Bit-identity** is how a refactor proves it changed nothing you can hear or see: the harness
 renders 620 cases (all three plug-ins, 44.1/48/96 kHz, instrument and FX, page-1 build) with the
 new build and compares every output file byte for byte with renders of the reference build
@@ -192,8 +203,15 @@ sound is a design decision for the owner, never part of a refactor.
 
 The web build (`web/build.sh`) compiles the same engine code to `mi.wasm`; `web/sources.sh`
 lists the folders it reads from `plugins/`. Since this layout, those are
-`plugins/plugins/resonator plugins/plugins/pvoice plugins/core/engine plugins/core`. The page can
-take its knob tables from the exported JSON instead of typing the rows again.
+`plugins/plugins/resonator plugins/plugins/pvoice plugins/core/engine plugins/core`. The web glue
+uses `core/engine` pieces directly (`DryWetMix.h`, `Transport.h`, `RateAdapter.h`) rather than
+copies.
+
+The page and its worklet take every knob's name, range, default, list texts, page and engine
+role from the exported tables: `web/build.sh` turns `tests/param_tables/` (default and `page1/`)
+into `site/param-tables.js`. So after a table change: rebuild, copy the new
+`out/<preset>/params/*.json` over `tests/param_tables/` (the ctest says which), then `web/build.sh`.
+See `web/README.md`, "The knob tables".
 
 ## Rules for whoever works here next (people and agents)
 
@@ -209,6 +227,14 @@ take its knob tables from the exported JSON instead of typing the rows again.
 - Build output stays in `out/` (ignored by git); never commit it.
 - A bug or mess you find outside your task: write it down (NOTES.md, "Open tasks") rather than
   fixing it in passing.
+- One source per fact. If the page, a test or a tool needs something a plug-in already defines
+  (a knob's name, range, default, list, page), read it from the exported table; don't type it
+  again. If the table lacks it, add it to the export rather than copying it.
+- A change to the page is proven like a refactor: `web/tools/page_dump.js` before and after
+  (no diff), `web/tools/panel_shots.js` stills, no console errors, and Impeccable
+  (`npx -y impeccable@4.13.16 detect --json site/index.html`) with no new finding.
+- Edit `site/index.html` in place; never regenerate it or copy another version over it (that
+  once wiped a dialog the owner had asked for).
 
 ## Conventions followed
 
