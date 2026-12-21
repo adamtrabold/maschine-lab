@@ -38,3 +38,4 @@
 - 2026-12-21 (backlog): asked to start docs/BACKLOG.md → "Yes, start it (Recommended)"
 - 2026-12-21 (questions): "Always ask me questions with buttons when possible so I don’t have to type."
 - 2026-12-21 (team): "Yeah sure - parallelize as much as possible"
+- 2026-12-21 (Impeccable version): "Impeccable should be the latest version." → not pinned; update to the newest skill-v* tag when one exists
