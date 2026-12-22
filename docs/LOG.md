@@ -18,7 +18,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 ## 2026-12-22 — Playground header: only the "code on GitHub" link under the title (landed, `main`)
 
 - **What:** the line under "Maschine+ plug-ins" now holds only the repo link. Owner: "Remove everything but the code on GitHub link in the copy underneath the site title".
-- **Checked:** smoke at 390 and 1440, `errors: none`; stills shown after publishing.
+- **Checked:** smoke at 390 and 1440, `errors: none`; still shown to the owner before publishing.
 
 ## 2026-12-22 — Playground: no Sound button, sound always on (landed, `tweak/sound-always`)
 
