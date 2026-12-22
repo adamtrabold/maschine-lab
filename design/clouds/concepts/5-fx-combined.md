@@ -184,3 +184,33 @@ He doubted a pad would work in effect mode. **As an insert he's probably right. 
 
 ## How it looks and feels
 
+Sheet: `sheet-2.html`. Clips: `clips/5a.mp3`, `5b.mp3`, `5c.mp3`, one per strip way. I haven't heard them; the labels on the page come from `clips/README.md`.
+
+**The feel: grab it.** The player should never think about modes. They think "hold that", and use whichever hand is free.
+
+**How it's drawn, everywhere.** Three rows on one time line: your loop, who's holding, the cloud. A black bar means holding. That picture replaces the jam's words wherever he sees it.
+
+| Moment | On the device | In the browser |
+|---|---|---|
+| Live | Freeze `Off` | the strip of memory slides; no black bar |
+| Held by one hand | Freeze names it: `Pad`, `Strip`, `On` | the strip stops; one black bar, labelled with the same word |
+| Held by two | the first name in the order | two bars, one above the other. The cloud stays put until the last one ends. |
+| Handing over to Freeze | `Pad`, then `On` | the bars overlap; nothing else changes |
+| Just let go | the hand's name clears | the old marks go grey and thin out as new ones arrive, over about 0.2 s |
+| Freezing in time | `Auto` | bars appear by themselves, in time |
+| Waiting | `Waiting` | an outlined bar, not filled |
+
+- **Green stays the finger, black is the hold.** A pad's lamp is green while it's down, as on the rest of the site.
+- **The browser's touch strip draws the chosen way on itself:** a live end and the memory for `Find Spot`, a shaded half for `Touch`, steps for `How Long`.
+- **In `Find Spot`, draw the memory with its quiet parts already cut out,** so what's under the finger is what sounds.
+- **Moving the strip should glide between spots,** not step. On the device, the held sound is the finger's only feedback.
+
+**Pushback**
+- **A is my pick too,** now that sliding always finds sound. It's the only way that does something the knobs don't.
+- **A: make the live end bigger.** A tenth of the strip is a small target for the move that lets go, and he'll make it without looking. I'd try a fifth.
+- **B: let both halves hold.** With only the right half working, half the touches do nothing and feel broken. Only the resting middle needs to be live.
+- **C repeats the AutoFreeze knob.** It's faster to reach, but adds no sound.
+- **`How Long` is vague** as a knob value. `Timing` says it better.
+- **Agreed:** Freeze names who's holding, `Latch` isn't the start, and page 1 stays as it is.
+
+**The name.** Clowns FX. The sound it makes is still a cloud; I have no better word, and "Clowns makes clouds" explains itself.
