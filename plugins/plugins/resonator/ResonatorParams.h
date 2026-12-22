@@ -213,19 +213,21 @@ static_assert(lab::params::isValidDisplayOrder(std::span<const uint32_t>(kEffect
                                                kNumEffectParams));
 
 // What the plug-ins are (params/PluginInfo.h). Class IDs: random, new with the names Frings and
-// Frings FX (owner, 2026-12-21: "Everything, IDs too"); NOT frozen yet. State version 2 = spec v1.4 (new parameters appended; a version-1 state loads with
+// Frings FX (owner, 2026-12-21: "Everything, IDs too"); NOT frozen yet. State tags FRNG and FRFX,
+// new with the names too (owner: "Change it too"); saves of the earlier builds (RRES, RRFX) don't
+// load. State version 2 = spec v1.4 (new parameters appended; a version-1 state loads with
 // them at their defaults, which are the v1.3 sound; Frings' chord list is unchanged, so nothing to
 // remap).
 inline const lab::params::PluginInfo kInstrumentInfo = {
     "frings", kInstrumentName, lab::params::kVendor, "Instrument|Synth", /*effect*/ false,
     {0x4125B49B, 0x7D722311, 0x3908C08D, 0x69BA4291},
-    lab::params::fourCharCode('R', 'R', 'E', 'S'), /*stateVersion*/ 2,
+    lab::params::fourCharCode('F', 'R', 'N', 'G'), /*stateVersion*/ 2,
     kInstrumentParams, std::span<const uint32_t>(kInstrumentDisplayOrder.data(), kNumInstrumentParams),
 };
 inline const lab::params::PluginInfo kEffectInfo = {
     "frings-fx", kEffectName, lab::params::kVendor, "Fx|Modulation", /*effect*/ true,
     {0xE7E29D7A, 0x73AFB38F, 0x32908553, 0x326625A4},
-    lab::params::fourCharCode('R', 'R', 'F', 'X'), /*stateVersion*/ 2,
+    lab::params::fourCharCode('F', 'R', 'F', 'X'), /*stateVersion*/ 2,
     kEffectParams, std::span<const uint32_t>(kEffectDisplayOrder.data(), kNumEffectParams),
 };
 

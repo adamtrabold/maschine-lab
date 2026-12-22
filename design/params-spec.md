@@ -55,8 +55,9 @@ chords ("yes"), and Plates gets a Level jack for tremolo ("sure").
 ## Changelog
 - **v1.8 (2026-12-21):** names. You said "Change names of. plaits to plates, and rings to
   frings", "Frings FX", and "Everything, IDs too": the plug-ins are **Plates**, **Frings** and
-  **Frings FX**, with new class IDs, so projects saved with earlier builds don't find them. No
-  knob, id, default or sound changes; saved states keep their format.
+  **Frings FX**, with new class IDs, so projects saved with earlier builds don't find them. The
+  hidden tag at the start of saved settings is new too ("Change it too": PLTS, FRNG, FRFX), so
+  settings saved by earlier builds don't load either. No knob, id, default or sound changes.
 - **v1.7 (2026-12-21):** outputs. You asked for "the same separate 0-100 control for each
   out", named for the module's own outputs, plus Spread from −100 % to +100 %. See
   **Outputs**.

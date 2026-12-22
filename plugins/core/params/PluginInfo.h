@@ -24,7 +24,7 @@ namespace lab::params {
 inline constexpr const char *kVendor = "WIP Lab";
 
 /// Four ASCII characters as a 32-bit value, the first in the lowest byte, so that it reads as
-/// text in a hex dump of a state (e.g. "PVOI").
+/// text in a hex dump of a state (e.g. "PLTS").
 constexpr uint32_t fourCharCode(char a, char b, char c, char d)
 {
     return static_cast<uint32_t>(static_cast<uint8_t>(a)) | static_cast<uint32_t>(static_cast<uint8_t>(b)) << 8

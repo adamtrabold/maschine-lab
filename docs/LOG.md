@@ -27,9 +27,14 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   `mi_plaits`, `mi_rings`, `tools/mi_render`), credits and licences ("a port of Mutable Instruments
   Plaits"), mentions of the hardware modules, owner quotes, history (this log, `REVIEW*.md`, dated
   design notes; `plugins/NOTES.md`, `web/NOTES.md`, `site/NOTES.md` got a note at the top), the
-  state magics and format, the folders, files and namespaces (`pvoice`, `resonator`). Shared code
+  state format, the folders, files and namespaces (`pvoice`, `resonator`). Shared code
   (`core/`, gen.py, harness scripts, web tools): only lines that name these plug-ins changed; shared
   identifiers with old names are listed in BACKLOG 71. Beans and Clowns untouched.
+- **State tags (follow-up):** the hidden tag at the start of every saved state is new too:
+  `PVOI` → `PLTS`, `RRES` → `FRNG`, `RRFX` → `FRFX`; saves of the earlier builds don't load (INSTALL,
+  spec v1.8). `renamed.py state` maps a baseline save's tag (bytes 0–3) and nothing else; checked on a
+  scratch copy of the baseline: one other byte flipped in a saved state makes the native harness fail.
+  BACKLOG 70 closed.
 - **Harnesses:** the 3051426 baseline keeps the old names. New `plugins/tests/renamed.py` maps its
   names, case IDs, file names and class IDs to the current ones, and nothing else; both harnesses
   and `bitidentity_expected.txt` use it (capture still writes the baseline's names).
@@ -40,7 +45,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 - **Owner:** 2026-12-21 (names; names, scope): "Change names of. plaits to plates, and rings to
   frings", "Frings FX", "Everything, IDs too", "No read what I said. Plates and frings and frings fx
   are done. You are fine to change everything there. Clowns and beans are in progress"; "The website
-  needs to be updated too".
+  needs to be updated too"; state tag: "Change it too".
 - **Proof:** both builds: validator 47/0 × 3 each; ctest 4/4 × 2; exported tables differ from the
   old ones only in slug, name and classId. `plugin_checks.sh`: ALL PLUG-IN CHECKS PASSED.
   `bitidentity_refactor.sh`: tables + moduleinfo 12/12, renders 614 identical + 6 listed, states

@@ -35,8 +35,9 @@
 #   listed with their reason in tests/bitidentity_expected.txt (changes the owner asked for); each
 #   is reported, and a listed one that comes out identical fails the run.
 #   The baseline was captured under the names before the rename (Plaits, Rings, RingsFX; old class
-#   IDs): tests/renamed.py maps its names, case IDs, file names and class IDs to the current ones,
-#   and nothing else (values, state bytes and samples are compared as they are).
+#   IDs and state tags): tests/renamed.py maps its names, case IDs, file names, class IDs and each
+#   saved state's tag (bytes 0-3) to the current ones, and nothing else (values, every other state
+#   byte and samples are compared as they are).
 # Exit status 0 = everything identical. Any difference is listed and makes it non-zero.
 #
 # CAPTURE=1 tests/bitidentity_refactor.sh <build> <baseline> <page-1 build>   writes the baseline
@@ -83,6 +84,9 @@ else
     python3 -I "$MAP" text "$C/cases.txt" > "$BT/cases.txt"
     for f in "$C"/params/* "$C"/states/*.show; do
         rel=${f#"$C"/}; python3 -I "$MAP" text "$f" > "$BT/$(echo "$rel" | python3 -I "$MAP" new)"
+    done
+    for f in "$C"/states/*.state "$C"/states/*.resaved; do   # saved states: the tag only
+        rel=${f#"$C"/}; python3 -I "$MAP" state "$f" "$BT/$(echo "$rel" | python3 -I "$MAP" new)" || exit 2
     done
 fi
 HOST=$BASE/bin/vst3render   # a fixed host for the corpus: section 2 then tests only the plug-ins
@@ -440,9 +444,9 @@ while read -r build plugin params; do
     # the save: same params, same save (the state format and every value are unchanged)
     "$HOST" --rate 48000 --block 128 --seconds 0.1 $in --plugin "$V/$plugin.vst3" --params "$params" --state-out "$OUT/states/$k.state" --out "$OUT/states/x.wav" >/dev/null 2>&1 || fail "state save $k"
     if [ "$CAPTURE" != 1 ]; then
-        if cmp -s "$C/states/$bk.state" "$OUT/states/$k.state"; then
+        if cmp -s "$BT/states/$k.state" "$OUT/states/$k.state"; then
             echo "$k: a new save with the same values = the baseline's save (bytes)"
-        elif msg=$(python3 -I "$APPENDED" state "$C/states/$bk.state" "$OUT/states/$k.state" "$OUT/params/$plugin-$build.txt"); then
+        elif msg=$(python3 -I "$APPENDED" state "$BT/states/$k.state" "$OUT/states/$k.state" "$OUT/params/$plugin-$build.txt"); then
             appended=$((appended + 1)); echo "$k: a new save = the baseline's save, plus rows $msg"
         else
             fail "$k: the new build saves different bytes ($msg)"
@@ -472,6 +476,7 @@ for st in "$C"/states/*.state; do
     bk=$(basename "$st" .state)
     if [ "$CAPTURE" = 1 ]; then k=$bk; else k=$(echo "$bk" | python3 -I "$MAP" new); fi
     plugin=${k%%-*}; kind=${k#*-}
+    [ "$CAPTURE" = 1 ] || st=$BT/states/$k.state   # the baseline's save with the current tag
     V=$B/VST3/Release; [ "$kind" = page1 ] && V=$B1/VST3/Release
     in=""; case $plugin in *FX) in="--in $IN/bursts48000.wav";; esac
     notes="--notes 48:0:0.4:1,55:0.2:0.4:0.7,60:0.5:0.4:0.9"
@@ -483,7 +488,7 @@ for st in "$C"/states/*.state; do
     sx=""; sx_why=$(reason "state:$k") && sx=1
     ok=1; plus=""; msg=""; dump=$OUT/params/$plugin-std.txt; [ "$kind" = page1 ] && dump=$OUT/params/$plugin-page1.txt
     for ext in show resaved wav; do
-        base=$C/states/$bk.$ext; [ $ext = show ] && base=$BT/states/$k.show   # the .show under the current names
+        base=$C/states/$bk.$ext; [ $ext = wav ] || base=$BT/states/$k.$ext   # .show and .resaved under the current names and tag
         if cmp -s "$base" "$OUT/states/$k.$ext"; then
             [ $ext = wav ] && [ -n "$sx" ] && fail "state:$k is listed as expected to differ but renders identically (tests/bitidentity_expected.txt)"
             continue

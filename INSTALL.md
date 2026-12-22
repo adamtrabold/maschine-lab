@@ -34,7 +34,9 @@ You need: the Maschine+, its SD card, a computer with a card reader, and the fil
 
 **Projects saved with the earlier builds won't find the plug-ins.** The rename gave them new
 plug-in IDs (your choice, 2026-12-21: "Everything, IDs too"), so a project that used Plaits, Rings
-or Rings FX won't find it. Load Plates, Frings or Frings FX in its place and set the knobs again.
+or Rings FX won't find it, and settings saved by those builds don't load into the new ones (their
+hidden settings tag is new too: "Change it too"). Load Plates, Frings or Frings FX in its place and
+set the knobs again.
 
 ## 4. Switch them on
 1. **SETTINGS** → **SYSTEM** → **ADVANCED**. Select **Custom VSTs** with the 4-D encoder and switch

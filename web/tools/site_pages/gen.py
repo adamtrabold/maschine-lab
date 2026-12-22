@@ -296,7 +296,7 @@ def statefig():
         s.text(x + cw / 2, y + 32, sz, size=11, anchor='middle')
         x += cw + 4
     y += 52
-    s.text(10, y + 6, 'magic and version come from PluginInfo: PVOI · RRES · RRFX, v2', size=11.5)
+    s.text(10, y + 6, 'magic and version come from PluginInfo: PLTS · FRNG · FRFX, v2', size=11.5)
     y += 22
     steps = [
         dict(k='ext', t=['Host loads a project or preset'], s=[]),
@@ -558,7 +558,7 @@ patterns = [
 ]
 rules_never = [
     ('Parameter IDs', 'a row’s position is its ID: add at the end, never reorder or remove.'),
-    ('Class IDs and state magics', 'PVOI, RRES, RRFX never change.'),
+    ('Class IDs and state magics', 'PLTS, FRNG, FRFX never change.'),
     ('Stored meaning', 'if a stored value changes meaning, raise stateVersion and convert in migrateState.'),
     ('Engine role numbers', 'append only: the page and its tests set engines by number.'),
     ('Sound in a refactor', 'byte-identical to the 3051426 baseline, native and web. A change meant to change the sound is a design decision.'),

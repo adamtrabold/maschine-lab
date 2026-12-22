@@ -426,7 +426,8 @@ Verbatim: "Change names of. plaits to plates, and rings to frings"; asked what R
 | Rings | Frings | `Frings.vst3` / `Frings` | `frings` | new (`ResonatorParams.h`) |
 | Rings FX | Frings FX | `FringsFX.vst3` / `FringsFX` | `frings-fx` | new (`ResonatorParams.h`) |
 
-Kept: the state magics (`PVOI`, `RRES`, `RRFX`) and the state format, the folders, files and
+State tags (magics) new too (owner: "Change it too"): `PVOI` → `PLTS`, `RRES` → `FRNG`, `RRFX` →
+`FRFX`; saves of the earlier builds don't load. Kept: the state format, the folders, files and
 namespaces (`pvoice`, `resonator`), the upstream library targets (`mi_plaits`, `mi_rings`) and
 `tools/mi_render` (it renders Mutable's own code). The archive is `dist/plates-frings-wip.tar.gz`.
 The 3051426 baseline keeps the old names; `tests/renamed.py` maps them for both harnesses.

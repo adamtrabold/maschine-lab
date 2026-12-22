@@ -137,11 +137,12 @@ static_assert(kNumParams <= lab::params::kMaxParams);
 
 // What the plug-in is (params/PluginInfo.h). Class ID: random, new with the name Plates (owner,
 // 2026-12-21: "Everything, IDs too"); NOT frozen yet: freeze before the first shared release.
-// State version: 1 = spec v1.1-v1.3 (11 chords); 2 = spec v1.4 (17 chords, jacks, ADSR).
+// State tag PLTS, new with the name too (owner: "Change it too"); saves of the earlier builds
+// (tag PVOI) don't load. State version: 1 = spec v1.1-v1.3 (11 chords); 2 = spec v1.4 (17 chords, jacks, ADSR).
 inline const lab::params::PluginInfo kInfo = {
     "plates", kName, lab::params::kVendor, "Instrument|Synth", /*effect*/ false,
     {0x3764A824, 0xE8032515, 0x942DABFE, 0x84FAF0F9},
-    lab::params::fourCharCode('P', 'V', 'O', 'I'), /*stateVersion*/ 2,
+    lab::params::fourCharCode('P', 'L', 'T', 'S'), /*stateVersion*/ 2,
     kParams, kDisplayOrder,
 };
 

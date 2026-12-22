@@ -196,9 +196,10 @@ Move to "Done" once `fix/code` lands on `main`.
     (100 ms power, 100 ms rise, 20 ms fall, 10 ms warm start) or the +12 dB limit themselves. Why: a
     later change to them would pass unnoticed. Fix: record each listed render's expected level (or
     hash) and test the constants and the limit directly. (review, 2026-12-21)
-70. **The rename kept the state magics `RRES`, `RRFX` (and `PVOI`).** They aren't names anyone sees,
-    and keeping them is what lets the 3051426 saves load (STANDARDS §4). Whether they should change
-    too is the owner's call. (rename, 2026-12-21)
+70. ~~**The rename kept the state magics `RRES`, `RRFX` (and `PVOI`).**~~ Decided by the owner,
+    2026-12-21: "Change it too" → the tags are `PLTS`, `FRNG`, `FRFX`; saves of the earlier builds
+    don't load; `tests/renamed.py` maps the baseline's tags for the harness (only bytes 0–3).
+    (rename, 2026-12-21)
 71. **Old names left in shared identifiers**, not renamed so the Beans and Clowns branches merge
     cleanly (owner: "I'll have them deal with the internals"): `plaits_flow`, `rings_flow` and the
     `{{PLAITS}}` / `{{RINGS}}` placeholders in `web/tools/site_pages/gen.py` and
