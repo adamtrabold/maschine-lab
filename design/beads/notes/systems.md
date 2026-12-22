@@ -1,36 +1,29 @@
 # Notes: product designer (systems)
 
-## Where things stand (2026-12-21, after jam turn 1)
-Concept phase. Turn 1 is in `jam.md`. Not written yet: `jobs.md` (after the jam) and concepts.
-No director steering yet. Builder's `tech.md` wasn't there when I wrote.
+## Where things stand (2026-12-21)
+Jam closed after one pass (`jam.md`, turns 1 to 3). `jobs.md` is written: 12 jobs, 9 flows. No concepts
+yet; they wait for the builder's facts. `tech.md` didn't exist when `jobs.md` was written.
 
-## Method
-The ten jobs in `jam.md` were written before any spec or source. Only job 1 is the owner's words;
-the rest are inferred. Source read: beads-spike worktree. Manual: one search and one fetch, seen as
-a summary, not the page itself. It said 8 wave banks; the code has 12 (synth.h:43).
+## Settled by the director
+- Two plug-ins, shown as one module. FX first for design and first listen; both land together.
+- Page 2 sits under page 1, column by column. Freeze is slot 1 on both.
+- Instrument labels: Bank, Wave, `Osc>Grains`. Bank on page 2 slot 1; if only page 1 shows, it replaces Reverb.
+- `Random` is the unpatched source. No Random Mod, but tell the owner.
+- Save the catch in the project if the builder can.
+- No `Grains / Delay` knob: the switch takes 1.5 s. I agree. Freeze is the punch.
+- Numbered pads are the Time jack with Note as source, not a new feature.
+- Concepts differ in kind: Kit, Hold, String.
+- Two-output pattern doesn't apply (reasons in jam turn 1), so no `OutputPair.h` hook.
 
-## Proposed, not approved
-- Two plug-ins: Beads (instrument, synth mode) and Beads FX (grains, delay). The module switches on
-  an unplugged cable, not silence, so loading place replaces detection.
-- Seed knob: Free / Clock / Pads. Clock uses the module's divider and probability.
-- Chords from one engine: each new grain takes the next held note. Steady oscillator follows the last
-  note and needs the ADSR on its level.
-- Freeze gets a jack; pads freeze and pick slices only if effects receive MIDI (device test 3).
-- The four attenurandomizers are the jack Amt knobs. No Random Mod on Beads.
-- Input defaults to fixed 0 dB, Auto as a choice. Caught sound saved in the project if possible.
-- Density must not default to the middle in Free or Clock (silent).
-
-## Two-output pattern: does not apply
-Checked in all cases (jam.md has file:line). L/R is a stereo pair. The hidden gate setting puts a
-trigger voltage on the right; left out. So no OutputPair hook.
-
-## Left out, with reason
-Mono mode and Trim: behind ENABLE_ADVANCED_FEATURES, which ui.h:43 has commented out, so they aren't
-in the shipped module. Calibration and autosave toggles: hardware only.
+## Found while writing the flows
+Four things for the concepts, listed in `jobs.md`: long grains collapse neighbouring pads, pads run newest
+to oldest and Amt can't flip them, pads mustn't transpose in Kit, Kit needs one named setup.
 
 ## Open
-Builder: state size (768,000 bytes), divider on the downbeat, simultaneous notes each getting a grain.
-Owner, later: dry level (module drops it about 2.5 dB). Visual: labels on the instrument, showing "caught".
+- **Builder:** ADSR on the steady tone only (job 7 depends on it), steps-ago pads, live grain reporting,
+  saving the catch, downbeat, simultaneous notes, Density text refreshing when Seed changes.
+- **Owner:** loudness at Dry/Wet 0%; chords shared among grains or last note only.
 
 ## Next
-Visual designer's turn. Then react, write `jobs.md`, build concepts together.
+Read `tech.md`, mark each "unproven" flow proven or not, then build the concepts with the visual designer
+and check each 9+ concept against `jobs.md`.
