@@ -1,0 +1,451 @@
+# Clowns and Clowns FX: port spec (v1, 2026-12-21)
+
+The Mutable Instruments Clouds module rebuilt as a plug-in: **Clowns** (instrument) and **Clowns
+FX** (effect), one source built twice, like Rings and Rings FX. Direction: `design/clouds/DIRECTION.md`.
+Anything not said here works as in `design/params-spec.md` v1.7.
+
+**Paths.** `cv_scaler`, `ui`, `settings` and `gp` (= `dsp/granular_processor.cc`) are in
+`plugins/third_party/eurorack/clouds/`. **P:** = the same folder in Parasites
+(github.com/mqtthiqs/parasites at `32fa66f`). A **block** is 32 frames at 32 kHz = 1 ms, the rate at
+which the firmware reads its controls (`clouds.cc:118`).
+
+**Evidence.** *Read* = in the code. *Measured* = run on our build machine. Nothing here has been
+heard, or run on a Maschine+. Unmarked statements are read.
+
+## Question for the owner (one)
+
+**Clowns opens silent.** The module's factory mode is Granular (`settings.cc:49`), which needs a
+sound coming in, and the instrument has none. Pads do nothing until you pick Resonestor or turn
+Feedback up.
+- **A. Open in Resonestor** (recommended): pads play straight away.
+- **B. Open in Granular**, as the module does. **The table has B until he answers.**
+
+Only the instrument's Mode default changes. Clowns FX opens in Granular either way.
+
+---
+
+## 1. Knobs
+
+### Clowns (instrument): 53 knobs, ids 0-52
+
+Id order = page order, 8 per page. Pots have no factory setting, so their defaults are ours
+(marked *ours*); the rest come from `settings.cc:47-53`.
+
+**Page 1: the panel**
+
+| id | Name | Range | Default | Reads as | Feeds |
+|---|---|---|---|---|---|
+| 0 | Mode | 6, list below | Granular (question above) | name | `playback_mode`, `ui.cc:265-268`; P:`dsp/granular_processor.h`, `PlaybackMode` |
+| 1 | Position | 0-100 % | 50 % *ours* | % | `position`, `cv_scaler.cc:140` |
+| 2 | Size | 0-100 % | 50 % *ours* | %; chord name in Resonestor | `size`, `cv_scaler.cc:151-153` |
+| 3 | Pitch | knob travel 0-1 | 0.5 = 0 st (pot at noon) | semitones, from the curve: "+7.0 st" | `pitch` through `lut_quantized_pitch`, `cv_scaler.cc:180-183` |
+| 4 | Density | 0-100 % | 70 % *ours* | %; see "Texts" for Granular | `density`, `cv_scaler.cc:147-149` |
+| 5 | Texture | 0-100 % | 50 % *ours* | % | `texture`, `cv_scaler.cc:142-145` |
+| 6 | Freeze | Off / On | Off | Off / On | `freeze`, `ui.cc:216-220` |
+| 7 | Feedback | 0-100 % | 0 % | %; see "Texts" | `feedback`, `cv_scaler.cc:170-173` |
+
+**Page 2: the rest of the panel | keys**
+
+| id | Name | Range | Default | Reads as | Feeds |
+|---|---|---|---|---|---|
+| 8 | Dry/Wet | 0-100 % | 100 % | %; see "Texts" | `dry_wet`, `cv_scaler.cc:159-163` |
+| 9 | Spread | 0-100 % | 50 % | %; see "Texts" | `stereo_spread`, `cv_scaler.cc:175-178` |
+| 10 | Reverb | 0-100 % | 0 % | %; see "Texts" | `reverb`, `cv_scaler.cc:165-168` |
+| 11 | Blend To | Dry/Wet, Spread, Feedback, Reverb | Dry/Wet | name | which setting the Blend jack moves: `blend_parameter_`, `cv_scaler.cc:87-91` |
+| 12 | Quality | 1s Stereo, 2s Mono, 4s Lofi St, 8s Lofi Mo | 1s Stereo | name | `set_quality(0..3)`, `dsp/granular_processor.h:125-128` |
+| 13 | V/Oct | Key, or a fixed C0-C6 | Key | "Key" or "G1" | the note in the V/OCT jack (section 3) |
+| 14 | Note Base | MIDI 0-127 | C3 (48) | note name | family row |
+| 15 | Bend | 0-24 st | 2 | st | family row; added to V/Oct |
+
+**Page 3: ADSR | Blend jack**
+
+| id | Name | id | Name |
+|---|---|---|---|
+| 16 | Env Attack | 20 | Blend Src |
+| 17 | Env Decay | 21 | Blend Amt |
+| 18 | Env Sus | 22 | Blend Shp |
+| 19 | Env Rel | 23 | Blend Rate |
+
+**Page 4: Position | Size jacks**
+
+| id | Name | id | Name |
+|---|---|---|---|
+| 24 | Pos Src | 28 | Size Src |
+| 25 | Pos Amt | 29 | Size Amt |
+| 26 | Pos Shape | 30 | Size Shape |
+| 27 | Pos Rate | 31 | Size Rate |
+
+**Page 5: Density | Texture jacks**
+
+| id | Name | id | Name |
+|---|---|---|---|
+| 32 | Dens Src | 36 | Text Src |
+| 33 | Dens Amt | 37 | Text Amt |
+| 34 | Dens Shape | 38 | Text Shape |
+| 35 | Dens Rate | 39 | Text Rate |
+
+**Page 6: V/Oct | Freeze jacks**
+
+| id | Name | id | Name |
+|---|---|---|---|
+| 40 | V/Oct Src | 44 | Frz Src |
+| 41 | V/Oct Amt | 45 | Frz Amt |
+| 42 | V/Oct Shp | 46 | Frz Shape |
+| 43 | V/Oct Rate | 47 | Frz Rate |
+
+**Page 7: Trig jack | LFO Phase**
+
+| id | Name | id | Name |
+|---|---|---|---|
+| 48 | Trig Src | 51 | Trig Rate |
+| 49 | Trig Amt | 52 | LFO Phase |
+| 50 | Trig Shape | | |
+
+ADSR, jack and LFO Phase rows have the family's ranges and defaults (`SharedRows.h`: `envelope`,
+`jack`, `lfoPhase`).
+
+### Clowns FX: 54 knobs, ids 0-53
+
+Same rows, plus **In Gain**. Dry/Wet is on page 1; Feedback moves to page 2.
+
+| Page | ids | Knobs in order |
+|---|---|---|
+| 1 | 0-7 | Mode, Position, Size, Pitch, Density, Texture, Freeze, Dry/Wet |
+| 2 | 8-15 | Spread, Feedback, Reverb, Blend To, In Gain, Quality, V/Oct, Note Base |
+| 3 | 16-23 | as Clowns: ADSR, Blend jack |
+| 4 | 24-31 | as Clowns: Position jack, Size jack |
+| 5 | 32-39 | as Clowns: Density jack, Texture jack |
+| 6 | 40-47 | as Clowns: V/Oct jack, Freeze jack |
+| 7 | 48-53 | Trig jack (48-51), LFO Phase (52), Bend (53) |
+
+| id | Name | Range | Default | Reads as | Feeds |
+|---|---|---|---|---|---|
+| 12 | In Gain | -18 to +6 dB | 0 dB *ours* | dB | the panel's INPUT GAIN pot; analog, so not in the firmware. The range is the manual's. The result is kept within the 16-bit range, as the converter does. |
+
+The FX's jacks add **Follower** to Src. Clowns has no In Gain because nothing comes in.
+
+### Curves the engine must use
+
+| Control | Curve |
+|---|---|
+| Pitch | `lut_quantized_pitch`, read at knob x 1024. The curve lingers near -24, -12, -7, -4, -3, -1, -0.1, 0, 0, +0.1, +1, +3, +4, +7, +12, +24 (`resources/lookup_tables.py:143-156`). It is exactly 0 from 46.6 % to 53.3 % of the travel. Save the knob's travel, not semitones. |
+| Dry/Wet | x 1.05 - 0.025, then kept in 0-1 (`cv_scaler.cc:161-162`), so both ends are really reached |
+| Spread, Feedback, Reverb | straight, 0-1 |
+| Pitch total | knob + V/Oct, kept in -48 to +48 st (`cv_scaler.cc:193-194`) |
+| Every 0-1 value | hand the DSP at most 0.9999: at exactly 1 some tables are read one past the end (`feasibility.md`, "Stability") |
+
+**Smoothing** (one-pole, per 1 ms block, `cv_scaler.cc:43-64`):
+
+| Input | Coefficient | About |
+|---|---|---|
+| Position, knob + jack together | 0.05 | 8 Hz |
+| Density, knob + jack together | 0.01 | 1.6 Hz |
+| Size knob / Size jack | 0.01 / 0.1 | 1.6 / 17 Hz |
+| Texture knob / Texture jack | 0.01 / 0.01 | 1.6 Hz |
+| Pitch knob | 0.01, before the curve | 1.6 Hz |
+| The four Blend knobs | 0.05 each | 8 Hz |
+| Blend jack | 0.2, then 0.1 on the chosen setting; a setting you leave fades out at 0.002 (`cv_scaler.cc:87-91`) | about 0.5 s to fade |
+| V/Oct | jumps if it moves more than 0.5 st, else 0.2 (`cv_scaler.cc:185-191`) | |
+
+So **fast LFOs barely move Density and Texture**. That's the module.
+
+Position and Density have one converter channel for pot and CV together: add, keep in 0-1, then
+smooth. On Size and Texture, smooth each, add, then keep in 0-1.
+
+### Texts that follow the mode
+
+Through `formatDynamic`, from knob values only, as Plaits does for chord names. The title never changes.
+If the display doesn't redraw when Mode moves (device test 4), the text catches up when that knob moves.
+
+| Knob | Mode | Text |
+|---|---|---|
+| Density | Granular | below 47 % "30% even"; 47-53 % "Trig only"; above "70% random" (`gp:97-104`) |
+| Size | Resonestor | chord name (section 2) |
+| Dry/Wet | Resonestor | "40% dist" |
+| Spread | Oliverb | "40% diff" |
+| Feedback | Oliverb / Resonestor | "40% rate" / "40% harm" |
+| Reverb | Oliverb / Resonestor | "40% depth" / "40% scat" |
+
+Everything else is a plain %. Seconds and milliseconds aren't shown: they depend on Quality and on
+whether a clock is arriving at Trig, which the text can't know.
+
+---
+
+## 2. Modes
+
+List order and saved ids: 0 Granular, 1 Stretch, 2 Loop, 3 Spectral (`dsp/granular_processor.h:51-57`),
+4 Oliverb, 5 Resonestor (P:`dsp/granular_processor.h`). Modes 0-3 run Mutable's code; 4 and 5 must match
+Parasites' `GranularProcessor` in those modes. One mode runs at a time, as on the module.
+
+### Mutable's four
+
+| | Granular | Stretch | Loop | Spectral |
+|---|---|---|---|---|
+| **Position** | how far back grains start | how far back it plays | delay time; frozen: loop start | which of up to 6 stored spectra it writes and plays |
+| **Size** | grain length, 32-512 ms (double in lo-fi) | window length | pitch-shifter window; frozen: loop length | bends the spectrum; 50 % = straight |
+| **Pitch** | grain pitch | pitch, same speed | pitch shifter; frozen: speed and pitch | shifts the spectrum |
+| **Density** | even left, random right, none at noon | smearing (diffuser) | smearing (diffuser) | how fast spectra refresh; phases randomize toward both ends |
+| **Texture** | grain shape; above 75 % adds smearing | low-pass left, high-pass right | as Stretch | left: coarser levels; right: weakens strong partials |
+| **Spread** | random panning of each grain | nothing | nothing | nothing |
+| **Trig** | one grain now | jumps to the oldest sound, then travels to Position in the time between the last two Trigs | sets the delay to the time between Trigs; frozen: restarts the loop | nothing on the edge; **while held**, a glitch |
+| **Freeze** | recording stops | recording stops | the delay becomes a loop | stored spectra stop changing |
+
+Code: `gp:94-157, 214-257`; `granular_sample_player.h:90-117, 185-224`;
+`looping_sample_player.h:82-126`; `wsola_sample_player.h:89-104, 239-258`;
+`pvoc/frame_transformation.cc:76-105, 209-229, 303-310`.
+
+- **Loop's clock** is forgotten when no Trig comes within the recording length (`looping_sample_player.h:75-81`).
+- **Feedback**, all four: output back to input through a high-pass and a soft limiter. It fades out
+  under Freeze, and the reverb rises by feedback x (2 - feedback) (`gp:190-203, 263-264`).
+- **Stretch is silent in the pinned upstream copy.** Use the wrapper header from the spike
+  (`feasibility.md`, "Fixing Stretch"), and test that Stretch makes sound.
+
+### Oliverb (Parasites): a reverb
+
+P:`dsp/granular_processor.cc:162-229`, P:`dsp/fx/oliverb.h`.
+
+| Knob | Does |
+|---|---|
+| Position | pre-delay, up to a quarter of the recording length. With a clock at Trig: 16 steps from 1/16 to 12 times the clock (P:`wsola_sample_player.h:275-284`) |
+| Size | room size |
+| Pitch | shifts the tail on every pass; off near 0 st, fully on past +/-0.7 st |
+| Density | tail length: decay = 1.3 x Density, plus a little for Pitch. Above about 77 % it feeds itself |
+| Texture | low-pass left, high-pass right |
+| Dry/Wet | dry/wet |
+| Spread | diffusion |
+| Feedback | speed of the movement |
+| Reverb | depth of the movement |
+| Freeze | mutes the input and holds the tail |
+| Trig | the clock for Position |
+
+### Resonestor (Parasites): two voices of four tuned strings
+
+P:`dsp/granular_processor.cc:231-272`, P:`dsp/resonestor.h`. It skips the dry/wet mix and the module's
+reverb (P:`gp:407, 421`), but **keeps the final soft clip** (P:`gp:434-437`): build that stage too.
+
+| Knob | Does |
+|---|---|
+| Position | the burst: longer and darker left, shorter and brighter right. **Silent at 0 and 100 %** without input (measured) |
+| Size | chord, below |
+| Pitch, V/Oct | root. 0 st = 261.6 Hz, C4 (measured) |
+| Density | ring time. Feedback reaches 1 at about 86 %; measured, it never dies away above about 95 % |
+| Texture | low-pass left; 50 % = open; band-pass, narrowing, right |
+| Dry/Wet | distortion: random wobble of the string length. None at 0 or 100 %, so the default is clean |
+| Spread | 50 % = centre. Up: spreads each voice's strings left and right. Down: one voice left, the other right |
+| Feedback | harmonics: a second tap from the full string length to half of it |
+| Reverb | scatter: random delay before three of the four strings, new at each Trig |
+| Freeze | swaps voice once, then Trig stops swapping |
+| Trig | swaps to the other voice and fires a noise burst. The old voice rings on |
+
+Incoming sound also excites it, in the FX.
+
+**Size's chords** (P:`dsp/resonestor.h:42-72`): 17 chords, one per 1/16 of the travel. The first half of each
+step glides, the second half holds. Show the chord being held, or the nearest while gliding. Names are the
+Parasites manual's, except three that don't match the notes in the code:
+
+| # | Text | Notes (st) | # | Text | Notes (st) |
+|---|---|---|---|---|---|
+| 0 | Unison | 0 | 9 | Minor 7 | 0 3 7 10 |
+| 1 | Fat | detuned | 10 | Minor | 0 3 7 12 |
+| 2 | Superfat | detuned more | 11 | Sus2 | 0 2 7 12 |
+| 3 | Fat Power | 0 0 7 7 | 12 | Major *(manual: Sus4)* | 0 4 7 12 |
+| 4 | Fat Oct | 0 0 12 12 | 13 | Minor 9 | 0 3 7 14 |
+| 5 | Octaves | 0 12 24 36 | 14 | Major 9 | 0 4 7 14 |
+| 6 | Power | 0 7 12 19 | 15 | Min + 10 *(Minor 11)* | 0 3 7 16 |
+| 7 | Major | 0 4 7 12 | 16 | Maj + 10 *(Major 11)* | 0 4 7 16 |
+| 8 | Major 7 | 0 4 7 11 | | | |
+
+---
+
+## 3. Notes
+
+**A note is Trig plus V/Oct, with the gate high while held**, as if a sequencer were patched in.
+
+- **V/Oct = MIDI note - 60.** C4 plays the recording at its own pitch, and Resonestor plays the key
+  you press. The Pitch knob and Bend add to it.
+- **V/Oct knob on a fixed note:** every note uses that pitch. Notes still trig and still feed the
+  Note source.
+- **One V/Oct, newest note wins.** Letting go of it goes back to a note still held, without a new
+  Trig (as Plaits Mono). After the last key, the pitch stays, as a sequencer's CV does.
+- **Every note-on is a Trig,** also while other keys are held. The gate stays high until the last
+  key is up.
+- **Notes that arrive together** are sent one after another, 2 blocks (2 ms) apart: the least the
+  firmware can tell apart as two Trigs. In Resonestor a two-note chord then rings on both voices.
+- **Trig, gate and the note's V/Oct arrive 5 blocks (5 ms) after the key.** The firmware delays Trig
+  and gate by 5 readings (`kAdcLatency`, `cv_scaler.cc:203-210`, `cv_scaler.h:126`), by its name to
+  let the pitch CV arrive first. Delay V/Oct with them, so both land in the same block: if pitch leads, the
+  ringing Resonestor voice jumps to the new note. Keep the 5 in one constant. The Freeze gate isn't delayed.
+- **Velocity and pressure do nothing by themselves.** The module has no such inputs. Both are
+  sources on every jack.
+- **Letting go doesn't stop the sound:** the module has no VCA. For a drone that follows the keys:
+  Dry/Wet 0 %, Blend To Dry/Wet, Blend Src ADSR, Blend Amt 100 %.
+
+In **Clowns FX**, MIDI notes do the same if they reach the effect. Until one does, V/Oct is 0.
+
+### How Clowns makes sound with nothing plugged in
+
+1. **Resonestor:** each note fires its own burst. Measured with exact silence in: about -25 dBFS
+   RMS, peak 0.49, one group of settings (`design/clouds/mods.md`).
+2. **The drone:** the module's Feedback turned up, started by input noise.
+
+**Input noise:** white noise, **-84 dBFS RMS** per channel (about 2 steps of the 16-bit converter), left and
+right independent, always on. It's added after In Gain and before the 16-bit conversion, in both plug-ins.
+No knob.
+
+Why -84: from exact silence no mode ever starts. It's the quietest level tested at which all four
+modes drone at Feedback 100 %. Measured today on Mutable's code with the Stretch fix, 1s Stereo,
+Position, Size and Texture 50 %, Pitch 0, Reverb 0, 60 s runs; seconds until within 6 dB of the final level:
+
+| Feedback 100 %, Density 20 % | -90 dBFS | **-84 dBFS** | -78 dBFS | Final level at -84 |
+|---|---|---|---|---|
+| Granular | 7 s | **6 s** | 6 s | -3 dBFS |
+| Stretch | 19 s | **16 s** | 15 s | -12 dBFS |
+| Loop | never | **18 s** | 14 s | -10 dBFS |
+| Spectral | 7 s | **6 s** | 5 s | -4 dBFS |
+
+- At -84 and Density 20 %: Feedback 70 % is enough for Granular (14 s), 85 % for Spectral (9 s). Stretch and
+  Loop don't start at 85 %.
+- **At the default Density, 70 %, Granular doesn't drone** (-73 dBFS after 60 s at Feedback 100 %): too few
+  grains. Use about 20 %. An earlier test also got a drone at 85 % (`feasibility.md`).
+- With Feedback at 0 the noise comes out at -92 dBFS or lower.
+- **Not measured:** a real Clouds' noise. -84 is our choice, not a hardware figure. Also not
+  measured: Oliverb and Resonestor with this noise, and any other settings.
+- Playing a drone 7 semitones up stops it in Stretch and Loop and slows it in Granular (measured,
+  `feasibility.md`). The module's behaviour; kept.
+
+---
+
+## 4. Jacks and shared rows
+
+### Which jacks exist
+
+Every CV and gate input on the module has one. Default Src Off, Amt 0 %.
+
+| Jack | Amt 100 % | Notes |
+|---|---|---|
+| Position | +/- the full range | |
+| Size | +/- the full range | In Resonestor, Note moves 1 chord per note |
+| Density, Texture | +/- the full range | slow, see Smoothing |
+| V/Oct | +/-24 st, on the Rings FM jack's quartic curve | adds to the played note. Note: 1 st per note |
+| Blend | +/- the full range | **one jack for four settings**, as on the module: Blend To picks which |
+| Freeze | gate | going high turns Freeze on, going low turns it off (`cv_scaler.cc:196-201`) |
+| Trig | gate | going high is a Trig, high is the gate |
+
+- **Gates:** high when source x Amt goes above 0.1, low again below 0.05. The threshold is ours: the module's
+  is in its circuit, not the firmware.
+- **Freeze, knob and jack:** one shared state, the last move wins, as with the button and the
+  jack on the module.
+- **Trig, notes and jack:** either one's rising edge is a Trig, even while the other is high. A clock is
+  Trig Src LFO, Square, a synced Rate.
+- **Note source:** continuous inputs as in the family, measured from Note Base, in both plug-ins (there's no
+  Note knob in the FX to measure from).
+- **Nothing has a default job** except keys and Bend. The strip and pressure work through a jack.
+
+### Shared rows
+
+| Row | Here? | Why |
+|---|---|---|
+| ADSR | yes | a source only, as on Rings. Notes gate it. A Trig from the jack runs it once, skipping Sustain |
+| LFO Phase | yes | Note restarts the LFOs at each note-on, not at a Trig from the jack |
+| Note Base, Bend | yes | as the family |
+| Pitch (Key / fixed) | yes, titled **V/Oct** | "Pitch" is the module's own knob. `rows::pitchAndNoteBase` fixes the title, so the builder adds a title argument |
+| Random Mod | **no** | the module has no random source; grains are already random, and every jack's LFO has Random and S&H |
+| Velocity, Pressure, Clip | no | not on the module, which has its own soft limiter |
+| Pitch Hold | no | made for Rings FX, to choose between the Note knob and the last pad. Here the note adds to Pitch and holds, like a CV |
+| A > B and Spread (outputs) | no | left and right are one stereo sound (measured, `feasibility.md`). `OutputPair.h` isn't used. This Spread is the module's own, 0-100 % |
+
+---
+
+## 5. State
+
+- All knobs are parameters, saved in the family's format. New random class IDs and new magics, one per plug-in.
+  Mode and Quality are saved by stable id.
+- **A frozen recording is saved with the project** in modes 0-3, as the firmware's own save blocks
+  (`gp:289-315`): 119-131 KB, saved and loaded back identically in all 16 mode and quality cases
+  (measured, `feasibility.md`). Not frozen: nothing is saved but the knobs.
+- The firmware's save only knows "Spectral or not" (`gp:295`), so take the mode from the Mode knob.
+- **Load order:** Mode and Quality, `Prepare()`, the recording, then the saved Freeze state. Without a
+  recording, start unfrozen.
+- **Save the real Freeze state** beside the recording: with a jack in use it can differ from the knob.
+- **Buffer sizes are the module's,** 118,784 and 65,408 bytes (`clouds.cc:51-52`). Save the two sizes with the
+  recording: the firmware refuses a recording made with other sizes.
+
+**What wipes** (`gp:370-451`, P:`gp:523-541`):
+
+| Change | Recording and Freeze |
+|---|---|
+| Among Granular, Stretch, Loop | kept |
+| Into or out of Spectral, Oliverb or Resonestor | wiped, Freeze off |
+| Any Quality change | wiped, Freeze off |
+
+If Mode or Quality moves in the same block as Freeze, do Mode and Quality first.
+
+---
+
+## 6. Page-1 fallback
+
+As Rings: if only page 1 shows and Macros can't reach the rest, one knob, **Patch**, joins page 1.
+- Id 53 on Clowns, 54 on Clowns FX: after everything, so no other id moves.
+- It takes slot 8. **Texture** moves to the front of page 2, and the knobs after it move up one. Texture goes
+  because Feedback (the drone), Dry/Wet and Freeze matter more if page 1 is all there is.
+- Each setup fills one jack and leaves the rest alone:
+
+| Patch | Jack | Src | Amt | Shape | Rate |
+|---|---|---|---|---|---|
+| Unpatched | | | | | |
+| LFO>Pos | Position | LFO | 40 % | Sine | 1/4 |
+| S&H>Pos | Position | LFO | 40 % | S&H | 1/4 |
+| Note>Pos | Position | Note | 100 % | | |
+| Note>Size | Size | Note | 100 % | | |
+| LFO>Dens | Density | LFO | 40 % | Sine | 1 bar |
+| LFO>Text | Texture | LFO | 40 % | Sine | 1 bar |
+| ADSR>Blend | Blend | ADSR | 100 % | | |
+| Strip>Frz | Freeze | Strip | 100 % | | |
+| Clk>Trig | Trig | LFO | 100 % | Square | 1/4 |
+| Follow>Trg (FX) | Trig | Follower | 100 % | | |
+
+---
+
+## 7. Known differences
+
+**From the hardware, on purpose**
+
+| What | Why |
+|---|---|
+| Blend is four knobs | one knob with four jobs needs the module's button and lights. Same values and curves; no "catch-up" behaviour (`cv_scaler.cc:93-122`) |
+| Freeze is a knob, not a button | a plug-in has only knobs here |
+| Notes 2 ms apart when they arrive together | section 3 |
+| The V/Oct and Trig jacks add to the played notes | on the module, one cable each |
+| Size jack reaches the full range | the firmware counts Texture and Blend CV double but Size CV once (`cv_scaler.cc:143, 152, 157`). Whether the circuit makes up for it wasn't checked |
+| Oliverb and Resonestor use Mutable's Pitch curve | one knob can't change its curve with the mode. Parasites' has no wide zero and two steps at +12 (P:`resources/lookup_tables.py:148`) |
+| No load/save slots | the project does this |
+| Nothing for calibration, bypass or the meter lights | module upkeep |
+
+**The module's own behaviour, kept, that may surprise**
+
+| What | Detail |
+|---|---|
+| A wipe turns Freeze off while the knob still says On | turn it Off and On again. The module's light goes out; a knob can't move itself |
+| A frozen Oliverb or Resonestor sound isn't saved | the firmware saves only the recording, and loads it into Granular or Spectral. The project opens unfrozen |
+| Resonestor plays an octave low in both lo-fi qualities, and Oliverb's times double | they run at half the rate with the same lengths (P:`gp:336-343`). Read, not measured |
+| Dry sound is 9 dB quieter and loses the top above about 14 kHz | it goes through the module's mix and 32 kHz (measured). No make-up gain |
+| Clicks at mode and quality changes, sound back after up to 1.6 s | measured. No fade added |
+| Spectral is 160 ms late, 320 ms in lo-fi | how the mode works |
+| Drones are loud, up to about -3 dBFS | measured. The user turns them down |
+| 5 ms from key to Trig | section 3. Setting the constant to 0 should sound the same, 5 ms sooner |
+
+**Parasites features left out:** its changes to Mutable's four modes (reverse, clocked divisions in
+Loop, new grain shapes, spread in Loop and Stretch). The direction asks for its modes, and those
+four "behaving as the firmware does".
+
+## 8. What is least certain
+
+1. Whether -84 dBFS feels like the module: nobody has measured a real one or listened.
+2. The Size jack's range and the gate threshold: in the circuit, which wasn't read.
+3. Resonestor and Oliverb with the noise running, above all with Density near the top.
+4. Whether the longer texts ("70% random") fit the display.
+
+## Later, on top
+
+Not in this version. Future rows, appended after the ones above and off by default:
+AutoFreeze and Gaps, strip control of Freeze, longer recording.
