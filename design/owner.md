@@ -74,3 +74,4 @@
 - 2026-12-21 (website): "The website needs to be updated too - and future projects should always be added to the website for playgroundinf" → the rename covers the site; every new plug-in gets a playable page on the site
 - 2026-12-21 (Beans on the web page): "Playground on the website when it’s ready" → Beans and Beans FX go on the playable page once the plug-ins pass review
 - 2026-12-21 (rename, saved projects): told that changing the IDs means projects using the old Plaits, Rings or Rings FX won't load the renamed ones → "I don’t have any old projects using them so renaming is fine" → no migration needed; INSTALL can simply say to delete the old three
+- 2026-12-21 (names, state tag): asked whether to change the hidden 4-letter tag at the start of saved settings (PVOI, RRES, RRFX) or keep it → "Change it too"
