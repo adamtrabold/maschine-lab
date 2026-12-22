@@ -30,7 +30,7 @@ built to best practices…"; written into every refactor brief).
 |---|---|
 | How the team works (roles, rounds, reviews, what the owner sees, questions) is the owner's skill, currently **design-buds**; its authoritative copy is github.com/adamtrabold/design-buds (use it when a local copy differs). This repo doesn't restate it; [`PROCESS.md`](PROCESS.md) holds only this project's specifics. | `CLAUDE.md` 1; `owner` 2026-12-21 (process docs) |
 | `design/params-spec.md` is the source of truth for what a plug-in does (knobs, ranges, behaviour); `plugins/STRUCTURE.md` for how the code is put together. | `CLAUDE.md` 2; `STRUCTURE` |
-| The 2026-11-11 build order (hurdy-gurdy, drone, chords) is **not current**; the work is Plaits, Rings, Rings FX, Beans, Beans FX and the web playground. | `owner` 2026-12-21 (Job 3; Beads) |
+| The 2026-11-11 build order (hurdy-gurdy, drone, chords) is **not current**; the work is Plaits, Rings, Rings FX and the web playground. | `owner` 2026-12-21 (Job 3) |
 
 ## 2. Upstream and licences
 
@@ -43,7 +43,7 @@ built to best practices…"; written into every refactor brief).
 
 | Rule | Source |
 |---|---|
-| "Plaits", "Rings", "Rings FX", "Beans", "Beans FX" are **temporary** module names; the owner renames before putting them on the device for real or publishing. Names and class IDs are **not frozen** yet; freezing them is the owner's call (parked until after the device test). | `owner` 2026-12-18 (names); `HANDOFF`; `BACKLOG` 26 |
+| "Plaits", "Rings", "Rings FX" are **temporary** module names; the owner renames before putting them on the device for real or publishing. Names and class IDs are **not frozen** yet; freezing them is the owner's call (parked until after the device test). | `owner` 2026-12-18 (names); `HANDOFF`; `BACKLOG` 26 |
 | A new plug-in gets **new random class IDs** and a new four-letter state magic; never reuse another's. | `STRUCTURE` "Adding a plug-in" |
 
 ## 4. What never moves (IDs, state, sound)
@@ -75,6 +75,7 @@ build enforces the layers. Only what breaks the device or the proof is repeated 
 
 | Rule | Source |
 |---|---|
+| **Every plug-in gets a playable page on the site** (the web playground), built the same way as the plug-in: a new plug-in isn't finished until it plays on the site, and its README status row ticks "Web page". | owner 2026-12-21: "The website needs to be updated too - and future projects should always be added to the website for playgroundinf" |
 | **One source per fact.** If the page, a test or a tool needs something a plug-in already defines (a knob's name, range, default, list, page, role), read it from the exported table; don't type it again. If the table lacks it, extend the export rather than copy. (The page and worklet once typed their own tables.) | `STRUCTURE` (integration, 3da698b) |
 | The web engine is the **same engine code** as the plug-ins, read straight from `plugins/`; no snapshot copies. (A snapshot once left the web build runnable only in one sandbox.) | `web/NOTES` 2026-12-21; `STRUCTURE` |
 | **`site/architecture.html` and `site/principles.html` are generated** by `web/tools/site_pages/gen.py`; edits go through the generator. A change to code under `plugins/`, `web/` or the playable page (`site/index.html`, `site/engine-worklet.js`, `site/param-tables.js`, `site/mi.wasm`) updates them and bumps `DESCRIBES` in `gen.py` **in the same change**, or logs the update as open in [`BACKLOG.md`](BACKLOG.md); the generator refuses to run while they're out of step. | `web/tools/site_pages/README.md`; `CLAUDE.md` 6; owner 2026-12-21 (docs and process) |

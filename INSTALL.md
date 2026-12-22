@@ -25,8 +25,6 @@ You need: the Maschine+, its SD card, a computer with a card reader, and the fil
 2. Put the Maschine+ SD card in your computer. Open `Native Instruments`, then `VST` (create the
    `VST` folder if it isn't there).
 3. Copy the five `.vst3` folders into it, as they are. Don't open or rename anything inside them.
-   If you already have Plaits, Rings and Rings FX on the card, replace them: these copies add **Spread**
-   and **Odd > Even** on their last pages. Your saved projects keep their settings.
 4. Eject the card properly and put it back in the Maschine+.
 
 ## 4. Switch them on
