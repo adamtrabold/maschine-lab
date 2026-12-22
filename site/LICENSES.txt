@@ -1,7 +1,7 @@
 Third-party code in mi.wasm (this page's sound engine)
-Built 2026-12-18 with zig 0.17.1 (clang, wasi-libc). No VST3 or NI SDK code is in mi.wasm.
+Built 2026-12-21 with zig 0.17.1 (clang, wasi-libc). No VST3 or NI SDK code is in mi.wasm.
 
-== Mutable Instruments eurorack (Plaits, Rings) and stmlib: MIT, (c) Emilie Gillet
+== Mutable Instruments eurorack (Plaits, Rings, Beads) and stmlib: MIT, (c) Emilie Gillet
 
 Except when noted otherwise, all code is copyright Emilie Gillet and is
 released under the MIT License with the following notice:
