@@ -19,6 +19,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -329,7 +330,9 @@ void sounds(bool)
         fx.set(DryWet, 0);
         const Audio out = fx.play(2, [](int64_t i, int) { return static_cast<float>(0.5 * std::sin(2 * M_PI * 440 * static_cast<double>(i) / 48000)); });
         const double level = db(rms(out.l, 48000, 96000) / (0.5 / std::sqrt(2)));
-        check(3, std::fabs(level + 2.5) < 0.1, text("quality %d, Dry/Wet 0 %%: %.2f dB", q, level));
+        // Dirty Tape soft-clips its input, so at this level upstream alone is lower too (beads_reference.py, 3).
+        const double expected = q == 0 ? -3.42 : -2.5;
+        check(3, std::fabs(level - expected) < 0.1, text("quality %d, Dry/Wet 0 %%: %.2f dB (the module: %.2f)", q, level, expected));
     }
     {
         Instance fx(true);
@@ -631,7 +634,8 @@ void flipping(bool quick)
         }
     });
     int held = 0, torn = 0, saves = 0;
-    for (const int wanted = quick ? 60 : 400; held < wanted && saves < 100 * wanted; ++saves) {
+    const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+    for (const int wanted = quick ? 60 : 400; held < wanted && std::chrono::steady_clock::now() < end; ++saves) {
         const auto state = fx.save();
         if (state.size() < kRecording)
             continue;

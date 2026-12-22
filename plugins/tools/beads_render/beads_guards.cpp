@@ -85,12 +85,14 @@ bool earlyTick(Beads &b, Dice &d)
 /// No clock, Seed latched, a strongly negative density CV near the two spots.
 bool densityCv(Beads &b, Dice &d)
 {
+    // Upstream leaves the recording only once a loop has run for longer than all of it: the shortest one.
+    b.dsp->Configure(beads::Processor::MEDIA_DIGITAL, false);
     const float density = 0.5f + (d.chance(0.5f) ? 1.f : -1.f) * d.between(0.23f, 0.29f);
     const float cv = d.between(-1, -0.6f), time = d.next(), shape = d.next();
     const float freezeAt = d.between(1.6f, 2.4f) * b.dsp->sample_rate();
-    // Upstream reads outside only once the loop has run past the write position, so put that close.
+    // And past the write position, so put that close.
     *b.dsp->mutable_delay_write_ptr() = static_cast<int>(freezeAt + d.between(0.05f, 1) * b.dsp->sample_rate()) / b.dsp->ratio();
-    return play(b, 4, [&](int i, Setup &s, bool &patched) {
+    return play(b, 8.5f, [&](int i, Setup &s, bool &patched) {
         s.size = 1;
         s.density = density;
         s.densityCv = cv;

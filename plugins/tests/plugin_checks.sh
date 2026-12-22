@@ -800,6 +800,66 @@ for rate in 44100 48000; do   # the host's rate (44.1: through the input resampl
     fin "$T/n.wav" >/dev/null && gt "$(stat "$T/n.wav" 1.2 2.0 | cut -d' ' -f2)" -60 && echo "   $rate Hz host, NaN and inf samples in the input (Mix 50 %): output finite, still sounding" || fail "host NaN input latches at $rate"
 done
 
+echo "## 20. Beads and Beads FX (design/beads/spec.md, acceptance checks)"
+BI=$V/Beads.vst3; BX=$V/BeadsFX.vst3
+echo "-- 20a. Against upstream's own sound, sample by sample"
+py "$here/tests/beads_reference.py" "$B" || fail "Beads differs from upstream"
+echo "-- 20b. As a host sees them: seeds, saving, clocks, damaged states, random settings"
+"$B/bin/Release/beads_tests" "$BI" "$BX" > "$T/beads.txt"; beads=$?
+grep -v "^pass" "$T/beads.txt"
+[ $beads -eq 0 ] || fail "beads_tests (see above)"
+echo "-- 20c. A heap with old bytes in it (as section 0)"
+MALLOC_MMAP_THRESHOLD_=200000000 MALLOC_PERTURB_=165 "$B/bin/Release/beads_tests" "$BI" "$BX" quick > "$T/beads.txt" || fail "beads_tests on a perturbed heap: $(grep FAIL "$T/beads.txt")"
+echo "-- 20d. The texts worked out from the knobs"
+texts() {   # plugin, params -> "Density, Size, Pitch"
+    "$R" --plugin "$1" --out "$T/x.wav" --seconds 0.02 --params "$2" --state-out "$T/x.state" >/dev/null
+    "$R" --plugin "$1" --out "$T/x.wav" --seconds 0.02 --preset "$T/x.state" --show-params | sed -n 's/^  [024] [A-Z][a-z]* = \(.*\) ([0-9.]*)$/\1/p' | paste -sd, -
+}
+want() { [ "$1" = "$2" ] && echo "   $1" || fail "texts: $1, expected $2"; }
+want "$(texts "$BX" "0=0.3,2=0,4=0")" "Even 40%,Rev 4.0 s,-24.0 st"
+want "$(texts "$BX" "0=0.5,2=0.334,4=0.5")" "Middle,8 ms,+0.0 st"
+want "$(texts "$BX" "0=0.79,2=0.5,4=1")" "Random 58%,33 ms,+24.0 st"
+want "$(texts "$BX" "2=1")" "Random 60%,Delay,+0.0 st"
+want "$(texts "$BI" "2=0.75")" "Random 60%,364 ms,+0.0 st"
+if [ -d "$P1B/VST3/Release/Beads.vst3" ] || { [ -z "$P1B" ] && [ -d "$here/out/page1/VST3/Release/Beads.vst3" ]; }; then
+    echo "-- 20e. Page-1 build: Patch"
+    P1=${P1B:-$here/out/page1}
+    "$P1/bin/Release/beads_tests" "$P1/VST3/Release/Beads.vst3" "$P1/VST3/Release/BeadsFX.vst3" quick > "$T/beads.txt" || fail "beads_tests, page-1 build: $(grep FAIL "$T/beads.txt")"
+    # Each setup must equal the same knobs set by hand.
+    same() {   # plugin, Patch value, the knobs, more arguments
+        name=$1 patch=$2 knobs=$3; shift 3
+        "$R" --plugin "$P1/VST3/Release/$name.vst3" --tempo 120 --play-from 0 --out "$T/p.wav" --seconds 3 "$@" --params "47=$patch" >/dev/null
+        "$R" --plugin "$P1/VST3/Release/$name.vst3" --tempo 120 --play-from 0 --out "$T/k.wav" --seconds 3 "$@" --params "$knobs" >/dev/null
+        cmp_ "$T/p.wav" "$T/k.wav" >/dev/null || fail "$name Patch $patch is not $knobs"
+    }
+    in="--rate 44100 --in $T/steady.wav"
+    b=$(n 3.5/34); e=$(n 11.5/34); s=$(n 14.5/34)
+    # shellcheck disable=SC2086
+    {
+        same BeadsFX $(n 1/11) "9=0.85" $in
+        same BeadsFX $(n 2/11) "12=0.2" $in
+        same BeadsFX $(n 3/11) "24=$(n 2/8),25=$(n 1/6),26=$b,9=0.8" $in
+        same BeadsFX $(n 4/11) "24=$(n 2/8),25=1,26=$e,9=0.9" $in
+        same BeadsFX $(n 5/11) "44=$(n 3/8),12=1" $in --notes "60:0.5:2:1"
+        same BeadsFX $(n 6/11) "28=1,10=0.8" $in
+        same BeadsFX $(n 7/11) "16=1,17=$s,8=1" $in
+        same BeadsFX $(n 8/11) "16=0.5,8=0" $in --notes "60:0.5:2:1"
+        same BeadsFX $(n 9/11) "18=1,19=$b" $in
+        same BeadsFX $(n 10/11) "15=0.6" $in
+        same BeadsFX 1 "13=0" $in
+        same Beads $(n 1/9) "9=0.8" --notes "60:0.1:2:1"
+        same Beads $(n 2/9) "12=0.2" --notes "60:0.1:2:1"
+        same Beads $(n 3/9) "24=$(n 2/7),25=$(n 1/6),26=$b,9=0.8" --notes "60:0.1:2:1"
+        same Beads $(n 4/9) "24=$(n 3/7),9=1,44=$(n 37/73)" --notes "60:0.1:2:1"
+        same Beads $(n 5/9) "28=$(n 6/7),10=0.75" --notes "60:0.1:2:0.5"
+        same Beads $(n 6/9) "16=1,17=$s,8=1" --notes "60:0.1:2:1"
+        same Beads $(n 7/9) "46=1,16=0,8=1" --notes "60:0.1:2:1"
+        same Beads $(n 8/9) "15=0.6" --notes "60:0.1:2:1"
+        same Beads 1 "13=0" --notes "60:0.1:2:1"
+    }
+    echo "   20 setups, each compared with its knobs"
+fi
+
 rm -rf "$T"
 [ $status -eq 0 ] && echo "ALL PLUG-IN CHECKS PASSED" || echo "SOME PLUG-IN CHECKS FAILED"
 exit $status
