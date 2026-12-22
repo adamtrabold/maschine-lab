@@ -321,3 +321,137 @@ A and B may merge. Don't merge them early.
 One foundation question is his alone: **should Clouds also come as an instrument, played from the pads with nothing feeding it?** It should go to him with a clip of the self-oscillation attached, so he answers by ear. It doesn't block pass 2, since B works as an effect either way.
 
 NEXT: product designer (systems focus) — the Freeze jack and the page-1 eight decide whether A and B are two concepts or one, and that's structure. Read `mods.md` and `feasibility.md` first if they've landed.
+
+## Product designer (systems focus) — turn 4 (pass 2)
+
+`feasibility.md` hadn't landed when I wrote this. Assumed until it does: one stock Clouds fits the processor, the mix can happen outside the module, and a saved project can't carry the sound memory.
+
+### The draw
+
+Python's `secrets`, lists written first: strategy 11 of 12, **"Once the search is in progress, something will be found"**; field 7 of 16, **lock keeping**; twist 6 of 8, **it must work with one hand**.
+
+- *The search* became the rule for freezing nothing: Freeze starts looking, and shuts when it has something.
+- *Lock keeping*: two gates, never both open. That's Answer. While you play, the way in is open and the way out is shut.
+- *One hand* is the test for B below: each step a single move.
+
+### Does Alive follow pitch? Not while it's alive. Yes once it's frozen.
+
+Measured on unmodified stock code: best quality, density 0.8, feedback 0.95, no reverb, one setting of everything else. Code: `notes/alive-pitch.cc` and `.py`. Nobody has listened to these runs.
+
+**Moving Pitch while it feeds itself.** The sound passes through the pitch change again on every trip, so it climbs or falls until it's hiss, rumble or gone.
+
+| Pitch, after 30 s, fed a 220 Hz tone | Granular | Loop | Spectral |
+|---|---|---|---|
+| 0 | holds 220 Hz | settles near 135 Hz | holds 218 Hz |
+| +7 | hiss near 15 kHz, quieter | silent | bright noise, still loud |
+| −12 | silent | silent | rumble near 60 Hz |
+
+**Growing it at Pitch 0, freezing it, then moving Pitch.** Freezing cuts the feedback, so pitch is applied once. Strongest frequency:
+
+| | −12 | 0 | +7 | +12 |
+|---|---|---|---|---|
+| Granular | 105 Hz | 223 Hz | 334 Hz | 443 Hz |
+| Loop | 70 Hz | 132 Hz | 198 Hz | 278 Hz |
+| Spectral | 119 Hz | 229 Hz | 323 Hz | 413 Hz |
+
+It follows, roughly. Most readings are within a semitone of the target, and Spectral at +12 is nearly 2 semitones flat. So stock Clouds with nothing feeding it is honest in this form: **alive is a drone you grow, frozen is something you play.**
+
+### Are A and B one concept or two?
+
+**As an effect, one.** Alive needs only Feedback on page 1 and a trace of hiss, and A has both. **As an instrument, B is its own concept,** because its flow is different. So:
+
+- **A. Clouds, patchable** (effect). Contains Alive.
+- **B. Clouds from the pads** (instrument). Goes ahead only if the owner wants one. Dropping it takes nothing away from A.
+- **C. Clouds, answering** (effect).
+
+### 1. Page 1
+
+`Freeze · Position · Size · Pitch · Density · Texture · Feedback · Mix`
+
+- **Mode is on page 2.** The module hides it behind a long press too (`ui.cc:248-250`), and moves into or out of Spectral wipe the memory.
+- **Starting values** to tune by ear: Position 20 %, Size 50 %, Pitch 0, Density 70 %, Texture 60 %, Feedback 25 %, Mix 60 %.
+
+**If only page 1 works,** and Macros can't reach the rest, slot 7 becomes **Patch**, and each choice is a whole setup *including the mode*: Grains · Stretch · Loop · Spectral · Bar Freeze · Pads>Pos · LFO>Pos · Alive. On the other plug-ins Patch takes slot 8; here that would cost Mix, which an effect needs more.
+
+### 2. Jacks: all eight
+
+| Page | |
+|---|---|
+| 2 | Mode · Memory · Reverb · Grain Pan · Blend To · Input · Bend · Pitch Hold |
+| 3 | Env Attack · Env Decay · Env Sus · Env Rel · key/fixed pitch · Note Base · LFO Phase · one free |
+| 4 | **Freeze, Trig** |
+| 5 | Position, Size |
+| 6 | Pitch, Density |
+| 7 | Texture, Blend |
+| 8 | Random Mod, as on the other plug-ins |
+
+- **Blend To** says which setting the Blend jack reaches: Mix (default), Grain Pan, Feedback, Reverb. That's the module's own rule (`cv_scaler.cc:76, 84-91`).
+- **Memory** is the quality setting, named for what a player notices, e.g. `1.0s St`, `1.9s Mono`, `4.1s LoFi`. The fourth, 7.4 s lo-fi mono, needs a short name.
+- Mode and Memory get no jack, because they wipe.
+- Plaits and Rings call the key/fixed knob "Pitch", which clashes with Clouds' own Pitch on page 1. One needs another name.
+
+### 3. The Freeze jack: the clock works, Answer doesn't
+
+**Rule:** shut when *Freeze (0 or 1) + Amt × source* is at least 0.5. The open share then needs no new knob:
+
+| Freeze | LFO shape, Rate 1 bar, Amt 100 % | Result in 4/4 |
+|---|---|---|
+| On | Saw Up | **open on beat 1, held for 2 to 4** |
+| Off | Saw Up | open for 1 to 3, held on beat 4 |
+| On or Off | Square | half and half |
+
+With Freeze On and Saw Up, turning Amt down from 100 % to 50 % narrows the opening from a quarter of the bar to nothing.
+
+**A follower can't do Answer.**
+- It reads 0 to 1 against full scale, so the 0.5 line sits at −6 dBFS. Much ordinary playing never reaches it.
+- It's late. Falling over 150 ms, it takes about 350 ms to drop to a tenth. At best quality that's a third of the memory filled with silence.
+- It can't hush the output while you play, and that's half the idea.
+
+So Answer earns its own setting: Freeze reads `Off · On · In Gaps`. In Gaps judges quiet against how loud you've just been playing, mutes the cloud while you play, and shifts Position back past the silence it caught. **That's concept C, and it can live in A as one more step of Freeze.** C stays a separate concept only if building page 1 around listening makes something A can't be.
+
+### 4. How Alive starts and stops
+
+- **Starts:** always-on hiss at the last bit, about −90 dBFS, standing in for a real input's noise. It starts Granular and Spectral. Loop needs a real sound first. No burst in A.
+- **Stops:** Feedback to 0. Measured time to fall 40 dB: 0.4 s Granular, 0.5 s Loop, 0.7 s Spectral.
+- **Level:** don't assume it's safe. Granular held about −5 dBFS, with peaks at 0.95 of full scale. It needs a listen on headphones before anyone picks a ceiling, and the browser should start quieter.
+
+### 6 and 7. Wiping, and reopening
+
+- **While Freeze is on, a change that would wipe the memory waits** until you unfreeze, and the value says so, e.g. `Spectral *`. With Freeze off it happens at once, because new sound refills the memory in seconds.
+- **Freeze On with nothing caught reads `Waiting`.** It listens, and shuts once the memory has filled after sound first arrives. The same rule covers a project saved with Freeze On.
+- So a reopened project brings back every knob, but **not the caught sound**. If feasibility says the memory can be saved, it comes back frozen, as the module's own slots do.
+
+### 8. The mods
+
+| Idea | Call | Why |
+|---|---|---|
+| Blend split into separate knobs | **In** | Independent makers all made the same change |
+| Freeze without extra reverb | **Listen first** | Only matters if Bar Freeze sounds seasick |
+| Resonestor | **B's main candidate** | See below |
+| Beat-Repeat, Oliverb | **Later, perhaps as their own plug-ins** | Each gives every knob another meaning, which is job 4's problem |
+| Clocked delay, reverse, lopsided grains | **Out for now** | They need edited copies of the stock files |
+| Choir | **Stays parked** | The research doesn't mention it |
+
+### B: two ways to make sound from pads
+
+Resonestor has now been run (`mods.md`, last section): silent without triggers, plays on them from exact silence, follows pitch from C4, and doesn't build up. That changes B.
+
+| | Struck (Resonestor) | Grown (stock Clouds) |
+|---|---|---|
+| Flow | hit a pad, hear a note | start it, let it grow, freeze it, then play |
+| Pitch | follows it | only once frozen, and roughly |
+| Level | about −25 dBFS RMS, steady | about −4 to −15 dBFS, and keeps going |
+| Weak at | not stock Clouds; processor cost unknown | no notes until it's frozen |
+
+**If he wants an instrument, lead with Struck:** the first pad makes a note. Grown is a second character, and he can already do it in A by hand, so B doesn't have to carry it. Feeding Struck into A's stock Clouds is also possible with two plug-ins and nothing new built.
+
+**Resonestor and the two-output pattern.** I read its output stage (Parasites `32fa66f`, `clouds/dsp/resonestor.h:144-152, 255-283`). My reading is that **the pattern doesn't apply**. The two voices are the same instrument taking turns: each trigger swaps them, so an A > B knob at either end would mute every other hit. The mode has its own control, running from both voices in both sides to one voice per side. At that far end left and right do carry different notes, so if B goes ahead, confirm this with the owner. If he wants the pattern, `OutputPair.h` would hook in right after this mode, with its voices held fully apart.
+
+### Still open
+
+- Owner: does he want an instrument?
+- By ear: the starting values, Alive's level, Bar Freeze's reverb, Spectral's tuning.
+- Feasibility: processor cost (Resonestor's too), delay, whether the memory can be saved.
+- Device: does MIDI reach an effect, and do pages past page 1 show?
+
+NEXT: product designer (visual focus) — A's page 1, `Waiting`, `In Gaps` and kept against alive all need to be readable, and C needs an answer to whether it's a concept or a setting. Then the director can close the jam.
