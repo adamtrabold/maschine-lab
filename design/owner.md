@@ -103,3 +103,5 @@
 - 2026-12-22 (the page, first try of Clowns): "Clowns sound isn’t working. Also clock on off isn’t what the toggle is doing on all fx tabs." → the switch says "Drum loop" where it starts and stops the loop; Clowns says why a drone can't build
 - 2026-12-22 (after hearing that AutoFreeze, the strip and the 4-second recording were next): "You can build all the stuff too" → go-ahead to build the additions
 - 2026-12-22 (the page): "Let’s remove the “on the unit” status from the page." → the top line is gone
+- 2026-12-22 (Beans, knob order): "Make sure knob order follows patterns from other plugins and is logical. I’ve noticed between you and clowns (don’t fix that one) the model/engine/bank are all in different places. I’m not sure if that makes sense or not" → Beans' Bank moves to knob 1 and page 1 matches Clowns FX; asked what knob 1 should be on Beans FX → "Feedback first (Recommended)"
+- 2026-12-22 (knob-order rules): "What rules can we write about knob order so all of our plugins follow a similar ux pattern" → seven rules proposed in chat; not a standard until he says yes

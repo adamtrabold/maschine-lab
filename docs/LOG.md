@@ -15,6 +15,11 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-22 — Beans and Beans FX: knob order like the other plug-ins (landed, `main`; site published)
+- **What:** only `displayOrder` (`BeadsParams.h`). Bank is knob 1 on Beans, Feedback on Beans FX; page 1 matches Clowns FX knob for knob; page 2 has each Amt under its knob; page 3 starts with the envelope; Assign To follows the Assign jack. `design/beads/spec.md` v1.3 has the pages. `dist/` repackaged.
+- **Why:** the owner: "Make sure knob order follows patterns from other plugins and is logical."
+- **Proof:** the four exported tables are identical apart from page and slot. The other five `.so` files are byte-identical to `dist/`. Validator 47/0 × 7 and ctest 8/8 in both builds. 80 random-setting renders, old against new: 60 identical; the other 20 use the module's randomness, and the old build differs from itself there too. `plugin_checks.sh`: its Beans text check read knobs in page order and now sorts by ID. Page dump: only Beans and Beans FX lines differ; `smoke.js` no errors. Self-checked; no separate review (order only).
+
 ## 2026-12-22 — The page: the clock switch says what it does, Clowns says why it's silent (landed, `main`; site published)
 - **What:** page only; no engine, table or plug-in change.
   - The switch reads "Drum loop on/off" on an FX tab with the drum loop going in, "Clock on/off" everywhere else. The Random Mod copy follows it.

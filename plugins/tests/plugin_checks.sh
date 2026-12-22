@@ -825,7 +825,7 @@ MALLOC_MMAP_THRESHOLD_=200000000 MALLOC_PERTURB_=165 "$B/bin/Release/beads_tests
 echo "-- 21d. The texts worked out from the knobs"
 texts() {   # plugin, params -> "Density, Size, Pitch"
     "$R" --plugin "$1" --out "$T/x.wav" --seconds 0.02 --params "$2" --state-out "$T/x.state" >/dev/null
-    "$R" --plugin "$1" --out "$T/x.wav" --seconds 0.02 --preset "$T/x.state" --show-params | sed -n 's/^  [024] [A-Z][a-z]* = \(.*\) ([0-9.]*)$/\1/p' | paste -sd, -
+    "$R" --plugin "$1" --out "$T/x.wav" --seconds 0.02 --preset "$T/x.state" --show-params | sort -n | sed -n 's/^  [024] [A-Z][a-z]* = \(.*\) ([0-9.]*)$/\1/p' | paste -sd, -
 }
 want() { [ "$1" = "$2" ] && echo "   $1" || fail "texts: $1, expected $2"; }
 want "$(texts "$BX" "0=0.3,2=0,4=0")" "Even 40%,Rev 4.0 s,-24.0 st"
