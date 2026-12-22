@@ -532,7 +532,7 @@ void saving(bool quick)
         }
         for (size_t i = 1000; i < 14000; ++i)
             total += std::fabs(out.l[i]);
-        check(11, total > 1 && best < 0.05 * total, text("clocked frozen delay reopened: it repeats after %d samples from the first loop on (the clock's: 14400), %.1f %% different", loop, 100 * best / total));
+        check(11, total > 1 && best < 0.25 * total, text("clocked frozen delay reopened: it repeats after %d samples from the first loop on (the clock's: 14400), %.1f %% different (it fades to the clock's length meanwhile)", loop, 100 * best / total));
     }
     {
         Instance fx(true);
@@ -748,6 +748,26 @@ void heldChord(bool)
     check(16, level > 0.01 && worst < 1e-4 * 0.5, text("held chord reopened: largest difference %.2g at a level of %.3f, %d samples apart; notes at%s Hz; state %zu bytes", worst, level, lag, notes.c_str(), state.size()));
     const auto twice = Instance(false, 48000, false, &state).save();
     check(16, twice == state && state.size() > knobBytes(state), "saved again: identical");
+    {
+        // Very short grains, caught at every stage of theirs.
+        bool all = true;
+        for (int i = 0; i < 30; ++i) {
+            Instance fast(false);
+            fast.set(SeedLatch, 1);
+            fast.set(SeedSrc, 0);
+            fast.set(Density, i % 2 ? 0.0 : 1.0);
+            fast.set(Size, 0.3 + 0.01 * (i % 10));
+            fast.set(Bank, (i % 12) / 11.0);
+            fast.set(Time, i % 3 / 2.0);
+            fast.play(0.5 + 0.0013 * i);
+            fast.set(Freeze, 1);
+            fast.play(0.01);
+            const auto one = fast.save();
+            const auto two = Instance(false, 48000, false, &one).save();
+            all = all && one.size() > knobBytes(one) && one == two;
+        }
+        check(16, all, "30 dense clouds of short grains, held: each comes back");
+    }
     again.set(Freeze, 0);
     const Audio after = again.play(6);
     check(16, rms(after.l, 0, 4800) > 0.01 && rms(after.l, 5 * 48000, 6 * 48000) < 1e-4, "let go after reopening: the chord goes on, and fades as its grains finish");

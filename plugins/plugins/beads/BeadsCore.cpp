@@ -49,12 +49,12 @@ struct Reader
             v |= static_cast<uint32_t>(in[at++]) << (8 * i);
         return v;
     }
-    /// A whole number or a value outside [low, high] (or not a number) marks the content as wrong.
+    /// A value outside [low, high], or not a number, marks the content as wrong.
     int integer(int low, int high)
     {
-        const uint32_t v = u32();
-        good = good && v >= static_cast<uint32_t>(low) && v <= static_cast<uint32_t>(high);
-        return static_cast<int>(v);
+        const auto v = static_cast<int32_t>(u32());
+        good = good && v >= low && v <= high;
+        return v;
     }
     float number(float low, float high)
     {
@@ -114,6 +114,7 @@ void FxCore::configure(int quality, bool mono)
     const bool reset = mono != processor_->mono();
     processor_->Configure(static_cast<beads::Processor::Media>(quality), mono);
     gain_->Init(processor_->sample_rate(), clipping(quality), reset);
+    guard_ = DelayGuard();   // upstream's clock counts from here
 }
 
 void FxCore::process(ControlBlock &c, uint8_t gain, const float *inL, const float *inR, float *outL, float *outR)
@@ -453,7 +454,7 @@ bool SynthCore::load(std::span<const uint8_t> in)
             beads::GrainEnvelope &fade = g.*reach(FadeOf());
             beads::VoiceStealingEnvelope &steal = g.*reach(StealOf());
             beads::Differentiator &slope = g.*reach(WaveSlopeOf());
-            set(g.*reach(TimeLeftOf()), r.integer(0, 1 << 24));
+            set(g.*reach(TimeLeftOf()), r.integer(-(1 << 24), 1 << 24));   // below 0 while a short grain fades
             set(fade.*reach(FadeStageOf()), r.integer(0, 3));
             set(fade.*reach(FadePhaseOf()), r.number(0.f, 1e6f));
             for (float &step : fade.*reach(FadeStepsOf()))

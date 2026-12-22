@@ -11,8 +11,14 @@
 #pragma once
 
 #include "beads/dsp/processor.h"
-#include <cstdio>   // upstream's synth header prints under TEST; see upstream/beads_shim
+#include <cstdio>
+// Upstream's synth header prints to the console each time a grain is reused in a TEST build, and this is
+// one (upstream/CMakeLists.txt). Not on the audio thread: as in upstream/beads_shim/quiet_test_build.h.
+#pragma push_macro("printf")
+#undef printf
+#define printf(...) ((void) 0)
 #include "beads/dsp/synth.h"
+#pragma pop_macro("printf")
 #include "beads/gain_control.h"
 
 #include <cstdint>
