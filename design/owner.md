@@ -61,3 +61,4 @@
 - 2026-12-21 (Rings blend level): asked which way the Rings ODD/EVEN blend should go (inverted / plain sum / a switch) → "Can you build in an offset?"; offered a fixed boost, automatic level matching or a polarity knob → "Automatic level matching"
 - 2026-12-21 (Rings blend level, go-ahead): "Yes do it for any settings  that get quieter"
 - 2026-12-21 (level matching, peak cap): asked how to avoid the ducking without clipping → "Wait maybe clipping is fine and the user should just turn it fown"; asked whether to remove the peak cap so blends always match fully and leave overs to the user and Rings' Clip switch → "Yes, remove the cap"
+- 2026-12-21 (level matching, old saves): asked whether it's OK that Plaits projects saved with Out > Aux between 0 and 100 % now play up to about 4 dB louder (0 %/100 % and all Rings saves unchanged) → "Yes, louder is fine"
