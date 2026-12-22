@@ -160,15 +160,19 @@ Native (needs both builds from §3 and §4):
 cd "$REPO/plugins"
 tests/bitidentity_refactor.sh out/maschine-plus /home/claude/baseline-3051426 out/page1
 ```
-Tables + moduleinfo 12/12, renders 620/620, states 18/18 (every saved state loads with identical
+Tables + moduleinfo 12/12, renders 620/620 (614 identical, 6 as listed below), states 18/18 (every saved state loads with identical
 values, re-saves the same bytes, renders identically), the new build's own `vst3render` 62/62.
 `JOBS=n` renders n cases at a time (default 2).
 
 Since spec v1.7 (2026-12-21) the tables and saves have rows the baseline doesn't (Spread, Odd >
 Even). The harness accepts them only as rows appended after the baseline's, each at its default
-(`tests/appended_rows.py`), lists every one (`… identical but for rows appended: 53=0.5`) and ends
-`RESULT: bit-identical to the baseline, plus appended rows at their defaults (36 files, listed
-above)`. Renders, an old save's included, are still compared byte for byte.
+(`tests/appended_rows.py`), and lists every one (`… identical but for rows appended: 53=0.5`).
+Renders are compared byte for byte except those listed with their reason in
+`tests/bitidentity_expected.txt` (v1.7's level matching changes six Plaits cases and four saved
+states with Out > Aux at 60 %; both harnesses read the list, and a listed render that comes out
+identical fails). Today it ends `RESULT: bit-identical to the baseline except as listed above: 36
+files with appended rows at their defaults, 10 renders differing as tests/bitidentity_expected.txt
+allows`; the web harness: 595 identical, 6 differing as expected.
 
 Web (needs only Node and the `site/mi.wasm` you're checking; rebuild it first with §8 if you
 changed engine code):

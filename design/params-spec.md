@@ -7,11 +7,8 @@ rings/cv_scaler.cc, ui.cc, part.cc, strummer.h, marbles/random (in
 `design/ref/`).
 
 ## Your calls
-One, from v1.7: Rings' blend inverts EVEN (see **Outputs**, "Polarity"). It helps the
-instrument's String and Sym Chord, and costs Rings FX's Modal on a percussive input. Keep it,
-use the module's plain sum, or make it a choice?
-
-Earlier ones are answered. Both v1.4 questions are answered: the Rings strip steps through
+None open. v1.7's Rings blend question is answered: automatic level matching, "for any settings
+that get quieter". Both v1.4 questions are answered: the Rings strip steps through
 chords ("yes"), and Plaits gets a Level jack for tremolo ("sure").
 
 ## Changes asked of the builder (designer's view, most important first)
@@ -62,6 +59,9 @@ chords ("yes"), and Plaits gets a Level jack for tremolo ("sure").
   - Rings and Rings FX get **Odd > Even** (0–100 %, default 50 %) and **Spread** (default
     +100 %); Plaits gets **Spread** (default 0 %). All on the last page.
   - The defaults sound exactly as v1.6.
+  - **Automatic level matching** where a blend gets quieter (all three); the Rings blend adds
+    ODD and EVEN as the module does. Plaits projects saved with Out > Aux between 0 and 100 %
+    sound louder where their blend lost level.
   - Ids: Plaits 53; Rings 44–45; Rings FX 45–46. In the page-1 fallback build Patch keeps its
     id, and these come after it.
 - **v1.6 (2026-12-19):** Rings FX gets a new knob, **Pitch Hold** (Off /
@@ -510,30 +510,41 @@ negative 100 which would flip left right signal".
   toward the right; 0 % = the same blend in both channels; −100 % = the mirror (OUT / ODD
   right). At A > B 0 % or 100 % only one output is heard, so Spread has nothing to spread
   (the page dims it).
-- **Defaults = the sound before v1.7, bit for bit.** Plaits: Spread 0 % is the old code path.
-  Rings: 50 % with +100 % is exactly ODD left, EVEN right (gains 1 and 0); the code passes the
-  outputs through untouched there.
+- **Defaults = the sound before v1.7, bit for bit.** Plaits: with Out > Aux exactly 0 % or
+  100 % and Spread 0 % it runs its old code. Rings: 50 % with +100 % is exactly ODD left, EVEN
+  right; the code passes the outputs through untouched there.
 - **Gain law** (`plugins/core/engine/OutputPair.h`): with `a` = A > B (0–1), `s` = Spread
   (−1…1), `q = min(a, 1 − a)`:
   `left = (1 − a)·A + a·B + s·q·(A − B)`, `right = (1 − a)·A + a·B − s·q·(A − B)`.
   The first part is the blend; the second moves A and B apart. In each channel the two gains
-  are ≥ 0 and add up to 1, so no setting peaks above the louder output.
+  are ≥ 0 and add up to 1.
   - At a = 50 %: Spread +100 % = A left, B right, exactly.
   - At a = 25 %, Spread +100 %: left = A, right = half A, half B (B is fully right, A only as
     far as keeps each side's total at 1).
+- **Automatic level matching** (owner, 2026-12-21: "Automatic level matching"; "Yes do it for any
+  settings that get quieter"). Two different outputs can partly cancel when blended, so a blend
+  can come out quieter than the two heard separately (measured before matching: Plaits up to
+  −6 dB, e.g. Waveshape and VA VCF; Rings up to −7 dB on String and Sym Chord). Each channel
+  that blends both outputs makes up what it lost:
+  - **Reference:** heard separately, the two carry `gA·PA + gB·PB` (their powers times the
+    channel's gains). A blend can only be at or under that.
+  - **Boost:** `sqrt(reference / blend)`, from power averages over 100 ms, smoothed over 100 ms
+    both ways, never below 1 (nothing is turned down), at most +12 dB, held through silence.
+  - **Peak rule:** no sample goes above the louder output's recent peak (peak followers: instant
+    attack, 200 ms release); this acts like a limiter. Where a blend already peaks as high as the
+    louder output (tonal sounds of similar level, e.g. Plaits VA, Rings Modal), it stops part of
+    the make-up: those settings end 1–3 dB under the reference.
+  - A channel that carries one output only (A > B 0 or 100 %, or each output on its own side)
+    gets exactly 1: nothing in its path.
+  - **Old projects:** a Plaits project saved with Out > Aux between 0 and 100 % now sounds louder
+    where its blend lost level (the harness's six such cases: +0.2 to +4.0 dB).
+- **The Rings blend adds ODD and EVEN as they come out** (the module's own one-cable mix).
+  Measured with level matching, against the two heard separately, over 24 model / polyphony /
+  input cases (1/3-octave bands): the plain sum is off by 1.4 dB on average, worst band −12 dB;
+  inverting EVEN is off by 1.7 dB, worst band −28 dB (Rings FX Modal). Inverting helps the
+  instrument's String and Sym Chord but removes more elsewhere.
 - **Smoothing:** both knobs are smoothed like the module's pots (one-pole, 0.01 per DSP
-  block), so a sweep doesn't click. Plaits applies it per voice.
-- **Polarity (Rings and Rings FX):** wherever ODD and EVEN are blended, EVEN is inverted.
-  - Why: measured on the plug-in, ODD + EVEN partly cancels on the instrument's String
-    (−7.1 dB against each output on its own side) and Sym Chord (−6.5 to −7.2 dB); ODD − EVEN
-    loses about 1 dB there. On Modal both lose about 3 dB.
-  - The cost: on Rings FX with a percussive input, Modal at Polyphony 1 goes the other way
-    (ODD − EVEN −9.6 dB, ODD + EVEN −0.5 dB), and Sympathetic at Polyphony 4 −6.0 against
-    −1.3 dB. This is open: see **Your calls**.
-  - At Spread exactly ±100 % EVEN keeps its own polarity (that is the pre-v1.7 sound). Moving
-    Spread off or onto ±100 % fades EVEN's polarity over 10 ms, so it doesn't click; between,
-    EVEN is inverted. So at Spread +100 % with A > B away from 50 %, the side that has both
-    outputs adds them plainly.
+  block), so a sweep doesn't click.
 - **Rings FX:** the knobs act on the Rings sound only, before Mix. The dry signal keeps its
   own stereo.
 

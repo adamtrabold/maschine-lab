@@ -61,6 +61,11 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   only gain appended values), panel stills pages 1–2 unchanged (26/26), smoke errors none,
   Impeccable 21 (unchanged). Not listened to by a person.
 
+## 2026-12-21 — Two-output pattern recorded on main ahead of the outputs change
+- **What:** STANDARDS §4 row and STRUCTURE "Patterns" for modules with two different outputs (A > B knob, Spread −100..+100, last page, defaults reproduce the module, automatic level matching where a blend gets quieter).
+- **Why:** the owner started new module teams from main; the pattern lives on `feat/outputs` until it lands, so it is recorded here first. The code and gain law follow when that branch lands.
+- **Owner:** 2026-12-21 (pattern: two outputs; Rings blend level).
+
 ## 2026-12-21 — INSTALL: restart after RESCAN; menu path
 - **What:** INSTALL §4 says to restart after RESCAN and gives the SHIFT + BROWSER → VST3 Instruments → WIP Lab path.
 - **Why:** on the owner's Maschine+ the plug-ins were in LIST with no errors but only appeared in the plug-in menu after a full restart; Plaits then loaded and played.

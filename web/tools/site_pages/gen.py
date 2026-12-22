@@ -84,7 +84,7 @@ plaits_flow = [
                  ref=f"{R(PV+'PVoiceEngine.cpp','lab::mi::SourceValues sources;')} · {R(PV+'PVoiceEngine.cpp','v.wanderTimbre.process')}")]),
     dict(k='up', a='Patch + Modulations', t=['plaits::Voice::Render'], s=['×8 voices · Mutable’s code, as is'],
          ref=R(PV+'PVoiceEngine.cpp', 'v.voice.Render')),
-    dict(a='16-bit frames', t=['Output stage (in the shim)'], s=['un-invert, Out > Aux, Drone fade, ×1/8', 'per voice; Spread 0: L = R, else OutputPair'],
+    dict(a='16-bit frames', t=['Output stage (in the shim)'], s=['un-invert, Drone fade, ×1/8 per voice;', 'one output: L = R, else OutputPair'],
          ref=f"{R(PV+'PVoiceEngine.cpp','outAux) * static_cast')} · {R(PV+'PVoiceEngine.cpp','x *= v.vca')} · {R(PV+'PVoiceEngine.cpp','left[s] += x * kVoiceGain')} · {R(PV+'PVoiceEngine.cpp','std::copy(left, left + kBlock, right)')} · {R(PV+'PVoiceEngine.cpp','lab::mi::pairGains(outAux')}"),
     dict(k='up', a='48 kHz', t=['SpeexDSP resampler'], s=['48 kHz → host rate (bypassed at 48)'],
          ref=f"{R(EN+'RateAdapter.h','bypass_ = std::fabs(hostRate - kDspRate)')} · {R(EN+'RateAdapter.h','speex_resampler_process_float')}"),
@@ -115,7 +115,7 @@ rings_flow = [
                  ref=f"{R(RS+'ResonatorEngine.cpp','lab::mi::smoothRoles(')} · {R(RS+'ResonatorEngine.cpp','jackLfos_[j].process')} · {R(RS+'ResonatorEngine.cpp','wanderPosition_.process')}"),
             dict(k='up', t=['3 · rings::Part / StringSynthPart'], s=['the 6 models / the 6 Peace models'],
                  ref=f"{R(RS+'ResonatorEngine.cpp','p.part.Process')} · {R(RS+'ResonatorEngine.cpp','p.synth.Process')}")]),
-    dict(a='ODD, EVEN', t=['NaN guard → Clip → DC → outputs'], s=['non-finite block: silence + reset; Clip ±1,', '10 Hz high-pass; Odd > Even, Spread (OutputPair)'],
+    dict(a='ODD, EVEN', t=['NaN guard → Clip → DC → outputs'], s=['non-finite block: silence + reset; Clip ±1,', '10 Hz high-pass; then OutputPair'],
          ref=f"{R(RS+'ResonatorEngine.cpp','if (!finite)')} · {R(RS+'ResonatorEngine.cpp','const bool clip')} · {R(RS+'ResonatorEngine.cpp','dcY_[0] = l')} · {R(RS+'ResonatorEngine.cpp','lab::mi::pairGains(balance, spread)')}"),
     dict(split=[
         ('Rings', [dict(k='up', t=['Speex 48 kHz →', 'host rate'], s=[], ref=R(EN+'RateAdapter.h', 'class GeneratorAdapter'))]),
@@ -386,7 +386,7 @@ files = [
         F('Transport.h', 'host transport, read from a ProcessContext-like struct', 'ours'),
         F('RateAdapter.h · VoiceAllocator.h', '48 kHz ↔ host rate and blocks; note → voice', 'ours'),
         F('DryWetMix.h', 'Mix with the dry delayed (does nothing before prepare); copyFiniteOrZero', 'ours'),
-        F('OutputPair.h', 'two different outputs → left, right: the A > B and Spread gain law; Rings’ EVEN polarity fade', 'ours'),
+        F('OutputPair.h', 'two different outputs → left, right: the A > B and Spread gain law, automatic level matching', 'ours'),
         F('SharedRows.h', 'rows every plug-in shares: Random Mod, envelope, jacks, Pitch, Bend, LFO Phase, A > B, Spread', 'ours'),
         F('FormatNames.h', 'the export names of the text formatters (rate, pitch, note)', 'ours')]),
     ('core/params · lab::params (no VST3)', [
@@ -409,7 +409,8 @@ files = [
         F('tests/param_tables/ (+ page1/)', 'committed exported tables, checked by ctest', 'generated, committed'),
         F('tests/plugin_checks.sh', 'end-to-end checks on the built bundles (args: build dir, page-1 build dir)', 'ours'),
         F('tests/bitidentity_refactor.sh · appended_rows.py', 'the refactor gate, native side; rows a spec appends pass only at their defaults', 'ours'),
-        F('tests/outputs_check.py', 'A > B and Spread away from their defaults: corners, mirror, peaks, clicks', 'ours'),
+        F('tests/outputs_check.py', 'A > B and Spread away from their defaults: corners, mirror, peaks, level matching, clicks', 'ours'),
+        F('tests/bitidentity_expected.txt', 'renders the owner’s changes may move, each with its reason (read by both harnesses)', 'ours'),
         F('tests/bitidentity_v14.sh · chord_spacing_variant.sh', 'v1.3 = v1.4 sound; the 3 ms chord build', 'ours'),
         F('tools/vst3render', 'offline host: render, state, transport', 'NI, modified'),
         F('tools/mi_render', 'the unmodified DSP fed like the firmware', 'ours'),
@@ -553,7 +554,7 @@ add_steps = [
     ('Record it', 'update this page’s generator and DESCRIBES, and add the docs/LOG.md entry.'),
 ]
 patterns = [
-    ('Two different outputs', 'a module whose two outputs are different sounds, not a stereo pair (Plaits OUT / AUX, Rings ODD / EVEN), gets an “A > B” knob, 0–100 %, named for its own outputs, and Spread, −100 % to +100 % (negative swaps left and right), both on the last page, with defaults that sound like the module. One gain law for all: core/engine/OutputPair.h. Owner, 2026-12-21.'),
+    ('Two different outputs', 'a module whose two outputs are different sounds, not a stereo pair (Plaits OUT / AUX, Rings ODD / EVEN), gets an “A > B” knob, 0–100 %, named for its own outputs, and Spread, −100 % to +100 % (negative swaps left and right), both on the last page, with defaults that sound like the module; a blend that comes out quieter is level-matched, never peaking above the louder output. One gain law for all: core/engine/OutputPair.h. Owner, 2026-12-21.'),
 ]
 rules_never = [
     ('Parameter IDs', 'a row’s position is its ID: add at the end, never reorder or remove.'),

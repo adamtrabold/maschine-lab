@@ -161,11 +161,19 @@ Move to "Done" once `fix/code` lands on `main`.
 36. **Builder choices the spec left open** (12 items in `plugins/NOTES.md` "Builder choices"):
     confirm or change. (p)
 
-62. **Rings' blend polarity is a trade-off** (*owner*, spec v1.7 "Your calls"). Odd > Even inverts
-    EVEN wherever it blends with ODD: right for the instrument's String and Sym Chord (plain sum
-    −7 dB), wrong for Rings FX Modal on a percussive input (−9.6 dB against −0.5 dB). Options: keep,
-    the module's plain sum, or a choice. Reproduce: `python3 plugins/tests/outputs_check.py` prints
-    "blend at Spread 0" per sound. (outputs, 2026-12-21)
+62. ~~**Rings' blend polarity is a trade-off**~~ decided by the owner, 2026-12-21: automatic level
+    matching ("Yes do it for any settings  that get quieter"); with it the plain ODD + EVEN keeps
+    more of the sound than the inverted one, so the blend adds them as the module does (spec v1.7
+    "Outputs"). (outputs, 2026-12-21)
+65. **Level matching is held short by the peak rule on some sounds** (*owner*, if it bothers him).
+    Where a blend already peaks as high as the louder output (Plaits VA VCF and VA, Rings Modal)
+    the make-up stops 1–3 dB short of the outputs heard separately; `tests/outputs_check.py` prints
+    each such setting as a "note". Letting it go above the louder output's peak would close it.
+    (outputs, 2026-12-21)
+66. **The peak rule ducks hits.** It acts like a limiter (instant attack, 200 ms release): on a new
+    hit that peaks high the applied gain drops at once, up to 7.8 dB within 10 ms on Rings String at
+    Polyphony 2 (`outputs_check.py` "info" lines). Nobody has listened for it yet. (outputs,
+    2026-12-21)
 63. **The page-1 build's IDs differ from the default build's after Patch** (*owner*, before that
     build is ever used). Patch kept its ID (Plaits 53, Rings 44, Rings FX 45) so no ID moved and the
     harnesses stay byte-identical; Spread and Odd > Even come after it there. A project saved with

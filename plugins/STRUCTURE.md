@@ -174,23 +174,36 @@ outputs are different sounds, not a stereo pair (Plaits OUT / AUX, Rings ODD / E
   in both channels, − swaps the sides;
 - both on the **last page**, appended to the table (`rows::outputBalance`, `rows::spread` in
   `core/engine/SharedRows.h`), with **defaults that reproduce the module's usual sound** (Plaits:
-  Out > Aux 0 %, Spread 0 %; Rings: 50 % with +100 %, ODD left and EVEN right).
+  Out > Aux 0 %, Spread 0 %; Rings: 50 % with +100 %, ODD left and EVEN right);
+- **automatic level matching** wherever a blend comes out quieter than the two outputs heard
+  separately (owner: "Yes do it for any settings  that get quieter").
 
-The gain law is `core/engine/OutputPair.h` (`pairGains`), shared by the plug-ins and the web
-build. With `a` = A > B, `s` = Spread, `q = min(a, 1 − a)`:
+All of it is `core/engine/OutputPair.h`, shared by the plug-ins and the web build; an engine feeds
+it A and B at 48 kHz (`OutputPair::process`). With `a` = A > B, `s` = Spread, `q = min(a, 1 − a)`:
 
 ```
 left  = (1 − a)·A + a·B + s·q·(A − B)
 right = (1 − a)·A + a·B − s·q·(A − B)
 ```
 
-Each channel's two gains are ≥ 0 and add up to 1, so no setting peaks above the louder output;
-at `a` = 0 or 1, `q` = 0 and Spread does nothing; at `a` = 50 %, Spread ±100 % is A and B on
-their own sides exactly. Keep the default bit-identical by passing the outputs through (or
-running the old code) when the smoothed values are exactly the defaults. Smooth both knobs like
-the module's pots. If one output is the other's inverse in a blend (measure it: Rings' EVEN is,
-on some models), invert it where they are blended and fade the change (`EvenPolarity`, 10 ms)
-where a default needs its own polarity. Spec: `design/params-spec.md`, "Outputs".
+Each channel's two gains `gA`, `gB` are ≥ 0 and add up to 1; at `a` = 0 or 1, `q` = 0 and Spread
+does nothing; at `a` = 50 %, Spread ±100 % is A and B on their own sides exactly.
+
+**Level matching.** Heard separately, a channel's two outputs carry `ref = gA·PA + gB·PB` (their
+powers); the blend carries `ref − gA·gB·E[(A − B)²]`, so it can only lose level, as much as A and
+B cancel. The channel is boosted by `sqrt(ref / blend)`, from one-pole power averages (100 ms),
+the boost smoothed 100 ms both ways, never below 1 (only lost level comes back), at most +12 dB,
+held through silence. A peak ceiling (peak followers of `max(|A|, |B|)` and of the channel:
+instant attack, 200 ms release) keeps every sample at or under the louder output's recent peak; it
+acts like a limiter, and where a blend already peaks as high as the louder output it limits how
+much level comes back. A channel with `gA·gB = 0` gets exactly 1, no follower in its path.
+
+**Keep the defaults bit-identical** by running the old code (or passing the outputs through) while
+the smoothed values are exactly the defaults; anything else, including a saved blend, changes
+sound, so list the cases it changes in `tests/bitidentity_expected.txt`. Smooth both knobs like
+the module's pots. Blend the outputs as they come out of the module (Rings: ODD + EVEN; measured,
+inverting EVEN removed more of the sound on some models than it saved on others). Spec:
+`design/params-spec.md`, "Outputs".
 
 ## Adding a plug-in
 
