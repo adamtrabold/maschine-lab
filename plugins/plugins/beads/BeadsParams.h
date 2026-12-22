@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The parameter tables of Beads FX and Beads: design/beads/spec.md v1, rows in the spec's order, which is
+// The parameter tables of Beans FX and Beans: design/beads/spec.md v1, rows in the spec's order, which is
 // also the order of the knob pages. The two share their positions wherever the control is the same.
 // Row index = VST3 parameter ID = what saved projects refer to: append rows, never reorder.
 
@@ -292,13 +292,13 @@ static_assert(lab::params::isValidDisplayOrder(kDisplayOrder, kNumParams));
 
 // What the plug-ins are (params/PluginInfo.h). Class IDs: random, not frozen yet (docs/STANDARDS.md 3).
 inline const lab::params::PluginInfo kEffectInfo = {
-    "beads-fx", kEffectName, lab::params::kVendor, "Fx|Delay", /*effect*/ true,
+    "beans-fx", kEffectName, lab::params::kVendor, "Fx|Delay", /*effect*/ true,
     {0x1BCB813E, 0x90CD033C, 0x7755A561, 0xA3821892},
     lab::params::fourCharCode('B', 'D', 'F', 'X'), /*stateVersion*/ 1,
     kEffectParams, kDisplayOrder,
 };
 inline const lab::params::PluginInfo kInstrumentInfo = {
-    "beads", kInstrumentName, lab::params::kVendor, "Instrument|Synth", /*effect*/ false,
+    "beans", kInstrumentName, lab::params::kVendor, "Instrument|Synth", /*effect*/ false,
     {0x426B2F54, 0x944F9595, 0x8D22B411, 0xBAE32B0B},
     lab::params::fourCharCode('B', 'E', 'A', 'D'), /*stateVersion*/ 1,
     kInstrumentParams, kDisplayOrder,

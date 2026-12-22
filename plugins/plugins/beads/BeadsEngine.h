@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 //
-// Beads (the module's synth mode) and Beads FX (its cloud and delay) at the module's own rates, one
+// Beans (the module's synth mode) and Beans FX (its cloud and delay) at the module's own rates, one
 // control block (1/4000 s) at a time: the knobs, notes, jacks and clocks of design/beads/spec.md in, what
 // the firmware's cv_reader.cc and beads.cc would have read out, into BeadsCore. No VST3 here.
 //
-//   module                         Beads FX                          Beads
+//   module                         Beans FX                          Beans
 //   audio inputs                   host audio                        unpatched
 //   PITCH jack                     jack                              the played note + bend
 //   SEED button / jack             Seed Latch / Seed Src             the same

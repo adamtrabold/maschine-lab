@@ -1,6 +1,6 @@
-# Beads and Beads FX: builder's hand-back
+# Beans and Beans FX: builder's hand-back
 
-**Since then:** merged with `main` (spec v1.7 of the other three) on `beads/integrate`; what was re-run is at the top of `docs/LOG.md`.
+**Since then:** renamed from Beads to Beans; merged with `main` (spec v1.7 of the other three) on `beads/integrate`; what was re-run is at the top of `docs/LOG.md`.
 
 2026-12-21, branch `beads/build`. Built from `spec.md` v1 (af870ca). Nobody has listened to it, and nothing has run on a
 Maschine+. "Render" means the offline test host on this machine.
@@ -10,9 +10,9 @@ Maschine+. "Render" means the offline test host on this machine.
 | # | Check | Result | Evidence, and what it doesn't cover |
 |---|---|---|---|
 | 1 | FX matches `beads_render` | **pass** | 13 settings, every sample identical. Digital and Clean Tape only: Vintage and Dirty Tape go through the rate converter, so they weren't compared sample by sample |
-| 2 | Beads with Drone On matches upstream's `Synth` | **pass** | 7 settings, 3 banks, with and without grains: identical |
+| 2 | Beans with Drone On matches upstream's `Synth` | **pass** | 7 settings, 3 banks, with and without grains: identical |
 | 3 | Dry/Wet 0% is −2.5 dB | **pass against spec v1.1** (failed v1 on Dirty Tape) | −3.4 dB there, −2.5 on the other three. Upstream alone gives the same: that quality soft-clips its input. v1's figure was wrong for it, not the plug-in; corrected in v1.1 |
-| 4 | Defaults sound | **pass** | FX: wet sound after 0.4 s. Beads: sounds on the note, silent after the release |
+| 4 | Defaults sound | **pass** | FX: wet sound after 0.4 s. Beans: sounds on the note, silent after the release |
 | 5 | 12 banks | **pass** | the same from below and from above, all different |
 | 6 | Seed table | **pass** | 14 rows counted. The random rows are only checked to lie in a range |
 | 7 | Last note, and back | **pass** | 261.6, 392.0, 261.8 Hz; no new grain |
@@ -54,14 +54,14 @@ All 32 grains are saved in full (3.8 KB) and go on from the moment Freeze caught
 
 - **Frozen by a note or a clock, not the knob:** it reopens frozen, and stays so until that input next goes high. With
   a clock that is soon, so the recording is then overwritten, as it would have been before saving.
-- **Loading a state into a running Beads FX** empties a recording that wasn't frozen in that state. On Beads it cuts a held note.
-- **Size:** a frozen Beads FX is 785,064 bytes in the project. Compressing could make it 25–90% of that; not done.
+- **Loading a state into a running Beans FX** empties a recording that wasn't frozen in that state. On Beans it cuts a held note.
+- **Size:** a frozen Beans FX is 785,064 bytes in the project. Compressing could make it 25–90% of that; not done.
 
 ## Also found
 
 - Beads' objects don't clear their own memory. The first build sounded different from one instance to the next; fixed, and
   checked with a heap full of old values.
-- CPU here: Beads FX up to 3.1% of a core at 44.1 kHz, Beads 3.6%, Rings FX 1.7%. The Atom is untested.
+- CPU here: Beans FX up to 3.1% of a core at 44.1 kHz, Beans 3.6%, Rings FX 1.7%. The Atom is untested.
 
 ## Next
 

@@ -1,10 +1,12 @@
-# Beads and Beads FX: parameter spec (v1.1, 2026-12-21)
+# Beans and Beans FX: parameter spec (v1.2, 2026-12-21)
 
 **v1.1, as built (2026-12-21):** two facts the build proved wrong are corrected, each marked *As built*: the level at Dry/Wet 0% on Dirty Tape, and the guard for fault 2. No knob, range or default changed.
 
+**v1.2 (2026-12-21), names:** the owner: "Great let’s change the name from beads to beans". The plug-ins are **Beans** and **Beans FX**; "Beads" below is Mutable's module.
+
 A straight port of the module as two plug-ins.
-- **Beads FX** (effect): grains and delay.
-- **Beads** (instrument): the module's synth mode. The module enters it when nothing is plugged into its audio inputs; here, the plug-in you load decides, so a silent input never switches it.
+- **Beans FX** (effect): grains and delay.
+- **Beans** (instrument): the module's synth mode. The module enters it when nothing is plugged into its audio inputs; here, the plug-in you load decides, so a silent input never switches it.
 
 **Where this spec is silent, the module's firmware decides.** After that, `design/params-spec.md` ("the main spec") decides. Measured facts, faults and file references are in `design/beads/tech.md`. Kit, Hold and Grid are dropped.
 
@@ -28,7 +30,7 @@ Each has a default, so nothing blocks the build.
 | 5 | **The strip moves Wave** on the synth. | On until Strip is picked on a jack | Plaits and Rings give the strip a job. |
 | 6 | **Names:** `Key/Fixed` for the repo's Pitch row (Beads has its own Pitch knob), and `LFO` for a jack's LFO shape (Beads has its own Shape knob). | as written | Two knobs can't share a name. |
 
-## Beads FX: parameters
+## Beans FX: parameters
 ID = row = display order, 8 per page. Never reorder; add at the end.
 
 | ID | Name | Range | Default | Display | Drives |
@@ -89,7 +91,7 @@ ID = row = display order, 8 per page. Never reorder; add at the end.
 
 Page 6 ends with one free slot.
 
-## Beads (synth): parameters
+## Beans (synth): parameters
 The same positions as the FX wherever the control is the same.
 
 | ID | Name | Range | Default | Display | Drives |
@@ -178,7 +180,7 @@ Held when the `Freeze` knob is On **or** `Frz Src` is high.
 
 ## Notes, velocity, pressure, strip and bend
 
-| | Beads FX | Beads |
+| | Beans FX | Beans |
 |---|---|---|
 | **Notes** | Nothing until a jack, Seed Src or Frz Src uses them. They never change pitch by themselves. | Set the pitch and open the ADSR. Seed Src Notes starts grains. |
 | **Several notes** | The last one counts. | Last note only. Letting go returns to the note still held, with no new hit. Two notes at the same instant: the later one received wins. |
@@ -192,8 +194,8 @@ A default job stops as soon as that control is picked as a source on any jack, a
 **Synth pitch** = note + Pitch knob + bend, where C3 (MIDI 48, 130.8 Hz) is 0. On `Key/Fixed`, a fixed note replaces the played one; notes still trigger and still feed the Note source. Each grain keeps the pitch it started with.
 
 **ADSR**
-- **Beads:** opens on each note-on from its current level, and releases when the last note is let go. It shapes only the steady tone, before the mix with the grains, so grains and reverb ring on. With `Drone` On the tone is always fully open.
-- **Beads FX:** a source only. It follows notes; without MIDI, each detected hit runs Attack → Decay → Release, as on Rings FX.
+- **Beans:** opens on each note-on from its current level, and releases when the last note is let go. It shapes only the steady tone, before the mix with the grains, so grains and reverb ring on. With `Drone` On the tone is always fully open.
+- **Beans FX:** a source only. It follows notes; without MIDI, each detected hit runs Attack → Decay → Release, as on Rings FX.
 
 ## Jacks
 
@@ -290,7 +292,7 @@ Also: give each instance its own random seed, build with the quiet header so the
 ## Page-1 fallback
 If only page 1 shows, a `Patch` knob is added as **ID 47** on both plug-ins, in slot 8. Shape moves to the front of page 2. Everything after Shape on page 1 shifts one slot left, so Dry/Wet stays on page 1. While a preset is chosen it overrides only the knobs listed, and doesn't move them. If Macros reach later pages, this isn't needed.
 
-**Beads FX**
+**Beans FX**
 
 | Patch | Sets |
 |---|---|
@@ -307,7 +309,7 @@ If only page 1 shows, a `Patch` knob is added as **ID 47** on both plug-ins, in 
 | `Reverb` | Reverb 60% |
 | `Dirty Tape` | Quality Dirty Tape |
 
-**Beads**
+**Beans**
 
 | Patch | Sets |
 |---|---|
@@ -323,7 +325,7 @@ If only page 1 shows, a `Patch` knob is added as **ID 47** on both plug-ins, in 
 | `Dirty Tape` | Quality Dirty Tape |
 
 ## Device tests to add
-1. **Save, close, reopen** with one frozen Beads FX: is it still frozen, with the same sound and knobs? Repeat in Delay, and on each Quality.
+1. **Save, close, reopen** with one frozen Beans FX: is it still frozen, with the same sound and knobs? Repeat in Delay, and on each Quality.
 2. **The same with four frozen instances.** Do all four return, each with its own recording? How long do save and load take, and how big is the project? Then try eight.
 3. **Undo and autosave** with a frozen instance: any click, dropout or delay?
 4. **A held synth chord:** save, close, reopen.
@@ -336,9 +338,9 @@ Render at 48 kHz unless it says otherwise. "Matches" means byte-identical where 
 
 **Sounds like the module**
 1. FX, Digital, 48 kHz: ten settings covering cloud, delay, freeze and each Seed row match `beads_render` with the equivalent options.
-2. Beads with `Drone` On matches upstream's own `Synth`, with and without grains.
+2. Beans with `Drone` On matches upstream's own `Synth`, with and without grains.
 3. Dry/Wet 0%, Reverb 0%, a −6 dBFS sine: output is −2.5 dB ±0.1 from the input on Digital, Vintage and Clean Tape. *As built (2026-12-21):* −3.4 dB ±0.1 on Dirty Tape, as upstream.
-4. Defaults on a drum loop: wet sound within 1 s. Beads defaults: a sound on the first note, and the tone falls silent after the last note-off plus the release.
+4. Defaults on a drum loop: wet sound within 1 s. Beans defaults: a sound on the first note, and the tone falls silent after the last note-off plus the release.
 5. All 12 banks: each list position selects its own bank, going up and coming down.
 6. Each table row under Seed: count the grains and compare.
 7. Mono: with two notes held, the last one sounds; letting it go returns to the first with no new grain.
@@ -353,7 +355,7 @@ Render at 48 kHz unless it says otherwise. "Matches" means byte-identical where 
 13. Save unfrozen: the state holds knobs only. Load: it records from empty and nothing is stuck silent.
 14. Save repeatedly while Freeze flips every block: no torn recording, no audio dropout, clean under the thread checker.
 15. Cut the state short at 20 places: knobs load, Freeze is Off, no crash.
-16. Beads, held chord: save, new instance, load. The held grains match the original's. If this can't pass, choice 4 goes back to him.
+16. Beans, held chord: save, new instance, load. The held grains match the original's. If this can't pass, choice 4 goes back to him.
 
 **Safety**
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Writes the parameter tables of Beads and Beads FX as JSON (params/ParamExport.h; built by
+// Writes the parameter tables of Beans and Beans FX as JSON (params/ParamExport.h; built by
 // lab_add_param_export).
 
 #include "BeadsParams.h"

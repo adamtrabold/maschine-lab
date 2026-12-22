@@ -6,7 +6,7 @@ Everything the five plug-ins are built from, with the exact upstream commits. Al
 | Component | What we use | Source, commit | License |
 |---|---|---|---|
 | Mutable Instruments eurorack | `plaits/dsp/**`, `plaits/resources.cc`, `rings/dsp/*.cc`, `rings/resources.cc`, `marbles/random/lag_processor.cc`, `marbles/resources.cc` (Wander's shape) (compiled unmodified, `-DTEST`) | github.com/pichenettes/eurorack @ `f4cfa7697095a28d292bff758beb51deb49b5a86` (2026-10-12) | MIT (STM32 projects), © Emilie Gillet |
-| Mutable Instruments eurorack, Beads | `beads/dsp/*.cc`, `beads/gain_control.cc`, `beads/resources.cc` and the headers they include (compiled unmodified, `-DTEST`; `upstream/beads_shim/` stands in for one driver header and for stmlib's `utils/random.h`); Beads FX also uses `rings/dsp/onset_detector.h` | same commit | MIT, © Emilie Gillet |
+| Mutable Instruments eurorack, Beads | `beads/dsp/*.cc`, `beads/gain_control.cc`, `beads/resources.cc` and the headers they include (compiled unmodified, `-DTEST`; `upstream/beads_shim/` stands in for one driver header and for stmlib's `utils/random.h`); Beans FX also uses `rings/dsp/onset_detector.h` | same commit | MIT, © Emilie Gillet |
 | stmlib | `stmlib/dsp/units.cc`, `stmlib/utils/random.cc`, headers | github.com/pichenettes/stmlib @ `e3bd7c9cc00e4364166f9905c0509b6ffd0535ec` (the submodule commit eurorack pins) | MIT, © Emilie Gillet |
 | Steinberg VST3 SDK | `base`, `pluginterfaces`, `public.sdk`, `cmake` (plus validator, moduleinfotool for checks) | github.com/steinbergmedia/vst3sdk tag `v3.8.1_build_84` @ `3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96` | MIT, © Steinberg Media Technologies GmbH |
 | NI Maschine+ SDK examples | `cmake/`, `common/dsp`, `common/vst`, `tools/vst3render` (we added transport options), `tools/wavstats.py`, `tests/common_tests.cpp` (copied into this tree; files we changed say "Modified 2026-12-18") | github.com/NativeInstruments/maschine-plus-sdk-examples @ `37877fba11a9b642ad07c415364d42f88e3e7d39` (2026-12-16) | MIT, © inMusic NI GmbH |
@@ -30,7 +30,7 @@ Not used: upstream's desktop test drivers `plaits/test/plaits_test.cc` and `ring
 
 Owner decision (2026-12-18, verbatim): "lets name these rings and plaits direclty instead of these
 new names. mutable is open source and ill change before i actually put it on the maschine or
-publish it". So these private test builds are called "Plaits", "Rings", "Rings FX", "Beads" and "Beads FX" (vendor
+publish it". So these private test builds are called "Plaits", "Rings", "Rings FX", "Beans" and "Beans FX" (vendor
 "WIP Lab"), which goes against the recommendation above; the names must change before the
 plug-ins are published. "Mutable Instruments" itself is not used.
 

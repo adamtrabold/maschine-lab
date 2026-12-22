@@ -807,10 +807,10 @@ mkdir -p "$T/outputs"
 py "$here/tests/outputs_check.py" "$B" "$T/outputs" > "$T/outputs.log" 2>&1 || fail "outputs checks (tests/outputs_check.py)"
 grep -v '^   ok ' "$T/outputs.log"; echo "$(grep -c '^   ok ' "$T/outputs.log") checks ok (the full list: tests/outputs_check.py)"
 
-echo "## 21. Beads and Beads FX (design/beads/spec.md, acceptance checks)"
-BI=$V/Beads.vst3; BX=$V/BeadsFX.vst3
+echo "## 21. Beans and Beans FX (design/beads/spec.md, acceptance checks)"
+BI=$V/Beans.vst3; BX=$V/BeansFX.vst3
 echo "-- 21a. Against upstream's own sound, sample by sample"
-py "$here/tests/beads_reference.py" "$B" || fail "Beads differs from upstream"
+py "$here/tests/beads_reference.py" "$B" || fail "Beans differs from upstream"
 echo "-- 21b. As a host sees them: seeds, saving, clocks, damaged states, random settings"
 "$B/bin/Release/beads_tests" "$BI" "$BX" > "$T/beads.txt"; beads=$?
 grep -v "^pass" "$T/beads.txt"
@@ -828,10 +828,10 @@ want "$(texts "$BX" "0=0.5,2=0.334,4=0.5")" "Middle,8 ms,+0.0 st"
 want "$(texts "$BX" "0=0.79,2=0.5,4=1")" "Random 58%,33 ms,+24.0 st"
 want "$(texts "$BX" "2=1")" "Random 60%,Delay,+0.0 st"
 want "$(texts "$BI" "2=0.75")" "Random 60%,364 ms,+0.0 st"
-if [ -d "$P1B/VST3/Release/Beads.vst3" ] || { [ -z "$P1B" ] && [ -d "$here/out/page1/VST3/Release/Beads.vst3" ]; }; then
+if [ -d "$P1B/VST3/Release/Beans.vst3" ] || { [ -z "$P1B" ] && [ -d "$here/out/page1/VST3/Release/Beans.vst3" ]; }; then
     echo "-- 21e. Page-1 build: Patch"
     P1=${P1B:-$here/out/page1}
-    "$P1/bin/Release/beads_tests" "$P1/VST3/Release/Beads.vst3" "$P1/VST3/Release/BeadsFX.vst3" quick > "$T/beads.txt" || fail "beads_tests, page-1 build: $(grep FAIL "$T/beads.txt")"
+    "$P1/bin/Release/beads_tests" "$P1/VST3/Release/Beans.vst3" "$P1/VST3/Release/BeansFX.vst3" quick > "$T/beads.txt" || fail "beads_tests, page-1 build: $(grep FAIL "$T/beads.txt")"
     # Each setup must equal the same knobs set by hand.
     same() {   # plugin, Patch value, the knobs, more arguments
         name=$1 patch=$2 knobs=$3; shift 3
@@ -843,26 +843,26 @@ if [ -d "$P1B/VST3/Release/Beads.vst3" ] || { [ -z "$P1B" ] && [ -d "$here/out/p
     b=$(n 3.5/34); e=$(n 11.5/34); s=$(n 14.5/34)
     # shellcheck disable=SC2086
     {
-        same BeadsFX $(n 1/11) "9=0.85" $in
-        same BeadsFX $(n 2/11) "12=0.2" $in
-        same BeadsFX $(n 3/11) "24=$(n 2/8),25=$(n 1/6),26=$b,9=0.8" $in
-        same BeadsFX $(n 4/11) "24=$(n 2/8),25=1,26=$e,9=0.9" $in
-        same BeadsFX $(n 5/11) "44=$(n 3/8),12=1" $in --notes "60:0.5:2:1"
-        same BeadsFX $(n 6/11) "28=1,10=0.8" $in
-        same BeadsFX $(n 7/11) "16=1,17=$s,8=1" $in
-        same BeadsFX $(n 8/11) "16=0.5,8=0" $in --notes "60:0.5:2:1"
-        same BeadsFX $(n 9/11) "18=1,19=$b" $in
-        same BeadsFX $(n 10/11) "15=0.6" $in
-        same BeadsFX 1 "13=0" $in
-        same Beads $(n 1/9) "9=0.8" --notes "60:0.1:2:1"
-        same Beads $(n 2/9) "12=0.2" --notes "60:0.1:2:1"
-        same Beads $(n 3/9) "24=$(n 2/7),25=$(n 1/6),26=$b,9=0.8" --notes "60:0.1:2:1"
-        same Beads $(n 4/9) "24=$(n 3/7),9=1,44=$(n 37/73)" --notes "60:0.1:2:1"
-        same Beads $(n 5/9) "28=$(n 6/7),10=0.75" --notes "60:0.1:2:0.5"
-        same Beads $(n 6/9) "16=1,17=$s,8=1" --notes "60:0.1:2:1"
-        same Beads $(n 7/9) "46=1,16=0,8=1" --notes "60:0.1:2:1"
-        same Beads $(n 8/9) "15=0.6" --notes "60:0.1:2:1"
-        same Beads 1 "13=0" --notes "60:0.1:2:1"
+        same BeansFX $(n 1/11) "9=0.85" $in
+        same BeansFX $(n 2/11) "12=0.2" $in
+        same BeansFX $(n 3/11) "24=$(n 2/8),25=$(n 1/6),26=$b,9=0.8" $in
+        same BeansFX $(n 4/11) "24=$(n 2/8),25=1,26=$e,9=0.9" $in
+        same BeansFX $(n 5/11) "44=$(n 3/8),12=1" $in --notes "60:0.5:2:1"
+        same BeansFX $(n 6/11) "28=1,10=0.8" $in
+        same BeansFX $(n 7/11) "16=1,17=$s,8=1" $in
+        same BeansFX $(n 8/11) "16=0.5,8=0" $in --notes "60:0.5:2:1"
+        same BeansFX $(n 9/11) "18=1,19=$b" $in
+        same BeansFX $(n 10/11) "15=0.6" $in
+        same BeansFX 1 "13=0" $in
+        same Beans $(n 1/9) "9=0.8" --notes "60:0.1:2:1"
+        same Beans $(n 2/9) "12=0.2" --notes "60:0.1:2:1"
+        same Beans $(n 3/9) "24=$(n 2/7),25=$(n 1/6),26=$b,9=0.8" --notes "60:0.1:2:1"
+        same Beans $(n 4/9) "24=$(n 3/7),9=1,44=$(n 37/73)" --notes "60:0.1:2:1"
+        same Beans $(n 5/9) "28=$(n 6/7),10=0.75" --notes "60:0.1:2:0.5"
+        same Beans $(n 6/9) "16=1,17=$s,8=1" --notes "60:0.1:2:1"
+        same Beans $(n 7/9) "46=1,16=0,8=1" --notes "60:0.1:2:1"
+        same Beans $(n 8/9) "15=0.6" --notes "60:0.1:2:1"
+        same Beans 1 "13=0" --notes "60:0.1:2:1"
     }
     echo "   20 setups, each compared with its knobs"
 fi

@@ -1,6 +1,6 @@
 # How the plug-ins are built
 
-This folder builds five VST3 plug-ins for Maschine+ — Plaits, Rings, Rings FX, Beads and Beads FX — from
+This folder builds five VST3 plug-ins for Maschine+ — Plaits, Rings, Rings FX, Beans and Beans FX — from
 Mutable Instruments' original code. The same structure is meant to carry the next plug-in. This
 page is the map: where things live, the rules that keep it tidy, and how to check a change.
 
@@ -24,7 +24,7 @@ plugins/
 ├── plugins/
 │   ├── pvoice/               Plaits
 │   ├── resonator/            Rings and Rings FX (one source, built twice)
-│   └── beads/                Beads and Beads FX (one source, built twice)
+│   └── beads/                Beans and Beans FX (one source, built twice)
 ├── upstream/                 compiles Mutable's code (third_party/, never edited)
 ├── cmake/                    lab_add_plugin, lab_add_param_export (AddPlugin.cmake),
 │                             lab_target_warnings (LabWarnings.cmake), the VST3 SDK (Vst3Sdk.cmake),
@@ -159,7 +159,7 @@ newer plug-in reads an older state; unknown IDs are skipped and missing ones get
 
 **More than knobs in the state** (`core/vst/StateSection.h`): after the pairs a plug-in may write sections,
 each with a four-letter tag, its own version, its size and a checksum. A plug-in without sections writes and
-reads exactly what it did before. Beads FX saves its frozen recording this way (`BREC`), Beads its held
+reads exactly what it did before. Beans FX saves its frozen recording this way (`BREC`), Beans its held
 chord (`BRHD`); tags and layouts are as permanent as the state magic. The audio thread takes no part: a
 load builds a new engine on the host's thread and hands it over with one pointer, and a save copies only
 while the engine keeps the held sound still (`BeadsPlugin.cpp`, `Engine::saveHeld`).

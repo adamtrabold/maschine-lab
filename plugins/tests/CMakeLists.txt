@@ -17,7 +17,7 @@ target_link_libraries(mi_tests PRIVATE lab::engine lab::params)
 lab_target_warnings(mi_tests)
 add_test(NAME mi_tests COMMAND mi_tests)
 
-# Added 2026-12-21: Beads and Beads FX as a host sees them. ctest runs the quick version; the full one
+# Added 2026-12-21: Beans and Beans FX as a host sees them. ctest runs the quick version; the full one
 # is part of plugin_checks.sh.
 add_executable(beads_tests
     beads_tests.cpp
@@ -27,6 +27,6 @@ set_source_files_properties(${vst3sdk_SOURCE_DIR}/public.sdk/source/vst/hosting/
 target_link_libraries(beads_tests PRIVATE sdk_hosting ${CMAKE_DL_LIBS})
 target_compile_features(beads_tests PRIVATE cxx_std_20)
 lab_target_warnings(beads_tests)
-add_dependencies(beads_tests Beads BeadsFX)
+add_dependencies(beads_tests Beans BeansFX)
 add_test(NAME beads_tests COMMAND beads_tests
-    ${CMAKE_BINARY_DIR}/VST3/Release/Beads.vst3 ${CMAKE_BINARY_DIR}/VST3/Release/BeadsFX.vst3 quick)
+    ${CMAKE_BINARY_DIR}/VST3/Release/Beans.vst3 ${CMAKE_BINARY_DIR}/VST3/Release/BeansFX.vst3 quick)

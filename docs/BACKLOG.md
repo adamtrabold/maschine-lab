@@ -132,8 +132,8 @@ Move to "Done" once `fix/code` lands on `main`.
     the owner's skill (design-buds) and keeps only this project's specifics, as `docs/PROCESS.md`
     does (same LOG entry). (fix/docs round)
 
-62. ~~**Beads: guard three upstream faults in the future engine shim**~~ fixed on `beads/build` (`plugins/plugins/beads/DelayGuard.h`, `BeadsCore.cpp`).
-63. ~~**Site pages don't cover the Beads spike.**~~ now item 65.
+74. ~~**Beads: guard three upstream faults in the future engine shim**~~ fixed on `beads/build` (`plugins/plugins/beads/DelayGuard.h`, `BeadsCore.cpp`).
+75. ~~**Site pages don't cover the Beads spike.**~~ now item 71.
 
 ### Owner / design decisions waiting (flag, don't decide)
 59. ~~**Should the published site include `site/NOTES.md`?**~~ closed 2026-12-21: the owner
@@ -200,10 +200,10 @@ Move to "Done" once `fix/code` lands on `main`.
     later change to them would pass unnoticed. Fix: record each listed render's expected level (or
     hash) and test the constants and the limit directly. (review, 2026-12-21)
 
-### Beads (`beads/build`, 2026-12-21; numbered 64–67 there until the merge with `main`)
-70. **Beads on the web playground.** STRUCTURE "Adding a plug-in" step 9. Not started: the owner asked for the
+### Beads (`beads/build`, 2026-12-21; numbered 62–67 there until the merge with `main`)
+70. **Beans on the web playground.** STRUCTURE "Adding a plug-in" step 9. Not started: the owner asked for the
     Maschine plug-ins first. `site/param-tables.js` doesn't have their tables yet. (coordinator)
-71. **Architecture page: Beads, `MultiRateAdapter`, `StateSection`** aren't on `site/architecture.html`, and
+71. **Architecture page: Beans, `MultiRateAdapter`, `StateSection`** aren't on `site/architecture.html`, and
     `DESCRIBES` in `gen.py` is behind; the generator refuses to run until both are done. Open, as
     STANDARDS §6 allows. (`beads/build`)
 72. **Marbles' LagProcessor reads one value past its curve** when a phase rounds to 1.0
@@ -229,7 +229,7 @@ Move to "Done" once `fix/code` lands on `main`.
 58. **Mark the VST3 SDK headers as system headers** (`SYSTEM` include directories), so the build
     stops printing the SDK's pre-existing `-Wpragma-pack` warnings around our own. Why: our
     warnings get lost in that noise. (final code re-review)
-37a. **Beads device test** (`INSTALL.md` "Beads"): above all, save, close and reopen with a frozen Beads FX;
+37a. **Beans device test** (`INSTALL.md` "Beans"): above all, save, close and reopen with a frozen Beans FX;
     a state is 785 KB. (design/beads/spec.md)
 37. **Device test** (`INSTALL.md`; HANDOFF Job 2): page 2+ visible?, per-note pressure, MIDI into
     an insert effect, label redraw, tempo/song position, CPU on the Atom, transport cutting Rings

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 //
-// Beads and Beads FX as a host sees them: loads the built plug-ins and checks design/beads/spec.md's
+// Beans and Beans FX as a host sees them: loads the built plug-ins and checks design/beads/spec.md's
 // acceptance list. The numbers are that list's. (Against upstream's own sound: tests/beads_reference.py.)
 //
-//   beads_tests <Beads.vst3> <BeadsFX.vst3> [quick] [only this number]
+//   beads_tests <Beans.vst3> <BeansFX.vst3> [quick] [only this number]
 //
 // Also built with the address, undefined-behaviour and thread checkers: tests/beads_sanitizers.sh.
 
@@ -71,7 +71,7 @@ struct Audio
 };
 struct Note { int16 pitch; double from, to; float velocity = 1.f; };
 
-VST3::Hosting::Module::Ptr modules[2];   // 0 Beads, 1 Beads FX
+VST3::Hosting::Module::Ptr modules[2];   // 0 Beans, 1 Beans FX
 int blockSize = 256;
 
 class Instance
@@ -292,7 +292,7 @@ bool sameRecording(const std::vector<char> &a, const std::vector<char> &b)
     return a.size() > kRecording && a.size() == b.size() && std::equal(a.end() - kRecording, a.end(), b.end() - kRecording);
 }
 
-/// A Beads FX that has recorded for a while and is frozen, playing one grain per note.
+/// A Beans FX that has recorded for a while and is frozen, playing one grain per note.
 constexpr double kLength[4] = {16, 10.67, 8, 4};   // seconds of recording, by quality (twice that in mono)
 std::unique_ptr<Instance> frozen(int q, bool mono, bool delay = false, double rate = 48000)
 {
@@ -339,11 +339,11 @@ void sounds(bool)
         fx.set(DryWet, 1);
         const Audio out = fx.play(2, music);
         const auto first = onsets(out.l, 1, 1e-3f);
-        check(4, !first.empty() && first[0] < 48000, text("Beads FX defaults, wet alone: first sound after %.2f s", first.empty() ? 99 : first[0] / 48000.0));
+        check(4, !first.empty() && first[0] < 48000, text("Beans FX defaults, wet alone: first sound after %.2f s", first.empty() ? 99 : first[0] / 48000.0));
         Instance synth(false);
         const Audio tone = synth.play(3, {}, {{60, 0.1, 0.6}});
         const double playing = rms(tone.l, 9600, 24000), after = rms(tone.l, 3 * 48000 - 24000, 3 * 48000);
-        check(4, playing > 0.01 && after < 1e-4, text("Beads defaults: %.1f dB on the note, %.1f dB two seconds after", db(playing), db(after)));
+        check(4, playing > 0.01 && after < 1e-4, text("Beans defaults: %.1f dB on the note, %.1f dB two seconds after", db(playing), db(after)));
     }
     {
         // Every bank must sound the same whichever way it was reached, and unlike the others.
@@ -702,7 +702,7 @@ void damage(bool quick)
         const std::vector<char> tiny(state.begin(), state.begin() + static_cast<long>(knobs / 2));
         Instance half(effect, 48000, false, &tiny);
         check(15, cut && wrong.loaded && wrong.get(Freeze) == 0 && !half.loaded,
-              text("%s: cut short at 20 places: knobs there, Freeze Off; one bit wrong: the same; cut inside the knobs: refused", effect ? "Beads FX" : "Beads"));
+              text("%s: cut short at 20 places: knobs there, Freeze Off; one bit wrong: the same; cut inside the knobs: refused", effect ? "Beans FX" : "Beans"));
         // Wrong values under a right checksum: either refused, or harmless.
         uint32_t dice = 5;
         const auto next = [&] { return dice = dice * 1664525u + 1013904223u, dice >> 8; };
@@ -721,7 +721,7 @@ void damage(bool quick)
             Instance again(effect, 48000, false, &bad);
             fine = fine && again.loaded && clean(again.play(0.05, music, {{60, 0.01, 0.03}}));
         }
-        check(15, fine, text("%s: %d states with wrong values under a right checksum: no crash, clean output", effect ? "Beads FX" : "Beads", runs));
+        check(15, fine, text("%s: %d states with wrong values under a right checksum: no crash, clean output", effect ? "Beans FX" : "Beans", runs));
     }
 }
 
@@ -829,7 +829,7 @@ void safety(bool quick)
             const Audio out = p.play(4, music, {{60, 0.1, 3.9}});
             fine = fine && clean(out) && rms(out.l, 3 * 48000, 4 * 48000) > 0.001;
         }
-        check(18, fine, text("%s: random settings, tempo, freezing and reloading, %d runs, %.0f s: nothing but numbers within +-1; NaN in the input, and one forced into the DSP, pass", effect ? "Beads FX" : "Beads", runs, quick ? 60. : 600.));
+        check(18, fine, text("%s: random settings, tempo, freezing and reloading, %d runs, %.0f s: nothing but numbers within +-1; NaN in the input, and one forced into the DSP, pass", effect ? "Beans FX" : "Beans", runs, quick ? 60. : 600.));
     }
     {
         // Every tick distance after a restored delay, on the first samples.
@@ -992,7 +992,7 @@ void together(bool)
         const bool same = worstDifference(both[0], reference) == 0 && worstDifference(both[1], reference) == 0;
         const bool parallel = threads[0] == reference && threads[1] == reference;
         check(21, same && parallel && rms(reference.l, 0, reference.size()) > 0.001,
-              text("%s: beside another one: %s; on two threads at once: %s", effect ? "Beads FX" : "Beads", same ? "identical" : "DIFFERENT", parallel ? "identical" : "DIFFERENT"));
+              text("%s: beside another one: %s; on two threads at once: %s", effect ? "Beans FX" : "Beans", same ? "identical" : "DIFFERENT", parallel ? "identical" : "DIFFERENT"));
     }
 }
 
@@ -1001,7 +1001,7 @@ void together(bool)
 int main(int argc, char **argv)
 {
     if (argc < 3) {
-        fprintf(stderr, "usage: beads_tests Beads.vst3 BeadsFX.vst3 [quick] [number]\n");
+        fprintf(stderr, "usage: beads_tests Beans.vst3 BeansFX.vst3 [quick] [number]\n");
         return 2;
     }
     setenv("LAB_TEST_WANDER_SEED", "33", 1);   // the same dice in every instance

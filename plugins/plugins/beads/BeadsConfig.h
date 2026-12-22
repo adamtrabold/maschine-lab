@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Build-time choices for Beads (the synth) and Beads FX. The parameter lists are in BeadsParams.h
+// Build-time choices for Beans (the synth) and Beans FX. The parameter lists are in BeadsParams.h
 // (design/beads/spec.md v1).
 
 #pragma once
@@ -15,8 +15,8 @@ namespace beads_plugin {
 
 // Test-build names: the module's name, to be changed before publishing, as for Plaits and Rings
 // (docs/STANDARDS.md 3). Mutable Instruments asks derivatives not to use its names.
-constexpr const char *kInstrumentName = "Beads";
-constexpr const char *kEffectName = "Beads FX";
+constexpr const char *kInstrumentName = "Beans";
+constexpr const char *kEffectName = "Beans FX";
 
 // Changing Quality wipes the recording: the output fades out and in over this time each way.
 constexpr float kChangeFadeSeconds = 0.005f;

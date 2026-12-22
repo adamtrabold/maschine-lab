@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 //
-// Beads (instrument) and Beads FX (effect) as VST3 plug-ins. One source, built twice:
-//   BEADS_EFFECT=0: Beads, the module's synth mode. MIDI in, stereo out.
-//   BEADS_EFFECT=1: Beads FX, its cloud and delay. Stereo (or mono) audio in, stereo out; notes too.
+// Beans (instrument) and Beans FX (effect) as VST3 plug-ins. One source, built twice:
+//   BEADS_EFFECT=0: Beans, the module's synth mode. MIDI in, stereo out.
+//   BEADS_EFFECT=1: Beans FX, its cloud and delay. Stereo (or mono) audio in, stereo out; notes too.
 // What is here is their own on the VST3 side: how the engine connects (rate adapters, the moment of
 // each event), the fade around a change of quality, latency, and the state with what Freeze holds.
 // Buses, the process loop, parameters and MIDI controllers come from lab::vst::NotePlugin (core/vst)

@@ -6,10 +6,10 @@ Plug-ins (module names for now; to be renamed before sharing — see plugins/NOT
 - **Plaits** — instrument
 - **Rings** — instrument
 - **Rings FX** — effect
-- **Beads** — instrument (the module's synth mode)
-- **Beads FX** — effect (grains and delay; a frozen recording saves with the project)
+- **Beans** — instrument (the module's synth mode)
+- **Beans FX** — effect (grains and delay; a frozen recording saves with the project)
 
-Status: in progress. Plaits has loaded and played on a Maschine+; the full device test is still to do, and Beads hasn't been on one.
+Status: in progress. Plaits has loaded and played on a Maschine+; the full device test is still to do, and Beans hasn't been on one.
 
 ## Start here
 
@@ -24,7 +24,7 @@ New to the repo (person or agent)? Read in this order:
    - [`HOUSE-RULES.md`](docs/HOUSE-RULES.md) — the owner's rules for all his projects, from [adamtrabold/housekeeping](https://github.com/adamtrabold/housekeeping)
    - [`LOG.md`](docs/LOG.md) — what changed, why, and the proof; add an entry with every change
    - [`BACKLOG.md`](docs/BACKLOG.md) — known bugs, open tasks, next up
-5. [`design/params-spec.md`](design/params-spec.md) — what the plug-ins do (source of truth); Beads and Beads FX: [`design/beads/spec.md`](design/beads/spec.md)
+5. [`design/params-spec.md`](design/params-spec.md) — what the plug-ins do (source of truth); Beans and Beans FX: [`design/beads/spec.md`](design/beads/spec.md)
 6. [`plugins/STRUCTURE.md`](plugins/STRUCTURE.md) — how the code is put together
 
 On the site, generated from these files: the rules and way of working in short,

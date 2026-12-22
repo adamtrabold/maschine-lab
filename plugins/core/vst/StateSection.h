@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // Data after the knob entries of a saved state (State.h), for a plug-in that saves more than its
-// knobs: Beads FX's frozen recording, Beads' held chord.
+// knobs: Beans FX's frozen recording, Beans' held chord.
 
 #pragma once
 
@@ -14,7 +14,7 @@
 
 namespace lab::vst {
 
-/// After the entries, a plug-in may write sections: data that isn't a knob value, such as Beads FX's
+/// After the entries, a plug-in may write sections: data that isn't a knob value, such as Beans FX's
 /// frozen recording. A plug-in without any writes nothing here, and readState() stops after the
 /// entries, so a reader that knows no sections isn't disturbed by them. This layout is permanent
 /// too:

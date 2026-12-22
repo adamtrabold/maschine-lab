@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
-# Beads and Beads FX under the address, undefined-behaviour and thread checkers (design/beads/spec.md, checks
+# Beans and Beans FX under the address, undefined-behaviour and thread checkers (design/beads/spec.md, checks
 # 14, 15, 17). Builds them with the machine's own g++ into out/asan and out/tsan, then runs beads_tests.
 #   tests/beads_sanitizers.sh [quick]
 # One known report is let through: Marbles' LagProcessor, which every plug-in uses for the Random LFO,
@@ -17,7 +17,7 @@ build() {   # name, flags
 run() {   # name, further arguments
     name=$1; shift
     v=out/$name/VST3/RelWithDebInfo
-    "out/$name/bin/RelWithDebInfo/beads_tests" "$v/Beads.vst3" "$v/BeadsFX.vst3" "$@" >"$log" 2>&1 || echo "beads_tests: exit status $?"
+    "out/$name/bin/RelWithDebInfo/beads_tests" "$v/Beans.vst3" "$v/BeansFX.vst3" "$@" >"$log" 2>&1 || echo "beads_tests: exit status $?"
     grep -E "^(FAIL|[0-9]+ of)" "$log" || { tail -40 "$log"; exit 1; }
     # The place of each report: the first two lines of its stack (the innermost function is often inlined).
     awk '/^ +#0 /{top=$0; getline; print top " " $0} /runtime error|WARNING: ThreadSanitizer/' "$log" | grep -v "marbles::LagProcessor" | sort | uniq -c >"$log.places" || true

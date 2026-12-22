@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: MIT
-"""Beads and Beads FX against the module's own sound code (design/beads/spec.md, checks 1 to 3):
+"""Beans and Beans FX against the module's own sound code (design/beads/spec.md, checks 1 to 3):
 
     python3 -I tests/beads_reference.py [build folder, default out/maschine-plus]
 
 Renders the same settings with the plug-ins (vst3render) and with upstream's DSP fed as the firmware
-does (beads_render), the same dice in both, and compares every sample. Beads FX is shifted by the latency
+does (beads_render), the same dice in both, and compares every sample. Beans FX is shifted by the latency
 it reports. Exit status 1 if any sample differs.
 """
 import os
@@ -58,7 +58,7 @@ def compare(name, effect, params, options, notes=""):
     global failures
     ours, theirs = os.path.join(work, "ours.wav"), os.path.join(work, "theirs.wav")
     source = os.path.join(work, "in.wav")
-    plugin = os.path.join(BUILD, "VST3/Release", "BeadsFX.vst3" if effect else "Beads.vst3")
+    plugin = os.path.join(BUILD, "VST3/Release", "BeansFX.vst3" if effect else "Beans.vst3")
     command = [os.path.join(BIN, "vst3render"), "--out", ours, "--seconds", str(SECONDS)]
     command += (["--in", source] if effect else []) + ["--plugin", plugin]
     command += ["--params", ",".join(f"{k}={v}" for k, v in params.items())]
@@ -84,7 +84,7 @@ D = dict(time=0.1, size=0.75, shape=0.5, pitch=0.5, density=0.8, dry_wet=0.5)
 # a note's gate is low for its first sample.
 NOTES = ",".join(f"60:{(i * 12000 + 119.5) / RATE:.7f}:{6001 / RATE:.7f}:1" for i in range(SECONDS * 4))
 SEED = dict(seed_hz=4)
-print("1  Beads FX against upstream's Processor")
+print("1  Beans FX against upstream's Processor")
 compare("defaults", True, {}, D)
 compare("random Time, Size, Shape, Pitch", True, {9: 0.875, 10: 0.75, 11: 0.25, 12: 0.125},
         D | dict(time_amount=0.875, size_amount=0.75, shape_amount=0.25, pitch_amount=0.125))
@@ -103,7 +103,7 @@ compare("seed, unlatched, Middle", True, {0: 0.5, 7: 1, 8: 0, 16: 0.5}, D | dict
 compare("seed, unlatched, roll", True, {0: 0.25, 7: 1, 8: 0, 16: 0.5}, D | dict(density=0.25, dry_wet=1, seed_button="off") | SEED, NOTES)
 compare("seed, delay", True, {0: 0.475, 2: 1, 7: 1, 16: 0.5}, D | dict(density=0.475, size=1, dry_wet=1) | SEED, NOTES)
 
-print("2  Beads, Drone On, against upstream's Synth")
+print("2  Beans, Drone On, against upstream's Synth")
 S = D | dict(time=0.25)
 drone = {16: 0, 46: 1}
 for bank in (0, 4, 11):
