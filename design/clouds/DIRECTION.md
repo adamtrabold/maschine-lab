@@ -13,4 +13,13 @@ This replaces everything in `concepts/`, `jam.md` and `jobs.md` as direction. Th
 - What he decided for the whole family: a jack per input with its own LFO, ADSR and Note source; the parameter table, state and web playground conventions.
 - A frozen sound comes back with the project (the module saves its recordings too).
 
-**Out** (our inventions): AutoFreeze, Gaps, the strip ways, tap-and-hold with both sounds at once, Drone>Para, skipping quiet parts, renamed knobs, the 4-second memory.
+**Next, on top of the module** (the owner, 2026-12-21: "I actually like those additions — we just need to figure out how to make them work well")
+
+AutoFreeze and Gaps, the touch strip on Freeze, holding a pad to plant a drone while other pads play Parasites notes, and the longer recording (about 4 s).
+
+- The module is built first and works without them.
+- Each one is added afterwards, with new knobs at the end of the table and **off by default**, so an untouched Clowns is the module.
+- They're worked out by playing them (the web playground, then the device), not by more sketches. The concept files, clips and measurements are the starting point.
+- Known problems to solve: the strip and pads reaching an effect is unproven; long melody notes drag the drone; the drone won't go low; AutoFreeze can get repetitive.
+
+**Still out:** knobs renamed away from the module's names, and `Drone>Para` on page 1 unless he asks.
