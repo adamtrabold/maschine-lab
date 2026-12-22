@@ -49,3 +49,4 @@
 - 2026-12-21 (house rules, Q7: builders' notes files on published sites): "Keep them off (Recommended)" → `site/NOTES.md` is left out of the `gh-pages` publish (BACKLOG 59 closed)
 - 2026-12-21 (house rules follow-ups): chose "Adopt into maschine-lab" → `docs/HOUSE-RULES.md`, `CLAUDE.md` rule 8, `docs/STANDARDS.md` pruned to his decisions and costly problems
 - 2026-12-21 (presets / browser): asked whether to make the plug-ins show in the Maschine+ browser with presets → "Someday — I’d need to make presets and stuff. Would be cool to have a way too we should make it the next task on the roadmap. I’d like a way to save presets."
+- 2026-12-21 (knob reset): "Next I actually want to make double tapping the encoder knob tops reset to default like they do in other insteuments" → research: no stock knob reset on Maschine+ (ERASE + knob clears modulation); the only route found is an OS 2.4 Lua script. Asked whether to try it → "Not now"

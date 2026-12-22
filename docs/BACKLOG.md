@@ -163,6 +163,11 @@ Move to "Done" once `fix/code` lands on `main`.
 
 ## Next up
 
+61. **Knob reset to default (parked, owner "Not now", 2026-12-21).** Maschine+ has no stock reset
+    for a knob's value (ERASE + knob clears modulation only). The likely route is an OS 2.4 Lua
+    script on the plug-in page (double-tap, or ERASE + double-tap) using knob-touch events; it needs
+    Adam to export Custom Resources once. Unproven: whether the stock plug-in page takes the hook and
+    whether a script can land exactly on the default.
 60. **Presets: a way to save them, then show them in the Maschine+ browser** (NKS presets, previews,
     artwork). The plug-ins load from the plug-in menu only; the browser lists presets and ours ship
     none. Next on the roadmap after the device test (owner 2026-12-21, verbatim in
