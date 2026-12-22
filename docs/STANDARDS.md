@@ -56,6 +56,7 @@ built to best practices…"; written into every refactor brief).
 | A state saved by the 3051426 build must load into any later build with identical values. | guard rails |
 | Engine **role numbers** are append-only (the web build and its tests set engines by role number; only roles no knob drives are listed by number: `ROLEDEF` in `site/index.html`, `NO_KNOB` in `site/engine-worklet.js`). | `STRUCTURE` |
 | A **refactor changes nothing you can hear or see**: every render byte-identical to the 3051426 baseline, native and web (`tests/bitidentity_refactor.sh`, `web/tools/bitidentity_web.js`, all sections 100 %). Differences and changes meant to change the sound: `HR` QA-1. | guard rails; `STRUCTURE`; `HR` QA-1 |
+| **Two different outputs** (not a stereo pair, like Plaits OUT / AUX, Rings ODD / EVEN): an "A > B" knob, 0–100 %, named for the module's own outputs, plus **Spread**, −100 % to +100 % (negative swaps left and right), both on the last page, with defaults that reproduce the module's usual sound. Where a blend comes out quieter than the two outputs heard separately, the level is matched automatically, never above the louder output. Pattern: `STRUCTURE` "Patterns". | `owner` 2026-12-21: "Log this in architecture and patterns — when there are two separate outs that are different than standard stereo out it should work like this"; level matching: "Yes do it for any settings  that get quieter" |
 
 ## 5. Code
 
