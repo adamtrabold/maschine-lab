@@ -28,7 +28,14 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   Feedback 100 %, Density 20 %: Granular -3.6 → -14.1 (samples over full scale: 22,962 → 0), Stretch -10.8 → -14.7,
   Loop -10.5 → -14.8, Spectral -5.0 → -14.5, Oliverb silent both times. Resonestor, 8 notes: -23.6 → -23.7. Coming
   back to a drone: -6 dBFS at once → -63, then up over 1.5 s. Clowns FX: loudest case -4.4 (387 over) → -14.5 (0).
-- **Proof, nothing else moved:** @@
+- **Proof, nothing else moved** (clean build): Plates, Frings and Frings FX binaries byte-identical to `main`'s own
+  build in both builds; Clowns and Clowns FX (default build) to the reviewed commit's, 3b76ea9. Validator 47/0 for
+  all five and ctest 6/6 in both builds; `plugin_checks.sh` passed. `web/build.sh` reproduces `mi.wasm`
+  (`93727afad021…`). 601/601 web renders equal to `main`'s wasm and worklet (not to the 3051426 baseline, which is
+  gone from the sandbox: BACKLOG 4; the entry below made the same comparison). Clowns, web against plug-ins:
+  48/48. Panel stills equal to `main`'s but for the two page tops; page dump, only the page's own text. Smoke
+  `errors: none`; Impeccable 21, as before.
+- **Not checked:** nobody has listened, and nothing has run on a Maschine+.
 
 ## 2026-12-21 — Clowns and Clowns FX: engine, plug-ins and playground (landing, `clowns/build`)
 - **What:** the Clouds module as two plug-ins from one source (`plugins/plugins/clowns/`), with Oliverb and
@@ -47,7 +54,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   384 knob corners, random knobs, NaN and inf input. All passed; validator 47/0 × 10, ctest 6/6 × 2. `dist/`
   from a clean build; the Plates, Frings and Frings FX binaries in it are unchanged.
 - **Open:** `docs/BACKLOG.md`: drones over full scale, Freeze after a wipe, a step after some mode changes, the
-  architecture page.
+  architecture page (since done, above).
 
 ## 2026-12-21 — Rename: Plates, Frings, Frings FX, new class IDs (landed, `feat/rename`)
 - **What:** Plaits → **Plates**, Rings → **Frings**, Rings FX → **Frings FX** everywhere they are
