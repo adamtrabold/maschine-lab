@@ -22,6 +22,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   - Clowns uses the shared rate adapters. What stays apart from Beans, and why: `docs/BACKLOG.md`.
   - Review 2 (`docs/reviews/2026-12-22-clowns-2.md`): INSTALL warns that drones are loud; Resonestor's strings never stop
     from about 86 % Density, not 95 % (measured again); a NaN no longer silences `PageLevel` for good.
+  - `web/tools/stamp_assets.py` gives `clowns.js` a versioned address too, so an old copy never meets a new page.
   - Checks: Beans stays section 21 of `plugin_checks.sh`, Clowns is 22, with 14 damaged or foreign recordings and 60 random damages.
 - **Why:** the owner about Beans and Clowns: "I don't want their code fucked".
 - **Proof** (clean build, against `main`'s own build of 6517b6f):
@@ -34,6 +35,10 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
     `clowns_level.js` all ok; `web/build.sh` reproduces `mi.wasm` (`ced5dd53dd53…`); no overs at the speakers in any mode; smoke
     `errors: none`, every address reopens its tab; Impeccable 22, as on `main`.
 - **Not checked:** nobody has listened, and nothing of Clowns has run on a Maschine+.
+## 2026-12-22 — Publishing stamps the page's files with a version (landed, `main`; republished)
+- **What:** new `web/tools/stamp_assets.py`, run on the publish copy (`docs/BUILDING.md` §10): `param-tables.js`, `engine-worklet.js` and `mi.wasm` are loaded as `…?v=<hash>`. `site/` itself is unchanged.
+- **Why:** right after Beans went live, a browser that still held the old `param-tables.js` got the new page and an empty panel (no knobs, no pads). It would have happened with every new plug-in.
+- **Proof:** reproduced locally with the previous tables and the new page; with the stamp the page asks for a new address and plays, phone and desktop, no errors.
 
 ## 2026-12-22 — Beans and Beans FX (landed, `main`; page published)
 - **What:** the two plug-ins, their page on the playground, and `dist/` with all five. README status updated; INSTALL §6 says to test in an empty project.

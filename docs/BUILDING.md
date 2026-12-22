@@ -349,6 +349,7 @@ PUB=$(mktemp -d)                       # a new empty folder (parallel agents nev
 cp -r site/. "$PUB"/ && cd "$PUB"
 find . -name '*.md' -delete            # agents' notes (NOTES.md) are never published
 touch .nojekyll                        # keep it: GitHub Pages must serve the files as they are
+python3 "$REPO/web/tools/stamp_assets.py" "$PUB"   # versioned addresses, so no browser mixes old and new files
 git init -q -b gh-pages
 git config user.name "Adam Trabold"    # a new repo has no identity of its own: set the owner's
 git config user.email adamtrabold@users.noreply.github.com

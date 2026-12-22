@@ -515,6 +515,7 @@ files = [
         F('src/web_clowns.cpp', 'the same C ABI for Clowns and Clowns FX', 'ours'),
         F('gen/ResonatorEngine.* · .diff', 'generated copy of the Frings shim with web additions', 'ours, generated'),
         F('tools/make_gen.py · make_param_tables.py', 'the two generators build.sh runs (the second checks page-1 adds exactly Patch, and maps its IDs)', 'ours'),
+        F('tools/stamp_assets.py', 'run when publishing: gives each file the page loads a versioned address', 'ours'),
         F('tools/site_pages/', 'generates this page and the principles page, with the anchor checks', 'ours'),
         F('tools/*.js · *.py', 'bit-identity, fidelity, page dump, panel stills, smoke', 'ours')]),
     ('Site · site/', [
