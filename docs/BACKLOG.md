@@ -71,8 +71,10 @@ at edb3122 plus this round's fixes).
   undefined: 0 on the module's ARM chip, unshifted on x86 and WebAssembly. About 1 in 32 splice candidates. From
   reading, not measured on ARM; `clowns_fidelity.py` can't see it. (Clowns review 1, 2026-12-21)
 
-- **The page's top line is out of date:** "Spec v1.2 · 18 Dec · not on the unit yet" (`site/index.html`). Plates, Frings
-  and Frings FX work on the owner's Maschine+. (landing Clowns, 2026-12-22)
+- **Clowns: pads are silent in five of the six modes.** The module works on what's plugged in, and nothing is. Only Resonestor plays
+  notes; a drone needs C4 (Spectral excepted). `design/clowns/spec.md` section 3. *Owner's call* whether pads get a sound source. (owner, 2026-12-22)
+
+- **The page is 3 px too wide at 390 px** on Plates: the Random Mod tempo number (`#w-bpmv`) sticks out. (2026-12-22)
 
 ## Open tasks
 
@@ -268,10 +270,9 @@ Move to "Done" once `fix/code` lands on `main`.
 89. **Beans: the torn-copy test misses a broken lock in 2 of 6 runs.** Check 14 finds torn copies, but not every time. (same)
 90. **Beans FX: Freeze set while the plug-in is stopped, then saved before any sound has run, saves no recording.** Unlikely
     on the Maschine+, whose engine runs all the time. (same)
-91. **The page's header and footer are old:** "Spec v1.2 · 18 Dec · not on the unit yet" and v1.4. Plates, Frings and Frings
-    FX work on the unit. (Beans final review, web)
-92. **Safari pausing the page's sound** (a call, a locked phone): the button still says Sound on and needs two taps. Read in the
-    code, not reproduced. (same)
+91. **The page's footer is old** (it says params-spec v1.4; the header line was removed 2026-12-22). (Beans final review, web)
+92. ~~**Safari pausing the page's sound** (a call, a locked phone): the button still says Sound on~~ fixed 2026-12-22: the next
+    tap or key starts it again, and the line above the screens says it's paused. Checked by suspending the sound in Chromium, not in Safari.
 73. **Tools need a clean build after a new header in `upstream/beads_shim/`**: ninja doesn't notice a header that
     now comes first on the include path. (`beads/build`)
 76. **Listen for a dropout when Quality changes** on Beans FX, at the smallest buffer: the change costs about 0.1 ms in one

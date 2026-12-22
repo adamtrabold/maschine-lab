@@ -118,10 +118,16 @@
     ],links:[...(fx?[['aud','o_rec']]:[]),['gate','o_trig',{dash:fx}],['gate','o_pitch',{dash:fx}],['bend','o_pitch'],
       ['vel','o_vel',{ghost:!on(6)}],['press','o_press',{ghost:!on(7)}],['strip','o_strip',{ghost:!on(4)}],['auto','o_any']]};
   }
+  // The last note stays on V/Oct and shifts the feedback on every pass, so a drone only builds near C4 (Spectral excepted).
+  function offPitch(){
+    const st=S();if(st.mode>2)return '';
+    const at=(st.pitch?st.pitch+11:PL.C.last??60)+pitchOf(st.ptch);   // st.pitch: step 1 = C0, MIDI 12
+    return Math.abs(at-60)<.5?'':` <b>It’s at ${midiName(Math.round(at))} now, and a drone only builds at C4: tap C4, with Pitch at 0.</b>`;
+  }
   function engline(){
     const st=S(),m=st.mode;
     const quiet=CUR==='G'||m===RES?'':m===OLI?' It needs sound coming in, so it is silent here: use it in Clowns FX.'
-      :' Nothing comes in here. For a drone, turn Feedback to 100% and Density to 20%: it builds for 5 to 20 s, then gets loud.';
+      :' Pads are silent here: nothing comes in. For a drone, turn Feedback to 100% and Density to 20%: it builds for 5 to 20 s, then gets loud.'+offPitch();
     return `<b>${mode()}</b> · A note: ${DOES.trig[m]}.${quiet} <b>${held?'Held.':st.frz?'Not held: a change emptied the memory. Turn Freeze Off and On again.':''}</b>`;
   }
   // "How it plays": what every knob does in the chosen mode, and Freeze as a switch.
@@ -148,7 +154,7 @@
     $('#x-frz').onclick=flip;$('#x-frz .sw').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){flip(e);$('#x-frz .sw').focus()}};
   }
   const srcNote=()=>({
-    loop:TR.playing?'Drum loop playing (built in, follows Tempo). Turn Freeze on to hold a moment of it. Pads send a Trig and a pitch.':'Drum loop: turn the clock on.',
+    loop:TR.playing?'Drum loop playing (built in, follows Tempo). Turn Freeze on to hold a moment of it. Pads send a Trig and a pitch.':'Drum loop: turn it on.',
     pv:'Plates plays into Clowns FX. Pads play Plates (its knobs as set on the Plates tab).',
     mic:AUD.mic?'Microphone in. Use headphones, or it will feed back.':'Microphone: allow access when asked. Use headphones.',
     samples:'Your samples into Clowns FX, like the plug-in inserted on a Sound. Pads play their sample.'}[AUD.src]);

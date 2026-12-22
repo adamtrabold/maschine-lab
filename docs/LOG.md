@@ -15,6 +15,19 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-22 — The page: the clock switch says what it does, Clowns says why it's silent (landed, `main`; site published)
+- **What:** page only; no engine, table or plug-in change.
+  - The switch reads "Drum loop on/off" on an FX tab with the drum loop going in, "Clock on/off" everywhere else. The Random Mod copy follows it.
+  - Clowns: in Granular, Stretch, Loop, Spectral and Oliverb pads make no sound (nothing comes in), and the line under the screens now says so.
+  - Clowns: a Granular, Stretch or Loop drone builds only with the pitch at C4. The last note stays on V/Oct and shifts the feedback on
+    every pass. With another note held there, the line says which and what to tap.
+  - When a phone pauses the sound by itself, the line above the screens says so and the next tap starts it (BACKLOG 92).
+  - The top line ("Spec v1.2 · 18 Dec · not on the unit yet") is removed.
+- **Why:** the owner: "Clowns sound isn’t working. Also clock on off isn’t what the toggle is doing on all fx tabs." and "Let’s remove the “on the unit” status from the page."
+- **Proof:** reproduced in Node with the page's engine: last pad E3, then Feedback 100 %, Density 20 %: Granular stays near -77 dBFS
+  for 22 s; C4 reaches -3. In Chromium at 390 and 1440: the switch's name and sound on all seven tabs, the drone after E3 and then C4, no errors.
+  Resonestor pads sound at both sizes (peaks -6 to -10 dBFS). **Not tested:** Safari, an iPhone (WebKit can't be downloaded here).
+
 ## 2026-12-22 — Clowns and Clowns FX on top of Beans: seven plug-ins together (landed, `main`; site published)
 - **Reviewed:** fresh review 3 of bf198b0, Pass (`docs/reviews/2026-12-22-clowns-3.md`). Its doc fixes are in the landing commit.
 - **What:** `main` with Beans and Beans FX merged in. One build, one `mi.wasm`, one page with seven tabs (two rows on a phone).

@@ -311,6 +311,9 @@ Position, Size and Texture 50 %, Pitch 0, Reverb 0, 60 s runs; seconds until wit
   at Density 100 % with notes held (-24 dBFS).
 - Playing a drone 7 semitones up stops it in Stretch and Loop and slows it in Granular (measured,
   `feasibility.md`). The module's behaviour; kept.
+- **A drone from cold needs the pitch at C4.** The last note stays on V/Oct. Measured 2026-12-22 over 20 s at Feedback 100 %,
+  Density 20 %: a pad 2 semitones or more away leaves Granular, Stretch and Loop below -37 dBFS, most below -70; 1 semitone away
+  Granular is slower, Stretch is still building and Loop doesn't start. Spectral drones at every pitch tried (C3 to G4).
 
 ---
 

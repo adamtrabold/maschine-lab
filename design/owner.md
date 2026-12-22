@@ -100,3 +100,6 @@
 - 2026-12-21 (rename, saved projects): told that changing the IDs means projects using the old Plaits, Rings or Rings FX won't load the renamed ones → "I don’t have any old projects using them so renaming is fine" → no migration needed; INSTALL can simply say to delete the old three
 - 2026-12-21 (names, state tag): asked whether to change the hidden 4-letter tag at the start of saved settings (PVOI, RRES, RRFX) or keep it → "Change it too"
 - 2026-12-21 (Beans page): shown phone and desktop stills of Beans and Beans FX on the playable page; asked whether it can go live looking like that once its review passes → "Yes, publish it (Recommended)"
+- 2026-12-22 (the page, first try of Clowns): "Clowns sound isn’t working. Also clock on off isn’t what the toggle is doing on all fx tabs." → the switch says "Drum loop" where it starts and stops the loop; Clowns says why a drone can't build
+- 2026-12-22 (after hearing that AutoFreeze, the strip and the 4-second recording were next): "You can build all the stuff too" → go-ahead to build the additions
+- 2026-12-22 (the page): "Let’s remove the “on the unit” status from the page." → the top line is gone

@@ -326,7 +326,6 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 <header class="band">
   <div class="hgrid">
     <div>
-      <div class="lampline"><i class="lamp snapshot" aria-hidden="true"></i><span class="cap">Spec v1.2 · 18 Dec · not on the unit yet</span></div>
       <div class="name">Maschine+ plug-ins</div>
       <div class="sub">Plates, Frings, Beans and Clowns, plus an FX of the last three · seven plug-ins · playable here with the real engine code</div>
     </div>
@@ -387,7 +386,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
           <span class="dk-pg" id="dk-pg">Page 1 of 3</span>
           <button class="btn sq" id="dk-pgr" aria-label="Next page">&#9654;</button>
           <span class="sp"></span>
-          <button class="btn" id="dk-play" role="switch" aria-checked="false" aria-pressed="false" title="Tempo clock for synced LFOs, Random Mod and the Frings FX loop (Space)"><span>Clock off</span></button>
+          <button class="btn" id="dk-play" role="switch" aria-checked="false" aria-pressed="false" title="Tempo clock for synced LFOs and Random Mod (Space)"><span>Clock off</span></button>
           <div class="ctl dk-bpm"><span class="n">Tempo</span><input type="range" min="60" max="180" value="120" id="dk-bpm" aria-label="Tempo, BPM"><span class="v" id="dk-bpmv">120</span></div>
         </div>
         <div class="dk-src" id="dk-src" hidden>
@@ -420,7 +419,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
           </div>
           <div class="dk-padwrap">
             <div class="pads" id="pads" aria-label="Pads"></div>
-            <div class="dk-keys" id="dk-keys">Keys · pads: <b>Z X C V</b> (bottom) <b>A S D F</b> <b>Q W E R</b> <b>1 2 3 4</b> (top) · <b>Shift</b> accent · hold <b>G</b> pressure · <b>&minus; =</b> octave · <b>[ ]</b> page · <b>Space</b> clock on/off</div>
+            <div class="dk-keys" id="dk-keys">Keys · pads: <b>Z X C V</b> (bottom) <b>A S D F</b> <b>Q W E R</b> <b>1 2 3 4</b> (top) · <b>Shift</b> accent · hold <b>G</b> pressure · <b>&minus; =</b> octave · <b>[ ]</b> page · <b>Space</b> clock or drum loop on/off</div>
           </div>
         </div>
         <div class="dk-jump">Diagrams below follow what you play: <a class="u" href="#play">wiring</a> · <a class="u" href="#how" id="dk-jhow">modes</a><span id="dk-jsep"> · </span><a class="u" href="#wander">random mod</a></div>
@@ -1684,7 +1683,7 @@ function noteOn(src,pitch,vel,pad){
   pitch=Math.max(0,Math.min(127,pitch));vel=Math.max(1/127,Math.min(1,vel));
   const pl=target(),id=NID++;
   HELD.set(src,{pitch,id,pl,pad,p:0});
-  post({t:'on',pl,pitch,id,vel});
+  post({t:'on',pl,pitch,id,vel});const moved=PL[pl].last!==pitch;PL[pl].last=pitch;if(moved&&pl==='C'&&CUR==='C')updScreens();
   PLAY.gate=true;PLAY.note=pitch;PLAY.vel=Math.round(vel*127);
   if(pl==='P'){VHELD.add(pitch);VEV.push({on:true,note:pitch,id});if(VEV.length>16)VEV=VEV.slice(-16);if(CUR==='P')drawVroll();liveMode(true)}
   else if(isBeans(pl)){}   // the engine's own grains are drawn (GRAINS below)
@@ -1788,18 +1787,27 @@ const TR={playing:false,bpm:120};
 function setTransport(playing){
   TR.playing=!!playing;WS.playing=TR.playing;if(TR.playing)WS.startT=performance.now()/1000+(AUD.ctx?AUD.ctx.outputLatency||AUD.ctx.baseLatency||0:0);
   post({t:'transport',playing:TR.playing,bpm:TR.bpm});
-  $('#dk-play').classList.toggle('on',TR.playing);$('#dk-play').setAttribute('aria-pressed',TR.playing);$('#dk-play').setAttribute('aria-checked',TR.playing);$('#dk-play').querySelector('span').textContent=TR.playing?'Clock on':'Clock off';
+  $('#dk-play').classList.toggle('on',TR.playing);$('#dk-play').setAttribute('aria-pressed',TR.playing);$('#dk-play').setAttribute('aria-checked',TR.playing);
   updWctl();updSrc();
 }
 function setTempo(b){TR.bpm=WS.bpm=b;$('#dk-bpm').value=b;$('#dk-bpmv').textContent=b;$('#w-bpm').value=b;$('#w-bpmv').textContent=b;post({t:'transport',playing:TR.playing,bpm:b})}
 
 /* ---- FX input ---- */
+// One switch: the tempo clock, and with the drum loop going into an effect, the loop itself. It says which.
+const clockName=()=>isFx(CUR)&&AUD.src==='loop'?'Drum loop':'Clock';
+function updClock(){
+  const loop=clockName()!=='Clock';
+  $('#dk-play span').textContent=clockName()+(TR.playing?' on':' off');
+  $('#dk-play').title=(loop?'Starts and stops the drum loop, and the tempo clock with it':'Tempo clock for synced LFOs and Random Mod')+' (Space)';
+  const k=$('#w-tr .k');if(k)k.textContent=clockName();
+}
 function updSrc(){
+  updClock();
   const box=$('#dk-src');box.hidden=!isFx(CUR);if(!isFx(CUR))return;
   $('#dk-srcsel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===AUD.src));
   $('#dk-srcsel .k').textContent='Into '+PL[CUR].code;
   if(CUR==='BX'){$('#smp').hidden=AUD.src!=='samples';smpLabels();$('#dk-srcnote').innerHTML=beansSrcNote();return}
-  const n={loop:TR.playing?'Drum loop playing (built in, follows Tempo). Pads send notes to Frings FX: they strum and set the pitch.':'Drum loop: turn the clock on. Pads send notes to Frings FX.',
+  const n={loop:TR.playing?'Drum loop playing (built in, follows Tempo). Pads send notes to Frings FX: they strum and set the pitch.':'Drum loop: turn it on. Pads send notes to Frings FX.',
     pv:'Plates plays into Frings FX. Pads play Plates (its knobs as set on the Plates tab).',
     mic:AUD.mic?'Microphone in. Use headphones, or it will feed back.':'Microphone: allow access when asked. Use headphones.',
     samples:'Your samples into Frings FX, like the plug-in inserted on a Sound. Pads play their sample; Frings FX strums on the hits in the audio (whether the unit also passes pad notes to an effect is unknown <a class="q" href="#u3">?3</a>).'}[AUD.src];
@@ -1811,7 +1819,7 @@ function updSrc(){
 function beansSrcNote(){
   const uses=S().seedsrc===1||S().frzsrc===1||JKEYS.BX.some(([k])=>S()[k+'src']===3);
   const pads=uses?'Pads send notes to Beans FX.':`Pads do nothing until ${kn('BX','seedsrc')} or ${kn('BX','frzsrc')} is set to Notes, or a jack to Note.`;
-  return {loop:(TR.playing?'Drum loop playing (built in, follows Tempo). ':'Drum loop: turn the clock on. ')+pads,
+  return {loop:(TR.playing?'Drum loop playing (built in, follows Tempo). ':'Drum loop: turn it on. ')+pads,
     pv:PL.P.code+' plays into Beans FX. Pads play '+PL.P.code+' (its knobs as set on its own tab).',
     mic:(AUD.mic?'Microphone in. Say something, then '+kn('BX','freeze')+'. Use headphones, or it will feed back. ':'Microphone: allow access when asked. Use headphones. ')+pads,
     samples:'Your samples into Beans FX. Pads play their sample.'}[AUD.src];
@@ -1887,6 +1895,7 @@ function updStat(){
   if(!AUD.ctx){s.textContent=COARSE?'Sound is off · tap Sound on · no sound on iPhone? flip the silent switch':'Sound is off · tap Sound on · the pads still move the diagrams below';return}
   if(!AUD.ready){s.textContent='Starting the engines…';return}
   if(!AUD.on){s.textContent='Sound off (paused)';return}
+  if(AUD.ctx.state!=='running'){s.textContent='Your device paused the sound · tap any pad to start it again';return}
   const pk=AUD.peak>1e-6?(20*Math.log10(AUD.peak)).toFixed(0)+' dB':'silent';
   const cap=CUR==='P'&&VCOUNT[STATE.P.voices]>VOICECAP?` · <b>phone cap: playing ${VOICECAP} voices</b> <a class="u" href="#" id="dk-lift">lift</a>`:'';
   s.innerHTML=`<b>Sound on</b> · ${(AUD.rate/1000).toFixed(1)} kHz · engine load <b>${AUD.load<.1?(AUD.load*100).toFixed(1):Math.round(AUD.load*100)}%</b> of the audio thread · peak ${pk}`+(AUD.trim<.94?` · <b>loud: this page turns it down ${Math.round(-20*Math.log10(AUD.trim))} dB</b>`:'')+(AUD.midiNames.length?` · MIDI: ${AUD.midiNames.join(', ')}`:'')+cap;
@@ -1941,7 +1950,11 @@ const SMP_MAX=20, SMP_CAP=120;   // seconds: one sample is cut at 20 s; at most 
 const SMP={files:[],folders:[],folder:'',q:'',skipped:0,pads:Array(16).fill(null),loop:Array(16).fill(false),
   cache:new Map(),mem:0,pick:null,open:true,sel:null,playing:Array(16).fill(null),bus:null,prev:null,nextId:1};
 function ensureCtx(){
-  if(!AUD.ctx){const AC=window.AudioContext||window.webkitAudioContext;AUD.ctx=new AC({latencyHint:'interactive'})}
+  if(!AUD.ctx){const AC=window.AudioContext||window.webkitAudioContext;AUD.ctx=new AC({latencyHint:'interactive'});
+    // A phone pauses the sound by itself (a call, the lock screen, another app): say so, and start it again on the next tap or key.
+    AUD.ctx.addEventListener('statechange',()=>updStat());
+    const wake=()=>{if(AUD.on&&AUD.ctx.state!=='running')AUD.ctx.resume().catch(()=>{})};
+    for(const e of ['pointerdown','pointerup','keydown'])addEventListener(e,wake,true)}
   return AUD.ctx;
 }
 function smpBus(){if(!AUD.ctx)return null;if(!SMP.bus){SMP.bus=AUD.ctx.createGain();routeInputs()}return SMP.bus}
