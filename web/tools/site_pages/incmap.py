@@ -4,14 +4,19 @@ import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parents[3]   # the repo root (web/tools/site_pages/ is three below it)
 
 GROUP_FILES = {
-    'PLUG': ['plugins/plugins/pvoice/PVoicePlugin.cpp', 'plugins/plugins/resonator/ResonatorPlugin.cpp'],
+    'PLUG': ['plugins/plugins/pvoice/PVoicePlugin.cpp', 'plugins/plugins/resonator/ResonatorPlugin.cpp',
+             'plugins/plugins/beads/BeadsPlugin.cpp'],
     'TAB': ['plugins/plugins/pvoice/PVoiceParams.h', 'plugins/plugins/resonator/ResonatorParams.h',
-            'plugins/plugins/pvoice/ExportParams.cpp', 'plugins/plugins/resonator/ExportParams.cpp'],
+            'plugins/plugins/pvoice/ExportParams.cpp', 'plugins/plugins/resonator/ExportParams.cpp',
+            'plugins/plugins/beads/BeadsParams.h', 'plugins/plugins/beads/ExportParams.cpp'],
     'SHIM': ['plugins/plugins/pvoice/PVoiceEngine.h', 'plugins/plugins/pvoice/PVoiceEngine.cpp',
              'plugins/plugins/resonator/ResonatorEngine.h', 'plugins/plugins/resonator/ResonatorEngine.cpp',
-             'web/gen/ResonatorEngine.h', 'web/gen/ResonatorEngine.cpp'],
-    'CFG': ['plugins/plugins/pvoice/PVoiceConfig.h', 'plugins/plugins/resonator/ResonatorConfig.h'],
-    'WEB': ['web/src/web_glue.cpp', 'web/src/web_pvoice.cpp'],
+             'web/gen/ResonatorEngine.h', 'web/gen/ResonatorEngine.cpp',
+             *('plugins/plugins/beads/' + f for f in ('BeadsEngine.h', 'BeadsEngine.cpp', 'BeadsCore.h', 'BeadsCore.cpp',
+                                                      'BeadsUpstream.h', 'DelayGuard.h', 'GateClock.h'))],
+    'CFG': ['plugins/plugins/pvoice/PVoiceConfig.h', 'plugins/plugins/resonator/ResonatorConfig.h',
+            'plugins/plugins/beads/BeadsConfig.h'],
+    'WEB': ['web/src/web_glue.cpp', 'web/src/web_pvoice.cpp', 'web/src/web_beads.cpp'],
 }
 for layer, key in [('vst', 'VST'), ('engine', 'ENG'), ('params', 'PAR'), ('dsp', 'DSP')]:
     GROUP_FILES[key] = sorted(str(p.relative_to(ROOT)) for p in (ROOT / 'plugins/core' / layer).iterdir()
@@ -20,7 +25,7 @@ for layer, key in [('vst', 'VST'), ('engine', 'ENG'), ('params', 'PAR'), ('dsp',
 FILE_GROUP = {f: g for g, fs in GROUP_FILES.items() for f in fs}
 PLAIN = {'PVoiceEngine.h': 'SHIM', 'PVoiceEngine.cpp': 'SHIM', 'ResonatorEngine.h': 'SHIM',
          'PVoiceParams.h': 'TAB', 'ResonatorParams.h': 'TAB', 'PVoiceConfig.h': 'CFG', 'ResonatorConfig.h': 'CFG',
-         'speex_resampler.h': 'UP'}
+         'BeadsEngine.h': 'SHIM', 'BeadsParams.h': 'TAB', 'BeadsConfig.h': 'CFG', 'speex_resampler.h': 'UP'}
 
 def resolve(src, inc):
     top = inc.split('/')[0]
@@ -28,7 +33,7 @@ def resolve(src, inc):
         return {'engine': 'ENG', 'vst': 'VST', 'params': 'PAR', 'dsp': 'DSP'}[top]
     if top in ('pluginterfaces', 'public.sdk', 'base'):
         return 'SDK'
-    if top in ('plaits', 'rings', 'stmlib', 'marbles'):
+    if top in ('plaits', 'rings', 'stmlib', 'marbles', 'beads'):
         return 'UP'
     if inc in PLAIN:
         return PLAIN[inc]

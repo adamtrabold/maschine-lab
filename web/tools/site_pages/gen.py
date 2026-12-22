@@ -60,7 +60,7 @@ def ev(items):
 
 # =============================== 1. FLOWS ===============================
 noteplugin_box = lambda: dict(
-    a='process()', t=['NotePlugin::process · core/vst'], s=['the same loop for all three plug-ins:', 'knobs → setRole, then split at events'],
+    a='process()', t=['NotePlugin::process · core/vst'], s=['the same loop for every plug-in:', 'knobs → setRole, then split at events'],
     ref=f"{R(VS+'NotePlugin.cpp','tresult PLUGIN_API NotePlugin::process')} · {R(VS+'NotePlugin.cpp','    pushRoles();',3)} · {R(VS+'NotePlugin.cpp','render(data, position, until - position)')}",
     c=[dict(k='ni', t=['ParamEffect · State'], s=['table rows → VST3 params, saved state'],
             ref=f"{R(VS+'ParamEffect.cpp','ParamEffect::initialize')} · {R(VS+'ParamEffect.cpp','void ParamEffect::applyParameterChanges')}"),
@@ -127,6 +127,28 @@ rings_flow = [
     dict(k='ext', a='stereo out', t=['Host'], s=[]),
 ]
 
+BD = 'plugins/plugins/beads/'
+beans_flow = [
+    dict(k='ext', t=['Host'], s=['MIDI, knobs, transport; FX: audio in']),
+    noteplugin_box(),
+    dict(a='hooks', t=['BeadsPlugin.cpp · one file, 2 builds'], s=['BEADS_EFFECT 0 = Beans, 1 = Beans FX', 'a loaded state arrives as a new engine'],
+         ref=f"{R(BD+'BeadsPlugin.cpp','#ifndef BEADS_EFFECT')} · {R(BD+'BeadsPlugin.cpp','void takeLoaded()')}"),
+    dict(split=[
+        ('Beans', [dict(t=['GeneratorAdapter'], s=['pulls 12-sample', 'blocks at 48 kHz'], ref=R(BD+'BeadsPlugin.cpp', 'instrumentAdapter_.pull'))]),
+        ('Beans FX', [dict(t=['MultiRateAdapter'], s=['24, 32 or 48 kHz by', 'Quality, one latency'],
+                           ref=f"{R(BD+'BeadsPlugin.cpp','effectAdapter_.process(')} · {R(EN+'MultiRateAdapter.h','class MultiRateAdapter')}")]),
+    ]),
+    dict(a='process(), 4,000 a second', t=['Engine shim · BeadsEngine.cpp'], s=['what the module’s pots, jacks, SEED and', 'FREEZE would read; notes on their sample'],
+         ref=f"{R(BD+'BeadsEngine.cpp','void Engine::process(')} · {R(BD+'BeadsEngine.cpp','void Engine::readGates(')} · {R(BD+'BeadsEngine.cpp','void Engine::readControls()')}",
+         c=[dict(t=['GateClock.h · DelayGuard.h'], s=['Seed and Freeze clocks; crash guards'],
+                 ref=f"{R(BD+'GateClock.h','class GateClock')} · {R(BD+'DelayGuard.h','class DelayGuard')}")]),
+    dict(split=[
+        ('Beans', [dict(k='up', t=['beads: Synth’s parts'], s=['steady tone × ADSR,', '32 grains, reverb'], ref=R(BD+'BeadsCore.cpp', 'void SynthCore::process('))]),
+        ('Beans FX', [dict(k='up', t=['beads::Processor'], s=['the recording, 32', 'grains or the delay'], ref=R(BD+'BeadsCore.cpp', 'void FxCore::process('))]),
+    ]),
+    dict(k='ext', a='stereo out', t=['Host'], s=['project state: knobs, then what', 'Freeze holds (StateSection)']),
+]
+
 web_flow = [
     dict(t=['index.html · the page'], s=['knob names, ranges, defaults, lists,', 'pages, roles: from param-tables.js'],
          ref=f"{R('site/index.html','<script src=\"param-tables.js\"></script>')} · {R('site/index.html','const TABLE={P:LAB_PARAM_TABLES.plaits')} · {R('site/index.html','function rolesOf(pl)')}"),
@@ -136,7 +158,9 @@ web_flow = [
          ref=f"{R(WB+'src/web_glue.cpp','#include \"engine/DryWetMix.h\"')} · {R(WB+'src/web_glue.cpp','lab::mi::DryWetMix mix;')} · {R(WB+'src/web_glue.cpp','lab::mi::copyFiniteOrZero(h->inL')}"),
     dict(t=['Engine shims, read from plugins/'], s=['Plaits: PVoiceEngine.cpp #included,', '+ denormal flush · Rings: generated copy', 'gen/ResonatorEngine.* (+ accessors, guard)'],
          ref=f"{R(WB+'src/web_pvoice.cpp','#include \"PVoiceEngine.cpp\"')} · {R(WB+'sources.sh','ENGINE_INCLUDE_DIRS=')} · {R(WB+'build.sh','make_gen.py\" \"$RESONATOR_ENGINE_DIR\"')}"),
-    dict(k='up', t=['Same upstream DSP → site/mi.wasm'], s=['plaits, rings, marbles, stmlib, Speex'], ref=R(WB+'sources.sh', 'MI_SOURCES=')),
+    dict(t=['web_beads.cpp · Beans'], s=['the steps of BeadsPlugin.cpp’s render,', 'and bd_picture(): the grains, for the page'],
+         ref=f"{R(WB+'src/web_beads.cpp','void renderFx(')} · {R(WB+'src/web_beads.cpp','EXPORT(bd_picture) ')} · {R('site/index.html','function drawGrains()')}"),
+    dict(k='up', t=['Same upstream DSP → site/mi.wasm'], s=['plaits, rings, beads, marbles, stmlib, Speex'], ref=R(WB+'sources.sh', 'MI_SOURCES=')),
 ]
 
 table_flow = [
@@ -177,24 +201,24 @@ def codemap():
         return h
     files = lambda g: ' · '.join(incmap.GROUP_FILES[g])
     yA = 10
-    hA = grp('PLUG', LX, yA, LW, 'Plug-in classes', [('PVoicePlugin.cpp', 1), ('ResonatorPlugin.cpp', 1), ('the hooks NotePlugin calls', 'note')], tip=files('PLUG'))
-    grp('WEB', RX, yA, RW, 'Web glue (wasm)', [('web_glue.cpp', 1), ('web_pvoice.cpp', 1)], tip=files('WEB'))
+    hA = grp('PLUG', LX, yA, LW, 'Plug-in classes', [('PVoicePlugin.cpp', 1), ('ResonatorPlugin.cpp', 1), ('BeadsPlugin.cpp', 1), ('the hooks NotePlugin calls', 'note')], tip=files('PLUG'))
+    grp('WEB', RX, yA, RW, 'Web glue (wasm)', [('web_glue.cpp', 1), ('web_pvoice.cpp', 1), ('web_beads.cpp', 1)], tip=files('WEB'))
     yB = yA + hA + 34
-    hB = grp('TAB', LX, yB, LW, 'Tables + PluginInfo', [('PVoiceParams.h', 1), ('ResonatorParams.h', 1), ('ExportParams.cpp ×2', 1)], tip=files('TAB'))
-    hS = grp('SHIM', RX, yB, RW, 'Engine shims', [('PVoiceEngine.h / .cpp', 1), ('ResonatorEngine.h / .cpp', 1), ('web: gen/ResonatorEngine.*', 1)], tip=files('SHIM'))
+    hB = grp('TAB', LX, yB, LW, 'Tables + PluginInfo', [('PVoiceParams.h', 1), ('ResonatorParams.h', 1), ('BeadsParams.h', 1), ('ExportParams.cpp ×3', 1)], tip=files('TAB'))
+    hS = grp('SHIM', RX, yB, RW, 'Engine shims', [('PVoiceEngine.h / .cpp', 1), ('ResonatorEngine.h / .cpp', 1), ('BeadsEngine · BeadsCore · guards', 1), ('web: gen/ResonatorEngine.*', 1)], tip=files('SHIM'))
     yC = yB + max(hB, hS) + 34
-    hV = grp('VST', LX, yC, LW, 'core/vst · VST3 side', [('NotePlugin · NoteEffect', 1), ('Factory · DsoFinalize', 1), ('ParamEffect · State (NI)', 1)], tip=files('VST'))
-    hC = grp('CFG', RX, yC, RW, 'Build choices', [('PVoiceConfig.h', 1), ('ResonatorConfig.h', 1)], tip=files('CFG'))
+    hV = grp('VST', LX, yC, LW, 'core/vst · VST3 side', [('NotePlugin · NoteEffect', 1), ('Factory · DsoFinalize', 1), ('ParamEffect · State (NI)', 1), ('StateSection', 1)], tip=files('VST'))
+    hC = grp('CFG', RX, yC, RW, 'Build choices', [('PVoiceConfig.h', 1), ('ResonatorConfig.h', 1), ('BeadsConfig.h', 1)], tip=files('CFG'))
     yD = yC + max(hV, hC) + 34
     half = (LW - 10) / 2
     hD = grp('DSP', LX, yD, half, 'core/dsp (NI)', [('Denormals.h', 1)], kind='ni', tip=files('DSP'))
     hP = grp('PAR', LX + half + 10, yD, half, 'core/params', [('ParamTable', 1), ('PluginInfo', 1), ('ParamExport', 1), ('FormatName', 1)], tip=files('PAR'))
     yE_eng = yC + hC + 34
-    hE = grp('ENG', RX, yE_eng, RW, 'core/engine · no VST3', [('Controls · Modulation · Wander', 1), ('Transport · RateAdapter', 1),
+    hE = grp('ENG', RX, yE_eng, RW, 'core/engine · no VST3', [('Controls · Modulation · Wander', 1), ('Transport · RateAdapter · MultiRate', 1),
                                                                ('VoiceAllocator · DryWetMix', 1), ('SharedRows · FormatNames', 1)], tip=files('ENG'))
     yF = max(yD + max(hD, hP), yE_eng + hE) + 40
     grp('SDK', LX, yF, LW, 'Upstream', [('Steinberg VST3 SDK', 1)], kind='up', tip='plugins/third_party/vst3sdk')
-    grp('UP', RX, yF, RW, 'Upstream', [('plaits · rings · stmlib', 1), ('marbles lag · SpeexDSP', 1)], kind='up', tip='plugins/third_party/eurorack, speexdsp')
+    grp('UP', RX, yF, RW, 'Upstream', [('plaits · rings · beads · stmlib', 1), ('marbles lag · SpeexDSP', 1)], kind='up', tip='plugins/third_party/eurorack, speexdsp')
     s.h = yF + G['UP'][3] + 12
     L = s.line
     def side(k, which, f):
@@ -241,13 +265,14 @@ def codemap():
     edge('ENG', 'PAR', [pe, (G['PAR'][0] + G['PAR'][2] + 2, pe[1])])
     assert G['PAR'][1] < pe[1] < G['PAR'][1] + G['PAR'][3] - 24, 'ENG->PAR not level with PAR'
     # right channels
-    rx = [RX + RW + 12 * (i + 1) for i in range(3)]
+    rx = [RX + RW + 11 * (i + 1) for i in range(4)]
     def rchan(a, b, i, fa, yb):
         pa = side(a, 'r', fa)
         edge(a, b, [pa, (rx[i], pa[1]), (rx[i], yb), (RX + RW + 2, yb)])
     rchan('WEB', 'ENG', 0, .5, G['ENG'][1] + 18)
     rchan('SHIM', 'ENG', 1, .5, G['ENG'][1] + 34)
     rchan('SHIM', 'UP', 2, .8, G['UP'][1] + 18)
+    rchan('WEB', 'UP', 3, .8, G['UP'][1] + 34)
     return s.render('cm', 'Code map: groups of files and which group includes which, from the plug-in classes at the top to upstream code at the bottom'), drawn
 
 # =============================== 3. BUILD MAP ===============================
@@ -257,13 +282,13 @@ build_flow = [
             dict(k='ni', t=['CMakePresets.json'], s=['maschine-plus-zig', 'maschine-plus (NI SDK)'], ref=R('plugins/CMakePresets.json', '"name": "maschine-plus-zig"')),
             dict(t=['zig toolchain'], s=['stops unless zig is', '0.17.1 · glibc 2.35', 'x86-64-v2 · static libc++'],
                  ref=f"{R('plugins/toolchain/zig-env.sh','ZIG_WANT=0.17.1')} · {R('plugins/toolchain/zig-env.sh','ZIG_TARGET=')}"),
-            dict(t=['upstream/CMakeLists'], s=['mi_plaits (JON_CHORDS)', 'mi_rings · mi_marbles', 'mi_stmlib · speex (SSE)'],
+            dict(t=['upstream/CMakeLists'], s=['mi_plaits (JON_CHORDS)', 'mi_rings · mi_marbles', 'mi_beads (its shim)', 'mi_stmlib · speex (SSE)'],
                  ref=f"{R('plugins/upstream/CMakeLists.txt','mi_dsp_library(mi_plaits')} · {R('plugins/upstream/CMakeLists.txt','PRIVATE USE_SSE EXPORT=)')}"),
             dict(k='ni', t=['core/CMakeLists'], s=['lab::dsp · lab::params', 'lab::engine · lab::vst', '+ core_layer_check'],
                  ref=f"{R('plugins/core/CMakeLists.txt','add_library(lab::dsp ALIAS lab_dsp)')} · {R('plugins/core/CMakeLists.txt','add_library(lab::vst ALIAS lab_vst)')} · {R('plugins/core/CMakeLists.txt','add_library(core_layer_check OBJECT')}"),
-            dict(k='ni', t=['lab_add_plugin()'], s=['Plaits · Rings · RingsFX', '+ validator, moduleinfo'],
+            dict(k='ni', t=['lab_add_plugin()'], s=['Plaits · Rings · RingsFX', 'Beans · BeansFX', '+ validator, moduleinfo'],
                  ref=f"{R('plugins/cmake/AddPlugin.cmake','function(lab_add_plugin target)')} · {R('plugins/cmake/AddPlugin.cmake','COMMAND validator')}"),
-            dict(t=['lab_add_param_export()'], s=['Plaits_params, Rings_params', '→ out/<preset>/params', '+ a ctest per folder'],
+            dict(t=['lab_add_param_export()'], s=['Plaits_, Rings_, Beans_params', '→ out/<preset>/params', '+ a ctest per folder'],
                  ref=f"{R('plugins/cmake/AddPlugin.cmake','function(lab_add_param_export name)')} · {R(RS+'CMakeLists.txt','lab_add_param_export(Rings')}"),
             dict(t=['tools/package.sh'], s=['every bundle built', '→ dist/VST + licences'], ref=f"{R('plugins/tools/package.sh','set -- "$B"/VST3/Release/*.vst3')} · {R('plugins/tools/package.sh','dist=$(cd')}"),
             dict(k='ni', na=True, t=['Also built: tools, tests'], s=['vst3render · mi_render', 'common_tests · mi_tests', '(vst3render, common_tests: NI)'],
@@ -296,7 +321,7 @@ def statefig():
         s.text(x + cw / 2, y + 32, sz, size=11, anchor='middle')
         x += cw + 4
     y += 52
-    s.text(10, y + 6, 'magic and version come from PluginInfo: PVOI · RRES · RRFX, v2', size=11.5)
+    s.text(10, y + 6, 'magic and version come from PluginInfo: PVOI · RRES · RRFX, v2; BEAD · BDFX, v1', size=11.5)
     y += 22
     steps = [
         dict(k='ext', t=['Host loads a project or preset'], s=[]),
@@ -320,7 +345,7 @@ def statefig():
 
 # =============================== EVIDENCE ===============================
 ev_flow = [
-    ('One process loop for all three plug-ins', RR(VS+'NotePlugin.cpp', 'tresult PLUGIN_API NotePlugin::process', 'data.outputs[0].silenceFlags')),
+    ('One process loop for every plug-in', RR(VS+'NotePlugin.cpp', 'tresult PLUGIN_API NotePlugin::process', 'data.outputs[0].silenceFlags')),
     ('Plug-in classes derive from NotePlugin', f"{R(PV+'PVoicePlugin.cpp','class Plugin : public lab::vst::NotePlugin')} · {R(RS+'ResonatorPlugin.cpp','class Plugin : public lab::vst::NotePlugin')}"),
     ('Hooks a plug-in connects', RR(VS+'NotePlugin.h', 'virtual void setRole(int32_t role, float value) = 0;', 'virtual void polyPressure')),
     ('Every row with a role → setRole', R(VS+'NotePlugin.cpp', 'setRole(role, static_cast<float>(plain(')),
@@ -373,18 +398,27 @@ files = [
         F('ResonatorConfig.h', 'tonic base, strike gain, chord spacing, Patch setups', 'ours'),
         F('ExportParams.cpp', 'writes both tables as JSON', 'ours'),
         F('CMakeLists.txt', 'Rings and RingsFX from the same sources, the export', 'ours')]),
+    ('Beans, Beans FX · plugins/plugins/beads/', [
+        F('BeadsPlugin.cpp', 'both plug-in classes (BEADS_EFFECT): adapters, the fade around Quality, state with what Freeze holds', 'ours'),
+        F('BeadsParams.h', 'two tables of 47 rows (48 with Patch), two PluginInfos, the knobs’ own texts', 'ours'),
+        F('BeadsEngine.h / .cpp', 'the module’s inputs, 4,000 times a second: knobs, notes, jacks, Seed, Freeze', 'ours'),
+        F('BeadsCore.h / .cpp', 'the module’s two halves, and saving and loading what Freeze holds', 'ours'),
+        F('BeadsUpstream.h · DelayGuard.h · GateClock.h', 'access to upstream’s private members; crash guards; sample-exact clocks', 'ours'),
+        F('BeadsConfig.h · ExportParams.cpp · CMakeLists.txt', 'roles, the Pitch curve, Patch setups; the export; Beans and BeansFX', 'ours')]),
     ('core/vst · lab::vst (VST3)', [
         F('NotePlugin.h / .cpp', 'buses, process loop, events, role push, reset', 'ours'),
         F('NoteEffect.h', 'IMidiMapping: bend, CC1, channel pressure', 'ours'),
         F('Factory.h', 'LAB_VST3_FACTORY from a PluginInfo', 'ours'),
         F('ParamEffect.h / .cpp', 'table → VST3 params, display, state load/save, migrate hook', 'NI, modified'),
         F('State.h / .cpp', 'the state byte layout', 'NI (State.h modified)'),
+        F('StateSection.h / .cpp', 'data after the knobs in a state', 'ours'),
         F('DsoFinalize.cpp · exports.map', 'static destructors on unload; export only 3 symbols', 'ours')]),
     ('core/engine · namespace lab::mi (no VST3)', [
         F('Controls.h', 'smoothRoles, readJack, PatchCable, jackUse', 'ours'),
         F('Modulation.h · Wander.h', 'sources, LFO, ADSR, Follower, Note source; Random Mod', 'ours, wraps upstream marbles'),
         F('Transport.h', 'host transport, read from a ProcessContext-like struct', 'ours'),
         F('RateAdapter.h · VoiceAllocator.h', '48 kHz ↔ host rate and blocks; note → voice', 'ours'),
+        F('MultiRateAdapter.h', 'several rates behind one latency (Beans FX)', 'ours'),
         F('DryWetMix.h', 'Mix with the dry delayed (does nothing before prepare); copyFiniteOrZero', 'ours'),
         F('OutputPair.h', 'two different outputs → left, right: the A > B and Spread gain law, automatic level matching', 'ours'),
         F('SharedRows.h', 'rows every plug-in shares: Random Mod, envelope, jacks, Pitch, Bend, LFO Phase, A > B, Spread', 'ours'),
@@ -418,6 +452,7 @@ files = [
     ('Web · web/', [
         F('build.sh · sources.sh', 'the wasm build, from the repo; what it compiles', 'ours'),
         F('src/web_glue.cpp · web_pvoice.cpp', 'C ABI for the worklet; Plaits + a denormal flush', 'ours'),
+        F('src/web_beads.cpp', 'the same for Beans and Beans FX, and the picture of the grains the page draws', 'ours'),
         F('gen/ResonatorEngine.* · .diff', 'generated copy of the Rings shim with web additions', 'ours, generated'),
         F('tools/make_gen.py · make_param_tables.py', 'the two generators build.sh runs (the second checks page-1 adds exactly Patch, and maps its IDs)', 'ours'),
         F('tools/site_pages/', 'generates this page and the principles page, with the anchor checks', 'ours'),
@@ -437,7 +472,7 @@ def filelist():
 
 tests = [
     ('core_layer_check (build)', 'every core/dsp, params and engine header compiles alone without the VST3 SDK'),
-    ('ctest (4)', 'common_tests, mi_tests, and Plaits_param_tables / Rings_param_tables: each exported table equals its committed copy'),
+    ('ctest (6)', 'common_tests, mi_tests, beads_tests, and Plaits_, Rings_ and Beans_param_tables: each exported table equals its committed copy'),
     ('validator (every build)', 'Steinberg’s 47 conformance tests on each bundle; a failure fails the build'),
     ('tests/plugin_checks.sh [build] [page-1 build]', 'end-to-end behaviour: fidelity to the upstream DSP, pitch, block sizes, state, headroom, modes, jacks, Random Mod, NaN guard; §17d needs the page-1 build (a given dir that’s missing fails; none found: SKIPPED)'),
     ('tests/bitidentity_refactor.sh', 'the refactor gate: tables, 620 renders, saved states and vst3render against the 3051426 baseline, byte for byte'),
@@ -453,7 +488,7 @@ tests = [
 # The check of HANDOFF.md's "Architecture in brief" against the code. Each bullet is an anchor in
 # full: if HANDOFF's text changes at all, R() can't find it and the run stops, so this section is
 # rechecked whenever the paragraph is edited.
-HO_PLUGINS = "- `plugins/` is CMake on NI's maschine-plus-sdk-examples structure. Plug-ins: `plugins/plugins/pvoice/` (Plaits) and `plugins/plugins/resonator/` (Rings, built twice: instrument and FX). Each has `*Params.h` (the parameter table, row index = VST3 param ID; `ResonatorParams.h` holds two, `kInstrumentParams` and `kEffectParams`), `*Config.h`, `*Engine.*` (the shim that feeds upstream DSP the way the firmware does), `*Plugin.cpp` (hooks into `NotePlugin`), `ExportParams.cpp`."
+HO_PLUGINS = "- `plugins/` is CMake on NI's maschine-plus-sdk-examples structure. Plug-ins: `plugins/plugins/pvoice/` (Plaits) and `plugins/plugins/resonator/` (Rings, built twice: instrument and FX), `plugins/plugins/beads/` (Beans, built twice the same way). Each has `*Params.h` (the parameter table, row index = VST3 param ID; `ResonatorParams.h` holds two, `kInstrumentParams` and `kEffectParams`), `*Config.h`, `*Engine.*` (the shim that feeds upstream DSP the way the firmware does), `*Plugin.cpp` (hooks into `NotePlugin`), `ExportParams.cpp`."
 HO_CORE = "- Shared code in `plugins/core/`: `params/` (table format, export), `engine/` (shared engine pieces), `vst/` (the VST3 side), `dsp/` (NI's small DSP blocks; the plug-ins use only `Denormals.h`, 12 others are covered by `common_tests`, and `OnePole.h` and `Smoother.h` are unused: `docs/BACKLOG.md` 53)."
 HO_UPSTREAM = '- Upstream is compiled in place by `plugins/upstream/CMakeLists.txt` from `third_party/` (fetched by `plugins/fetch_third_party.sh` at pinned commits). Never edit it.'
 HO_TOOLCHAIN = "- Toolchain: zig 0.17.1 targeting glibc 2.35, x86-64-v2 (no AVX). Two CMake presets: `maschine-plus-zig` (the one used) and `maschine-plus` (NI's SDK toolchain; its download was blocked from the cloud sandbox, never built)."
@@ -515,6 +550,7 @@ page('architecture.body.html', ROOT / 'site/architecture.html', {
     'LEGEND': legend(),
     'PLAITS': chain('pf', 'Plaits: from the host through NotePlugin, the shim and upstream DSP back to the host', plaits_flow),
     'RINGS': chain('rf', 'Rings and Rings FX: instrument and effect paths', rings_flow),
+    'BEANS': chain('nf', 'Beans and Beans FX: instrument and effect paths', beans_flow),
     'WEB': chain('wf', 'The web page: same engines in an AudioWorklet', web_flow),
     'TABLEFLOW': chain('tf', 'One parameter table, read by the plug-ins and, through the JSON export, by the page', table_flow),
     'EV_FLOW': ev(ev_flow),
@@ -550,7 +586,7 @@ add_steps = [
     ('Build both builds', 'default and page-1; commit the new tables (tests/param_tables/ and page1/) so ctest passes in both.'),
     ('Test it', 'add its checks to tests/plugin_checks.sh. The bit-identity harness has no baseline for a new plug-in until the owner moves it.'),
     ('Ship it', 'tools/package.sh, from a clean build, puts every bundle in dist/; INSTALL.md says how it goes on the Maschine+.'),
-    ('Put it on the page', 'its slug for the tables, its engine in web/sources.sh, its functions in web_glue.cpp, its entries in the worklet and index.html; web/build.sh, then the page checks.'),
+    ('Put it on the page', 'its slug for the tables, its engine in web/sources.sh, its functions in web_glue.cpp or a file beside it, its entries in the worklet and index.html; web/build.sh, then the page checks.'),
     ('Record it', 'update this page’s generator and DESCRIBES, and add the docs/LOG.md entry.'),
 ]
 patterns = [
@@ -558,7 +594,7 @@ patterns = [
 ]
 rules_never = [
     ('Parameter IDs', 'a row’s position is its ID: add at the end, never reorder or remove.'),
-    ('Class IDs and state magics', 'PVOI, RRES, RRFX never change.'),
+    ('Class IDs and state magics', 'PVOI, RRES, RRFX, BEAD, BDFX never change.'),
     ('Stored meaning', 'if a stored value changes meaning, raise stateVersion and convert in migrateState.'),
     ('Engine role numbers', 'append only: the page and its tests set engines by number.'),
     ('Sound in a refactor', 'byte-identical to the 3051426 baseline, native and web. A change meant to change the sound is a design decision.'),
