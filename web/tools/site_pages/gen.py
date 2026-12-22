@@ -16,7 +16,7 @@ from svg import chain, legend, Svg, WARN, E, draw, arrow_between
 import incmap
 from css import page_css
 
-DESCRIBES = 'ca2ab8f'   # update together with the pages when the code they describe changes
+DESCRIBES = '69ddf75'   # update together with the pages when the code they describe changes
 CODE_PATHS = ['plugins', 'web', 'site/index.html', 'site/engine-worklet.js', 'site/param-tables.js', 'site/mi.wasm',
               ':(exclude)web/tools/site_pages', ':(exclude,glob)**/*.md']   # notes and docs don't count as code
 
