@@ -16,7 +16,7 @@ from svg import chain, legend, Svg, WARN, E, draw, arrow_between
 import incmap
 from css import page_css
 
-DESCRIBES = '645899e'   # update together with the pages when the code they describe changes
+DESCRIBES = '5a98ca8'   # update together with the pages when the code they describe changes
 CODE_PATHS = ['plugins', 'web', 'site/index.html', 'site/engine-worklet.js', 'site/param-tables.js', 'site/mi.wasm',
               ':(exclude)web/tools/site_pages', ':(exclude,glob)**/*.md']   # notes and docs don't count as code
 
@@ -463,6 +463,7 @@ files = [
         F('src/web_beads.cpp', 'the same for Beans and Beans FX, and the picture of the grains the page draws', 'ours'),
         F('gen/ResonatorEngine.* · .diff', 'generated copy of the Frings shim with web additions', 'ours, generated'),
         F('tools/make_gen.py · make_param_tables.py', 'the two generators build.sh runs (the second checks page-1 adds exactly Patch, and maps its IDs)', 'ours'),
+        F('tools/stamp_assets.py', 'run when publishing: gives each file the page loads a versioned address', 'ours'),
         F('tools/site_pages/', 'generates this page and the principles page, with the anchor checks', 'ours'),
         F('tools/*.js · *.py', 'bit-identity, fidelity, page dump, panel stills, smoke', 'ours')]),
     ('Site · site/', [
