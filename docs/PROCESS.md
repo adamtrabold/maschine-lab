@@ -90,7 +90,8 @@ Any refactor of `plugins/` or `web/` lands only when **both** harnesses print
 `RESULT: bit-identical to the baseline` (default and page-1 builds; [`BUILDING.md`](BUILDING.md)
 §7). The baseline is the build of commit **3051426**. A difference is a blocker unless explained
 exactly, and an explained difference still goes to the owner. A change meant to change the sound
-isn't a refactor: it's a design decision and goes through the spec.
+isn't a refactor: it's a design decision and goes through the spec. A spec change that only appends knobs
+still passes the harnesses, with the new rows listed as appended at their defaults (§7).
 
 ### Site changes
 

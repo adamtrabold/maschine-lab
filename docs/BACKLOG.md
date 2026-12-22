@@ -99,7 +99,7 @@ Move to "Done" once `fix/code` lands on `main`.
 15. **stmlib `Random` is one static shared by all instances**: a benign data race if the host runs
     instances on parallel threads; Random Mod doesn't use it. Upstream, can't be edited. (p; HO)
 16. **`wanderSeed`'s static counter isn't thread-safe** (constructor only; benign). (R2 nit)
-17. **`kMaxParams` is 64** (`core/params/ParamTable.h`); Plaits uses 54 (+ Patch). Why: headroom
+17. **`kMaxParams` is 64** (`core/params/ParamTable.h`); Plaits uses 54 (55 with Patch, since spec v1.7). Why: headroom
     for new rows. (map)
 18. **Comment merged onto one line**, `plugins/plugins/resonator/ResonatorEngine.h`
     (`nonFiniteResets_` comment after `testNanAtBlock_`). (R4 round 2 nit)
@@ -160,6 +160,21 @@ Move to "Done" once `fix/code` lands on `main`.
     (p "Can't be built exactly")
 36. **Builder choices the spec left open** (12 items in `plugins/NOTES.md` "Builder choices"):
     confirm or change. (p)
+
+62. **Rings' blend polarity is a trade-off** (*owner*, spec v1.7 "Your calls"). Odd > Even inverts
+    EVEN wherever it blends with ODD: right for the instrument's String and Sym Chord (plain sum
+    −7 dB), wrong for Rings FX Modal on a percussive input (−9.6 dB against −0.5 dB). Options: keep,
+    the module's plain sum, or a choice. Reproduce: `python3 plugins/tests/outputs_check.py` prints
+    "blend at Spread 0" per sound. (outputs, 2026-12-21)
+63. **The page-1 build's IDs differ from the default build's after Patch** (*owner*, before that
+    build is ever used). Patch kept its ID (Plaits 53, Rings 44, Rings FX 45) so no ID moved and the
+    harnesses stay byte-identical; Spread and Odd > Even come after it there. A project saved with
+    one build and opened in the other reads those IDs as different knobs. Neither build of v1.7 has
+    shipped; the alternative (Patch always last, after the new rows) would need old page-1 saves
+    converted. (outputs, 2026-12-21)
+64. **`tests/outputs_check.py` tests at 48 kHz only**, one note pattern; the knobs' smoothing and the
+    polarity fade run at 48 kHz inside the engine, so other host rates should match, but no check
+    says so. (outputs, 2026-12-21)
 
 ## Next up
 

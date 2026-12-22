@@ -143,7 +143,8 @@ checks `out/page1` if built and otherwise prints `SKIPPED` for that section.
 Covers: DSP state under a perturbed heap and valgrind; the binary checks (`tools/check_so.sh`:
 glibc ≤ 2.35, no AVX/BMI, NEEDED libraries, three exports); the validator; and behaviour sections
 (engines, modes, voices, jacks, Random Mod with a fixed seed, Clip, NaN recovery, the page-1
-build). Deterministic: two runs give the same log.
+build; section 20: spec v1.7's Out > Aux / Odd > Even and Spread away from their defaults,
+`tests/outputs_check.py`). Deterministic: two runs give the same log.
 
 ## 7. Bit-identity harnesses (the refactor gate)
 
@@ -162,6 +163,12 @@ tests/bitidentity_refactor.sh out/maschine-plus /home/claude/baseline-3051426 ou
 Tables + moduleinfo 12/12, renders 620/620, states 18/18 (every saved state loads with identical
 values, re-saves the same bytes, renders identically), the new build's own `vst3render` 62/62.
 `JOBS=n` renders n cases at a time (default 2).
+
+Since spec v1.7 (2026-12-21) the tables and saves have rows the baseline doesn't (Spread, Odd >
+Even). The harness accepts them only as rows appended after the baseline's, each at its default
+(`tests/appended_rows.py`), lists every one (`… identical but for rows appended: 53=0.5`) and ends
+`RESULT: bit-identical to the baseline, plus appended rows at their defaults (36 files, listed
+above)`. Renders, an old save's included, are still compared byte for byte.
 
 Web (needs only Node and the `site/mi.wasm` you're checking; rebuild it first with §8 if you
 changed engine code):
