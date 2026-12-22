@@ -425,3 +425,12 @@ never committed (it lived only in the old sandbox), so `fidelity.py` can't run f
   sides (the v1.4 17-chord table, not this change; still 0 difference web vs plug-in). All
   48 kHz Plaits cases and Rings Modal/String/FM Voice/Sym Chord are 100 % identical; the rest
   differ by less than −120 dB re peak (44.1 kHz resampling, the FX path).
+
+# Clowns (2026-12-21)
+
+- `web/src/web_clowns.cpp` holds the `cl_*` functions with the same arguments as `rr_*`, so the worklet picks a
+  function by prefix (`PREFIX`, `fn()`). It keeps its own transport (`cl_transport`), so `web_glue.cpp` is unchanged.
+- Clouds and Parasites are compiled in their own step of `build.sh`, each with `ClownsFirmware.cpp`.
+- 48 cases (both plug-ins, 6 modes, 4 qualities, notes, Freeze at 1.5 s) at 32 kHz with a fixed seed: equal to
+  the plug-ins sample for sample. 2 to 7 % of real time each in Node. `mi.wasm` 573 KB (was 343 KB).
+- The 601 Plaits, Rings and Rings FX renders are identical to the build before Clowns.

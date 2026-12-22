@@ -52,6 +52,12 @@ at edb3122 plus this round's fixes).
   `vst3render --rate 44100 --seconds 12 --plugin Clowns.vst3 --params "0=0,4=0.2,7=1" --out x.wav`. The
   clipped wave swings past its samples between them. Whether to trim, clip or leave it to the user is a
   *design call*. (2026-12-21)
+- **Clowns: a step can still follow a mode change, after the fade.** Clowns FX with a steady 110 Hz tone (level 0.3):
+  - the first change into Loop after a start or a wipe steps by up to 0.15, about 20 ms after the change. Loop
+    starts from no delay and slides to Position (`looping_sample_player.h`), as on the module. Later changes: 0.03.
+  - after a wipe, the emptied recording starts abruptly, so Granular or Spectral play that edge (0.06 to 0.09)
+    160 to 300 ms later.
+  Found while the engine was frozen for review; not changed. A longer fade would hide the first. (2026-12-21)
 - **Clowns: Freeze still says On after a wipe.** Clowns FX, Freeze On, then change Quality (or go into or out of
   Spectral, Oliverb or Resonestor): the memory is emptied and nothing is held, as on the module, but the
   knob can't move itself. Off and On again holds. The playground says so under the screens; the

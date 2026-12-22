@@ -79,3 +79,13 @@ the notes. Linked from the footer of `index.html` (one edit there, nothing else 
   architecture.html 10 and principles.html 6, all from the reused system (10.5 px section caps,
   11.5 px legend, Inter, the ground colour). Native build + ctest 4/4 and `web/build.sh` re-run on
   the branch: tables, `dist/` bundles and `site/mi.wasm` reproduce exactly.
+
+# Clowns and Clowns FX (2026-12-21)
+
+- Their page code is `clowns.js`, loaded before the page's script; `index.html` calls it once its own plug-in
+  list exists. The hooks an entry can bring are listed at its top. No Random Mod, so that section hides.
+- New CSS: `.xrows` (rows of the existing `.blk`) and `.tight` (13 px values on phones, so ten letters fit).
+- `cl_status` reports whether the sound is held; the line under the screens shows it, because a mode or quality
+  change lets go while the knob still says On.
+- Checks: 390 and 1440 px, no console errors. Panel stills of the other three plug-ins byte-identical, page dump
+  the same but for the headline, links and credits. Impeccable on `index.html`: 21, as before.

@@ -80,7 +80,7 @@ the sandbox, clone the local repo instead, and clone the repo itself, not a work
 worktree folder (`/home/claude/wt/<name>`) may print `error: Could not read …` or `fatal: Failed
 to traverse parents …`, because the sandbox repo is shallow (Known gaps 1); clone the repo itself.
 
-`fetch_third_party.sh` clones Mutable's eurorack (+ stmlib), Steinberg's VST3 SDK, SpeexDSP and
+`fetch_third_party.sh` clones Mutable's eurorack (+ stmlib), the Parasites firmware, Steinberg's VST3 SDK, SpeexDSP and
 NI's Maschine+ SDK examples at pinned commits into `plugins/third_party/` (git-ignored, never
 edited). Alternative in the sandbox: copy `plugins/third_party` from another worktree.
 
@@ -90,20 +90,20 @@ cd "$REPO"
 git log -1 --format='%an <%ae>'        # must print: Adam Trabold <adamtrabold@users.noreply.github.com>
 ```
 
-## 3. Native build (the three plug-ins)
+## 3. Native build (the five plug-ins)
 
 ```sh
 cd "$REPO/plugins"
 cmake --preset maschine-plus-zig && cmake --build out/maschine-plus
 ```
 The **Steinberg validator** runs on each plug-in as part of the build: `Result: 47 tests passed,
-0 tests failed` three times (Plaits, Rings, Rings FX). Lines like `getParamValueByString …
+0 tests failed` five times (Plaits, Rings, Rings FX, Clowns, Clowns FX). Lines like `getParamValueByString …
 doesn't return the original` are *Info*, not failures. The build also compiles
 `core_layer_check`: every header of `core/dsp`, `core/params` and `core/engine` on its own without
 the VST3 SDK, so a VST3 include in those layers fails the build (STANDARDS §5).
 
-Output: `plugins/out/maschine-plus/VST3/Release/{Plaits,Rings,RingsFX}.vst3`, tools in
-`out/maschine-plus/bin/Release/` (`vst3render`, `mi_render`, `validator`), exported tables in
+Output: `plugins/out/maschine-plus/VST3/Release/{Plaits,Rings,RingsFX,Clowns,ClownsFX}.vst3`, tools in
+`out/maschine-plus/bin/Release/` (`vst3render`, `mi_render`, `clouds_render`, `parasites_render`, `validator`), exported tables in
 `out/maschine-plus/params/*.json`.
 
 (`--preset maschine-plus` is the same build with NI's own SDK toolchain; it needs NI's SDK, which
@@ -117,16 +117,16 @@ The build used if the Maschine+ only shows the first page of 8 knobs (adds a Pat
 cd "$REPO/plugins"
 cmake --preset maschine-plus-zig -B out/page1 -DLAB_PAGE1_PATCH=ON && cmake --build out/page1
 ```
-Validator 47/0 × 3 again.
+Validator 47/0 × 5 again.
 
 ## 5. Unit tests (ctest)
 
 ```sh
 cd "$REPO/plugins"
-(cd out/maschine-plus && ctest)        # 4/4 passed
-(cd out/page1 && ctest)                # 4/4 passed
+(cd out/maschine-plus && ctest)        # 6/6 passed
+(cd out/page1 && ctest)                # 6/6 passed
 ```
-The four: `Plaits_param_tables`, `Rings_param_tables` (exported tables vs the committed copies
+The six: `Plaits_param_tables`, `Rings_param_tables`, `Clowns_param_tables` (exported tables vs the committed copies
 in `tests/param_tables/`, and `tests/param_tables/page1/` for the page-1 build), `common_tests`,
 `mi_tests`. If a table changes on purpose, copy the new JSON over the committed one in the same
 commit.
@@ -144,7 +144,8 @@ Covers: DSP state under a perturbed heap and valgrind; the binary checks (`tools
 glibc ≤ 2.35, no AVX/BMI, NEEDED libraries, three exports); the validator; and behaviour sections
 (engines, modes, voices, jacks, Random Mod with a fixed seed, Clip, NaN recovery, the page-1
 build; section 20: spec v1.7's Out > Aux / Odd > Even and Spread away from their defaults,
-`tests/outputs_check.py`). Deterministic: two runs give the same log.
+`tests/outputs_check.py`; section 21: Clowns, `tests/clowns_fidelity.py` against the unmodified
+firmwares and `tests/clowns_checks.py`). About 5.5 minutes. Deterministic: two runs give the same log.
 
 ## 7. Bit-identity harnesses (the refactor gate)
 

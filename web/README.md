@@ -30,6 +30,7 @@ to `site/mi.wasm` means it rebuilt byte for byte), or `sha256sum site/mi.wasm`.
 | `build.sh` | the build. Like a recipe: compile each source file, then link them into one `.wasm` |
 | `sources.sh` | **the list of what gets compiled** and where it lives. If the plug-in folders move, edit this file only |
 | `src/web_glue.cpp` | the functions the page calls (`engine-worklet.js` → `mi.wasm`); does the job the VST3 classes do in the plug-ins |
+| `src/web_clowns.cpp` | the same for Clowns and Clowns FX (`cl_*`, matching the `rr_*` functions). Its page code is `site/clowns.js` |
 | `src/web_pvoice.cpp` | the Plaits engine plus one web-only function (clears tiny numbers browsers are slow at) |
 | `tools/make_param_tables.py` | writes `site/param-tables.js` (below); run by `build.sh` |
 | `gen/` | a copy of the Rings engine with the web's small additions, made by `tools/make_gen.py` on every build. `gen/ResonatorEngine.diff` shows exactly what differs from the plug-in |

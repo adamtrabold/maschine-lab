@@ -1,4 +1,4 @@
-# Installing Plaits, Rings and Rings FX on your Maschine+
+# Installing Plaits, Rings, Rings FX, Clowns and Clowns FX on your Maschine+
 
 These are test builds. Nothing here can damage your sounds or projects, but the one-time unlock
 in step 2 is NI's own warning-protected setting, so read its notice.
@@ -20,29 +20,30 @@ You need: the Maschine+, its SD card, a computer with a card reader, and the fil
 ## 3. Copy the plug-ins
 1. Unpack the archive on your computer. On a Mac, double-click it. On Windows, use 7-Zip (free)
    or open it with "Extract all" on Windows 11 (`.tar.gz` files may need opening twice). You get a
-   folder `VST` with three folders inside: `Plaits.vst3`, `Rings.vst3`, `RingsFX.vst3`.
+   folder `VST` with five folders inside: `Plaits.vst3`, `Rings.vst3`, `RingsFX.vst3`, `Clowns.vst3`, `ClownsFX.vst3`.
 2. Put the Maschine+ SD card in your computer. Open `Native Instruments`, then `VST` (create the
    `VST` folder if it isn't there).
-3. Copy the three `.vst3` folders into it, as they are. Don't open or rename anything inside them.
+3. Copy the `.vst3` folders into it, as they are. Don't open or rename anything inside them.
 4. Eject the card properly and put it back in the Maschine+.
 
 ## 4. Switch them on
 1. **SETTINGS** → **SYSTEM** → **ADVANCED**. Select **Custom VSTs** with the 4-D encoder and switch
    it on (Button 5 or Knob 5).
 2. Press **RESCAN** (Button 6), wait for it to finish.
-3. Press **LIST** (Button 7). You should see the three plug-ins from **WIP Lab**. If one says it
+3. Press **LIST** (Button 7). You should see the five plug-ins from **WIP Lab**. If one says it
    couldn't be scanned, write down (or photograph) the reason — that's what I need.
 
 4. **Switch the Maschine+ off and on again.** On the owner's unit (2026-12-21) the plug-ins showed
    in LIST with no errors but only appeared in the plug-in menu after a full restart.
 5. To load one: select a Sound's **first** plug-in slot, press **SHIFT + BROWSER**, then
    **VST3 Instruments** → **WIP Lab** → **Plaits** (or **Rings**). Rings FX goes in a later slot of
-   a Sound that already makes sound: **VST3 Effects** → **WIP Lab** → **Rings FX**.
+   a Sound that already makes sound: **VST3 Effects** → **WIP Lab** → **Rings FX**. **Clowns** loads like
+   Plaits, **Clowns FX** like Rings FX.
 
 ## 5. Ten-minute test
 Please note the answer to each question (a phone photo of the screen is perfect).
 
-**A. Do they load? (1 min)** — LIST shows all three without an error? Load Plaits on a Sound and
+**A. Do they load? (1 min)** — LIST shows all of them without an error? Load Plaits on a Sound and
 play a pad: do you hear it?
 
 **B. Page 2 (spec question 1, 1 min)** — On Plaits, the first knob page shows Engine, Harmonics,
@@ -83,6 +84,11 @@ value with and without the 8 notes held. Then the same with Rings, Polyphony 4, 
 **Polyphony** (default **2**): a three-pad chord sounds its last two notes; set Polyphony to 4 for
 triads. Then hold a long ringing note (Damping high) and press **PLAY** and **STOP**: does the
 ringing cut off when the transport starts or stops? Write down yes or no.
+
+**Clowns (3 min)** — Load **Clowns** and tap a pad: it opens in Resonestor and should ring at the pad's
+pitch. Put **Clowns FX** on a drum Sound and play the pattern: you should hear it in pieces. Turn **Freeze**
+On: does the sound hold? Save the project, load it again: is the held sound still there? Set **Mode** to
+**Spectral** on two Sounds at once: any crackles?
 
 **Test 6. Macros beyond page 1 (spec v1.4, 2 min)** — Plaits now has 7 knob pages (page 3: Env
 Attack…LFO Phase; pages 4–6: the jacks, e.g. **Timb Src / Timb Amt / Timb Shape / Timb Rate**;

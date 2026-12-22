@@ -22,6 +22,7 @@
 #            Note 1), W Div (index/16; 1 bar = 3/16, 1/8 = 11/16), W Rate (log 0.02..20 Hz), W Steps
 #   Spec v1.7: Plaits 53 Spread ((s+1)/2; 13 is Out>Aux); Rings 44 Odd>Even, 45 Spread; Rings FX 45 Odd>Even,
 #            46 Spread (page-1 build: Plaits 54, Rings 45-46, Rings FX 46-47; tests/outputs_check.py)
+#   Clowns, Clowns FX: named in tests/clowns_checks.py (0 Mode m/5; Quality q/3 at 12, FX 13)
 #   hidden:  65536 pitch bend, 65537 mod wheel (CC1), 65538 channel pressure
 set -u
 # Wander's random sequence is fixed in tests (Wander.h, wanderSeed), so every run is the same.
@@ -39,7 +40,7 @@ fail() { echo "FAIL: $*"; status=1; }
 py() { python3 -I "$@"; }
 cmp_() { py "$TOOLS/compare.py" "$@"; }
 n() { py -c "print($1)"; }
-PV=$V/Plaits.vst3; RR=$V/Rings.vst3; FX=$V/RingsFX.vst3
+PV=$V/Plaits.vst3; RR=$V/Rings.vst3; FX=$V/RingsFX.vst3; CL=$V/Clowns.vst3; CF=$V/ClownsFX.vst3
 # Spec defaults that the harness has to be told (it starts from the module's own pot values).
 PVDEF="--colour 0.5 --decay 0.5"
 RRDEF="--structure 0.4 --brightness 0.5 --damping 0.6 --position 0.3 --clip --dc-block"
@@ -80,11 +81,15 @@ done
 for m in 0 1 2 3 4 5; do
     pert "Rings FX model $m" --rate 44100 --seconds 0.6 --in "$T/exc_44100.wav" --plugin "$FX" --params "0=$(n $m/5)"
 done
-echo "perturbed heap: Plaits 8 engines x 4 modes, Rings 12 models, Rings FX 6 models"
+for m in 0 1 2 3 4 5; do for q in 0 1 2 3; do
+    pert "Clowns mode $m quality $q" --rate 44100 --seconds 0.6 --plugin "$CL" --params "0=$(n $m/5),12=$(n $q/3),7=0.8,10=0.5" --notes "48:0:0.4:1,55:0.1:0.4:0.7"
+    pert "Clowns FX mode $m quality $q" --rate 44100 --seconds 0.6 --in "$T/exc_44100.wav" --plugin "$CF" --params "0=$(n $m/5),13=$(n $q/3),9=0.8,6=1@0.3" --notes "60:0.1:0.2:1"
+done; done
+echo "perturbed heap: Plaits 8 engines x 4 modes, Rings 12 models, Rings FX 6 models, Clowns and Clowns FX 6 modes x 4 qualities"
 if command -v valgrind >/dev/null; then
-    for p in "Plaits:0=$(n 7/23),4=$(n 2/3)" "Plaits:0=$(n 8/23),4=$(n 1/3)" "Rings:0=$(n 6/11),5=1" "Rings:0=$(n 3/11)" "RingsFX:0=1.0"; do
+    for p in "Plaits:0=$(n 7/23),4=$(n 2/3)" "Plaits:0=$(n 8/23),4=$(n 1/3)" "Rings:0=$(n 6/11),5=1" "Rings:0=$(n 3/11)" "RingsFX:0=1.0" "Clowns:0=1" "Clowns:0=$(n 3/5)" "ClownsFX:0=0,6=1@0.1" "ClownsFX:0=$(n 1/5)" "ClownsFX:0=$(n 4/5),0=$(n 2/5)@0.08"; do
         name=${p%%:*}; params=${p#*:}
-        in=""; [ "$name" = RingsFX ] && in="--in $T/exc_44100.wav"
+        in=""; case "$name" in *FX) in="--in $T/exc_44100.wav" ;; esac
         valgrind -q --error-exitcode=99 --track-origins=no "$R" --rate 44100 --seconds 0.15 $in --plugin "$V/$name.vst3" \
             --params "$params" --notes "48:0:0.1:1,55:0:0.1:1" --out "$T/vg.wav" >/dev/null 2>"$T/vg.log"
         rc=$?
@@ -806,6 +811,11 @@ echo "## 20. Spec v1.7 Outputs: Out > Aux / Odd > Even and Spread away from thei
 mkdir -p "$T/outputs"
 py "$here/tests/outputs_check.py" "$B" "$T/outputs" > "$T/outputs.log" 2>&1 || fail "outputs checks (tests/outputs_check.py)"
 grep -v '^   ok ' "$T/outputs.log"; echo "$(grep -c '^   ok ' "$T/outputs.log") checks ok (the full list: tests/outputs_check.py)"
+
+echo "## 21. Clowns and Clowns FX: against the firmwares, then behaviour, state, extremes"
+LAB_TEST_WANDER_SEED=12345 py "$here/tests/clowns_fidelity.py" "$B" || fail "Clowns differs from the firmwares (tests/clowns_fidelity.py)"
+cp1=${P1B:-$here/out/page1}; [ -d "$cp1/VST3/Release/Clowns.vst3" ] || cp1=""
+LAB_TEST_WANDER_SEED=12345 py "$here/tests/clowns_checks.py" "$B" $cp1 || fail "Clowns checks (tests/clowns_checks.py)"
 
 rm -rf "$T"
 [ $status -eq 0 ] && echo "ALL PLUG-IN CHECKS PASSED" || echo "SOME PLUG-IN CHECKS FAILED"
