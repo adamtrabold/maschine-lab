@@ -1,10 +1,14 @@
-# Installing Plaits, Rings, Rings FX, Clowns and Clowns FX on your Maschine+
+# Installing Plates, Frings, Frings FX, Clowns and Clowns FX on your Maschine+
+
+Plates is a port of Mutable Instruments Plaits; Frings and Frings FX are ports of Mutable
+Instruments Rings (as an instrument, and processing your sound); Clowns and Clowns FX are the same for Clouds, with two modes from
+Matthias Puech's Parasites firmware.
 
 These are test builds. Nothing here can damage your sounds or projects, but the one-time unlock
 in step 2 is NI's own warning-protected setting, so read its notice.
 
 You need: the Maschine+, its SD card, a computer with a card reader, and the file
-`dist/plaits-rings-wip.tar.gz` from this repo (or the `dist/VST/` folder; both are made by
+`dist/plates-frings-wip.tar.gz` from this repo (or the `dist/VST/` folder; both are made by
 `plugins/tools/package.sh`, `docs/BUILDING.md` §9).
 
 ## 1. Update to OS 2.4
@@ -20,11 +24,20 @@ You need: the Maschine+, its SD card, a computer with a card reader, and the fil
 ## 3. Copy the plug-ins
 1. Unpack the archive on your computer. On a Mac, double-click it. On Windows, use 7-Zip (free)
    or open it with "Extract all" on Windows 11 (`.tar.gz` files may need opening twice). You get a
-   folder `VST` with five folders inside: `Plaits.vst3`, `Rings.vst3`, `RingsFX.vst3`, `Clowns.vst3`, `ClownsFX.vst3`.
+   folder `VST` with five folders inside: `Plates.vst3`, `Frings.vst3`, `FringsFX.vst3`, `Clowns.vst3`, `ClownsFX.vst3`.
 2. Put the Maschine+ SD card in your computer. Open `Native Instruments`, then `VST` (create the
    `VST` folder if it isn't there).
 3. Copy the `.vst3` folders into it, as they are. Don't open or rename anything inside them.
+   **If you installed an earlier build:** delete the old `Plaits.vst3`, `Rings.vst3` and
+   `RingsFX.vst3` folders from this `VST` folder first. They are the same plug-ins under the names
+   they had before 2026-12-21; delete them so only the new ones are scanned.
 4. Eject the card properly and put it back in the Maschine+.
+
+**Projects saved with the earlier builds won't find the plug-ins.** The rename gave them new
+plug-in IDs (your choice, 2026-12-21: "Everything, IDs too"), so a project that used Plaits, Rings
+or Rings FX won't find it, and settings saved by those builds don't load into the new ones (their
+hidden settings tag is new too: "Change it too"). Load Plates, Frings or Frings FX in its place and
+set the knobs again.
 
 ## 4. Switch them on
 1. **SETTINGS** → **SYSTEM** → **ADVANCED**. Select **Custom VSTs** with the 4-D encoder and switch
@@ -36,22 +49,22 @@ You need: the Maschine+, its SD card, a computer with a card reader, and the fil
 4. **Switch the Maschine+ off and on again.** On the owner's unit (2026-12-21) the plug-ins showed
    in LIST with no errors but only appeared in the plug-in menu after a full restart.
 5. To load one: select a Sound's **first** plug-in slot, press **SHIFT + BROWSER**, then
-   **VST3 Instruments** → **WIP Lab** → **Plaits** (or **Rings**). Rings FX goes in a later slot of
-   a Sound that already makes sound: **VST3 Effects** → **WIP Lab** → **Rings FX**. **Clowns** loads like
-   Plaits, **Clowns FX** like Rings FX.
+   **VST3 Instruments** → **WIP Lab** → **Plates** (or **Frings**). Frings FX goes in a later slot of
+   a Sound that already makes sound: **VST3 Effects** → **WIP Lab** → **Frings FX**. **Clowns** loads like
+   Plates, **Clowns FX** like Frings FX.
 
 ## 5. Ten-minute test
 Please note the answer to each question (a phone photo of the screen is perfect).
 
-**A. Do they load? (1 min)** — LIST shows all of them without an error? Load Plaits on a Sound and
+**A. Do they load? (1 min)** — LIST shows all of them without an error? Load Plates on a Sound and
 play a pad: do you hear it?
 
-**B. Page 2 (spec question 1, 1 min)** — On Plaits, the first knob page shows Engine, Harmonics,
+**B. Page 2 (spec question 1, 1 min)** — On Plates, the first knob page shows Engine, Harmonics,
 Timbre, Morph, Mode, Decay, Timbre Env, Morph Env. Can you get to a **second page** (LPG Colour,
 Pitch Env, Voices…)? Is there a third (Random Mod, Rnd Clock…)? Do you see any knob called "Pitch Bend",
 "Mod Wheel" or "Channel Pressure"? (You shouldn't.)
 
-**C. Pressure (question 2, 2 min)** — Plaits, Engine **VA**, Mode **Gate**. Hold two pads and press
+**C. Pressure (question 2, 2 min)** — Plates, Engine **VA**, Mode **Gate**. Hold two pads and press
 harder on **one** of them only. Does just that note get brighter (per-note pressure), or both
 (one pressure for all)? Or nothing?
 
@@ -60,27 +73,27 @@ show a name like "SOLID BASS" instead of a %? Turn Engine to **Chords**: does Ha
 name ("Minor 9")? Set Mode to **Drone**: do Timbre Env and Morph Env read "off"? If the text only
 changes after you touch the Harmonics knob, say so.
 
-**E. Effect gets MIDI? (question 3, 2 min)** — Put **Rings FX** on a drum Sound and play: you
+**E. Effect gets MIDI? (question 3, 2 min)** — Put **Frings FX** on a drum Sound and play: you
 should hear the drums ring through the resonator. Then play pads on that Sound with a melodic
 pattern: does the ringing pitch follow the pads (MIDI reaches the effect) or stay on "Note" (it
 doesn't)?
 
-**E2. Pitch Hold, by ear (1 min, if MIDI reaches the effect)** — Rings FX, last page: **Pitch
+**E2. Pitch Hold, by ear (1 min, if MIDI reaches the effect)** — Frings FX, last page: **Pitch
 Hold On** (the default). Tap a pad briefly while the drums play: the ringing should stay on that
 pad's pitch until you tap another. Now set **Pitch Hold Off** and tap again: the ringing should go
 back to the **Note** knob's pitch as soon as you let go. Which do you prefer for short pad taps?
 (Turning it back On brings back the last pad you played, even one played while it was Off.)
 
-**F. Tempo (question 5, 2 min)** — Plaits, Mode **Drone**, Engine **VA**. On page 2/3 set
+**F. Tempo (question 5, 2 min)** — Plates, Mode **Drone**, Engine **VA**. On page 2/3 set
 **Random Mod 100 %**, **Rnd Steps** to **Steps**, **Rnd Div 1/4**. Hold a pad with the transport **stopped**:
 does the sound change in steps? Then press **PLAY** with the metronome on: do the steps land on the
 clicks? Change the tempo: do they follow?
 
-**G. CPU (1 min)** — Plaits, Voices **8**, Engine **2-Op FM**, Mode **Gate**. Hold 8 pads (or a
+**G. CPU (1 min)** — Plates, Voices **8**, Engine **2-Op FM**, Mode **Gate**. Hold 8 pads (or a
 chord on a keyboard). Any crackles or dropouts? If your Maschine+ shows a CPU meter, note the
-value with and without the 8 notes held. Then the same with Rings, Polyphony 4, Model Modal.
+value with and without the 8 notes held. Then the same with Frings, Polyphony 4, Model Modal.
 
-**H. Chords and transport on Rings (1 min)** — Rings plays as many notes at once as its
+**H. Chords and transport on Frings (1 min)** — Frings plays as many notes at once as its
 **Polyphony** (default **2**): a three-pad chord sounds its last two notes; set Polyphony to 4 for
 triads. Then hold a long ringing note (Damping high) and press **PLAY** and **STOP**: does the
 ringing cut off when the transport starts or stops? Write down yes or no.
@@ -90,14 +103,14 @@ pitch. Put **Clowns FX** on a drum Sound and play the pattern: you should hear i
 On: does the sound hold? Save the project, load it again: is the held sound still there? Set **Mode** to
 **Spectral** on two Sounds at once: any crackles?
 
-**Test 6. Macros beyond page 1 (spec v1.4, 2 min)** — Plaits now has 7 knob pages (page 3: Env
+**Test 6. Macros beyond page 1 (spec v1.4, 2 min)** — Plates now has 7 knob pages (page 3: Env
 Attack…LFO Phase; pages 4–6: the jacks, e.g. **Timb Src / Timb Amt / Timb Shape / Timb Rate**;
 page 6 also has **Level Src…Level Rate**; page 7: Random Mod). In Maschine+'s **Macro** settings
 for the Sound, can you assign a Macro to **Timb Amt** (or any knob on page 4 or later)? Turn the
 Macro: does the value change on the plug-in's own page? Write down yes or no. (If no, and only
 page 1 is reachable, the "Patch" fallback build is the answer: see NOTES.md.)
 
-**Test 7. Which note does pad 1 send? (spec v1.4, 2 min)** — Plaits, Engine **Kick**, page 6:
+**Test 7. Which note does pad 1 send? (spec v1.4, 2 min)** — Plates, Engine **Kick**, page 6:
 **Model Src = Note**, **Model Amt = 100 %**; page 3: **Pitch = C2**. Put the pads in **Keyboard**
 mode with no scale and play pads 1, 2, 3: do you hear Kick, Snare, Hi-Hat? If pad 1 already gives
 Snare or Hi-Hat, turn **Note Base** (page 3) until pad 1 is the Kick and write down the note it

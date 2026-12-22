@@ -1,7 +1,7 @@
 # Clowns and Clowns FX: port spec (v1, 2026-12-21)
 
 The Mutable Instruments Clouds module rebuilt as a plug-in: **Clowns** (instrument) and **Clowns
-FX** (effect), one source built twice, like Rings and Rings FX. Direction: `design/clouds/DIRECTION.md`.
+FX** (effect), one source built twice, like Frings and Frings FX. Direction: `design/clouds/DIRECTION.md`.
 Anything not said here works as in `design/params-spec.md` v1.7.
 
 **Paths.** `cv_scaler`, `ui`, `settings` and `gp` (= `dsp/granular_processor.cc`) are in
@@ -150,7 +150,7 @@ smooth. On Size and Texture, smooth each, add, then keep in 0-1.
 
 ### Texts that follow the mode
 
-Through `formatDynamic`, from knob values only, as Plaits does for chord names. The title never changes.
+Through `formatDynamic`, from knob values only, as Plates does for chord names. The title never changes.
 If the display doesn't redraw when Mode moves (device test 4), the text catches up when that knob moves.
 
 | Knob | Mode | Text |
@@ -262,7 +262,7 @@ Parasites manual's, except three that don't match the notes in the code:
 - **V/Oct knob on a fixed note:** every note uses that pitch. Notes still trig and still feed the
   Note source.
 - **One V/Oct, newest note wins.** Letting go of it goes back to a note still held, without a new
-  Trig (as Plaits Mono). After the last key, the pitch stays, as a sequencer's CV does.
+  Trig (as Plates Mono). After the last key, the pitch stays, as a sequencer's CV does.
 - **Every note-on is a Trig,** also while other keys are held. The gate stays high until the last
   key is up.
 - **Notes that arrive together** are sent one after another, 2 blocks (2 ms) apart: the least the
@@ -322,7 +322,7 @@ Every CV and gate input on the module has one. Default Src Off, Amt 0 %.
 | Position | +/- the full range | |
 | Size | +/- the full range | In Resonestor, Note moves 1 chord per note |
 | Density, Texture | +/- the full range | slow, see Smoothing |
-| V/Oct | +/-24 st, on the Rings FM jack's quartic curve | adds to the played note. Note: 1 st per note |
+| V/Oct | +/-24 st, on the Frings FM jack's quartic curve | adds to the played note. Note: 1 st per note |
 | Blend | +/- the full range | **one jack for four settings**, as on the module: Blend To picks which |
 | Freeze | gate | going high turns Freeze on, going low turns it off (`cv_scaler.cc:196-201`) |
 | Trig | gate | going high is a Trig, high is the gate |
@@ -341,13 +341,13 @@ Every CV and gate input on the module has one. Default Src Off, Amt 0 %.
 
 | Row | Here? | Why |
 |---|---|---|
-| ADSR | yes | a source only, as on Rings. Notes gate it. A Trig from the jack runs it once, skipping Sustain |
+| ADSR | yes | a source only, as on Frings. Notes gate it. A Trig from the jack runs it once, skipping Sustain |
 | LFO Phase | yes | Note restarts the LFOs at each note-on, not at a Trig from the jack |
 | Note Base, Bend | yes | as the family |
 | Pitch (Key / fixed) | yes, titled **V/Oct** | "Pitch" is the module's own knob. `rows::pitchAndNoteBase` fixes the title, so the builder adds a title argument |
 | Random Mod | **no** | the module has no random source; grains are already random, and every jack's LFO has Random and S&H |
 | Velocity, Pressure, Clip | no | not on the module, which has its own soft limiter |
-| Pitch Hold | no | made for Rings FX, to choose between the Note knob and the last pad. Here the note adds to Pitch and holds, like a CV |
+| Pitch Hold | no | made for Frings FX, to choose between the Note knob and the last pad. Here the note adds to Pitch and holds, like a CV |
 | A > B and Spread (outputs) | no | left and right are one stereo sound (measured, `feasibility.md`). `OutputPair.h` isn't used. This Spread is the module's own, 0-100 % |
 
 ---
@@ -380,7 +380,7 @@ If Mode or Quality moves in the same block as Freeze, do Mode and Quality first.
 
 ## 6. Page-1 fallback
 
-As Rings: if only page 1 shows and Macros can't reach the rest, one knob, **Patch**, joins page 1.
+As Frings: if only page 1 shows and Macros can't reach the rest, one knob, **Patch**, joins page 1.
 - Id 53 on Clowns, 54 on Clowns FX: after everything, so no other id moves.
 - It takes slot 8. **Texture** moves to the front of page 2, and the knobs after it move up one. Texture goes
   because Feedback (the drone), Dry/Wet and Freeze matter more if page 1 is all there is.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The parameter table of Plaits: design/params-spec.md v1.5, section 1.
+// The parameter table of Plates: design/params-spec.md v1.5, section 1.
 // IDs 0-21 are the v1.3 knobs, unchanged; 22-52 are new in v1.4 (49-52: the Level jack); then Spread (v1.7): 53.
 // In LAB_PAGE1_PATCH builds the page-1 fallback's Patch keeps 53 and Spread is 54: no ID moves in either build
 // (spec v1.7, "Outputs"; the page-1 build never shipped, so the two builds' 53 differing hurts no saved project). The knob pages follow kDisplayOrder (spec page order), not the IDs.
@@ -135,13 +135,14 @@ static_assert(sizeof(kDisplayOrder) / sizeof(kDisplayOrder[0]) == kNumParams);
 static_assert(lab::params::isValidDisplayOrder(kDisplayOrder, kNumParams));
 static_assert(kNumParams <= lab::params::kMaxParams);
 
-// What the plug-in is (params/PluginInfo.h). Class ID: random, NOT frozen yet (owner decision
-// pending); freeze before the first shared release.
-// State version: 1 = spec v1.1-v1.3 (11 chords); 2 = spec v1.4 (17 chords, jacks, ADSR).
+// What the plug-in is (params/PluginInfo.h). Class ID: random, new with the name Plates (owner,
+// 2026-12-21: "Everything, IDs too"); NOT frozen yet: freeze before the first shared release.
+// State tag PLTS, new with the name too (owner: "Change it too"); saves of the earlier builds
+// (tag PVOI) don't load. State version: 1 = spec v1.1-v1.3 (11 chords); 2 = spec v1.4 (17 chords, jacks, ADSR).
 inline const lab::params::PluginInfo kInfo = {
-    "plaits", kName, lab::params::kVendor, "Instrument|Synth", /*effect*/ false,
-    {0x3E9A5C21, 0x7B4D4F18, 0x9C02A6E3, 0x51D7B941},
-    lab::params::fourCharCode('P', 'V', 'O', 'I'), /*stateVersion*/ 2,
+    "plates", kName, lab::params::kVendor, "Instrument|Synth", /*effect*/ false,
+    {0x3764A824, 0xE8032515, 0x942DABFE, 0x84FAF0F9},
+    lab::params::fourCharCode('P', 'L', 'T', 'S'), /*stateVersion*/ 2,
     kParams, kDisplayOrder,
 };
 

@@ -20,7 +20,7 @@ namespace lab::mi {
 
 // ---- Sources ---------------------------------------------------------------------------------
 
-/// A jack's Src. Slot 0 is "nothing patched": shown as "Env" on Plaits Timbre/Morph/FM (the
+/// A jack's Src. Slot 0 is "nothing patched": shown as "Env" on Plates Timbre/Morph/FM (the
 /// internal envelope does the moving, as on the module with the jack unpatched) and "Off" elsewhere.
 enum ModSource : int32_t {
     kSrcUnpatched = 0,
@@ -31,7 +31,7 @@ enum ModSource : int32_t {
     kSrcBend,
     kSrcVelocity,
     kSrcPressure,
-    kSrcFollower,   // Rings FX only
+    kSrcFollower,   // Frings FX only
     kNumSources
 };
 inline constexpr const char *kSrcNamesEnv[8] = {"Env", "ADSR", "LFO", "Note", "Strip", "Bend", "Velocity", "Pressure"};
@@ -99,7 +99,7 @@ inline void formatNotePlain(double plain, char *text, size_t size) { formatNoteN
 
 /// Attack: a straight rise from the current level to 1 in Attack seconds. Decay and Release:
 /// exponential, reaching 99 % of the way (to Sustain, to 0) in Decay / Release seconds. A new
-/// gate starts the attack again from the current level. One-shot (Rings FX hits without MIDI):
+/// gate starts the attack again from the current level. One-shot (Frings FX hits without MIDI):
 /// Attack, then Decay for its time, then Release; Sustain is skipped.
 class Adsr
 {
@@ -189,7 +189,7 @@ private:
     Rate rate_{true, 3, 0.0};
 };
 
-/// The LFO as seen by one voice (or by the whole plug-in on Rings): its own phase for LFO Phase
+/// The LFO as seen by one voice (or by the whole plug-in on Frings): its own phase for LFO Phase
 /// Note, and its own random values for the Random and S&H shapes.
 class LfoVoice
 {
@@ -233,7 +233,7 @@ private:
     float value_ = 0.f;
 };
 
-// ---- Follower (Rings FX) -----------------------------------------------------------------------
+// ---- Follower (Frings FX) ----------------------------------------------------------------------
 
 /// The input's level: 5 ms rise, 150 ms fall, on the absolute value; 0 dBFS = 1. kRate: of `in`.
 template <int kRate>

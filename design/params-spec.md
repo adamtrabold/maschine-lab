@@ -1,18 +1,18 @@
-# Parameter spec — Plaits / Rings plug-ins for Maschine+ (v1.7, 2026-12-21)
+# Parameter spec — Plates / Frings plug-ins for Maschine+ (v1.8, 2026-12-21)
 
-Plug-ins: **Plaits** (instrument), **Rings** (instrument), **Rings FX**
-(effect). These are your names; you'll rename them before publishing.
+Plug-ins: **Plates** (instrument, a port of Mutable Instruments Plaits), **Frings** (instrument)
+and **Frings FX** (effect), ports of Mutable Instruments Rings. Your names (v1.8).
 Source checked: pichenettes/eurorack plaits/ui.cc, voice.cc, chords/,
 rings/cv_scaler.cc, ui.cc, part.cc, strummer.h, marbles/random (in
 `design/ref/`).
 
 ## Your calls
-None open. v1.7's Rings blend question is answered: automatic level matching, "for any settings
-that get quieter". Both v1.4 questions are answered: the Rings strip steps through
-chords ("yes"), and Plaits gets a Level jack for tremolo ("sure").
+None open. v1.7's Frings blend question is answered: automatic level matching, "for any settings
+that get quieter". Both v1.4 questions are answered: the Frings strip steps through
+chords ("yes"), and Plates gets a Level jack for tremolo ("sure").
 
 ## Changes asked of the builder (designer's view, most important first)
-1. **Rings FX: a single MIDI note switches onset strums off for the rest of
+1. **Frings FX: a single MIDI note switches onset strums off for the rest of
    the session.** Today, once any MIDI note arrives, onset strums stay off
    until the plug-in is reset. Two problems with that:
    - It's hidden state: a saved project can behave differently after it's
@@ -25,7 +25,7 @@ chords ("yes"), and Plaits gets a Level jack for tremolo ("sure").
    - MIDI only takes over pitch while a note is held, then Note returns.
    - *Done in the build. v1.6 makes the release pitch a knob: see Pitch
      Hold.*
-2. **The Rings FM jack's Amt is linear** (Amt × 24 semitones), so small
+2. **The Frings FM jack's Amt is linear** (Amt × 24 semitones), so small
    amounts are coarse: 10% is already 2.4 semitones, which is too much for
    vibrato.
 
@@ -33,13 +33,13 @@ chords ("yes"), and Plaits gets a Level jack for tremolo ("sure").
    (cv_scaler.cc `LAW_QUARTIC_BIPOLAR`), normalized so that 100% is still
    24 semitones.
    - That puts small Amt values in the cents range.
-   - Plaits FM already uses voice.cc's curve.
+   - Plates FM already uses voice.cc's curve.
 3. **The page-1 fallback presets don't use the Level jack.**
 
    Ask: add **Tremolo** = Level Src LFO, Sine, 1/8, Amt 50%, in Mode Gate.
 
 ## Tests on the unit (the builder runs these)
-1. Does a non-NKS plug-in get pages beyond page 1? Plaits now has 7 pages.
+1. Does a non-NKS plug-in get pages beyond page 1? Plates now has 7 pages.
    If not, see **Page-1 fallback**.
 2. Do the pads send per-note pressure, or one value for all notes?
 3. Does an insert effect receive MIDI notes?
@@ -53,30 +53,35 @@ chords ("yes"), and Plaits gets a Level jack for tremolo ("sure").
    the same note from every pad for a plug-in Sound.
 
 ## Changelog
+- **v1.8 (2026-12-21):** names. You said "Change names of. plaits to plates, and rings to
+  frings", "Frings FX", and "Everything, IDs too": the plug-ins are **Plates**, **Frings** and
+  **Frings FX**, with new class IDs, so projects saved with earlier builds don't find them. The
+  hidden tag at the start of saved settings is new too ("Change it too": PLTS, FRNG, FRFX), so
+  settings saved by earlier builds don't load either. No knob, id, default or sound changes.
 - **v1.7 (2026-12-21):** outputs. You asked for "the same separate 0-100 control for each
   out", named for the module's own outputs, plus Spread from −100 % to +100 %. See
   **Outputs**.
-  - Rings and Rings FX get **Odd > Even** (0–100 %, default 50 %) and **Spread** (default
-    +100 %); Plaits gets **Spread** (default 0 %). All on the last page.
+  - Frings and Frings FX get **Odd > Even** (0–100 %, default 50 %) and **Spread** (default
+    +100 %); Plates gets **Spread** (default 0 %). All on the last page.
   - The defaults sound exactly as v1.6.
-  - **Automatic level matching** where a blend gets quieter (all three); the Rings blend adds
-    ODD and EVEN as the module does. Plaits projects saved with Out > Aux between 0 and 100 %
+  - **Automatic level matching** where a blend gets quieter (all three); the Frings blend adds
+    ODD and EVEN as the module does. Plates projects saved with Out > Aux between 0 and 100 %
     sound louder where their blend lost level (owner, 2026-12-21: "Yes, louder is fine").
-  - Ids: Plaits 53; Rings 44–45; Rings FX 45–46. In the page-1 fallback build Patch keeps its
+  - Ids: Plates 53; Frings 44–45; Frings FX 45–46. In the page-1 fallback build Patch keeps its
     id, and these come after it.
-- **v1.6 (2026-12-19):** Rings FX gets a new knob, **Pitch Hold** (Off /
+- **v1.6 (2026-12-19):** Frings FX gets a new knob, **Pitch Hold** (Off /
   On, default **On**, id 44, the last control on page 6). You asked for the
   choice about the pitch after a short pad tap to be "a knob choice".
-  - The page-1 fallback Patch knob moves to id 45 on Rings FX.
+  - The page-1 fallback Patch knob moves to id 45 on Frings FX.
   - The FX input is now kept within ±1 after the Input gain, as the module's
     audio converter does. This also fixes a NaN, an invalid value that
     breaks the audio.
 - **v1.5 (2026-12-19):** the spec now matches what was built.
-  - **Plaits Level jack** (you said "sure" to tremolo): ids 49–52, rules
+  - **Plates Level jack** (you said "sure" to tremolo): ids 49–52, rules
     under **Level jack**.
-  - **Plaits pages 6–7 re-laid:** page 6 is Model and Level, page 7 is
+  - **Plates pages 6–7 re-laid:** page 6 is Model and Level, page 7 is
     Random Mod. The fallback Patch knob is now id 53.
-  - The Rings strip steps through chords (you said "yes").
+  - The Frings strip steps through chords (you said "yes").
   - The builder's choices for ADSR curves, strip and Note step sizes,
     Follower, Glide and the other details are recorded under **Built
     details**.
@@ -86,7 +91,7 @@ chords ("yes"), and Plaits gets a Level jack for tremolo ("sure").
     have its own lfo". Every real CV input of each module gets a jack with
     four knobs: source, amount, LFO shape and LFO rate.
   - **A built-in ADSR:** "the plug in needs its own adsr control". On
-    Plaits it's a new Mode, **ADSR** (volume and brightness through the
+    Plates it's a new Mode, **ADSR** (volume and brightness through the
     LPG), and on every plug-in it's also a source you can patch.
   - **Note as a source**, plus a **Pitch** knob, Key or Fixed: "3 with a
     control for how pitch could be fixed or the key".
@@ -99,7 +104,7 @@ chords ("yes"), and Plaits gets a Level jack for tremolo ("sure").
   - The ids of all existing knobs are unchanged, and the defaults sound the
     same as v1.3.
 - v1.3: Wander renamed Random Mod (labels only).
-- v1.2: Clip added to Rings and Rings FX.
+- v1.2: Clip added to Frings and Frings FX.
 - v1.1: Wander added, with clock sync and divisions.
 - v1: first spec.
 
@@ -121,12 +126,12 @@ Note: Plaits 1.2 has 24 engines in 3 banks of 8 (yellow, green and red).
 
 **Default jobs of your hands** (each one switches off as soon as you pick it
 as a Src on any jack):
-- **Pressure:** added to Timbre (Plaits) or Damping (Rings), by the Pressure
+- **Pressure:** added to Timbre (Plates) or Damping (Frings), by the Pressure
   knob.
 - **Strip (CC1):**
-  - Plaits: on the chord engines (Chords, StringMach, Chiptune) it steps
+  - Plates: on the chord engines (Chords, StringMach, Chiptune) it steps
     up the chord list from Harmonics. Otherwise it adds to Morph.
-  - Rings: adds to Position. On Sym Chord and the Peace models it steps
+  - Frings: adds to Position. On Sym Chord and the Peace models it steps
     through Structure's chords (call 1).
 - **Bend:** pitch, by the Bend knob.
 
@@ -138,7 +143,7 @@ A jack = 4 knobs, **Src · Amt · Shape · Rate**. One source per jack, the
 same as one cable per input.
 
 **Src: the sources**
-- **Env:** only on Plaits Timbre, Morph and FM. This is the same as
+- **Env:** only on Plates Timbre, Morph and FM. This is the same as
   "unpatched": the internal decay envelope does the moving, scaled by Timbre
   Env, Morph Env or Pitch Env on pages 1–2. It's the default on those three
   jacks.
@@ -151,7 +156,7 @@ same as one cable per input.
 - **Pressure:** 0 to 1.
 - **Follower:** FX only. It follows the input's level (5 ms rise, 150 ms
   fall; 0 dBFS = 1).
-- On Rings FX, Strip, Bend, Velocity, Pressure and Note only do something if
+- On Frings FX, Strip, Bend, Velocity, Pressure and Note only do something if
   MIDI reaches the effect (test 3).
 
 **Amt:** −100…+100%, the attenuverter. How far 100% goes on each input is
@@ -177,17 +182,17 @@ in the tables below.
 **LFO Phase (one knob per plug-in):**
 - **Free** (default): each jack's LFO runs continuously, and all voices
   share it.
-- **Note:** every note-on restarts the LFOs. On Plaits that's per voice, so
-  each voice is in its own phase. On Rings it's on every strum.
-- The Random and S&H shapes give each Plaits voice its own values either
+- **Note:** every note-on restarts the LFOs. On Plates that's per voice, so
+  each voice is in its own phase. On Frings it's on every strum.
+- The Random and S&H shapes give each Plates voice its own values either
   way.
 
-**Rule from the module (Plaits Timbre, Morph and FM only):**
+**Rule from the module (Plates Timbre, Morph and FM only):**
 - Patching anything other than **Env** takes over from the internal
   envelope, so Timbre Env, Morph Env or Pitch Env stops doing anything.
   Their display then reads "patched" (test 4).
 - This is exactly voice.cc's patched and unpatched behaviour.
-- Rings has no such rule: on Rings, the jack just adds to the knob, like
+- Frings has no such rule: on Frings, the jack just adds to the knob, like
   cv_scaler.cc.
 
 **CPU:** the LFOs and the ADSR update once per audio block, per voice.
@@ -197,7 +202,7 @@ That's negligible next to the DSP.
 Each note gives its own value: the "one cable, a set voltage per pad"
 move.
 - **Continuous inputs** (Timbre, Morph, Harmonics on most engines, and
-  Rings' knobs): pads 1–16 spread evenly from 0 to the Amt setting.
+  Frings' knobs): pads 1–16 spread evenly from 0 to the Amt setting.
   - value = (note − **Note Base**) ÷ 15, kept between 0 and 1.
   - Pad 1 = 0, pad 16 = 100%.
 - **Stepped inputs move 1 step per note at Amt 100%.** At 50%, it takes 2
@@ -205,7 +210,7 @@ move.
   - **Model**
   - Harmonics on the chord engines (the 17 chords)
   - Harmonics on 6-Op (the 32 patches)
-- **Pitch-like inputs** (Plaits FM, Rings FM): 1 semitone per note at
+- **Pitch-like inputs** (Plates FM, Frings FM): 1 semitone per note at
   Amt 100%. With Pitch set to Fixed, this brings key-following back at any
   scale.
 - **Use Keyboard mode, chromatic** (no scale). In Pad mode every pad sends
@@ -213,15 +218,15 @@ move.
 - **Note Base** = the note pad 1 sends. Default **C3**, until test 7
   confirms it.
 
-Example, a kit from one Plaits: Engine Kick, Model Src Note, Model Amt
+Example, a kit from one Plates: Engine Kick, Model Src Note, Model Amt
 100%, Pitch Fixed.
 - Pad 1 plays Kick, pad 2 Snare, pad 3 Hi-Hat.
-- Plaits reads Model when each note starts, so each voice keeps its own
+- Plates reads Model when each note starts, so each voice keeps its own
   drum while it rings.
 - A second jack, Morph Src Note, would give each pad a different Morph as
   well.
 
-### Pitch (Plaits and Rings instrument)
+### Pitch (Plates and Frings instrument)
 **Pitch:** **Key** (default), or a fixed note from C0 to C6, all on one
 knob. The display shows "Key" or the note name, e.g. "G1".
 - **Fixed:** every note plays that pitch, plus Tune, Bend and the FM jack.
@@ -240,7 +245,7 @@ knob. The display shows "Key" or the note name, e.g. "G1".
 | Env Sus | 0–100% | 70% |
 | Env Rel | 5 ms–10 s | 300 ms |
 
-**Plaits:**
+**Plates:**
 - One ADSR per voice.
 - **Mode = ADSR:** TRIG is patched as a gate, so the internal envelope, the
   Env knobs and 6-Op's gate still work. LEVEL = ADSR × velocity, with the
@@ -253,7 +258,7 @@ knob. The display shows "Key" or the note name, e.g. "G1".
   LEVEL in every Mode, the same as on the module. Use ADSR as a jack source
   on those.
 
-**Rings:** a source only.
+**Frings:** a source only.
 - One shared ADSR, because Rings' controls apply to every voice at once.
   The volume is still the strike plus Damping, as on the module.
 - **Instrument:** it opens on each note-on (starting again from its current
@@ -263,7 +268,7 @@ knob. The display shows "Key" or the note name, e.g. "G1".
 
 ---
 
-## Chords (Plaits)
+## Chords (Plates)
 - **17-chord set, always on.** These are Jon Butler's chords, from
   plaits/dsp/chords: `JON_CHORDS` is defined for the whole build. Upstream
   code isn't edited.
@@ -288,7 +293,7 @@ knob. The display shows "Key" or the note name, e.g. "G1".
 
 ---
 
-## 1. Plaits (instrument)
+## 1. Plates (instrument)
 
 Order = page order. **New** marks a new knob; existing ids are unchanged.
 
@@ -337,7 +342,7 @@ Level Shp · Level Rate
 **Page 7: Random Mod** (existing ids, moved) **| Spread** (new in v1.7, id 53)
 Random Mod · Rnd Clock · Rnd Div · Rnd Rate · Rnd Steps · Spread (see **Outputs**)
 
-**What Amt 100% does on each Plaits jack:**
+**What Amt 100% does on each Plates jack:**
 
 | Jack | Amt 100% | Notes |
 |---|---|---|
@@ -398,7 +403,7 @@ Modal · Kick · Snare · Hi-Hat
 
 ---
 
-## 2. Rings (instrument)
+## 2. Frings (instrument)
 
 **Page 1** (unchanged): 1 Model · 2 Structure · 3 Brightness · 4 Damping ·
 5 Position · 6 Polyphony · 7 Velocity · 8 Pressure
@@ -421,7 +426,7 @@ Pos Shape · Pos Rate
 FM Src · FM Amt · FM Shape · FM Rate · **Odd > Even** (id 44) · **Spread** (id 45), both new in
 v1.7 (see **Outputs**); 2 knobs free for later
 
-**What Amt 100% does on each Rings jack:**
+**What Amt 100% does on each Frings jack:**
 
 | Jack | Amt 100% | Notes |
 |---|---|---|
@@ -442,7 +447,7 @@ Pitch knob.
 
 ---
 
-## 3. Rings FX (effect)
+## 3. Frings FX (effect)
 
 **Page 1** (unchanged): Model · Structure · Brightness · Damping · Position
 · Note · Input · Mix
@@ -453,14 +458,14 @@ Mod block
 **Page 3:** 17 Clip · **Strum** · **Strum Rate** · Env Attack · Env Decay ·
 Env Sus · Env Rel · LFO Phase
 
-**Pages 4–6:** the same jacks as the Rings instrument. The Src list adds
+**Pages 4–6:** the same jacks as the Frings instrument. The Src list adds
 **Follower**. Page 6 then has **Pitch Hold** (id 44), **Odd > Even** (id 45) and **Spread**
-(id 46); the last two are new in v1.7 and act on the Rings sound only, before Mix (see
+(id 46); the last two are new in v1.7 and act on the Frings sound only, before Mix (see
 **Outputs**).
 
 | id | Name | Values | Default | What it does |
 |---|---|---|---|---|
-| 44 | Pitch Hold | Off / On | **On** | What pitch Rings FX uses after you let go of a MIDI note |
+| 44 | Pitch Hold | Off / On | **On** | What pitch Frings FX uses after you let go of a MIDI note |
 
 **The pitch after a MIDI note** (only applies if MIDI reaches the effect):
 - **Pitch Hold On** (default): the last MIDI note's pitch stays until the
@@ -498,20 +503,20 @@ negative 100 which would flip left right signal".
 
 | Plug-in | Knob | id | Range | Default | Page |
 |---|---|---|---|---|---|
-| Plaits | Out > Aux (existing) | 13 | 0–100 % | 0 % (OUT only) | 2 |
-| Plaits | **Spread** | 53 | −100 % to +100 % | 0 % | 7 |
-| Rings | **Odd > Even** | 44 | 0–100 % | 50 % | 6 |
-| Rings | **Spread** | 45 | −100 % to +100 % | +100 % | 6 |
-| Rings FX | **Odd > Even** | 45 | 0–100 % | 50 % | 6 |
-| Rings FX | **Spread** | 46 | −100 % to +100 % | +100 % | 6 |
+| Plates | Out > Aux (existing) | 13 | 0–100 % | 0 % (OUT only) | 2 |
+| Plates | **Spread** | 53 | −100 % to +100 % | 0 % | 7 |
+| Frings | **Odd > Even** | 44 | 0–100 % | 50 % | 6 |
+| Frings | **Spread** | 45 | −100 % to +100 % | +100 % | 6 |
+| Frings FX | **Odd > Even** | 45 | 0–100 % | 50 % | 6 |
+| Frings FX | **Spread** | 46 | −100 % to +100 % | +100 % | 6 |
 
 - **A > B:** 0 % = the first output only, 100 % = the second only, in between both, weighted.
 - **Spread:** with both outputs heard, +100 % puts OUT / ODD toward the left and AUX / EVEN
   toward the right; 0 % = the same blend in both channels; −100 % = the mirror (OUT / ODD
   right). At A > B 0 % or 100 % only one output is heard, so Spread has nothing to spread
   (the page dims it).
-- **Defaults = the sound before v1.7, bit for bit.** Plaits: with Out > Aux exactly 0 % or
-  100 % and Spread 0 % it runs its old code. Rings: 50 % with +100 % is exactly ODD left, EVEN
+- **Defaults = the sound before v1.7, bit for bit.** Plates: with Out > Aux exactly 0 % or
+  100 % and Spread 0 % it runs its old code. Frings: 50 % with +100 % is exactly ODD left, EVEN
   right; the code passes the outputs through untouched there.
 - **Gain law** (`plugins/core/engine/OutputPair.h`): with `a` = A > B (0–1), `s` = Spread
   (−1…1), `q = min(a, 1 − a)`:
@@ -523,8 +528,8 @@ negative 100 which would flip left right signal".
     far as keeps each side's total at 1).
 - **Automatic level matching** (owner, 2026-12-21: "Automatic level matching"; "Yes do it for any
   settings that get quieter"). Two different outputs can partly cancel when blended, so a blend
-  can come out quieter than the two heard separately (measured before matching: Plaits up to
-  −6 dB, e.g. Waveshape and VA VCF; Rings up to −7 dB on String and Sym Chord). Each channel
+  can come out quieter than the two heard separately (measured before matching: Plates up to
+  −6 dB, e.g. Waveshape and VA VCF; Frings up to −7 dB on String and Sym Chord). Each channel
   that blends both outputs makes up what it lost:
   - **Reference:** heard separately, the two carry `gA·PA + gB·PB` (their powers times the
     channel's gains). A blend can only be at or under that.
@@ -535,27 +540,27 @@ negative 100 which would flip left right signal".
   - **No peak cap** (owner, 2026-12-21: "Wait maybe clipping is fine and the user should just
     turn it fown"; "Yes, remove the cap"). A matched blend can peak above the louder output
     (measured up to +5.7 dB, median +0.9 dB over the test sounds). Overs are left to the user's
-    level: on Rings and Rings FX, Clip On cuts them at full scale again after the matching (Clip
-    Off lets them through); Plaits has no clip, and its voices are scaled so 8 at full level
+    level: on Frings and Frings FX, Clip On cuts them at full scale again after the matching (Clip
+    Off lets them through); Plates has no clip, and its voices are scaled so 8 at full level
     can't reach full scale without the boost.
   - A channel that carries one output only (A > B 0 or 100 %, or each output on its own side)
     gets exactly 1: nothing in its path.
-  - **Old projects:** a Plaits project saved with Out > Aux between 0 and 100 % now sounds louder
+  - **Old projects:** a Plates project saved with Out > Aux between 0 and 100 % now sounds louder
     where its blend lost level (the harness's six such cases: RMS +0.2 to +4.2 dB; owner, 2026-12-21: "Yes, louder is fine").
-- **The Rings blend adds ODD and EVEN as they come out** (the module's own one-cable mix).
+- **The Frings blend adds ODD and EVEN as they come out** (the module's own one-cable mix).
   Measured with level matching, against the two heard separately, over 24 model / polyphony /
   input cases (1/3-octave bands): the plain sum is off by 1.4 dB on average, worst band −12 dB;
-  inverting EVEN is off by 1.7 dB, worst band −28 dB (Rings FX Modal). Inverting helps the
+  inverting EVEN is off by 1.7 dB, worst band −28 dB (Frings FX Modal). Inverting helps the
   instrument's String and Sym Chord but removes more elsewhere.
 - **Smoothing:** both knobs are smoothed like the module's pots (one-pole, 0.01 per DSP
   block), so a sweep doesn't click.
-- **Rings FX:** the knobs act on the Rings sound only, before Mix. The dry signal keeps its
+- **Frings FX:** the knobs act on the Frings sound only, before Mix. The dry signal keeps its
   own stereo.
 
 ## Random Mod (existing, kept)
 It's unchanged from v1.3 and stays a layer that **adds to the knobs**:
-- Plaits: Timbre and Morph, ±30%.
-- Rings: Position ±25% and Brightness ±15%.
+- Plates: Timbre and Morph, ±30%.
+- Frings: Position ±25% and Brightness ±15%.
 
 Its controls are Rnd Clock (Tempo / Free / Note), Rnd Div, Rnd Rate and Rnd
 Steps. The rules for tempo, missing tempo and per-voice values are as in
@@ -566,7 +571,7 @@ envelope keeps working.
 
 ---
 
-## Clip (Rings and Rings FX)
+## Clip (Frings and Frings FX)
 Unchanged from v1.2. A hard clip at ±1.0 of the module's own output level,
 on L and R separately, after Rings sums its voices. It comes before DC
 removal and before Mix. Default **On**. Since v1.7 it also acts after Odd > Even's level matching
@@ -575,7 +580,7 @@ go over.
 - Correction: the Peace models actually peak at −4.8 to −10.3 dBFS. The
   +0.37 dBFS reading was a click from Strike leaking through, and it has
   been fixed.
-- Plaits has no Clip: every voice is already clipped inside the unchanged
+- Plates has no Clip: every voice is already clipped inside the unchanged
   upstream code, and at 1/8 per voice the plain sum can't clip. Since v1.7 a level-matched Out >
   Aux blend (up to +12 dB) can go over full scale with several loud voices; turning it down is
   the user's (owner: "Wait maybe clipping is fine and the user should just turn it fown").
@@ -587,9 +592,9 @@ go over.
   exponential and reach 99% in the set time.
 - **Jacks:** Amt defaults to 0%. Rate defaults to 1 bar, and Strum Rate to
   1/4.
-- **Strip steps:** Plaits chord engines step floor(strip × 17) chords;
-  Rings chord models step floor(strip × 11).
-- **Note on Rings Structure** in the chord models: 0.1 per note, which is
+- **Strip steps:** Plates chord engines step floor(strip × 17) chords;
+  Frings chord models step floor(strip × 11).
+- **Note on Frings Structure** in the chord models: 0.1 per note, which is
   one chord.
 - **Follower** reads the FX input before the Input gain, so Input doesn't
   change its level.
@@ -602,13 +607,13 @@ go over.
 - **Mono:** letting go of a note goes back to the held note without a
   retrigger.
 - **Pressure:** per voice it's the larger of poly and channel pressure,
-  smoothed like a pot. On Rings it's the largest held value.
-- **Tune:** Plaits Tune is continuous. Rings Tune and FX Note are whole
+  smoothed like a pot. On Frings it's the largest held value.
+- **Tune:** Plates Tune is continuous. Frings Tune and FX Note are whole
   semitones.
-- **Rings tonic at Tune 0 = C4.** That's where the sympathetic reference
+- **Frings tonic at Tune 0 = C4.** That's where the sympathetic reference
   string sits.
 - **Strike click:** one sample, height Velocity × velocity × 20.
-- **DC blocker** at 10 Hz on Rings and on Rings FX's wet signal.
+- **DC blocker** at 10 Hz on Frings and on Frings FX's wet signal.
 - **Mix** is a linear crossfade, smoothed over 10 ms.
 - **Sym Chord at Polyphony 3–4:** the source's tables are unnamed
   intervals, so Structure shows %.
@@ -620,21 +625,21 @@ go over.
 ## Page-1 fallback (if test 1 shows only page 1)
 1. If **Macros** can reach knobs beyond page 1 (test 6), use them. Nothing
    else changes.
-2. If not, one page-1 knob, **Patch** (id 53 on Plaits, 44 on Rings, 45 on Rings FX), replaces slot 8.
-   It keeps that id in v1.7: the Outputs knobs come after it in that build (Plaits 54, Rings
-   45–46, Rings FX 46–47), so no id moves in either build. That build has never shipped; a
+2. If not, one page-1 knob, **Patch** (id 53 on Plates, 44 on Frings, 45 on Frings FX), replaces slot 8.
+   It keeps that id in v1.7: the Outputs knobs come after it in that build (Plates 54, Frings
+   45–46, Frings FX 46–47), so no id moves in either build. That build has never shipped; a
    project saved in one build and opened in the other would read those ids differently.
-   - Plaits: Morph Env
-   - Rings: Pressure
+   - Plates: Morph Env
+   - Frings: Pressure
    - FX: Input
 
    What it replaced moves to the front of page 2. Patch picks a named
    patching setup. Each setup sets Src, Amt, Shape and Rate on the jacks it
    uses, and leaves the rest alone.
-   - **Plaits:** Unpatched · ADSR Amp · ADSR>Timb · LFO>Timb · LFO>Morph ·
+   - **Plates:** Unpatched · ADSR Amp · ADSR>Timb · LFO>Timb · LFO>Morph ·
      S&H>Harm · Rnd>Morph · Note>Model · Note>Morph · Note>Harm ·
      Strip>FM · Vel>Timb · Drum Kit (Note>Model with Pitch fixed at C2) · Tremolo (ask 3)
-   - **Rings and FX:** Unpatched · ADSR>Brt · LFO>Pos · S&H>Struc ·
+   - **Frings and FX:** Unpatched · ADSR>Brt · LFO>Pos · S&H>Struc ·
      Note>Struc · Vel>Brt · Follow>Brt (FX) · Clk Strum (FX)
 
    This replaces the v1.1 plan to put Random Mod on page 1.

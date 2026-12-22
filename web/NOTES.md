@@ -1,5 +1,7 @@
 # Playable page — builder notes (web build, 2026-12-18)
 
+**Renamed 2026-12-21** (owner: "Change names of. plaits to plates, and rings to frings", "Frings FX"): Plaits → **Plates**, Rings → **Frings**, Rings FX → **Frings FX** on the page, its tabs (`#plates`, `#frings`, `#frings-fx`; the older `#rings`, `#rings-fx` still work) and in the tables (`LAB_PARAM_TABLES.plates`, …). Entries below written before then use the old names for the same plug-ins.
+
 Names: the owner renamed the plug-ins ("lets name these rings and plaits direclty instead of these new names"): P-Voice → **Plaits**, R-Res → **Rings**, R-Res FX → **Rings FX**, everywhere on the page and below. Old links (`#p-voice`, `#r-res`, `#r-res-fx`) still open the right tab. The header's "Waiting on you: Real names for the three" is removed (answered).
 
 Velocity on the Peace models at Vel Target Strike: the engine skips the Strike click there (plug-in review 2, finding 3), so the page shows Velocity as "no effect", dimmed, with the reason in the knob details; the Strike line in the wiring diagram reads "off on Peace models".
@@ -433,4 +435,4 @@ never committed (it lived only in the old sandbox), so `fidelity.py` can't run f
 - Clouds and Parasites are compiled in their own step of `build.sh`, each with `ClownsFirmware.cpp`.
 - 48 cases (both plug-ins, 6 modes, 4 qualities, notes, Freeze at 1.5 s) at 32 kHz with a fixed seed: equal to
   the plug-ins sample for sample. 2 to 7 % of real time each in Node. `mi.wasm` 573 KB (was 343 KB).
-- The 601 Plaits, Rings and Rings FX renders are identical to the build before Clowns.
+- The 601 Plates, Frings and Frings FX renders are identical to the build before Clowns.

@@ -28,7 +28,7 @@ float smoothingCoefficient(int role)
     case kRoleReverb:
         return 0.05f;
     default:
-        // Jack amounts: the module has no attenuverters; the family's (Rings) coefficient.
+        // Jack amounts: the module has no attenuverters; the family's (Frings) coefficient.
         if (role >= kRoleJackFirst && role <= kRoleJackLast && (role - kRoleJackFirst) % 4 == kJackAmt)
             return 0.005f;
         return 1.f;
@@ -405,7 +405,7 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
         jacks[j] = jackSettings(j);
     const float noteBase = targets_[kRoleNoteBase];
     const float vAmt = jacks[kJackVOct].amt;
-    const float vOctAmt = (vAmt < 0.f ? -1.f : 1.f) * vAmt * vAmt * vAmt * vAmt;   // as the FM jack of Rings
+    const float vOctAmt = (vAmt < 0.f ? -1.f : 1.f) * vAmt * vAmt * vAmt * vAmt;   // as the FM jack of Frings
     const bool lfoPhaseNote = targets_[kRoleLfoPhase] >= 0.5f;
     float jack[kNumJacks] = {};
     for (int j = 0; j < kNumJacks; ++j) {

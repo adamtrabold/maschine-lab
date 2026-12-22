@@ -1,8 +1,8 @@
 # How the plug-ins are built
 
-This folder builds five VST3 plug-ins for Maschine+ — Plaits, Rings, Rings FX, Clowns and Clowns FX — from
-Mutable Instruments' original code. The same structure is meant to carry the next plug-in. This
-page is the map: where things live, the rules that keep it tidy, and how to check a change.
+This folder builds five VST3 plug-ins for Maschine+ — Plates, Frings, Frings FX, Clowns and Clowns FX, ports of
+Mutable Instruments' Plaits, Rings and Clouds — from Mutable Instruments' original code. The same
+structure is meant to carry the next plug-in. This page is the map: where things live, the rules that keep it tidy, and how to check a change.
 
 If you know HTML, CSS and JavaScript: think of `core/` as a shared library that every page
 imports, a plug-in folder as one page, and the parameter table as a JSON-like list that both the
@@ -22,8 +22,8 @@ plugins/
 │   └── vst/      lab::vst · lab::vst: the VST3 side: parameters and state, MIDI controllers, the
 │                 plug-in class (NotePlugin), the factory, linker settings
 ├── plugins/
-│   ├── pvoice/               Plaits
-│   ├── resonator/            Rings and Rings FX (one source, built twice)
+│   ├── pvoice/               Plates
+│   ├── resonator/            Frings and Frings FX (one source, built twice)
 │   └── clowns/               Clowns and Clowns FX (one source, built twice): Clouds, with two Parasites modes
 ├── upstream/                 compiles Mutable's code (third_party/, never edited); shim/ holds our
 │                             wrapper around one Clouds header
@@ -70,7 +70,7 @@ plugins/
   `kIn...` / `kFx...` where one folder has two tables), jacks `kJack...`.
 - **Parameter titles:** ASCII, at most 10 characters (the device's label width), the same text as
   title and short title. Owner-facing names come from `design/params-spec.md`.
-- **Exported tables:** `<slug>.json`, slug = lower-case plug-in name with hyphens (`rings-fx`).
+- **Exported tables:** `<slug>.json`, slug = lower-case plug-in name with hyphens (`frings-fx`).
 
 ## What goes where
 
@@ -79,7 +79,7 @@ about to copy a block from one plug-in folder into another, it belongs in `core/
 
 **In a plug-in folder:** only what is that plug-in's own. Each folder has the same five files:
 
-| File | What it holds | Example (Plaits) |
+| File | What it holds | Example (Plates) |
 |---|---|---|
 | `*Config.h` | build-time choices and owner decisions, each in one place | voice count, output gain, Patch presets |
 | `*Engine.h/.cpp` | the shim: how this module is fed (its CVs, its output stage, its smoothing table). No VST3. | `PVoiceEngine` around `plaits::Voice` |
@@ -115,7 +115,7 @@ the knob pages on the device, and — through the JSON export — the web page a
 
 ### The exported tables (for the web page)
 
-Every build writes `out/<preset>/params/<slug>.json` (`plaits`, `rings`, `rings-fx`). Each file
+Every build writes `out/<preset>/params/<slug>.json` (`plates`, `frings`, `frings-fx`). Each file
 has the plug-in's identity (`name`, `classId`, `stateMagic`, `stateVersion`), `displayOrder`,
 and one entry per parameter: `id`, `page` and `slot` on the device, `title`, `units`, `scale`,
 `display`, `min`, `max`, `default`, `defaultNormalized`, `stepCount`, `role` (the engine input
@@ -137,9 +137,11 @@ Breaking these breaks people's projects.
   added later come after it there, so their IDs in that build are one higher (spec v1.7;
   `web/tools/make_param_tables.py` maps that build's layout for the page). The knob order on the device is separate (`displayOrder`), so knobs can
   move between pages without touching IDs.
-- **Class IDs** (`PluginInfo::classId`) and the **state magic** (`PVOI`, `RRES`, `RRFX`, `CLWN`, `CLFX`).
+- **Class IDs** (`PluginInfo::classId`) and the **state magic** (the tag: `PLTS`, `FRNG`, `FRFX`, `CLWN`, `CLFX`).
+  The owner changed the first three once, knowingly, with the names (2026-12-21: "Everything, IDs too",
+  "Change it too"; the tags were `PVOI`, `RRES`, `RRFX`), so saves of the earlier builds don't load.
 - **The meaning of a stored value.** If a range or a list changes meaning, raise
-  `stateVersion` and convert old values in `migrateState` (Plaits does this for its chords).
+  `stateVersion` and convert old values in `migrateState` (Plates does this for its chords).
   Lists are saved by stable ID (`valueIds`), so a list can be reordered without a new version.
 - **Engine roles** are not saved, but the web build and its tests set engines by role number:
   treat the role enums like IDs (append only). The page reads which role each knob drives from
@@ -161,7 +163,7 @@ open without it if anything is wrong.
 2. pass pitch bend, mod wheel, pressure and the host's tempo/transport (`startBlock`);
 3. render up to each MIDI event, then apply it (`render`, `noteOn`, `noteOff`, `polyPressure`).
 
-The engine runs at the module's own rate and block size (Plaits 48 kHz, 12 samples; Rings 48 kHz, 24;
+The engine runs at the module's own rate and block size (Plates 48 kHz, 12 samples; Frings 48 kHz, 24;
 Clowns 32 kHz, 32); `core/engine/RateAdapter.h` converts to the host's rate. The sound itself is
 Mutable's code, unchanged.
 
@@ -178,8 +180,8 @@ outputs are different sounds, not a stereo pair (Plaits OUT / AUX, Rings ODD / E
 - **Spread**, −100 % to +100 %: + puts A toward the left and B toward the right, 0 % = the blend
   in both channels, − swaps the sides;
 - both on the **last page**, appended to the table (`rows::outputBalance`, `rows::spread` in
-  `core/engine/SharedRows.h`), with **defaults that reproduce the module's usual sound** (Plaits:
-  Out > Aux 0 %, Spread 0 %; Rings: 50 % with +100 %, ODD left and EVEN right);
+  `core/engine/SharedRows.h`), with **defaults that reproduce the module's usual sound** (Plates:
+  Out > Aux 0 %, Spread 0 %; Frings: 50 % with +100 %, ODD left and EVEN right);
 - **automatic level matching** wherever a blend comes out quieter than the two outputs heard
   separately (owner: "Yes do it for any settings  that get quieter").
 
@@ -228,7 +230,7 @@ built, tested plug-in; 8 ships it; 9–10 put it on the page.
 
 1. Copy `plugins/pvoice/` (an instrument) or `plugins/resonator/` (an effect) to a new folder
    and rename the files. Add the folder to `plugins/CMakeLists.txt` (`add_subdirectory`).
-   `resonator/` builds **one source twice** (Rings and Rings FX, switched by `RESONATOR_EFFECT`):
+   `resonator/` builds **one source twice** (Frings and Frings FX, switched by `RESONATOR_EFFECT`):
    for a plain effect, drop the second `lab_add_plugin` and the `RESONATOR_EFFECT` definitions
    and `#if`s, and keep one build.
 2. In its `CMakeLists.txt`: `lab_add_plugin(<Name> VERSION 0.1.0 SOURCES ... LIBS <upstream lib>)`

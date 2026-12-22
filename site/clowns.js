@@ -6,7 +6,7 @@
 // Names, ranges, defaults and lists come from param-tables.js like every other knob's.
 //
 // What an entry can bring beyond the usual code / kind / params / line (index.html, "PL[CUR]."):
-//   fx        true: takes the effect inputs (loop, Plaits, microphone, samples)
+//   fx        true: takes the effect inputs (loop, Plates, microphone, samples)
 //   jacks     its jacks for the patch diagram; noteLabel(jack, amount, step) for the pads under it
 //   wires()   the "Pads → knobs" diagram; engline() the line under the screens
 //   how()     draws its "how it plays" section into #howX; howName its name in the links
@@ -148,7 +148,7 @@
   }
   const srcNote=()=>({
     loop:TR.playing?'Drum loop playing (built in, follows Tempo). Turn Freeze on to hold a moment of it. Pads send a Trig and a pitch.':'Drum loop: turn the clock on.',
-    pv:'Plaits plays into Clowns FX. Pads play Plaits (its knobs as set on the Plaits tab).',
+    pv:'Plates plays into Clowns FX. Pads play Plates (its knobs as set on the Plates tab).',
     mic:AUD.mic?'Microphone in. Use headphones, or it will feed back.':'Microphone: allow access when asked. Use headphones.',
     samples:'Your samples into Clowns FX, like the plug-in inserted on a Sound. Pads play their sample.'}[AUD.src]);
   const common={tight:true,wires,engline,how,noteLabel,jacks:jacksView,howName:'modes',jackPages:'pages 3–7',

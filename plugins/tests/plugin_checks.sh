@@ -8,20 +8,20 @@
 # Needs python3 with numpy. Exit status 0 = all passed.
 #
 # Normalized parameter values used below (index = parameter ID, see the *Params.h tables):
-#   Plaits: 0 Engine (e/23), 1 Harmonics, 2 Timbre, 3 Morph, 4 Mode (Ping 0, Gate 1/3, Drone 2/3, ADSR 1),
+#   Plates: 0 Engine (e/23), 1 Harmonics, 2 Timbre, 3 Morph, 4 Mode (Ping 0, Gate 1/3, Drone 2/3, ADSR 1),
 #            5 Decay, 6 Timbre Env, 7 Morph Env, 8 LPG Colour, 9 Pitch Env, 10 Voices (Mono 0,
 #            Legato .2, 2 .4, 4 .6, 6 .8, 8 1), 11 Velocity, 12 Pressure ((x+1)/2), 13 Out>Aux,
 #            14 Tune ((st+12)/24), 15 Bend (st/24), 16 Glide (s)
-#   Rings:   0 Model (m/11), 1 Structure (x/0.9995), 2 Brightness, 3 Damping, 4 Position,
+#   Frings:   0 Model (m/11), 1 Structure (x/0.9995), 2 Brightness, 3 Damping, 4 Position,
 #            5 Polyphony ((n-1)/3), 6 Velocity, 7 Pressure, 8 Vel Target (Strike 0, Bright .5,
 #            Off 1), 9 Tune ((st+24)/48), 10 Bend
-#   Rings FX: 0 Model (m/5), 1-4 as Rings, 5 Note ((n-12)/60), 6 Input ((dB+24)/48), 7 Mix,
+#   Frings FX: 0 Model (m/5), 1-4 as Frings, 5 Note ((n-12)/60), 6 Input ((dB+24)/48), 7 Mix,
 #            8 Polyphony, 9 Fine, 10 Bend
-#   Rings / Rings FX 16: Clip (Off 0, On 1)
-#            Plaits 17-21 / Rings 11-15 / Rings FX 11-15: Wander, W Clock (Tempo 0, Free .5,
+#   Frings / Frings FX 16: Clip (Off 0, On 1)
+#            Plates 17-21 / Frings 11-15 / Frings FX 11-15: Wander, W Clock (Tempo 0, Free .5,
 #            Note 1), W Div (index/16; 1 bar = 3/16, 1/8 = 11/16), W Rate (log 0.02..20 Hz), W Steps
-#   Spec v1.7: Plaits 53 Spread ((s+1)/2; 13 is Out>Aux); Rings 44 Odd>Even, 45 Spread; Rings FX 45 Odd>Even,
-#            46 Spread (page-1 build: Plaits 54, Rings 45-46, Rings FX 46-47; tests/outputs_check.py)
+#   Spec v1.7: Plates 53 Spread ((s+1)/2; 13 is Out>Aux); Frings 44 Odd>Even, 45 Spread; Frings FX 45 Odd>Even,
+#            46 Spread (page-1 build: Plates 54, Frings 45-46, Frings FX 46-47; tests/outputs_check.py)
 #   Clowns, Clowns FX: named in tests/clowns_checks.py (0 Mode m/5; Quality q/3 at 12, FX 13)
 #   hidden:  65536 pitch bend, 65537 mod wheel (CC1), 65538 channel pressure
 set -u
@@ -40,7 +40,7 @@ fail() { echo "FAIL: $*"; status=1; }
 py() { python3 -I "$@"; }
 cmp_() { py "$TOOLS/compare.py" "$@"; }
 n() { py -c "print($1)"; }
-PV=$V/Plaits.vst3; RR=$V/Rings.vst3; FX=$V/RingsFX.vst3; CL=$V/Clowns.vst3; CF=$V/ClownsFX.vst3
+PV=$V/Plates.vst3; RR=$V/Frings.vst3; FX=$V/FringsFX.vst3; CL=$V/Clowns.vst3; CF=$V/ClownsFX.vst3
 # Spec defaults that the harness has to be told (it starts from the module's own pot values).
 PVDEF="--colour 0.5 --decay 0.5"
 RRDEF="--structure 0.4 --brightness 0.5 --damping 0.6 --position 0.3 --clip --dc-block"
@@ -73,21 +73,21 @@ pert() {   # name, render args...
     cmp_ "$T/clean.wav" "$T/pert.wav" >/dev/null || fail "$name: perturbed heap changes the output"
 }
 for e in 0 2 7 8 14 15 16 21; do for mode in 0 0.3333333333 0.6666666667 1; do
-    pert "Plaits engine $e mode $mode" --rate 44100 --seconds 0.6 --plugin "$PV" --params "0=$(n $e/23),4=$mode,10=0.6" --notes "48:0:0.4:1,55:0.1:0.4:0.7"
+    pert "Plates engine $e mode $mode" --rate 44100 --seconds 0.6 --plugin "$PV" --params "0=$(n $e/23),4=$mode,10=0.6" --notes "48:0:0.4:1,55:0.1:0.4:0.7"
 done; done
 for m in $(seq 0 11); do
-    pert "Rings model $m" --rate 44100 --seconds 0.6 --plugin "$RR" --params "0=$(n $m/11),5=1" --notes "48:0:0.4:1,55:0:0.4:0.7,64:0.1:0.4:1"
+    pert "Frings model $m" --rate 44100 --seconds 0.6 --plugin "$RR" --params "0=$(n $m/11),5=1" --notes "48:0:0.4:1,55:0:0.4:0.7,64:0.1:0.4:1"
 done
 for m in 0 1 2 3 4 5; do
-    pert "Rings FX model $m" --rate 44100 --seconds 0.6 --in "$T/exc_44100.wav" --plugin "$FX" --params "0=$(n $m/5)"
+    pert "Frings FX model $m" --rate 44100 --seconds 0.6 --in "$T/exc_44100.wav" --plugin "$FX" --params "0=$(n $m/5)"
 done
 for m in 0 1 2 3 4 5; do for q in 0 1 2 3; do
     pert "Clowns mode $m quality $q" --rate 44100 --seconds 0.6 --plugin "$CL" --params "0=$(n $m/5),12=$(n $q/3),7=0.8,10=0.5" --notes "48:0:0.4:1,55:0.1:0.4:0.7"
     pert "Clowns FX mode $m quality $q" --rate 44100 --seconds 0.6 --in "$T/exc_44100.wav" --plugin "$CF" --params "0=$(n $m/5),13=$(n $q/3),9=0.8,6=1@0.3" --notes "60:0.1:0.2:1"
 done; done
-echo "perturbed heap: Plaits 8 engines x 4 modes, Rings 12 models, Rings FX 6 models, Clowns and Clowns FX 6 modes x 4 qualities"
+echo "perturbed heap: Plates 8 engines x 4 modes, Frings 12 models, Frings FX 6 models, Clowns and Clowns FX 6 modes x 4 qualities"
 if command -v valgrind >/dev/null; then
-    for p in "Plaits:0=$(n 7/23),4=$(n 2/3)" "Plaits:0=$(n 8/23),4=$(n 1/3)" "Rings:0=$(n 6/11),5=1" "Rings:0=$(n 3/11)" "RingsFX:0=1.0" "Clowns:0=1" "Clowns:0=$(n 3/5)" "ClownsFX:0=0,6=1@0.1" "ClownsFX:0=$(n 1/5)" "ClownsFX:0=$(n 4/5),0=$(n 2/5)@0.08"; do
+    for p in "Plates:0=$(n 7/23),4=$(n 2/3)" "Plates:0=$(n 8/23),4=$(n 1/3)" "Frings:0=$(n 6/11),5=1" "Frings:0=$(n 3/11)" "FringsFX:0=1.0" "Clowns:0=1" "Clowns:0=$(n 3/5)" "ClownsFX:0=0,6=1@0.1" "ClownsFX:0=$(n 1/5)" "ClownsFX:0=$(n 4/5),0=$(n 2/5)@0.08"; do
         name=${p%%:*}; params=${p#*:}
         in=""; case "$name" in *FX) in="--in $T/exc_44100.wav" ;; esac
         valgrind -q --error-exitcode=99 --track-origins=no "$R" --rate 44100 --seconds 0.15 $in --plugin "$V/$name.vst3" \
@@ -113,43 +113,43 @@ echo "## 3. Fidelity: plug-in at 48 kHz == unmodified DSP fed the same way (mi_r
 pv() {   # name, harness args, plug-in params, notes, end, start
     "$M" plaits --out "$T/ref.wav" --seconds 1.5 --note 48 $PVDEF --harmonics 0.3 --timbre 0.6 --morph 0.4 $2
     "$R" --rate 48000 --block 128 --out "$T/plg.wav" --seconds 1.5 --plugin "$PV" --params "1=0.3,2=0.6,3=0.4,$3" --notes "$4" >/dev/null
-    cmp_ "$T/ref.wav" "$T/plg.wav" "$5" "$6" >/dev/null || { fail "Plaits $1"; cmp_ "$T/ref.wav" "$T/plg.wav" "$5" "$6"; }
+    cmp_ "$T/ref.wav" "$T/plg.wav" "$5" "$6" >/dev/null || { fail "Plates $1"; cmp_ "$T/ref.wav" "$T/plg.wav" "$5" "$6"; }
 }
 # 0.9 s: before a released voice is parked (then the plug-in outputs 0, the DSP its 1-LSB DC).
 for e in $(seq 0 23); do pv "Ping vel 0% engine $e" "--engine $e --gate 0.7" "0=$(n $e/23),11=0" "48:0:0.7:1" 0.9 0; done
-echo "Plaits Ping, Velocity 0% (= the module's unpatched-LEVEL ping): 24 engines compared"
+echo "Plates Ping, Velocity 0% (= the module's unpatched-LEVEL ping): 24 engines compared"
 for e in 0 2 8 14 15 19 21 23; do
     pv "Ping vel 100% engine $e" "--engine $e --gate 0.7 --level 0.7 --level-pulse 8" "0=$(n $e/23)" "48:0:0.7:0.7" 0.9 0
     pv "Gate engine $e" "--engine $e --gate 0.7 --level 0.7" "0=$(n $e/23),4=$(n 1/3)" "48:0:0.7:0.7" 0.9 0
     pv "Drone engine $e" "--engine $e --unpatched" "0=$(n $e/23),4=$(n 2/3)" "48:0:1.2:1" 1.0 0.01
 done
-echo "Plaits Ping+velocity (LEVEL pulse), Gate (LEVEL held), Drone (TRIG unpatched, after the 5 ms fade): 8 engines each"
+echo "Plates Ping+velocity (LEVEL pulse), Gate (LEVEL held), Drone (TRIG unpatched, after the 5 ms fade): 8 engines each"
 for m in $(seq 0 11); do
     mm=$m; ee=""; [ $m -ge 6 ] && { mm=$((m - 6)); ee="--easter"; }
     for poly in 1 2 4; do
         "$M" rings --out "$T/ref.wav" --seconds 1.5 --model $mm $ee --poly $poly --note 48 --tonic 60 --strum 0,0.5 $RRDEF
         "$R" --rate 48000 --block 128 --out "$T/plg.wav" --seconds 1.5 --plugin "$RR" \
             --params "0=$(n $m/11),5=$(n "($poly-1)/3"),8=1.0" --notes "48:0:0.2:1,48:0.5:0.2:1" >/dev/null
-        cmp_ "$T/ref.wav" "$T/plg.wav" >/dev/null || { fail "Rings model $m poly $poly"; cmp_ "$T/ref.wav" "$T/plg.wav"; }
+        cmp_ "$T/ref.wav" "$T/plg.wav" >/dev/null || { fail "Frings model $m poly $poly"; cmp_ "$T/ref.wav" "$T/plg.wav"; }
     done
 done
-echo "Rings (V/OCT-patched feed, Vel Target Off): 12 models x polyphony 1/2/4 compared"
+echo "Frings (V/OCT-patched feed, Vel Target Off): 12 models x polyphony 1/2/4 compared"
 for m in 0 2; do   # Strike: click = 0.6 (Velocity) x 1.0 (velocity) x 20 (kStrikeGain)
     "$M" rings --out "$T/ref.wav" --seconds 1.5 --model $m --poly 2 --note 48 --tonic 60 --strum 0 --strike 12 $RRDEF
     "$R" --rate 48000 --block 128 --out "$T/plg.wav" --seconds 1.5 --plugin "$RR" --params "0=$(n $m/11)" --notes "48:0:0.2:1" >/dev/null
-    cmp_ "$T/ref.wav" "$T/plg.wav" >/dev/null || { fail "Rings Strike model $m"; cmp_ "$T/ref.wav" "$T/plg.wav"; }
+    cmp_ "$T/ref.wav" "$T/plg.wav" >/dev/null || { fail "Frings Strike model $m"; cmp_ "$T/ref.wav" "$T/plg.wav"; }
 done
-echo "Rings Vel Target Strike: models 0, 2 compared"
+echo "Frings Vel Target Strike: models 0, 2 compared"
 for m in 0 1 2 3 4 5; do
     "$M" rings --out "$T/ref.wav" --seconds 1.5 --model $m --note 36 --in "$T/exc_48000.wav" $RRDEF
     "$R" --rate 48000 --block 128 --in "$T/exc_48000.wav" --out "$T/plg.wav" --seconds 1.5 --plugin "$FX" --params "0=$(n $m/5)" >/dev/null
-    cmp_ "$T/ref.wav" "$T/plg.wav" 0 0 24 >/dev/null || { fail "Rings FX model $m"; cmp_ "$T/ref.wav" "$T/plg.wav" 0 0 24; }
+    cmp_ "$T/ref.wav" "$T/plg.wav" 0 0 24 >/dev/null || { fail "Frings FX model $m"; cmp_ "$T/ref.wav" "$T/plg.wav" 0 0 24; }
 done
-echo "Rings FX (Mix 100%), 6 models: identical after the reported 24-sample latency"
+echo "Frings FX (Mix 100%), 6 models: identical after the reported 24-sample latency"
 for r in 48000:24 44100:110; do
     rate=${r%:*}; lag=${r#*:}
     "$R" --rate $rate --block 128 --in "$T/exc_$rate.wav" --out "$T/plg.wav" --seconds 1.5 --plugin "$FX" --params "7=0" >/dev/null
-    cmp_ "$T/exc_$rate.wav" "$T/plg.wav" 0 0 $lag || fail "Rings FX Mix 0% at $rate is not the input delayed by $lag"
+    cmp_ "$T/exc_$rate.wav" "$T/plg.wav" 0 0 $lag || fail "Frings FX Mix 0% at $rate is not the input delayed by $lag"
 done
 
 echo "## 4. Pitch at 44.1 and 48 kHz"
@@ -157,22 +157,22 @@ f0() { py "$TOOLS/pitch.py" "$@" | sed 's/.*f0 \([0-9.]*\) Hz.*/\1/'; }
 cents() { py -c "import math; print('%+.3f' % (1200*math.log2(($1)/($2))))"; }
 okc() { py -c "import sys; sys.exit(0 if abs($1) < 0.5 else 1)"; }
 for rate in 44100 48000; do
-    # Plaits: Additive (12), Harmonics 0 -> energy on harmonic 12 of the note. A4 -> 5280 Hz.
+    # Plates: Additive (12), Harmonics 0 -> energy on harmonic 12 of the note. A4 -> 5280 Hz.
     for tune in 0 12; do
         "$R" --rate $rate --out "$T/p.wav" --seconds 3 --plugin "$PV" --params "0=$(n 12/23),1=0,5=1,4=$(n 1/3),14=$(n "($tune+12)/24")" --notes "69:0:3:1" >/dev/null
         f=$(f0 "$T/p.wav" 0.5 2.5 1000); want=$(n "5280*2**($tune/12)"); c=$(cents $f $want)
-        echo "Plaits $rate Hz, A4, Tune $tune: $f Hz ($c cents from $want)"; okc $c || fail "Plaits pitch $rate tune $tune"
+        echo "Plates $rate Hz, A4, Tune $tune: $f Hz ($c cents from $want)"; okc $c || fail "Plates pitch $rate tune $tune"
     done
     "$R" --rate $rate --out "$T/p.wav" --seconds 3 --plugin "$PV" --params "0=$(n 12/23),1=0,5=1,4=$(n 1/3),65536=1.0" --notes "69:0:3:1" >/dev/null
-    f=$(f0 "$T/p.wav" 0.5 2.5 1000); c=$(cents $f "5280*2**(2/12)"); echo "Plaits $rate Hz, A4 + bend up (range 2): $f Hz ($c cents)"; okc $c || fail "Plaits bend"
-    # Rings modal: the played pitch is the MIDI note whatever Tune is (Tune moves the tonic only).
+    f=$(f0 "$T/p.wav" 0.5 2.5 1000); c=$(cents $f "5280*2**(2/12)"); echo "Plates $rate Hz, A4 + bend up (range 2): $f Hz ($c cents)"; okc $c || fail "Plates bend"
+    # Frings modal: the played pitch is the MIDI note whatever Tune is (Tune moves the tonic only).
     for tune in 0 7; do
         "$R" --rate $rate --out "$T/r.wav" --seconds 3 --plugin "$RR" --params "3=0.9,8=1,9=$(n "($tune+24)/48")" --notes "69:0.1:2:1" >/dev/null
-        f=$(f0 "$T/r.wav" 0.3 2.5 100); c=$(cents $f 440); echo "Rings $rate Hz, A4, Tune $tune: $f Hz ($c cents)"; okc $c || fail "Rings pitch $rate tune $tune"
+        f=$(f0 "$T/r.wav" 0.3 2.5 100); c=$(cents $f 440); echo "Frings $rate Hz, A4, Tune $tune: $f Hz ($c cents)"; okc $c || fail "Frings pitch $rate tune $tune"
     done
-    # Rings FX modal, Note A4 (69), struck by the input bursts.
+    # Frings FX modal, Note A4 (69), struck by the input bursts.
     "$R" --rate $rate --in "$T/exc_$rate.wav" --out "$T/f.wav" --seconds 1.5 --plugin "$FX" --params "3=0.9,5=$(n 57/60)" >/dev/null
-    f=$(f0 "$T/f.wav" 0.15 0.75 100); c=$(cents $f 440); echo "Rings FX $rate Hz, Note A4: $f Hz ($c cents)"; okc $c || fail "Rings FX pitch $rate"
+    f=$(f0 "$T/f.wav" 0.15 0.75 100); c=$(cents $f 440); echo "Frings FX $rate Hz, Note A4: $f Hz ($c cents)"; okc $c || fail "Frings FX pitch $rate"
 done
 
 echo "## 5. Host block size does not change the output"
@@ -182,42 +182,42 @@ for rate in 48000 44100; do
         "$R" --rate $rate --block $blk --in "$T/exc_$rate.wav" --out "$T/f$blk.wav" --seconds 1.5 --plugin "$FX" --params "7=0.7" >/dev/null
     done
     for blk in 17 1000; do
-        cmp_ "$T/b128.wav" "$T/b$blk.wav" >/dev/null || fail "Plaits block $blk vs 128 at $rate"
-        cmp_ "$T/f128.wav" "$T/f$blk.wav" >/dev/null || fail "Rings FX block $blk vs 128 at $rate"
+        cmp_ "$T/b128.wav" "$T/b$blk.wav" >/dev/null || fail "Plates block $blk vs 128 at $rate"
+        cmp_ "$T/f128.wav" "$T/f$blk.wav" >/dev/null || fail "Frings FX block $blk vs 128 at $rate"
     done
 done
-echo "Plaits and Rings FX: blocks of 17, 128, 1000 frames identical at 48 and 44.1 kHz"
+echo "Plates and Frings FX: blocks of 17, 128, 1000 frames identical at 48 and 44.1 kHz"
 
 echo "## 6. State: save, reload, same sound; lists saved by stable ID"
-for p in "Plaits:0=$(n 14/23),2=0.8,4=$(n 1/3),10=1.0,13=0.4,16=0.2" "Rings:0=$(n 7/11),1=0.7,5=1.0,8=0.5,9=0.6" "RingsFX:0=1.0,5=0.4,6=0.7,7=0.5,9=0.8"; do
+for p in "Plates:0=$(n 14/23),2=0.8,4=$(n 1/3),10=1.0,13=0.4,16=0.2" "Frings:0=$(n 7/11),1=0.7,5=1.0,8=0.5,9=0.6" "FringsFX:0=1.0,5=0.4,6=0.7,7=0.5,9=0.8"; do
     name=${p%%:*}; params=${p#*:}
-    in=""; [ "$name" = RingsFX ] && in="--in $T/exc_44100.wav"
+    in=""; [ "$name" = FringsFX ] && in="--in $T/exc_44100.wav"
     "$R" --rate 44100 $in --out "$T/s1.wav" --seconds 1.5 --plugin "$V/$name.vst3" --params "$params" --state-out "$T/$name.state" --notes "60:0:1:1,64:0:1:1,67:0.2:1:1" >/dev/null
     "$R" --rate 44100 $in --out "$T/s2.wav" --seconds 1.5 --plugin "$V/$name.vst3" --preset "$T/$name.state" --notes "60:0:1:1,64:0:1:1,67:0.2:1:1" >/dev/null
     cmp_ "$T/s1.wav" "$T/s2.wav" || fail "$name state round trip"
 done
 py -c "
 import struct, sys
-d=open('$T/Plaits.state','rb').read(); magic, ver, n = d[:4], *struct.unpack('<II', d[4:12])
+d=open('$T/Plates.state','rb').read(); magic, ver, n = d[:4], *struct.unpack('<II', d[4:12])
 vals={i: v for i, v in (struct.unpack('<Id', d[12+12*k:24+12*k]) for k in range(n))}
 ok = round(vals[0]*1023)==14 and round(vals[4]*1023)==1 and round(vals[10]*1023)==5
-print('Plaits state %s v%d: Engine stored as ID %d, Mode %d, Voices %d (stable IDs)' % (magic.decode(), ver, round(vals[0]*1023), round(vals[4]*1023), round(vals[10]*1023)))
+print('Plates state %s v%d: Engine stored as ID %d, Mode %d, Voices %d (stable IDs)' % (magic.decode(), ver, round(vals[0]*1023), round(vals[4]*1023), round(vals[10]*1023)))
 sys.exit(0 if ok else 1)" || fail "stable IDs in the state"
 
-echo "## 7. Headroom: Plaits, 8 voices, full velocity (spec: must not clip)"
+echo "## 7. Headroom: Plates, 8 voices, full velocity (spec: must not clip)"
 worst=-200
 for e in 0 2 8 10 14 16 21; do
     for oa in 0 1; do
         for mode in 0 0.3333333333 0.6666666667 1; do   # Ping, Gate, Drone, ADSR
             "$R" --rate 44100 --out "$T/h.wav" --seconds 1.5 --plugin "$PV" --params "0=$(n $e/23),4=$mode,10=1.0,13=$oa,1=0.9,2=0.9,3=0.9" \
-                --notes "36:0:1:1,43:0:1:1,48:0:1:1,52:0:1:1,55:0:1:1,60:0:1:1,64:0:1:1,67:0:1:1" >/dev/null || fail "Plaits NaN"
+                --notes "36:0:1:1,43:0:1:1,48:0:1:1,52:0:1:1,55:0:1:1,60:0:1:1,64:0:1:1,67:0:1:1" >/dev/null || fail "Plates NaN"
             pk=$(stat "$T/h.wav" 0 1.5 | cut -d' ' -f1)
             worst=$(py -c "print(max($worst, $pk))")
         done
     done
 done
 echo "loudest of 56 renders (7 engines x Out/Aux x 4 modes, 8 notes, velocity 1): $worst dBFS"
-gt 0 "$worst" || fail "Plaits clipped"
+gt 0 "$worst" || fail "Plates clipped"
 
 echo "## 8. Modes and velocity"
 for mode in "Ping:0" "Gate:0.3333333333" "Drone:0.6666666667" "ADSR:1"; do
@@ -226,20 +226,20 @@ for mode in "Ping:0" "Gate:0.3333333333" "Drone:0.6666666667" "ADSR:1"; do
     "$R" --rate 44100 --out "$T/v2.wav" --seconds 1 --plugin "$PV" --params "0=$(n 8/23),4=$v" --notes "48:0:0.5:0.25" >/dev/null
     a=$(stat "$T/v1.wav" 0 0.5 | cut -d' ' -f2); b=$(stat "$T/v2.wav" 0 0.5 | cut -d' ' -f2)
     tail=$(stat "$T/v1.wav" 0.7 1.0 | cut -d' ' -f2)
-    echo "Plaits $name: velocity 1 vs 0.25: $a vs $b dB RMS; 0.2-0.5 s after note-off: $tail dB"
-    gt "$a" "$b + 3" || fail "Plaits $name velocity has no effect"
+    echo "Plates $name: velocity 1 vs 0.25: $a vs $b dB RMS; 0.2-0.5 s after note-off: $tail dB"
+    gt "$a" "$b + 3" || fail "Plates $name velocity has no effect"
 done
 "$R" --rate 44100 --out "$T/v1.wav" --seconds 1 --plugin "$PV" --params "0=$(n 8/23),11=0" --notes "48:0:0.5:1" >/dev/null
 "$R" --rate 44100 --out "$T/v2.wav" --seconds 1 --plugin "$PV" --params "0=$(n 8/23),11=0" --notes "48:0:0.5:0.25" >/dev/null
-cmp_ "$T/v1.wav" "$T/v2.wav" >/dev/null && echo "Plaits Velocity 0%: velocity has no effect (module ping)" || fail "Plaits Velocity 0% not velocity-independent"
+cmp_ "$T/v1.wav" "$T/v2.wav" >/dev/null && echo "Plates Velocity 0%: velocity has no effect (module ping)" || fail "Plates Velocity 0% not velocity-independent"
 for vt in "Strike:0" "Bright:0.5" "Off:1"; do
     name=${vt%%:*}; v=${vt#*:}
     "$R" --rate 44100 --out "$T/v1.wav" --seconds 1 --plugin "$RR" --params "0=$(n 2/11),6=1,8=$v" --notes "48:0:0.2:1" >/dev/null
     "$R" --rate 44100 --out "$T/v2.wav" --seconds 1 --plugin "$RR" --params "0=$(n 2/11),6=1,8=$v" --notes "48:0:0.2:0.2" >/dev/null
     a=$(stat "$T/v1.wav" 0 0.5 | cut -d' ' -f2); b=$(stat "$T/v2.wav" 0 0.5 | cut -d' ' -f2)
-    echo "Rings Vel Target $name (Velocity 100%, String): velocity 1 vs 0.2: $a vs $b dB RMS"
-    if [ "$name" = Off ]; then cmp_ "$T/v1.wav" "$T/v2.wav" >/dev/null || fail "Rings Vel Target Off reacts to velocity"
-    else gt "$a" "$b + 2" || fail "Rings Vel Target $name has no effect"; fi
+    echo "Frings Vel Target $name (Velocity 100%, String): velocity 1 vs 0.2: $a vs $b dB RMS"
+    if [ "$name" = Off ]; then cmp_ "$T/v1.wav" "$T/v2.wav" >/dev/null || fail "Frings Vel Target Off reacts to velocity"
+    else gt "$a" "$b + 2" || fail "Frings Vel Target $name has no effect"; fi
 done
 
 echo "## 9. Pressure, channel pressure, mod wheel"
@@ -250,29 +250,29 @@ echo "## 9. Pressure, channel pressure, mod wheel"
 "$R" --rate 44100 --out "$T/p4.wav" --seconds 1 --plugin "$PV" --params "0=$(n 8/23),4=$(n 1/3),3=0.2,65537=1.0@0.2" --notes "48:0:1:1" >/dev/null
 "$R" --rate 44100 --out "$T/p5.wav" --seconds 1 --plugin "$PV" --params "0=$(n 8/23),4=$(n 1/3),3=0.2" --notes "48:0:1:1" >/dev/null
 cmp_ "$T/p0.wav" "$T/p1.wav" 0.19 >/dev/null || fail "pressure changed the sound before it arrived"
-cmp_ "$T/p0.wav" "$T/p1.wav" >/dev/null && fail "Plaits poly pressure has no effect" || echo "Plaits poly pressure changes the sound (from when it arrives)"
+cmp_ "$T/p0.wav" "$T/p1.wav" >/dev/null && fail "Plates poly pressure has no effect" || echo "Plates poly pressure changes the sound (from when it arrives)"
 # (vst3render applies a timed parameter at the start of its host block, a poly-pressure event at
 #  its sample, so the two renders are not compared with each other.)
-cmp_ "$T/p0.wav" "$T/p2.wav" >/dev/null && fail "Plaits channel pressure has no effect" || echo "Plaits channel pressure changes the sound"
-cmp_ "$T/p0.wav" "$T/p3.wav" >/dev/null && echo "Plaits Pressure 0%: pressure ignored" || fail "Plaits Pressure 0% still reacts"
-cmp_ "$T/p5.wav" "$T/p4.wav" >/dev/null && fail "Plaits mod wheel has no effect" || echo "Plaits mod wheel (CC1) changes the sound"
+cmp_ "$T/p0.wav" "$T/p2.wav" >/dev/null && fail "Plates channel pressure has no effect" || echo "Plates channel pressure changes the sound"
+cmp_ "$T/p0.wav" "$T/p3.wav" >/dev/null && echo "Plates Pressure 0%: pressure ignored" || fail "Plates Pressure 0% still reacts"
+cmp_ "$T/p5.wav" "$T/p4.wav" >/dev/null && fail "Plates mod wheel has no effect" || echo "Plates mod wheel (CC1) changes the sound"
 "$R" --rate 44100 --out "$T/d0.wav" --seconds 2.5 --plugin "$RR" --params "3=0.3" --notes "48:0:2:1" >/dev/null
 "$R" --rate 44100 --out "$T/d1.wav" --seconds 2.5 --plugin "$RR" --params "3=0.3" --notes "48:0:2:1" --pressure "48:0.05:1.0" >/dev/null
 a=$(stat "$T/d0.wav" 1.5 2.5 | cut -d' ' -f2); b=$(stat "$T/d1.wav" 1.5 2.5 | cut -d' ' -f2)
-echo "Rings: 1.5-2.5 s after the strike, no pressure vs full pressure (+40% to Damping): $a vs $b dB RMS"
-gt "$b" "$a + 3" || fail "Rings pressure does not lengthen the ring"
+echo "Frings: 1.5-2.5 s after the strike, no pressure vs full pressure (+40% to Damping): $a vs $b dB RMS"
+gt "$b" "$a + 3" || fail "Frings pressure does not lengthen the ring"
 
 echo "## 10. Voices, Legato, Glide, Peace models, Drone sustain"
 "$R" --rate 44100 --out "$T/g.wav" --seconds 2 --plugin "$PV" --params "0=$(n 12/23),1=0,4=$(n 1/3),5=1,10=0.2,16=0.5" --notes "57:0:2:1,69:0.3:1.7:1" >/dev/null
-f=$(f0 "$T/g.wav" 1.0 1.9 1000); c=$(cents $f 5280); echo "Plaits Legato + Glide 0.5 s, A3 -> A4: settles at $f Hz ($c cents)"; okc $c || fail "glide target"
+f=$(f0 "$T/g.wav" 1.0 1.9 1000); c=$(cents $f 5280); echo "Plates Legato + Glide 0.5 s, A3 -> A4: settles at $f Hz ($c cents)"; okc $c || fail "glide target"
 f=$(f0 "$T/g.wav" 0.45 0.6 1000); echo "   mid-glide (0.45-0.6 s): $f Hz (between 2640 and 5280)"
 py -c "import sys; sys.exit(0 if 2700 < $f < 5200 else 1)" || fail "no glide"
 for m in 6 7 8 9 10 11; do
     "$R" --rate 44100 --out "$T/pc.wav" --seconds 1.5 --plugin "$RR" --params "0=$(n $m/11)" --notes "48:0:1:1" >/dev/null || fail "Peace NaN"
-    echo "Rings Peace model $m: $(stat "$T/pc.wav" 0 1.5) (peak dBFS, rms dB)"
+    echo "Frings Peace model $m: $(stat "$T/pc.wav" 0 1.5) (peak dBFS, rms dB)"
 done
 "$R" --rate 44100 --out "$T/dr.wav" --seconds 3 --plugin "$PV" --params "0=$(n 21/23),4=$(n 2/3)" --notes "36:0:2.5:1" >/dev/null
-echo "Plaits Drone Kick: 2.0-2.4 s while held: $(stat "$T/dr.wav" 2.0 2.4); after release (2.6-3 s): $(stat "$T/dr.wav" 2.6 3.0)"
+echo "Plates Drone Kick: 2.0-2.4 s while held: $(stat "$T/dr.wav" 2.0 2.4); after release (2.6-3 s): $(stat "$T/dr.wav" 2.6 3.0)"
 gt "$(stat "$T/dr.wav" 2.0 2.4 | cut -d' ' -f2)" -60 || fail "Drone kick does not sustain"
 
 echo "## 11. Display texts that depend on other knobs (--show-params after a preset)"
@@ -287,9 +287,9 @@ show "$FX" "5=0.4" " 5 Note"
 
 echo "## 12. Wander (spec v1.1)"
 # Amount 0 % = bit-identical to no Wander, whatever the other four Wander controls and the transport.
-for p in "Plaits:17:48:0:1:1" "Rings:11:48:0:1:1" "RingsFX:11:"; do
+for p in "Plates:17:48:0:1:1" "Frings:11:48:0:1:1" "FringsFX:11:"; do
     name=$(echo $p | cut -d: -f1); w=$(echo $p | cut -d: -f2)
-    in=""; notes="--notes 48:0:1:1"; [ "$name" = RingsFX ] && { in="--in $T/exc_44100.wav"; notes=""; }
+    in=""; notes="--notes 48:0:1:1"; [ "$name" = FringsFX ] && { in="--in $T/exc_44100.wav"; notes=""; }
     "$R" --rate 44100 $in --out "$T/w0.wav" --seconds 1.5 --plugin "$V/$name.vst3" $notes >/dev/null
     "$R" --rate 44100 $in --tempo 97 --play-from 1.3 --out "$T/w1.wav" --seconds 1.5 --plugin "$V/$name.vst3" \
         --params "$((w+1))=0.5,$((w+2))=1.0,$((w+3))=1.0,$((w+4))=1.0" $notes >/dev/null
@@ -299,7 +299,7 @@ for p in "Plaits:17:48:0:1:1" "Rings:11:48:0:1:1" "RingsFX:11:"; do
         --params "$w=1.0,$((w+2))=$(n 11/16),$((w+4))=1.0" $notes >/dev/null
     cmp_ "$T/w0.wav" "$T/w2.wav" >/dev/null && fail "$name Wander 100 % has no effect" || echo "$name: Wander 100 % moves the sound"
 done
-# Tempo lock, heard in the audio: Plaits Drone, VA, Wander 100 %, W Steps 100 % (sample and hold
+# Tempo lock, heard in the audio: Plates Drone, VA, Wander 100 %, W Steps 100 % (sample and hold
 # on Timbre), W Div 1/8. Every brightness step must sit on the 1/8 grid of the song position.
 wl() { "$R" --rate 44100 --block 128 "$@" --out "$T/wl.wav" --seconds 3 --plugin "$PV" \
         --params "0=$(n 8/23),4=$(n 2/3),17=1,19=$(n 11/16),21=1" --notes "48:0:3:1" >/dev/null; }
@@ -345,34 +345,34 @@ echo "## 13. Host edge cases"
 "$R" --rate 44100 --out "$T/nf.wav" --seconds 2 --plugin "$PV" --params "0=$(n 8/23),4=$(n 1/3)" --notes "48:0:0.5:1" >/dev/null
 "$R" --rate 44100 --out "$T/held.wav" --seconds 2 --plugin "$PV" --params "0=$(n 8/23),4=$(n 1/3)" --notes "48:0:2:1" >/dev/null
 a=$(stat "$T/fl.wav" 1.0 1.5 | cut -d' ' -f2); b=$(stat "$T/nf.wav" 1.0 1.5 | cut -d' ' -f2); c=$(stat "$T/held.wav" 1.0 1.5 | cut -d' ' -f2)
-echo "Plaits Gate, 0.5-1 s after the note-off: note-off in a 0-sample call $a dB RMS, normal $b dB, note still held $c dB"
+echo "Plates Gate, 0.5-1 s after the note-off: note-off in a 0-sample call $a dB RMS, normal $b dB, note still held $c dB"
 py -c "import sys; sys.exit(0 if abs($a - ($b)) < 1 else 1)" || fail "stuck note after a 0-sample note-off"
 "$R" --rate 44100 --flush-events --out "$T/fl.wav" --seconds 1 --plugin "$RR" --params "8=1" --notes "48:0:0.5:1" >/dev/null
-gt "$(stat "$T/fl.wav" 0 0.5 | cut -d' ' -f2)" -60 && echo "Rings: a note sent in a 0-sample call plays" || fail "Rings ignores a 0-sample note"
+gt "$(stat "$T/fl.wav" 0 0.5 | cut -d' ' -f2)" -60 && echo "Frings: a note sent in a 0-sample call plays" || fail "Frings ignores a 0-sample note"
 # A host that sends more samples than it announced (maxSamplesPerBlock 128, blocks of 1000).
 "$R" --rate 44100 --block 128 --in "$T/exc_44100.wav" --out "$T/a128.wav" --seconds 1.5 --plugin "$FX" --params "7=0.6" >/dev/null
 "$R" --rate 44100 --block 1000 --announce 128 --in "$T/exc_44100.wav" --out "$T/a1000.wav" --seconds 1.5 --plugin "$FX" --params "7=0.6" >/dev/null
-cmp_ "$T/a128.wav" "$T/a1000.wav" >/dev/null && echo "Rings FX: blocks of 1000 after announcing 128: same output (processed in pieces, no allocation)" \
-    || fail "Rings FX with oversize blocks"
+cmp_ "$T/a128.wav" "$T/a1000.wav" >/dev/null && echo "Frings FX: blocks of 1000 after announcing 128: same output (processed in pieces, no allocation)" \
+    || fail "Frings FX with oversize blocks"
 # A reset (setProcessing/setActive off and on) leaves no old tail behind.
-for p in "Plaits:0=$(n 20/23),4=$(n 2/3),5=1" "Rings:3=0.9" "RingsFX:3=0.9"; do
+for p in "Plates:0=$(n 20/23),4=$(n 2/3),5=1" "Frings:3=0.9" "FringsFX:3=0.9"; do
     name=${p%%:*}; params=${p#*:}
-    in=""; [ "$name" = RingsFX ] && in="--in $T/exc_44100.wav"
+    in=""; [ "$name" = FringsFX ] && in="--in $T/exc_44100.wav"
     "$R" --rate 44100 $in --reactivate 0.5 --out "$T/re.wav" --seconds 1 --plugin "$V/$name.vst3" --params "$params" --notes "48:0:0.4:1" >/dev/null
     before=$(stat "$T/re.wav" 0.3 0.49 | cut -d' ' -f2); after=$(stat "$T/re.wav" 0.52 0.79 | cut -d' ' -f2)
     echo "$name: before the reset $before dB RMS, after it $after dB"
     gt -100 "$after" || fail "$name keeps its tail across a reset"
 done
 
-echo "## 14. Rings: notes played together (owner decision on B2)"
-# Each note of a chord strikes its own resonator; Rings starts them 9 samples (0.19 ms) apart.
+echo "## 14. Frings: notes played together (owner decision on B2)"
+# Each note of a chord strikes its own resonator; Frings starts them 9 samples (0.19 ms) apart.
 for m in 0 1 3; do
     for poly in 4; do
         "$R" --rate 44100 --out "$T/ct.wav" --seconds 1.5 --plugin "$RR" --params "0=$(n $m/11),5=1,8=1" --notes "48:0.1:1:1,55:0.1:1:1,64:0.1:1:1" >/dev/null
         "$R" --rate 44100 --out "$T/cs.wav" --seconds 1.5 --plugin "$RR" --params "0=$(n $m/11),5=1,8=1" --notes "48:0.1:1:1,55:0.12:1:1,64:0.14:1:1" >/dev/null
         py "$TOOLS/notelevels.py" "$T/ct.wav" 0.2 1.2 48 55 64 > "$T/ct.txt"
         py "$TOOLS/notelevels.py" "$T/cs.wav" 0.2 1.2 48 55 64 > "$T/cs.txt"
-        py - "$T/ct.txt" "$T/cs.txt" "$m" <<'PY' || fail "Rings model $m: a note of the chord is missing"
+        py - "$T/ct.txt" "$T/cs.txt" "$m" <<'PY' || fail "Frings model $m: a note of the chord is missing"
 import sys
 together = [l.split() for l in open(sys.argv[1])]
 apart = [l.split() for l in open(sys.argv[2])]
@@ -400,18 +400,18 @@ CL="0=0,1=$(n 0.1/0.9995),2=1,3=0.95,4=0.1,5=0,6=1,8=0"
 "$R" --rate 48000 --out "$T/c0.wav" --seconds 1 --plugin "$RR" --params "$CL,16=0" --notes "48:0:0.1:1,48:0.2:0.1:1,48:0.4:0.1:1" >/dev/null
 "$M" rings --out "$T/ref.wav" --seconds 1 --model 0 --poly 1 --note 48 --tonic 60 --strum 0,0.2,0.4 --structure 0.1 --brightness 1 --damping 0.95 --position 0.1 --strike 20 --clip --dc-block
 on=$(stat "$T/c1.wav" 0 1 | cut -d' ' -f1); off=$(stat "$T/c0.wav" 0 1 | cut -d' ' -f1)
-echo "Rings hot Strike: peak with Clip On $on dBFS, Off $off dBFS (after DC removal)"
-cmp_ "$T/c0.wav" "$T/c1.wav" >/dev/null && fail "Rings Clip makes no difference where Rings exceeds full scale"
-cmp_ "$T/ref.wav" "$T/c1.wav" >/dev/null && echo "Rings Clip On == the DSP clipped at +-1.0 before DC removal (mi_render --clip), sample for sample" \
-    || fail "Rings Clip On differs from the reference"
+echo "Frings hot Strike: peak with Clip On $on dBFS, Off $off dBFS (after DC removal)"
+cmp_ "$T/c0.wav" "$T/c1.wav" >/dev/null && fail "Frings Clip makes no difference where Frings exceeds full scale"
+cmp_ "$T/ref.wav" "$T/c1.wav" >/dev/null && echo "Frings Clip On == the DSP clipped at +-1.0 before DC removal (mi_render --clip), sample for sample" \
+    || fail "Frings Clip On differs from the reference"
 for m in 6 9; do
     "$R" --rate 44100 --out "$T/c1.wav" --seconds 1.5 --plugin "$RR" --params "0=$(n $m/11)" --notes "48:0:1:1" >/dev/null
     "$R" --rate 44100 --out "$T/c0.wav" --seconds 1.5 --plugin "$RR" --params "0=$(n $m/11),16=0" --notes "48:0:1:1" >/dev/null
     pk=$(stat "$T/c0.wav" 0 1.5 | cut -d' ' -f1)
-    echo "Rings Peace model $m (default Strike velocity): peak Clip On $(stat "$T/c1.wav" 0 1.5 | cut -d' ' -f1) dBFS, Off $pk dBFS"
-    gt 0 "$pk" || fail "Rings Peace model $m goes over full scale (Strike click leaking through?)"
+    echo "Frings Peace model $m (default Strike velocity): peak Clip On $(stat "$T/c1.wav" 0 1.5 | cut -d' ' -f1) dBFS, Off $pk dBFS"
+    gt 0 "$pk" || fail "Frings Peace model $m goes over full scale (Strike click leaking through?)"
 done
-# Rings FX driven past full scale (REVIEW2): single-sample clicks of height 16 (+24 dB) into Modal,
+# Frings FX driven past full scale (REVIEW2): single-sample clicks of height 16 (+24 dB) into Modal,
 # Structure 0.1, Brightness 1, Damping 0.95, Position 0.1. Clip On must equal the DSP clipped at
 # +-1.0 then DC-blocked (mi_render --clip --dc-block) after the 24-sample latency; Off must not.
 py -c "
@@ -424,20 +424,20 @@ HOT="0=0,1=$(n 0.1/0.9995),2=1,3=0.95,4=0.1"
 "$M" rings --out "$T/raw.wav" --seconds 1.5 --model 0 --note 36 --in "$T/hot.wav" --structure 0.1 --brightness 1 --damping 0.95 --position 0.1
 "$R" --rate 48000 --in "$T/hot.wav" --out "$T/c1.wav" --seconds 1.5 --plugin "$FX" --params "$HOT" >/dev/null
 "$R" --rate 48000 --in "$T/hot.wav" --out "$T/c0.wav" --seconds 1.5 --plugin "$FX" --params "$HOT,16=0" >/dev/null
-echo "Rings FX hot input: the DSP itself peaks at $(stat "$T/raw.wav" 0 1.5 | cut -d' ' -f1) dBFS; plug-in peak Clip On $(stat "$T/c1.wav" 0 1.5 | cut -d' ' -f1) dBFS, Off $(stat "$T/c0.wav" 0 1.5 | cut -d' ' -f1) dBFS (after DC removal)"
+echo "Frings FX hot input: the DSP itself peaks at $(stat "$T/raw.wav" 0 1.5 | cut -d' ' -f1) dBFS; plug-in peak Clip On $(stat "$T/c1.wav" 0 1.5 | cut -d' ' -f1) dBFS, Off $(stat "$T/c0.wav" 0 1.5 | cut -d' ' -f1) dBFS (after DC removal)"
 # REVIEW4: the input is now clipped at full scale like the module's codec (mi_render does the same),
-# so the clicks of 16 reach the DSP as 1.0, and Rings FX's output stays below full scale: Clip has
+# so the clicks of 16 reach the DSP as 1.0, and Frings FX's output stays below full scale: Clip has
 # nothing to cut in the effect (it still guards). Before REVIEW4 this drove the DSP to +7 dBFS.
-gt 0 "$(stat "$T/raw.wav" 0 1.5 | cut -d' ' -f1)" || fail "Rings FX goes over full scale with a codec-clipped input"
-cmp_ "$T/ref.wav" "$T/c1.wav" 0 0 24 >/dev/null && echo "Rings FX Clip On == the DSP fed the codec-clipped input (+ --clip --dc-block), sample for sample" || fail "Rings FX Clip On differs from the reference"
-cmp_ "$T/c1.wav" "$T/c0.wav" >/dev/null && echo "Rings FX Clip On == Off here: nothing over full scale to cut" || fail "Rings FX Clip On != Off below full scale"
+gt 0 "$(stat "$T/raw.wav" 0 1.5 | cut -d' ' -f1)" || fail "Frings FX goes over full scale with a codec-clipped input"
+cmp_ "$T/ref.wav" "$T/c1.wav" 0 0 24 >/dev/null && echo "Frings FX Clip On == the DSP fed the codec-clipped input (+ --clip --dc-block), sample for sample" || fail "Frings FX Clip On differs from the reference"
+cmp_ "$T/c1.wav" "$T/c0.wav" >/dev/null && echo "Frings FX Clip On == Off here: nothing over full scale to cut" || fail "Frings FX Clip On != Off below full scale"
 "$R" --rate 48000 --in "$T/hot.wav" --out "$T/c2.wav" --seconds 1.5 --plugin "$FX" --params "$HOT,7=0.5" >/dev/null
-echo "Rings FX hot input, Mix 50 %, Clip On: peak $(stat "$T/c2.wav" 0 1.5 | cut -d' ' -f1) dBFS (the dry clicks are not clipped: wet only)"
+echo "Frings FX hot input, Mix 50 %, Clip On: peak $(stat "$T/c2.wav" 0 1.5 | cut -d' ' -f1) dBFS (the dry clicks are not clipped: wet only)"
 
 echo "## 16. Spec v1.4: jacks, LFO, ADSR, Note source, Pitch, chords, Strum, Follower, old saves"
-# IDs: Plaits 22-25 Env A/D/S/R, 26 Pitch (step/73, 25 = C2), 27 Note Base (n/127), 28 LFO Phase,
+# IDs: Plates 22-25 Env A/D/S/R, 26 Pitch (step/73, 25 = C2), 27 Note Base (n/127), 28 LFO Phase,
 #      29.. jacks x (Src, Amt, Shape, Rate): Timbre 29, Morph 33, Harmonics 37, FM 41, Model 45.
-#      Rings 17-20 Env, 21 Pitch, 22 Note Base, 23 LFO Phase; Rings FX 17 Strum (i/2), 18 Strum
+#      Frings 17-20 Env, 21 Pitch, 22 Note Base, 23 LFO Phase; Frings FX 17 Strum (i/2), 18 Strum
 #      Rate, 19-22 Env, 23 LFO Phase; both: jacks Structure 24, Brightness 28, Damping 32,
 #      Position 36, FM 40. Src i/7 (FX i/8): 1 ADSR, 2 LFO, 3 Note, 4 Strip, 5 Bend, 6 Velocity,
 #      7 Pressure, 8 Follower. Amt (a+1)/2. Shape i/6. Rate = the knob (division (d+0.5)/34).
@@ -460,10 +460,10 @@ for e in 0 8 13 17; do
             --timbre-mod $tm --morph-mod $mm --fm-mod $fm $cv
         "$R" --rate 48000 --block 128 --out "$T/plg.wav" --seconds 1.5 --plugin "$PV" \
             --params "1=0.3,2=0.6,3=0.4,0=$(n $e/23),11=0,$id=$(n 6/7),$((id+1))=0.75,6=0.9,7=0.2,9=0.95" --notes "48:0:0.7:0.8" >/dev/null
-        cmp_ "$T/ref.wav" "$T/plg.wav" 0.9 0 >/dev/null || { fail "Plaits engine $e $name jack != DSP"; cmp_ "$T/ref.wav" "$T/plg.wav" 0.9 0; }
+        cmp_ "$T/ref.wav" "$T/plg.wav" 0.9 0 >/dev/null || { fail "Plates engine $e $name jack != DSP"; cmp_ "$T/ref.wav" "$T/plg.wav" 0.9 0; }
     done
 done
-echo "Plaits Src Velocity (0.8) at Amt 50 % into Timbre/Morph/FM/Harmonics/Model, 4 engines x 5 jacks: identical"
+echo "Plates Src Velocity (0.8) at Amt 50 % into Timbre/Morph/FM/Harmonics/Model, 4 engines x 5 jacks: identical"
 echo "   to the DSP fed that CV (cable flag set: that input's Env knob is ignored, the other two still work)"
 
 echo "-- 16b. Every source into every jack moves the sound (Amt 60 % vs 0 %), deterministically"
@@ -551,7 +551,7 @@ cmp_ "$T/one.wav" "$T/kit.wav" 0.25 >/dev/null && echo "kick keeps ringing as it
 "$R" --rate 44100 --out "$T/k2.wav" --seconds 1 --plugin "$PV" --params "0=$(n 21/23),26=$(n 25/73)" --notes "60:0:0.5:1" >/dev/null
 cmp_ "$T/one.wav" "$T/k2.wav" 0.25 >/dev/null && echo "Pitch fixed: note 60 plays the same kick as note 48" || fail "Pitch fixed follows the key"
 
-echo "-- 16f. Chords: strip steps the 17 JON chords, taken at note-on; Rings strip steps Sym Chord"
+echo "-- 16f. Chords: strip steps the 17 JON chords, taken at note-on; Frings strip steps Sym Chord"
 CH=$(n 1/17/1.02)
 for e in 6 14; do
     "$R" --rate 44100 --out "$T/s.wav" --seconds 1 --plugin "$PV" --params "0=$(n $e/23),1=$(n 2.5*$CH),65537=$(n 3.5/17)" --notes "48:0:0.8:1" >/dev/null
@@ -564,10 +564,10 @@ for e in 6 14; do
 done
 "$R" --rate 44100 --out "$T/s.wav" --seconds 1 --plugin "$RR" --params "0=$(n 4/11),1=0,65537=$(n 3.5/11)" --notes "48:0:0.2:1" >/dev/null
 "$R" --rate 44100 --out "$T/k.wav" --seconds 1 --plugin "$RR" --params "0=$(n 4/11),1=$(n 0.3/0.9995)" --notes "48:0:0.2:1" >/dev/null
-cmp_ "$T/k.wav" "$T/s.wav" >/dev/null && echo "Rings Sym Chord: Structure 0 + strip 3 chords == Structure on chord 3" || fail "Rings strip does not step Sym Chord's chords"
+cmp_ "$T/k.wav" "$T/s.wav" >/dev/null && echo "Frings Sym Chord: Structure 0 + strip 3 chords == Structure on chord 3" || fail "Frings strip does not step Sym Chord's chords"
 "$R" --rate 44100 --out "$T/s.wav" --seconds 1 --plugin "$RR" --params "0=$(n 2/11),4=0.3,65537=0.4" --notes "48:0:0.2:1" >/dev/null
 "$R" --rate 44100 --out "$T/k.wav" --seconds 1 --plugin "$RR" --params "0=$(n 2/11),4=0.3" --notes "48:0:0.2:1" >/dev/null
-cmp_ "$T/k.wav" "$T/s.wav" >/dev/null && fail "Rings strip no longer moves Position" || echo "Rings String: the strip still moves Position (unchanged from v1.3: tests/bitidentity_v14.sh)"
+cmp_ "$T/k.wav" "$T/s.wav" >/dev/null && fail "Frings strip no longer moves Position" || echo "Frings String: the strip still moves Position (unchanged from v1.3: tests/bitidentity_v14.sh)"
 
 echo "-- 16g. Old saves: a format-1 (v1.3) state on a chord engine loads as the same-named chord"
 "$R" --rate 44100 --out "$T/x.wav" --seconds 0.1 --plugin "$PV" --state-out "$T/new.state" >/dev/null
@@ -588,7 +588,7 @@ open('$T/old.state','wb').write(d[:4]+struct.pack('<II',1,len(vals))+b''.join(st
 done
 echo "11 of 11 old chords -> $okn load as the same-named chord, sounding as that chord set directly"
 
-echo "-- 16h. Rings FX Strum Onset / Clock / Off, and the Follower source"
+echo "-- 16h. Frings FX Strum Onset / Clock / Off, and the Follower source"
 # Polyphony 4: a strum moves the input to the next voice (part.cc), so strums are audible.
 "$R" --rate 44100 --in "$T/exc_44100.wav" --out "$T/on.wav" --seconds 1.5 --plugin "$FX" --params "8=1,17=0" >/dev/null
 "$R" --rate 44100 --in "$T/exc_44100.wav" --out "$T/off.wav" --seconds 1.5 --plugin "$FX" --params "8=1,17=1" >/dev/null
@@ -650,11 +650,11 @@ show "$PV" "32=$(n 8.5/34),26=$(n 25/73)" " (32 Timb Rate|26 Pitch)"
 show "$FX" "18=0.75" " 18 Strum Rate"
 
 echo "-- 16j. Perturbed heap with the v1.4 modulators running"
-pert "Plaits ADSR + LFO S&H + Note" --rate 44100 --seconds 0.8 --plugin "$PV" --params "0=$(n 8/23),4=1,29=$(n 2/7),30=1,31=1,33=$(n 3/7),34=0.9,45=$(n 3/7),46=1,28=1" --notes "48:0:0.4:1,55:0.1:0.4:0.7"
-pert "Rings jacks" --rate 44100 --seconds 0.8 --plugin "$RR" --params "0=$(n 4/11),24=$(n 3/7),25=1,28=$(n 2/7),29=0.8,31=1,36=$(n 1/7),37=0.9" --notes "48:0:0.2:1,51:0.2:0.2:1"
-pert "Rings FX Clock + Follower" --rate 44100 --seconds 0.8 --plugin "$FX" --params "17=0.5,28=1,29=1,36=$(n 2/8),37=0.8" --in "$T/exc_44100.wav"
+pert "Plates ADSR + LFO S&H + Note" --rate 44100 --seconds 0.8 --plugin "$PV" --params "0=$(n 8/23),4=1,29=$(n 2/7),30=1,31=1,33=$(n 3/7),34=0.9,45=$(n 3/7),46=1,28=1" --notes "48:0:0.4:1,55:0.1:0.4:0.7"
+pert "Frings jacks" --rate 44100 --seconds 0.8 --plugin "$RR" --params "0=$(n 4/11),24=$(n 3/7),25=1,28=$(n 2/7),29=0.8,31=1,36=$(n 1/7),37=0.9" --notes "48:0:0.2:1,51:0.2:0.2:1"
+pert "Frings FX Clock + Follower" --rate 44100 --seconds 0.8 --plugin "$FX" --params "17=0.5,28=1,29=1,36=$(n 2/8),37=0.8" --in "$T/exc_44100.wav"
 
-echo "## 17. Spec v1.5: Rings FX MIDI without hidden state, Rings FM quartic Amt, Tremolo preset"
+echo "## 17. Spec v1.5: Frings FX MIDI without hidden state, Frings FM quartic Amt, Tremolo preset"
 echo "-- 17a. A MIDI note no longer switches onset strums off (Strum Onset; ADSR one-shot into Brightness)"
 py -c "
 import sys; sys.path.insert(0,'$TOOLS'); import numpy as np; from wavstats import write_wav
@@ -677,25 +677,25 @@ def strums(p):
 a=strums('$T/oh.wav'); b=strums('$T/ohm.wav')
 la=[t for t in a if t>0.8]; lb=[t for t in b if t>0.8]
 print('   hits that strum after 0.8 s: no MIDI', la, '| MIDI note at 0.55 s', lb)
-sys.exit(0 if len(lb)>=3 and len(lb)>=len(la)-1 else 1)" || fail "Rings FX: onsets stop after a MIDI note (hidden state)"
+sys.exit(0 if len(lb)>=3 and len(lb)>=len(la)-1 else 1)" || fail "Frings FX: onsets stop after a MIDI note (hidden state)"
 echo "-- 17b. Pitch Hold Off: MIDI takes over the pitch only while the key is held (String, Strum Off, steady noise in, Note C2)"
 "$R" --plugin "$FX" --rate 44100 --in "$T/steady.wav" --out "$T/mp.wav" --seconds 2.5 --params "0=$(n 2/5),5=$(n 24/60),17=1,3=0.8,44=0" --notes "60:0.3:1.0:1" >/dev/null
 "$R" --plugin "$FX" --rate 44100 --in "$T/steady.wav" --out "$T/mp0.wav" --seconds 2.5 --params "0=$(n 2/5),5=$(n 24/60),17=1,3=0.8" >/dev/null
 a=$(f0 "$T/mp.wav" 0.6 1.2 40); b=$(f0 "$T/mp.wav" 1.7 2.4 40); c0=$(f0 "$T/mp0.wav" 1.7 2.4 40)
 echo "held C4: $a Hz; after release: $b Hz; no MIDI at all: $c0 Hz"
 py -c "import sys,math; sys.exit(0 if abs(1200*math.log2($a/$b)-2400)<60 and abs(1200*math.log2($b/$c0))<30 else 1)" \
-    && echo "   two octaves up while held, back on the Note knob after" || fail "Rings FX MIDI pitch does not return to Note"
-echo "-- 17c. Rings FM jack Amt follows cv_scaler.cc's quartic law (Src Bend at +1, String, C3)"
+    && echo "   two octaves up while held, back on the Note knob after" || fail "Frings FX MIDI pitch does not return to Note"
+echo "-- 17c. Frings FM jack Amt follows cv_scaler.cc's quartic law (Src Bend at +1, String, C3)"
 "$R" --plugin "$RR" --rate 44100 --out "$T/fr.wav" --seconds 1 --params "0=$(n 2/11)" --notes "48:0:0.2:1" >/dev/null
 fr=$(f0 "$T/fr.wav" 0.2 0.8 50)
 for a in 0.1 0.3 0.5 1.0; do
     "$R" --plugin "$RR" --rate 44100 --out "$T/fa.wav" --seconds 1 --params "0=$(n 2/11),65536=1.0,40=$(n 5/7),41=$(n "($a+1)/2")" --notes "48:0:0.2:1" >/dev/null
     got=$(py -c "import math; print('%.1f' % (1200*math.log2($(f0 "$T/fa.wav" 0.2 0.8 50)/$fr)))"); want=$(py -c "print('%.1f' % (2400*$a**4))")
     echo "Amt $a: +$got cents (Amt^4 x 24 st = +$want)"
-    py -c "import sys; sys.exit(0 if abs($got-$want) < max(3, 0.01*$want) else 1)" || fail "Rings FM Amt $a not quartic"
+    py -c "import sys; sys.exit(0 if abs($got-$want) < max(3, 0.01*$want) else 1)" || fail "Frings FM Amt $a not quartic"
 done
 echo "-- 17d. Tremolo fallback preset (page-1 Patch build: ${P1B:-out/page1})"
-P1=${P1B:-$here/out/page1}/VST3/Release/Plaits.vst3
+P1=${P1B:-$here/out/page1}/VST3/Release/Plates.vst3
 if [ -n "$P1B" ] && [ ! -d "$P1" ]; then
     fail "17d: page-1 build asked for, but $P1 not found"
 elif [ -d "$P1" ]; then
@@ -708,11 +708,11 @@ else
 fi
 
 echo "## 18. Review 3 fixes"
-echo "-- 18a. (B1) Rings: the same pad sounds the same whatever was played before it"
+echo "-- 18a. (B1) Frings: the same pad sounds the same whatever was played before it"
 # Modal, Damping 0 (the first note is gone before the second), Vel Target Off, Polyphony 1,
 # Pitch fixed C4, Note Base C4. Compared from the second note on (1.0-1.6 s).
 RB="0=0,3=0,8=1,5=0,21=$(n 49/73),22=$(n 60/127)"
-# Rings FX: steady quiet noise in (its exciter), Strum Off: only the MIDI notes strum. Pitch Hold
+# Frings FX: steady quiet noise in (its exciter), Strum Off: only the MIDI notes strum. Pitch Hold
 # Off: with On, the noise keeps exciting the first note's pitch until the second note (by design).
 for c in "Vel>Brt 100 %|$RB,28=$(n 6/7),29=1|60:0:0.2:1,60:1.0:0.2:0.1|60:0:0.2:0.1,60:1.0:0.2:0.1" \
          "Note>Brt 100 %|$RB,28=$(n 3/7),29=1|72:0:0.2:1,60:1.0:0.2:1|60:0:0.2:1,60:1.0:0.2:1" \
@@ -737,9 +737,9 @@ py -c "
 import sys; sys.path.insert(0,'$TOOLS'); import numpy as np; from wavstats import read_wav
 r,a=read_wav('$T/a.wav'); _,b=read_wav('$T/b.wav'); d=np.abs(a-b)[:,0]
 pre=d[int(0.9*r):int(1.0*r)].max(); post=d[int(1.0*r):int(1.6*r)].max(); pk=np.abs(b[int(r):,0]).max()
-print('Rings Note>Struct, Sym Chord: difference before the 2nd strike (tail) %.4f, after %.4f (%.1f dB re peak)' % (pre, post, 20*np.log10(post/pk)))
-sys.exit(0 if post <= 1.05*pre else 1)" || fail "Rings Sym Chord: second note depends on the first (B1)"
-echo "-- 18b. (finding 1) Plaits: a note played with a strip jump takes the new chord"
+print('Frings Note>Struct, Sym Chord: difference before the 2nd strike (tail) %.4f, after %.4f (%.1f dB re peak)' % (pre, post, 20*np.log10(post/pk)))
+sys.exit(0 if post <= 1.05*pre else 1)" || fail "Frings Sym Chord: second note depends on the first (B1)"
+echo "-- 18b. (finding 1) Plates: a note played with a strip jump takes the new chord"
 for e in 6 14; do
     "$R" --plugin "$PV" --rate 44100 --out "$T/s.wav" --seconds 1 --params "0=$(n $e/23),1=$(n 2.5*$CH),65537=$(n 8.5/17)@0.5" --notes "48:0.5:0.4:1" >/dev/null
     "$R" --plugin "$PV" --rate 44100 --out "$T/k.wav" --seconds 1 --params "0=$(n $e/23),1=$(n 10.5*$CH)" --notes "48:0.5:0.4:1" >/dev/null
@@ -754,7 +754,7 @@ cmp_ "$T/b.wav" "$T/a.wav" >/dev/null && echo "Model Src Note, Amt -50 %, pad 2:
 "$R" --plugin "$PV" --rate 48000 --block 128 --out "$T/c.wav" --seconds 1 --params "0=$(n 22/23),11=0,45=$(n 3/7),46=0.25,26=$(n 25/73)" --notes "50:0:0.5:1" >/dev/null
 cmp_ "$T/ref.wav" "$T/c.wav" 0.6 >/dev/null && echo "pad 3: one engine down (== the DSP with ENGINE CV -1/23)" || fail "negative Amt pad 3"
 
-echo "-- 18d. Rings FX Pitch Hold (owner): On (default) keeps the last MIDI pitch after release"
+echo "-- 18d. Frings FX Pitch Hold (owner): On (default) keeps the last MIDI pitch after release"
 "$R" --plugin "$FX" --rate 44100 --in "$T/steady.wav" --out "$T/h1.wav" --seconds 2.5 --params "0=$(n 2/5),5=$(n 24/60),17=1,3=0.8" --notes "60:0.3:0.05:1" >/dev/null
 "$R" --plugin "$FX" --rate 44100 --in "$T/steady.wav" --out "$T/h0.wav" --seconds 2.5 --params "0=$(n 2/5),5=$(n 24/60),17=1,3=0.8,44=0" --notes "60:0.3:0.05:1" >/dev/null
 a=$(f0 "$T/h1.wav" 1.0 2.4 40); b=$(f0 "$T/h0.wav" 1.0 2.4 40)
@@ -766,7 +766,7 @@ cmp_ "$T/n1.wav" "$T/n0.wav" >/dev/null && echo "no MIDI: Pitch Hold On == Off (
 "$R" --plugin "$FX" --rate 44100 --out "$T/x.wav" --seconds 0.1 --params "44=0" --state-out "$T/ph.state" >/dev/null
 "$R" --plugin "$FX" --rate 44100 --out "$T/x.wav" --seconds 0.1 --preset "$T/ph.state" --show-params | grep " 44 Pitch Hold" || fail "Pitch Hold not in the state"
 
-echo "## 19. REVIEW4 B1: hot input can't make Rings FX output NaN; the recovery guard"
+echo "## 19. REVIEW4 B1: hot input can't make Frings FX output NaN; the recovery guard"
 fin() {   # file -> "finite peak_dB" ; exit 1 if any sample is non-finite
     py -c "
 import sys; sys.path.insert(0,'$TOOLS'); import numpy as np; from wavstats import read_wav

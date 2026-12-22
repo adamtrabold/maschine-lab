@@ -8,7 +8,7 @@
 // by the plug-ins and the web build.
 //
 // 1. The gains (pairGains). a = A > B (0 = A only, 1 = B only), s = Spread (-1..1), q = min(a, 1 - a):
-//      mid  = (1 - a) A + a B                 the blend (Plaits' Out > Aux before v1.7)
+//      mid  = (1 - a) A + a B                 the blend (Plates' Out > Aux before v1.7)
 //      side = s q (A - B)
 //      left = mid + side,  right = mid - side
 //    s = 0: the blend in both channels; a = 0 or 1: one output in both (q = 0, nothing to spread);
@@ -28,7 +28,7 @@
 //        (only lost level is made up), never above kMaxBoost (+12 dB), held while the input is silent
 //      - no peak cap (owner, 2026-12-21: "Wait maybe clipping is fine and the user should just turn
 //        it fown"; "Yes, remove the cap"): a matched blend can peak above the louder output; overs
-//        are left to the user's level and Rings' Clip switch
+//        are left to the user's level and Frings' Clip switch
 //    A channel with gA gB = 0 (one output, or each on its own side) gets exactly 1: no follower in
 //    its path. The engines keep their pre-v1.7 code at their defaults, so those stay bit-identical.
 

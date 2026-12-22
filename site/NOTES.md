@@ -1,5 +1,7 @@
 # Site build notes (builder, 2026-12-18)
 
+**Renamed 2026-12-21** (owner: "Change names of. plaits to plates, and rings to frings", "Frings FX"): Plaits → **Plates**, Rings → **Frings**, Rings FX → **Frings FX** on the page, its tabs (`#plates`, `#frings`, `#frings-fx`; the older `#rings`, `#rings-fx` still work) and in the tables (`LAB_PARAM_TABLES.plates`, …). Entries below written before then use the old names for the same plug-ins.
+
 Single static page: `index.html` (inline CSS/JS) + `fonts/` (Inter subset, self-hosted woff2, OFL licence alongside). Relative paths only; ready for GitHub Pages. Needs an http(s) origin for the fonts (file:// blocks them via CORS; Pages is fine). Screenshot script: `/home/claude/mplus/tools/shots.js` (historical path, before the repo; now `web/tools/shots.js`) (serve the folder on :8765 first).
 
 ## Conventions followed

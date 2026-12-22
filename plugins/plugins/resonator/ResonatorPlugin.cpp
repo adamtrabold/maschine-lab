@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 //
-// Rings (Rings instrument) and Rings FX (Rings effect) as VST3 plug-ins. One source, built twice:
-//   RESONATOR_EFFECT=0: Rings. MIDI in, stereo out; notes strum.
-//   RESONATOR_EFFECT=1: Rings FX. Stereo (or mono) audio in as the external exciter, stereo out,
+// Frings and Frings FX (ports of Mutable Instruments Rings) as VST3 plug-ins. One source, built twice:
+//   RESONATOR_EFFECT=0: Frings. MIDI in, stereo out; notes strum.
+//   RESONATOR_EFFECT=1: Frings FX. Stereo (or mono) audio in as the external exciter, stereo out,
 //                       dry/wet Mix with the dry delayed by the reported latency; an event input
 //                       too, so MIDI (if the host sends any to an effect) can strum and set pitch.
-// What is here is Rings' own on the VST3 side: how its engine connects (rate adapters, the FX
+// What is here is Frings' own on the VST3 side: how its engine connects (rate adapters, the FX
 // input path and Mix), latency and tail, and the display texts that depend on other parameters.
 // Buses, the process loop, parameters, state and MIDI controllers come from lab::vst::NotePlugin
 // (core/vst) and the PluginInfo of ResonatorParams.h; the sound is in ResonatorEngine (around the

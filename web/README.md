@@ -31,16 +31,16 @@ to `site/mi.wasm` means it rebuilt byte for byte), or `sha256sum site/mi.wasm`.
 | `sources.sh` | **the list of what gets compiled** and where it lives. If the plug-in folders move, edit this file only |
 | `src/web_glue.cpp` | the functions the page calls (`engine-worklet.js` → `mi.wasm`); does the job the VST3 classes do in the plug-ins |
 | `src/web_clowns.cpp` | the same for Clowns and Clowns FX (`cl_*`, matching the `rr_*` functions). Its page code is `site/clowns.js` |
-| `src/web_pvoice.cpp` | the Plaits engine plus one web-only function (clears tiny numbers browsers are slow at) |
+| `src/web_pvoice.cpp` | the Plates engine plus one web-only function (clears tiny numbers browsers are slow at) |
 | `tools/make_param_tables.py` | writes `site/param-tables.js` (below); run by `build.sh` |
-| `gen/` | a copy of the Rings engine with the web's small additions, made by `tools/make_gen.py` on every build. `gen/ResonatorEngine.diff` shows exactly what differs from the plug-in |
+| `gen/` | a copy of the Frings engine with the web's small additions, made by `tools/make_gen.py` on every build. `gen/ResonatorEngine.diff` shows exactly what differs from the plug-in |
 | `tools/` | test scripts (below) |
 | `tools/site_pages/` | generates `site/architecture.html` and `site/principles.html` from the repo (its own README) |
 | `out/` | build and test output; not committed |
 
 The engine code itself isn't copied here: the build reads it straight from `plugins/`, so the
 page and the plug-ins can't drift apart. The same goes for the shared pieces around the engines:
-`web_glue.cpp` uses the plug-ins' own `core/engine/DryWetMix.h` (Rings FX's Mix and input clean-up)
+`web_glue.cpp` uses the plug-ins' own `core/engine/DryWetMix.h` (Frings FX's Mix and input clean-up)
 and `Transport.h`.
 
 ## The knob tables: one source for plug-ins and page
@@ -96,8 +96,8 @@ plays the same engine:
 2. `web/sources.sh`: add the plug-in's folder to `ENGINE_INCLUDE_DIRS` (it holds the plug-in
    folders and `plugins/core`), and any new upstream
    sources to `MI_SOURCES`.
-3. `web/src/web_glue.cpp`: export the engine's functions for the worklet, like Plaits' `pv_*`
-   and Rings' `rr_*` (`_new`, `_reset`, `_set`, `_note_on`, `_note_off`, render…), with the
+3. `web/src/web_glue.cpp`: export the engine's functions for the worklet, like Plates' `pv_*`
+   and Frings' `rr_*` (`_new`, `_reset`, `_set`, `_note_on`, `_note_off`, render…), with the
    `EXPORT` macro. If the engine needs a web-only wrapper, add it as `web/src/web_<name>.cpp`
    like `web_pvoice.cpp`.
 4. `site/engine-worklet.js`: the plug-in's `SLUG` entry, its `NO_KNOB` entry (roles no knob

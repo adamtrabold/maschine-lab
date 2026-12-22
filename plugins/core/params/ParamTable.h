@@ -72,7 +72,7 @@ struct ParamSpec
 };
 
 /// The most rows a table may have. The VST3 side keeps the values in fixed arrays of this size, so
-/// that neither the audio thread nor a state load allocates. Plaits uses 53 (54 with the page-1
+/// that neither the audio thread nor a state load allocates. Plates uses 53 (54 with the page-1
 /// Patch row): 10 rows of headroom. Raising it costs 8 bytes per row per instance and nothing else;
 /// each table checks itself against it (static_assert next to the table).
 constexpr size_t kMaxParams = 64;

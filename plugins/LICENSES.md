@@ -31,9 +31,11 @@ Not used: upstream's desktop test drivers `plaits/test/plaits_test.cc` and `ring
 
 Owner decision (2026-12-18, verbatim): "lets name these rings and plaits direclty instead of these
 new names. mutable is open source and ill change before i actually put it on the maschine or
-publish it". So these private test builds are called "Plaits", "Rings" and "Rings FX" (vendor
-"WIP Lab"), which goes against the recommendation above; the names must change before the
-plug-ins are published. "Mutable Instruments" itself is not used.
+publish it". So the first private test builds were called "Plaits", "Rings" and "Rings FX" (vendor
+"WIP Lab"), against the recommendation above. Owner decision (2026-12-21, verbatim): "Change names
+of. plaits to plates, and rings to frings", and "Frings FX": since then they are **Plates** (a port
+of Mutable Instruments Plaits), **Frings** and **Frings FX** (ports of Mutable Instruments Rings).
+"Mutable Instruments" is not used in their names.
 
 ## Notices that ship with the binaries
 
