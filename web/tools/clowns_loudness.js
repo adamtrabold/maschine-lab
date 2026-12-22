@@ -16,7 +16,7 @@ await p.evaluate(async T=>{await AUD.ctx.audioWorklet.addModule('data:text/javas
 const set=(pl,o)=>p.evaluate(([pl,o])=>{if(CUR!==pl)setPlugin(pl);for(const q of PL[pl].params)STATE[pl][q.id]=q.def;Object.assign(STATE[pl],o);emit('x');R.length=0},[pl,o]);
 const get=()=>p.evaluate(()=>R.slice());const rep=(n,r,x='')=>{const v=r.map(q=>db(q[0]));let jump=0;for(let i=1;i<v.length;i++)if(v[i]>-40)jump=Math.max(jump,v[i]-Math.max(v[i-1],-60));
  console.log(n.padEnd(40),'end '+db(r.slice(-10).reduce((a,q)=>a+q[0],0)/Math.min(10,r.length)).toFixed(1),'loudest 100ms '+Math.max(...v).toFixed(1),'peak '+(20*Math.log10(Math.max(...r.map(q=>q[1]))+1e-9)).toFixed(1),'overs '+r.reduce((a,q)=>a+q[2],0),'steepest 100ms '+jump.toFixed(1),x)};
-const stat=()=>p.$eval('#dk-stat',e=>e.textContent.replace(/.*peak/,'peak'));
+const stat=()=>p.evaluate(()=>'peak '+(AUD.peak>1e-6?(20*Math.log10(AUD.peak)).toFixed(0)+' dB':'silent'));
 await set('C',{});await p.evaluate(()=>noteOn('t',60,1));await p.waitForTimeout(1500);rep('C default note',await get(),await stat());await p.evaluate(()=>noteOff('t'));
 const M=['Granular','Stretch','Loop','Spectral','Oliverb','Resonestor'];
 for(const q of [0,1,2,3]){await set('C',{dens:1,qual:q});await p.evaluate(()=>noteOn('t',60,1));await p.waitForTimeout(8000);rep('C drone, Dens 100, Quality '+q,await get(),await stat());await p.evaluate(()=>noteOff('t'))}

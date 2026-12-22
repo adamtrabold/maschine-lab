@@ -110,3 +110,4 @@
 - 2026-12-22 (Beans, knob order): "Make sure knob order follows patterns from other plugins and is logical. I’ve noticed between you and clowns (don’t fix that one) the model/engine/bank are all in different places. I’m not sure if that makes sense or not" → Beans' Bank moves to knob 1 and page 1 matches Clowns FX; asked what knob 1 should be on Beans FX → "Feedback first (Recommended)"
 - 2026-12-22 (knob-order rules): "What rules can we write about knob order so all of our plugins follow a similar ux pattern" → seven rules proposed; asked whether to make them a standard → "Yes, for new plug-ins (Recommended)" → `docs/STANDARDS.md` §4 "Knob order"; the older plug-ins stay as they are (BACKLOG 93)
 - 2026-12-22 (playground sound): "I’m tired of the sound button just remove it and have sound always on"
+- 2026-12-22 (playground): "I don’t need the status line. I do need a link to the repo somewhere."

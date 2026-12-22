@@ -18,6 +18,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 ## 2026-12-22 — Playground: no Sound button, sound always on (landed, `tweak/sound-always`)
 
 - **What:** removed the Sound button, its on/off toggle and the "Play sound on this page?" dialog; the first tap or key anywhere starts the audio. Status line before that: "Sound starts with your first tap or key". Tests that pressed the button (`smoke`, `shots`, `probe`, `samples_test`, `clowns_loudness`, `tap_switches`, `page_dump`, `panel_shots`) now tap the header. Owner: "I’m tired of the sound button just remove it and have sound always on".
+- **Then (owner: "I don’t need the status line. I do need a link to the repo somewhere."):** the status line under the panel is hidden; it shows only when something needs you (an error, the device pausing the sound, the phone voice cap with its "lift" link). A "code on GitHub" link to the repo is in the header line. `clowns_loudness.js` reads the peak from the engine instead of the line.
 - **Checked:** smoke at 390 and 1440, every tab sounds, `errors: none`; Impeccable 22 before and after; stills before/after shown to the owner.
 - **Not checked:** `page_dump.js` fails on main too (`fbToggle` at page load, pre-existing): BACKLOG.
 

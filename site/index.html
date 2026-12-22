@@ -226,7 +226,8 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 .deck{background:var(--paper);border:1.5px solid var(--ink);padding:12px;display:grid;gap:12px;min-width:0}
 .dk-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .dk-head .sp,.dk-row .sp{flex:1}
-.dk-stat{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums;min-height:19px}
+.dk-stat{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.dk-stat[hidden]{display:none}
 .dk-stat b{color:var(--ink);font-weight:600}
 .dk-wins{display:grid;gap:12px}
 @media(min-width:1024px){.dk-wins{grid-template-columns:1fr 1fr;gap:16px}}
@@ -319,7 +320,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   <div class="hgrid">
     <div>
       <div class="name">Maschine+ plug-ins</div>
-      <div class="sub">Plates, Frings, Beans and Clowns, plus an FX of the last three · seven plug-ins · playable here with the real engine code</div>
+      <div class="sub">Plates, Frings, Beans and Clowns, plus an FX of the last three · seven plug-ins · playable here with the real engine code · <a class="u" href="https://github.com/adamtrabold/maschine-lab">code on GitHub</a></div>
     </div>
   </div>
 
@@ -366,7 +367,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
           <div class="seg" id="dk-pl" role="tablist" aria-label="Plug-in" hidden></div>
           <span class="sp"></span>
         </div>
-        <div class="dk-stat" id="dk-stat" aria-live="polite">Sound is off · the pads still move the diagrams below</div>
+        <div class="dk-stat" id="dk-stat" aria-live="polite" hidden></div>
         <div class="dk-wins" id="screens"></div>
         <div class="dk-row">
           <button class="btn sq" id="dk-pgl" aria-label="Previous page">&#9664;</button>
@@ -1865,17 +1866,13 @@ function onEngine(m){
   }
 }
 const FXHITS=[];
-function updStat(){
+function updStat(){ // shows only when something needs you; otherwise empty and hidden
   const s=$('#dk-stat');
-  if(AUD.err){s.innerHTML=`<b>${AUD.err}</b>`;return}
-  if(!AUD.ctx){s.textContent=COARSE?'Sound starts with your first tap · no sound on iPhone? flip the silent switch':'Sound starts with your first tap or key';return}
-  if(!AUD.ready){s.textContent='Starting the engines…';return}
-  if(!AUD.on){s.textContent='Sound off (paused)';return}
-  if(AUD.ctx.state!=='running'){s.textContent='Your device paused the sound · tap any pad to start it again';return}
-  const pk=AUD.peak>1e-6?(20*Math.log10(AUD.peak)).toFixed(0)+' dB':'silent';
-  const cap=CUR==='P'&&VCOUNT[STATE.P.voices]>VOICECAP?` · <b>phone cap: playing ${VOICECAP} voices</b> <a class="u" href="#" id="dk-lift">lift</a>`:'';
-  s.innerHTML=`<b>Sound on</b> · ${(AUD.rate/1000).toFixed(1)} kHz · engine load <b>${AUD.load<.1?(AUD.load*100).toFixed(1):Math.round(AUD.load*100)}%</b> of the audio thread · peak ${pk}`+(AUD.trim<.94?` · <b>loud: this page turns it down ${Math.round(-20*Math.log10(AUD.trim))} dB</b>`:'')+(AUD.midiNames.length?` · MIDI: ${AUD.midiNames.join(', ')}`:'')+cap;
-  const l=$('#dk-lift');if(l)l.onclick=e=>{e.preventDefault();VOICECAP=8;pushRoles('P');updStat()};
+  const say=h=>{s.innerHTML=h;s.hidden=!h};
+  if(AUD.err)return say(`<b>${AUD.err}</b>`);
+  if(AUD.ctx&&AUD.ready&&AUD.on&&AUD.ctx.state!=='running')return say('Your device paused the sound · tap any pad to start it again');
+  if(AUD.ready&&CUR==='P'&&VCOUNT[STATE.P.voices]>VOICECAP){say(`<b>Phone cap: playing ${VOICECAP} voices</b> <a class="u" href="#" id="dk-lift">lift</a>`);$('#dk-lift').onclick=e=>{e.preventDefault();VOICECAP=8;pushRoles('P');updStat()};return}
+  say('');
 }
 
 /* ---- MIDI (desktop browsers with Web MIDI; Safari has none) ---- */
