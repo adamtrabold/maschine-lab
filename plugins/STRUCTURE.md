@@ -98,7 +98,7 @@ of the unmodified classes), `BeadsCore.*` (the module's two halves and what Free
 (`beads_engine`) that the tools and tests also link.
 
 `plugins/clowns/` has three more: `ClownsFirmware.*` (the module's engine behind one interface, compiled once for
-Mutable's Clouds and once for Parasites) and `ClownsHolds.h` (AutoFreeze, Gaps and the strip on Freeze) and `ClownsRecording.h` (what Freeze holds, between the threads and in the project).
+Mutable's Clouds and once for Parasites), `ClownsHolds.h` (AutoFreeze, Gaps and the strip on Freeze) and `ClownsRecording.h` (what Freeze holds, between the threads and in the project).
 
 An effect whose DSP changes its own sample rate uses `core/engine/MultiRateAdapter.h`: one
 `ProcessorAdapter` per rate, all made in `prepare()`, at one reported latency.

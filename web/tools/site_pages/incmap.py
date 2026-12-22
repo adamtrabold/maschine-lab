@@ -16,7 +16,7 @@ GROUP_FILES = {
              *('plugins/plugins/beads/' + f for f in ('BeadsEngine.h', 'BeadsEngine.cpp', 'BeadsCore.h', 'BeadsCore.cpp',
                                                       'BeadsUpstream.h', 'DelayGuard.h', 'GateClock.h')),
              *('plugins/plugins/clowns/' + f for f in ('ClownsEngine.h', 'ClownsEngine.cpp', 'ClownsFirmware.h', 'ClownsFirmware.cpp',
-                                                       'ClownsRecording.h'))],
+                                                       'ClownsHolds.h', 'ClownsRecording.h'))],
     'CFG': ['plugins/plugins/pvoice/PVoiceConfig.h', 'plugins/plugins/resonator/ResonatorConfig.h',
             'plugins/plugins/beads/BeadsConfig.h', 'plugins/plugins/clowns/ClownsConfig.h'],
     'WEB': ['web/src/web_glue.cpp', 'web/src/web_pvoice.cpp', 'web/src/web_beads.cpp', 'web/src/web_clowns.cpp'],
