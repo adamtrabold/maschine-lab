@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // The parameter rows of the features that the engine kit gives every plug-in (Random Mod, the
-// ADSR, the LFO phase, Pitch / Note Base, pitch-bend range, the jacks), written once. A plug-in's
+// ADSR, the LFO phase, Pitch / Note Base, pitch-bend range, the jacks, the output pair), written once. A plug-in's
 // table lists them like its own rows, with its own engine roles:
 //
 //     lab::params::concat(std::array{P{...}, P{...}},          // the plug-in's own rows
@@ -98,6 +98,18 @@ constexpr std::array<ParamSpec, 2> pitchAndNoteBase(int32_t pitchRole, int32_t n
 constexpr std::array<ParamSpec, 1> bendRange(int32_t role)
 {
     return {{{"Bend", "Bend", "st", Scale::Linear, Display::Integer, 0, 24, 2, 24, nullptr, role}}};
+}
+
+/// Two different outputs (engine/OutputPair.h; owner, 2026-12-21): the "A > B" knob, 0-100 %, named
+/// for the module's own outputs ("Out > Aux", "Odd > Even"), and Spread, -100 % to +100 %. The
+/// defaults are the plug-in's: whatever reproduces its sound before these knobs existed.
+constexpr ParamSpec outputBalance(const char *title, double defaultValue, int32_t role)
+{
+    return {title, title, "%", Scale::Linear, Display::Percent, 0, 1, defaultValue, 0, nullptr, role};
+}
+constexpr std::array<ParamSpec, 1> spread(double defaultValue, int32_t role)
+{
+    return {{{"Spread", "Spread", "%", Scale::Linear, Display::Percent, -1, 1, defaultValue, 0, nullptr, role}}};
 }
 
 } // namespace rows

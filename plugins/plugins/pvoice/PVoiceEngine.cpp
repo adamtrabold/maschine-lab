@@ -2,6 +2,8 @@
 
 #include "PVoiceEngine.h"
 
+#include "engine/OutputPair.h"
+
 #include "plaits/dsp/dsp.h"
 #include "plaits/dsp/voice.h"
 #include "stmlib/utils/buffer_allocator.h"
@@ -37,6 +39,7 @@ float smoothingCoefficient(int role)
     case kRoleDecay:       // hidden parameters take the smoothed value of the MORPH/TIMBRE pots
     case kRoleColour:
     case kRoleOutAux:      // not a pot on the module; smoothed like one so a sweep doesn't zipper
+    case kRoleSpread:
         return 0.01f;
     default: return 1.f;
     }
@@ -123,6 +126,7 @@ void Engine::reset()
     for (auto &clock : jackClocks_)
         clock.reset();
     snap_ = true;
+    outputPair_.reset();
 }
 
 void Engine::setTransport(const lab::mi::Transport &transport)
@@ -255,6 +259,18 @@ void Engine::render(float *left, float *right)
     const float velocityAmount = targets_[kRoleVelocity];
     const float pressureAmount = targets_[kRolePressure];
     const float outAux = std::clamp(smoothed_[kRoleOutAux], 0.f, 1.f);
+    // Outputs (spec v1.7, engine/OutputPair.h). With one output heard (Out > Aux exactly 0 or 100 %)
+    // and Spread exactly 0 the code below is the pre-v1.7 code, so those projects (the default
+    // included) sound bit for bit as before. Otherwise OUT and AUX are summed over the voices
+    // separately, then blended, spread and level-matched.
+    const bool pair = smoothed_[kRoleSpread] != 0.f || (outAux != 0.f && outAux != 1.f);
+    float sumOut[kBlock], sumAux[kBlock];
+    if (pair) {
+        std::fill(sumOut, sumOut + kBlock, 0.f);
+        std::fill(sumAux, sumAux + kBlock, 0.f);
+    } else {
+        outputPair_.reset();
+    }
     const float fadeStep = 1.f / (kDroneFadeSeconds * 48000.f);
     // Wander: nothing at all at 0 % (bit-identical to no Wander).
     const float wander = targets_[kRoleWander] * targets_[kRoleWander];
@@ -485,6 +501,16 @@ void Engine::render(float *left, float *right)
                     v.vca = std::max(vcaTarget, v.vca - fadeStep);
                 x *= v.vca;
             }
+            if (pair) {
+                // OUT and AUX kept apart (each |x| < 1, so each sum stays < 1 as before).
+                const float vca = mode == kModeDrone ? v.vca : 1.f;
+                const float o = -static_cast<float>(v.frames[s].out) / 32768.f * vca;
+                const float a = -static_cast<float>(v.frames[s].aux) / 32768.f * vca;
+                peak = std::max(peak, std::max(std::fabs(o), std::fabs(a)));   // either output sounding
+                sumOut[s] += o * kVoiceGain;
+                sumAux[s] += a * kVoiceGain;
+                continue;
+            }
             peak = std::max(peak, std::fabs(x));
             left[s] += x * kVoiceGain;
         }
@@ -494,7 +520,10 @@ void Engine::render(float *left, float *right)
             allocator_.setIdle(i);
         }
     }
-    std::copy(left, left + kBlock, right);
+    if (pair)
+        outputPair_.process(sumOut, sumAux, left, right, kBlock, outAux, smoothed_[kRoleSpread]);
+    else
+        std::copy(left, left + kBlock, right);
 }
 
 } // namespace pvoice

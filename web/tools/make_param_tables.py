@@ -10,15 +10,22 @@ Output, one global (browser, AudioWorklet) or module.exports (Node):
     LAB_PARAM_TABLES = { plaits: T, rings: T, 'rings-fx': T }
     T = { name, slug, kind, classId, stateMagic, stateVersion,
           pages:      [[row ID, ...], ...]   knob pages of the default build (8 per page)
-          pagesPage1: [[row ID, ...], ...]   knob pages of the page-1 fallback build
-          params:     [row, ...]             by row ID; the page-1 build's rows, which are the
-                                             default build's plus Patch at the end }
+          pagesPage1: [[row ID, ...], ...]   knob pages of the page-1 fallback build, in the
+                                             page's row IDs (below)
+          params:     [row, ...]             by the page's row ID: the default build's rows (their
+                                             IDs), then the page-1 build's Patch at the end }
     row = the exported entry without page/slot (id, title, units, scale, display, min, max,
           default, defaultNormalized, stepCount, role, texts?, stableIds?, formatter?)
 
+The page-1 build keeps Patch at the ID it had when it was added; rows added after it (spec v1.7:
+Spread, Odd > Even) come after Patch there, so their IDs in that build are one higher than in the
+default build. The page has one list of rows for both builds, so Patch gets the page's last row
+ID and the page-1 layout is translated to it. `row.id` is always the default build's ID (Patch's:
+the page-1 build's own).
+
 The file is generated: never edit it by hand. Stops with an error if the two builds' tables
 disagree on anything but the Patch row and the layout, or if the page-1 table adds anything but
-exactly one row titled Patch at the end.
+exactly one row titled Patch.
 """
 import json
 import os
@@ -53,18 +60,25 @@ def main():
         with open(os.path.join(TABLES, 'page1', slug + '.json'), encoding='utf-8') as f:
             page1 = json.load(f)
         strip = lambda p: {k: v for k, v in p.items() if k not in ('page', 'slot')}
-        rows = [strip(p) for p in page1['params']]
-        if [strip(p) for p in main_t['params']] != rows[:len(main_t['params'])]:
+        main_rows = [strip(p) for p in main_t['params']]
+        p1_rows = [strip(p) for p in page1['params']]
+        patch = [i for i, r in enumerate(p1_rows) if r['title'] == 'Patch']
+        if len(p1_rows) != len(main_rows) + 1 or len(patch) != 1:
+            sys.exit(f'make_param_tables: {slug}: the page-1 table must add exactly one row, Patch '
+                     f'(it has {len(p1_rows) - len(main_rows)} more rows, {len(patch)} titled Patch)')
+        others = p1_rows[:patch[0]] + p1_rows[patch[0] + 1:]
+        if [{**r, 'id': None} for r in others] != [{**r, 'id': None} for r in main_rows] or \
+                any(r['id'] != m['id'] for r, m in zip(p1_rows[:patch[0]], main_rows)):
             sys.exit(f'make_param_tables: {slug}: default and page-1 tables differ in a shared row')
-        extra = rows[len(main_t['params']):]
-        if len(extra) != 1 or extra[0]['title'] != 'Patch':
-            sys.exit(f'make_param_tables: {slug}: the page-1 table must add exactly one row, Patch, at the end '
-                     f'(it adds {[r["title"] for r in extra]})')
+        # page-1 ID -> the page's row ID (Patch: the last one)
+        to_page = {r['id']: m['id'] for r, m in zip(others, main_rows)}
+        to_page[p1_rows[patch[0]]['id']] = len(main_rows)
+        rows = main_rows + [p1_rows[patch[0]]]
         if any(main_t[k] != page1[k] for k in IDENTITY):
             sys.exit(f'make_param_tables: {slug}: default and page-1 tables differ in identity')
         t = {k: main_t[k] for k in IDENTITY}
         t['pages'] = pages(main_t)
-        t['pagesPage1'] = pages(page1)
+        t['pagesPage1'] = [[to_page[i] for i in page] for page in pages(page1)]
         t['params'] = rows
         tables[slug] = t
 

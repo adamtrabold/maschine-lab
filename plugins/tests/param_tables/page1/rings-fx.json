@@ -8,7 +8,7 @@
   "classId": "A4C81F372E6B4D958F13B7C06D29E5A2",
   "stateMagic": "RRFX",
   "stateVersion": 2,
-  "displayOrder": [0, 1, 2, 3, 4, 5, 7, 45, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44],
+  "displayOrder": [0, 1, 2, 3, 4, 5, 7, 45, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 46, 47],
   "params": [
     {"id": 0, "page": 1, "slot": 1, "title": "Model", "shortTitle": "Model", "units": "",
      "scale": "linear", "display": "list", "min": 0, "max": 5, "default": 0, "defaultNormalized": 0, "stepCount": 5, "role": 0,
@@ -140,6 +140,10 @@
     {"id": 45, "page": 1, "slot": 8, "title": "Patch", "shortTitle": "Patch", "units": "",
      "scale": "linear", "display": "list", "min": 0, "max": 7, "default": 0, "defaultNormalized": 0, "stepCount": 7, "role": 50,
      "texts": ["Unpatched", "ADSR>Brt", "LFO>Pos", "S&H>Struc", "Note>Struc", "Vel>Brt", "Follow>Brt", "Clk Strum"],
-     "stableIds": [0, 1, 2, 3, 4, 5, 6, 7]}
+     "stableIds": [0, 1, 2, 3, 4, 5, 6, 7]},
+    {"id": 46, "page": 6, "slot": 7, "title": "Odd > Even", "shortTitle": "Odd > Even", "units": "%",
+     "scale": "linear", "display": "percent", "min": 0, "max": 1, "default": 0.5, "defaultNormalized": 0.5, "stepCount": 0, "role": 52},
+    {"id": 47, "page": 6, "slot": 8, "title": "Spread", "shortTitle": "Spread", "units": "%",
+     "scale": "linear", "display": "percent", "min": -1, "max": 1, "default": 1, "defaultNormalized": 1, "stepCount": 0, "role": 53}
   ]
 }

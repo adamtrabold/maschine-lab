@@ -73,6 +73,7 @@
       <div class="slip"><b>NI</b>ParamEffect, State, ParamTable, core/dsp, cmake/, vst3render, and build files (top CMakeLists and Presets, core/ and tests/ CMakeLists, common_tests, wavstats), from NI’s SDK examples</div>
       <div class="slip"><b>Upstream</b>fetched by fetch_third_party.sh at pinned commits, never edited</div>
       <div class="slip"><b>Rules</b><a class="u" href="principles.html">the principles page</a> summarises them</div>
+      <div class="slip"><b>Pattern</b>two different outputs (OUT / AUX, ODD / EVEN): an A &gt; B knob, Spread and level matching, one gain law in core/engine/OutputPair.h · <a class="u" href="principles.html#rules">principles, “Patterns”</a></div>
     </div>
     <div class="work">
       <div class="fig wide">{{CODEMAP}}</div>
@@ -108,9 +109,9 @@
       <h2 class="sec">4 · State and IDs</h2>
       <div class="lh"><b>Row index = parameter ID</b><span class="ink2">append, never reorder</span></div>
       <div class="lf">A saved project stores each parameter by ID. Page order is display only, set separately in the PluginInfo.</div>
-      <div class="slip top"><b>Plaits</b>53 rows · Patch = ID 53 · 7 pages · 54 roles · PVOI v2</div>
-      <div class="slip"><b>Rings</b>44 rows · Patch = ID 44 · 6 pages · 52 roles · RRES v2</div>
-      <div class="slip"><b>Rings FX</b>45 rows · Patch = ID 45 · 6 pages · 52 roles · RRFX v2</div>
+      <div class="slip top"><b>Plaits</b>54 rows · Spread = ID 53 · page-1 build: Patch 53, Spread 54 · 7 pages · 55 roles · PVOI v2</div>
+      <div class="slip"><b>Rings</b>46 rows · Odd > Even, Spread = IDs 44–45 · page-1 build: Patch 44, then 45–46 · 6 pages · 54 roles · RRES v2</div>
+      <div class="slip"><b>Rings FX</b>47 rows · Odd > Even, Spread = IDs 45–46 · page-1 build: Patch 45, then 46–47 · 6 pages · 54 roles · RRFX v2</div>
       <div class="slip"><b>Hidden</b>bend, CC1, pressure: IDs 65536–65538, not saved</div>
     </div>
     <div class="work">

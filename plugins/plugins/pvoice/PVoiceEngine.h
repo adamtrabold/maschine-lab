@@ -23,6 +23,7 @@
 #include "engine/VoiceAllocator.h"
 #include "engine/Modulation.h"
 #include "engine/Wander.h"
+#include "engine/OutputPair.h"
 
 #include <cstdint>
 #include <memory>
@@ -63,6 +64,7 @@ enum Role : int32_t {
     kRoleJackFirst,   // 6 jacks x (Src, Amt, Shape, Rate), in Jack order (Level: owner, 2026-12-19)
     kRoleJackLast = kRoleJackFirst + 6 * 4 - 1,
     kRolePatch,       // page-1 fallback (LAB_PAGE1_PATCH builds only): a named patching setup
+    kRoleSpread,      // -1..1 (spec v1.7): OUT toward the left, AUX toward the right; engine/OutputPair.h
     kNumRoles
 };
 
@@ -102,6 +104,7 @@ constexpr float kRoleDefaults[kNumRoles] = {
     0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,
     0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,   // ..., Model, Level
     0.f,   // Patch: Unpatched
+    0.f,   // Spread: 0 % = the blend in both channels, as before v1.7
 };
 static_assert(sizeof(kRoleDefaults) / sizeof(kRoleDefaults[0]) == kNumRoles);
 
@@ -143,7 +146,8 @@ public:
     void polyPressure(int pitch, int32_t noteId, float pressure);
     void allNotesOff();
 
-    /// One block of kBlock samples at 48 kHz. Mono: the same signal is written to both.
+    /// One block of kBlock samples at 48 kHz. One output heard and Spread 0 %: the same signal in
+    /// both; otherwise OUT and AUX blended, spread and level-matched (engine/OutputPair.h).
     void render(float *left, float *right);
 
 private:
@@ -168,6 +172,7 @@ private:
     lab::mi::Transport transport_;
     lab::mi::LfoClock jackClocks_[kNumJacks];
     lab::mi::WanderRandom wanderRandom_;
+    lab::mi::OutputPair outputPair_;   // spec v1.7: Out > Aux, Spread, level matching (48 kHz)
 };
 
 } // namespace pvoice

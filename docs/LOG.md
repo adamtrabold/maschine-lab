@@ -15,6 +15,76 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Plug-in names and table in the README (landed, `main`)
+- **What:** `README.md` lists every plug-in and the module it replicates, with the owner's names: Plates, Frings, Frings FX, Beans, Beans FX, Clowns. Docs only: bundles, menu names and the site still say Plaits, Rings and Rings FX until the rename lands (branch `beads/integrate`; Clowns is being designed on its own branch).
+- **Owner:** 2026-12-21 (names; README).
+
+## 2026-12-21 — Outputs: Odd > Even, Spread and level matching (spec v1.7) (landing, `feat/outputs`)
+- **What:**
+  - **Rings, Rings FX: Odd > Even** (0–100 %, default 50 %) and **Spread** (−100 % to +100 %,
+    default +100 %); **Plaits: Spread** (default 0 %; Out > Aux was already there). On the last
+    pages: Plaits page 7, Rings and Rings FX page 6. IDs appended: Plaits 53; Rings 44–45; Rings FX
+    45–46. Roles appended (Plaits 54; Rings 52–53).
+  - **Gain law, shared:** `plugins/core/engine/OutputPair.h` (`pairGains`): `q = min(a, 1 − a)`,
+    `left = (1 − a)A + aB + s·q(A − B)`, `right = (1 − a)A + aB − s·q(A − B)`. Each channel's gains
+    are ≥ 0 and sum to 1; `a` = 0 or 1 → nothing to spread; `a` = 50 %, `s` = ±100 % → each output
+    on its own side. Rows: `rows::outputBalance`, `rows::spread` in `SharedRows.h`. Smoothed like
+    the module's pots (0.01 per DSP block).
+  - **Automatic level matching** (`OutputPair::process`; owner: "Automatic level matching", "Yes do
+    it for any settings  that get quieter"): a channel that blends both outputs is boosted by
+    `sqrt((gA·PA + gB·PB) / blend power)`: power averages 100 ms; the boost rises over 100 ms, falls
+    over 20 ms, moves over 10 ms for the first 100 ms of sound after a reset; ≥ 1, ≤ +12 dB, held in
+    silence. **No peak cap** (owner: "Wait maybe clipping is fine and the user should just turn it
+    fown"; "Yes, remove the cap"; the first build capped at the louder output's peak, which ducked
+    hits and left some blends 1–3 dB short). Rings applies Clip again after the matching when Clip
+    is On. Plaits now sums OUT and AUX over the voices separately and blends after (before: per
+    voice).
+  - **Bit-identical defaults:** Plaits runs its old code path while Out > Aux is exactly 0 or 100 %
+    and Spread exactly 0; Rings passes ODD and EVEN through untouched at exactly 50 % / +100 %.
+  - **Rings blend = ODD + EVEN** as they come out (the first build inverted EVEN). Measured with
+    ideal level matching on 24 model / polyphony / input cases, against the two heard separately
+    in 1/3-octave bands: plain sum off by 1.36 dB on average, worst band −12.3 dB; inverted 1.66 dB,
+    worst band −27.6 dB (Rings FX Modal).
+  - **Page-1 build:** Patch keeps its ID (Plaits 53, Rings 44, Rings FX 45); the new rows come after
+    it there. No ID moves in either build, at the cost of the two builds differing after Patch
+    (BACKLOG 63). `web/tools/make_param_tables.py` maps that build's layout onto the page's rows.
+  - **Harnesses:** `tests/bitidentity_refactor.sh` accepts rows appended after the baseline's, at
+    their defaults, and lists each (`tests/appended_rows.py`); both harnesses accept renders listed
+    with a reason in `tests/bitidentity_expected.txt` (a listed render that comes out identical
+    fails). New `tests/outputs_check.py` (plugin_checks section 20) and `testOutputPair` in
+    `mi_tests`.
+  - **Web:** the page's `ROWKEY` and knob explanations (Spread dims when only one output is heard),
+    four fidelity cases. Stills: `design/outputs/stills/`.
+  - **Docs:** spec v1.7 "Outputs"; STRUCTURE "Patterns: Two different outputs" (merged with main's
+    9057141 copy: one copy, with the gain law and level matching); STANDARDS §4; BUILDING §6–7;
+    PROCESS; web/README; HANDOFF; BACKLOG 62 closed, 63–66; the architecture and principles pages.
+- **Review fixes (fresh review of 29653b7, docs only):** BACKLOG 63 and 64 restored (deleted by
+  mistake in 7ae1728); spec "Clip" says Clip also acts after the matching and Plaits' matched blend
+  can go over; the `PVoiceConfig.h` comment no longer says no clipping is possible; STANDARDS §4
+  states the measured tolerance (BACKLOG 67); BACKLOG 69 added (the checks don't pin the matching's
+  own numbers).
+- **Changes the sound of old projects** (owner, 2026-12-21: "Yes, louder is fine"): Plaits saved with Out > Aux between 0 and 100 % (where the
+  blend lost level). In the harnesses: 6 render cases (Out > Aux 60 %, 44.1 kHz) RMS +0.23 to
+  +4.23 dB, peaks +0.41 to +4.12 dB; 4 saved states (Out > Aux 60 %) RMS +0.37 to +2.41 dB, peaks
+  −0.46 to +2.72 dB. Nothing else moved.
+- **Owner decisions:** 2026-12-21, "Don’t call them the same thing — but have it be the same
+  separate 0-100 control for each out"; "Yes and also let spread go negative 100 which would flip
+  left right signal"; the pattern: "Log this in architecture and patterns — when there are two
+  separate outs that are different than standard stereo out it should work like this"; "Can you
+  build in an offset?" → "Automatic level matching" → "Yes do it for any settings  that get quieter";
+  then "Wait maybe clipping is fine and the user should just turn it fown" → "Yes, remove the cap".
+- **Proof:** validator 47/0 × 6; ctest 4/4 × 2 (mi_tests `testOutputPair`: a −0.8-correlated blend
+  that loses > 3 dB comes back within −1 / +0.5 dB, steady and on hits; the boost moves ≤ 0.5 dB per
+  10 ms on hits; B = A gets no boost). Native harness: tables 12/12, renders 614 identical + 6 as
+  listed, states 18/18 (4 renders as listed), own vst3render 62/62; web harness 595 identical + 6 as
+  listed. `plugin_checks.sh` ALL PASSED (section 20: 694 renders; every blend within 1 dB of the
+  outputs heard separately and at most 0.5 dB above them, Rings FX Modal Polyphony 4 allowed 1.0 and
+  measuring +0.7 (BACKLOG 67); exact mirrors; no clicks; reported, not gated: peaks above the louder
+  output worst +5.73 dB, median +0.93 dB; applied-gain step per 10 ms largest 3.9 dB, median 1.4 dB).
+  Fidelity: the 4 v1.7 cases identical or < −400 dB. Page: dump changes only the new knobs and the
+  Out > Aux / Odd > Even notes; stills pages 1–2 unchanged; smoke errors none; Impeccable 21
+  (unchanged). Not listened to by a person.
+
 ## 2026-12-21 — Two-output pattern recorded on main ahead of the outputs change
 - **What:** STANDARDS §4 row and STRUCTURE "Patterns" for modules with two different outputs (A > B knob, Spread −100..+100, last page, defaults reproduce the module, automatic level matching where a blend gets quieter).
 - **Why:** the owner started new module teams from main; the pattern lives on `feat/outputs` until it lands, so it is recorded here first. The code and gain law follow when that branch lands.

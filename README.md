@@ -1,13 +1,23 @@
 # maschine-lab
 
-Mutable Instruments Plaits and Rings as Linux VST3 plug-ins for the Maschine+ (OS 2.4 Custom VSTs), built by agents from the unmodified, MIT-licensed upstream DSP.
+Mutable Instruments modules as Linux VST3 plug-ins for the Maschine+ (OS 2.4 Custom VSTs), built by agents from the unmodified, MIT-licensed upstream DSP.
 
-Plug-ins (module names for now; to be renamed before sharing — see plugins/NOTES.md):
-- **Plaits** — instrument
-- **Rings** — instrument
-- **Rings FX** — effect
+## The plug-ins
 
-Status: in progress, not yet tested on a Maschine+.
+| Plug-in | Replicates | Type | Status |
+|---|---|---|---|
+| **Plates** | [Plaits](https://github.com/pichenettes/eurorack/tree/master/plaits) | instrument | built |
+| **Frings** | [Rings](https://github.com/pichenettes/eurorack/tree/master/rings) | instrument | built |
+| **Frings FX** | [Rings](https://github.com/pichenettes/eurorack/tree/master/rings), processing your sound | effect | built |
+| **Beans** | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads), as a synth | instrument | in review |
+| **Beans FX** | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads), processing your sound | effect | in review |
+| **Clowns** | [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds) | in design | in the works |
+
+The original modules are by Émilie Gillet / Mutable Instruments. The files, the plug-in menu and the
+site still say Plaits, Rings and Rings FX until the rename lands.
+
+Status: in progress. Plaits (now Plates) has loaded and played on a Maschine+; the full device tests in
+[`INSTALL.md`](INSTALL.md) are still to do.
 
 ## Start here
 

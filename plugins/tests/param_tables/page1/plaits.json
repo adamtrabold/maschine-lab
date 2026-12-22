@@ -8,7 +8,7 @@
   "classId": "3E9A5C217B4D4F189C02A6E351D7B941",
   "stateMagic": "PVOI",
   "stateVersion": 2,
-  "displayOrder": [0, 1, 2, 3, 4, 5, 6, 53, 7, 8, 9, 10, 11, 12, 13, 14, 15, 22, 23, 24, 25, 26, 27, 28, 16, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 17, 18, 19, 20, 21],
+  "displayOrder": [0, 1, 2, 3, 4, 5, 6, 53, 7, 8, 9, 10, 11, 12, 13, 14, 15, 22, 23, 24, 25, 26, 27, 28, 16, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 17, 18, 19, 20, 21, 54],
   "params": [
     {"id": 0, "page": 1, "slot": 1, "title": "Engine", "shortTitle": "Engine", "units": "",
      "scale": "linear", "display": "list", "min": 0, "max": 23, "default": 8, "defaultNormalized": 0.34782608695652173, "stepCount": 23, "role": 0,
@@ -158,6 +158,8 @@
     {"id": 53, "page": 1, "slot": 8, "title": "Patch", "shortTitle": "Patch", "units": "",
      "scale": "linear", "display": "list", "min": 0, "max": 13, "default": 0, "defaultNormalized": 0, "stepCount": 13, "role": 53,
      "texts": ["Unpatched", "ADSR Amp", "ADSR>Timb", "LFO>Timb", "LFO>Morph", "S&H>Harm", "Rnd>Morph", "Note>Model", "Note>Morph", "Note>Harm", "Strip>FM", "Vel>Timb", "Drum Kit", "Tremolo"],
-     "stableIds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]}
+     "stableIds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]},
+    {"id": 54, "page": 7, "slot": 7, "title": "Spread", "shortTitle": "Spread", "units": "%",
+     "scale": "linear", "display": "percent", "min": -1, "max": 1, "default": 0, "defaultNormalized": 0.5, "stepCount": 0, "role": 54}
   ]
 }

@@ -75,3 +75,9 @@
 - 2026-12-21 (Clouds, which effect to build): "I like all of these . What if the tougher controlled freeze? Or could we use a pad of it’s in fx mode? I doubt it" → likes all three; read "tougher" as the touch strip; findings in `design/clouds/strip-and-pads.md`; the effect goes forward as 1 with 2 folded in, plus strip and pad control of Freeze to be designed
 - 2026-12-21 (Clouds name): "Had a name idea - clowns instead of clouds" → name idea logged ("Clowns" / "Clowns FX"); nothing renamed yet
 - 2026-12-21 (Clouds name, final): "Sorry it’s not an idea it’s final haha" → the plug-ins are **Clowns** (instrument) and **Clowns FX** (effect). Final name, unlike the temporary Plaits / Rings names. "Clouds" now means only the Mutable module and its upstream code; the work folder and branch keep their old paths
+- 2026-12-21 (level matching, peak cap): asked how to avoid the ducking without clipping → "Wait maybe clipping is fine and the user should just turn it fown"; asked whether to remove the peak cap so blends always match fully and leave overs to the user and Rings' Clip switch → "Yes, remove the cap"
+- 2026-12-21 (level matching, old saves): asked whether it's OK that Plaits projects saved with Out > Aux between 0 and 100 % now play up to about 4 dB louder (0 %/100 % and all Rings saves unchanged) → "Yes, louder is fine"
+- 2026-12-21 (Beads name): "Great let’s change the name from beads to beans" → Beans and Beans FX
+- 2026-12-21 (README): "The repo should add a table showing all the plugins they are replicsting" → a table near the top of `README.md`
+- 2026-12-21 (names): "Yes but plaits is plates clouds is clowns rings is frings" → Plaits is Plates, Rings is Frings (Rings FX is Frings FX), Clouds is Clowns
+- 2026-12-21 (names in the repo): "Put the name in the repo I just fixed it with the agent" → Clowns is final; all the names are in `README.md` on `main` now, ahead of the rename in the code

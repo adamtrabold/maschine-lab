@@ -27,7 +27,9 @@ constexpr const char *kName = "Plaits";
 // Output level, builder's choice (coordinator: "8 voices at full velocity can't clip").
 // Each voice's DSP output is 16-bit, |x| <= 32767/32768. Out > Aux is a crossfade (|x| stays
 // below 1), the Drone VCA is <= 1, so a voice is < 1.0 before this gain and 8 voices sum to
-// < 8 * kVoiceGain = 1.0: no clipping is possible, at any setting. The same gain applies whatever
+// < 8 * kVoiceGain = 1.0: the plain sum can't clip. Since spec v1.7 the level matching of an Out >
+// Aux blend (engine/OutputPair.h, up to +12 dB, no peak cap by the owner's choice) can take it
+// over full scale with several loud voices (BACKLOG 68). The same gain applies whatever
 // the Voices setting, so the level does not jump when Voices changes. Cost: one voice peaks at
 // most at -18 dBFS (typically -24..-30 dBFS).
 constexpr float kVoiceGain = 1.f / 8.f;

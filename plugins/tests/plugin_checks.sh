@@ -20,6 +20,8 @@
 #   Rings / Rings FX 16: Clip (Off 0, On 1)
 #            Plaits 17-21 / Rings 11-15 / Rings FX 11-15: Wander, W Clock (Tempo 0, Free .5,
 #            Note 1), W Div (index/16; 1 bar = 3/16, 1/8 = 11/16), W Rate (log 0.02..20 Hz), W Steps
+#   Spec v1.7: Plaits 53 Spread ((s+1)/2; 13 is Out>Aux); Rings 44 Odd>Even, 45 Spread; Rings FX 45 Odd>Even,
+#            46 Spread (page-1 build: Plaits 54, Rings 45-46, Rings FX 46-47; tests/outputs_check.py)
 #   hidden:  65536 pitch bend, 65537 mod wheel (CC1), 65538 channel pressure
 set -u
 # Wander's random sequence is fixed in tests (Wander.h, wanderSeed), so every run is the same.
@@ -799,6 +801,11 @@ for rate in 44100 48000; do   # the host's rate (44.1: through the input resampl
     "$R" --plugin "$FX" --rate $rate --in "$T/nanin.wav" --out "$T/n.wav" --seconds 2 --params "0=0,3=0.8,7=0.5" >/dev/null
     fin "$T/n.wav" >/dev/null && gt "$(stat "$T/n.wav" 1.2 2.0 | cut -d' ' -f2)" -60 && echo "   $rate Hz host, NaN and inf samples in the input (Mix 50 %): output finite, still sounding" || fail "host NaN input latches at $rate"
 done
+
+echo "## 20. Spec v1.7 Outputs: Out > Aux / Odd > Even and Spread away from their defaults"
+mkdir -p "$T/outputs"
+py "$here/tests/outputs_check.py" "$B" "$T/outputs" > "$T/outputs.log" 2>&1 || fail "outputs checks (tests/outputs_check.py)"
+grep -v '^   ok ' "$T/outputs.log"; echo "$(grep -c '^   ok ' "$T/outputs.log") checks ok (the full list: tests/outputs_check.py)"
 
 rm -rf "$T"
 [ $status -eq 0 ] && echo "ALL PLUG-IN CHECKS PASSED" || echo "SOME PLUG-IN CHECKS FAILED"
