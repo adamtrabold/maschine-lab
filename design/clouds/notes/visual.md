@@ -4,7 +4,9 @@
 - "How it looks and feels" is written in all four files in `../concepts/`. The comparison page is `../concepts/sheet.html`: four line sketches, a player each, and an empty box each for the director (`id="director-1"` to `director-4`).
 - Nothing is scored, and the owner hasn't seen the page.
 - He picks 1 or 2 for the effect, then 3 or 4 for the instrument, by button.
-- **I haven't heard any clip.** I wrote the time marks on the page from the render script, `../concepts/clips/src/render.py`.
+- **I haven't heard any clip.** The time marks on the page come from `../concepts/clips/README.md`; check them if a clip is rendered again.
+- Card 2 shows the fixed behaviour: beat 1 is the end of the old wash, then live and a little late. Position starts at 0 %.
+- The drone's floor is A2, not C3. `../jobs.md` line 63 still says C3; that's the systems designer's file.
 
 ## The page
 - Plain HTML and inline SVG, fonts embedded, the site's tokens. The clips are separate files in `clips/`, so the folder must be published whole.
@@ -14,7 +16,7 @@
 
 ## Positions (mine, for the director)
 - **Cut 2 as a separate choice.** Put AutoFreeze on page 2 of 1. Keep it only if the clip surprises us or the device shows one page.
-- **3:** cut pads over a frozen drone. Freeze means hands off.
+- **3:** pads over a frozen drone are cut; the systems designer took this in.
 - **4:** measure Hold Time in notes, starting at 1/2. Rename `Size` and `Texture` to `Grain Size` and `GrainShape`. The page still shows the current names.
 - **4 is the stronger instrument,** if the two sounds sit together. 3 is the literal answer to his words.
 - **1:** Density's silent middle reads `Trig only`. New; the systems designer should check it.

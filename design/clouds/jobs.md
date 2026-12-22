@@ -60,7 +60,7 @@ The other inferred jobs come from what the module does and how Maschine is playe
 
 **5 and 6. Play it.** Hit a pad.
 - **Parasites:** a struck string or chord that rings and fades. Size picks the chord. Density sets how long it rings.
-- **Drone:** hold the pad, and a note grows and stays. Let go, and it stops. The next pad takes over in about half a second. One note at a time, from C3 up.
+- **Drone:** hold the pad, and a note grows and stays. Let go, and it stops. The next pad takes over in about half a second. One note at a time, from A2 up.
 - `Sound` switches between them.
 
 **7. Keep it going.** Turn Freeze on.

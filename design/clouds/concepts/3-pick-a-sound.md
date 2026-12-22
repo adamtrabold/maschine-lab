@@ -103,5 +103,5 @@ Sketch: `sheet.html`, card 3. Clip: `clips/3-pick-a-sound.mp3`, the same four pa
 - **Texts carry the job, never the name.** They must be right the moment Sound is turned. If the device doesn't redraw the other knobs, they'll be stale until touched. That hurts this concept more than any other, because six knobs change at once.
 
 **Pushback**
-- **Cut pads over a frozen drone.** Two of four notes missed at the starting Density. Freeze should mean "keep this, hands off", and pads shouldn't move it. Then the page has nothing to apologise for.
+- **Pads over a frozen drone are gone,** as I asked: two of four notes missed at the starting Density. Freeze now means "keep this, hands off".
 - **The risk is real:** two sounds behind one set of names. It's the literal answer to his words, though, so he should see it.

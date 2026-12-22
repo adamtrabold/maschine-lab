@@ -95,7 +95,7 @@ Sketch: `sheet.html`, card 2. Clip: `clips/2-fx-by-itself.mp3`. I haven't heard 
 
 | Moment | On the device | In the browser |
 |---|---|---|
-| Listening | Freeze `Auto` | the strip slides for one beat; that beat is filled in on a row of beats under it |
+| Listening | Freeze `Auto` | the strip slides for one beat; that beat is filled in on a row of beats under it. The old marks run on for a moment, then new ones appear just behind the sound coming in. |
 | Holding | Freeze `Auto` | the strip stops, the bar shuts, and the row counts through the empty beats |
 | Stays | Freeze `On` | the row of beats stops counting |
 | Gaps, you play | no change | the strip slides, with no cloud marks under it |

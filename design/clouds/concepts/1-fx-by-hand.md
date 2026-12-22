@@ -73,7 +73,7 @@ Sketch: `sheet.html`, card 1. Clip: `clips/1-fx-by-hand.mp3`. I haven't heard it
 |---|---|---|
 | Open | Freeze `Off` | a strip of the last second, sliding left; sound enters at the right |
 | Kept | Freeze `On`, Feedback `Rev 25%` | the strip stops dead and a thick bar shuts its right end |
-| Alive | no special text | the strip slides with nothing coming in; a line loops from it back to its own start, thicker with more Feedback |
+| Alive, about 13 dB louder than the beat until our code levels it | no special text | the strip slides with nothing coming in; a line loops from it back to its own start, thicker with more Feedback |
 | Waiting | `Waiting` | an empty strip, the bar raised and ready |
 | Change held back | `Unfreeze>` | the same words beside the knob |
 | Refilling | no text | the strip empties, then fills from the right |
