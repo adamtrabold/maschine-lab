@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // The parameter rows of the features that the engine kit gives every plug-in (Random Mod, the
-// ADSR, the LFO phase, Pitch / Note Base, pitch-bend range, the jacks, the output pair), written once. A plug-in's
+// ADSR, the LFO phase, Key/Fixed / Note Base, pitch-bend range, the jacks, the output pair), written once. A plug-in's
 // table lists them like its own rows, with its own engine roles:
 //
 //     lab::params::concat(std::array{P{...}, P{...}},          // the plug-in's own rows
@@ -84,9 +84,9 @@ constexpr std::array<ParamSpec, 1> lfoPhase(int32_t role)
     return {{{"LFO Phase", "LFO Phase", "", Scale::Linear, Display::List, 0, 1, 0, 1, kLfoPhaseNames, role}}};
 }
 
-/// Pitch (0 = Key, 1..73 = a fixed C0..C6) and Note Base (the MIDI note of pad 1), spec v1.4.
-/// `pitchTitle`: for a module that has a Pitch knob of its own (Clowns: "V/Oct").
-constexpr std::array<ParamSpec, 2> pitchAndNoteBase(int32_t pitchRole, int32_t noteBaseRole, const char *pitchTitle = "Pitch")
+/// Key/Fixed (0 = Key, 1..73 = a fixed C0..C6) and Note Base (the MIDI note of pad 1), spec v1.4.
+/// `pitchTitle`: Clowns calls it "V/Oct". Never "Pitch": that is the transpose knob of Beans and Clowns (STANDARDS §4).
+constexpr std::array<ParamSpec, 2> pitchAndNoteBase(int32_t pitchRole, int32_t noteBaseRole, const char *pitchTitle = "Key/Fixed")
 {
     return {{
         {pitchTitle, pitchTitle, "", Scale::Linear, Display::Integer, 0, 73, 0, 73, nullptr, pitchRole, nullptr, formatPitch},

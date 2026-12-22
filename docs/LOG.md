@@ -15,6 +15,24 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-22 — Plates, Frings and Frings FX follow the knob-order rules (spec v1.9; landed, `main`; site published)
+- **What:** knob order (`displayOrder`) and five names; the pages are in `design/params-spec.md` v1.9.
+  - **Plates:** Out > Aux next to Spread on the last page, Glide on page 2, Random Mod's amount on page 3; jacks in page 1's
+    order (Model, Harmonics, Timbre, Morph, FM, Level). Mode → Play Mode, Pitch → Key/Fixed.
+  - **Frings:** Tune and Bend on page 1, Velocity and Pressure on page 2, the envelope first on page 3. Pitch → Key/Fixed.
+  - **Frings FX:** Polyphony on page 1, Input Gain (was Input) on page 2, Dry/Wet (was Mix), the envelope first on page 3.
+  - Page-1 fallback: Patch now displaces Bend on Frings and Polyphony on Frings FX.
+  - The page's own wording follows. `plugins/tests/renamed.py` maps the baseline's five titles and its knob order (read
+    from the committed tables), so the bit-identity harness still works; a build with another order fails it.
+- **Why:** the owner: "There are new standards for a few things in the maschine lab repo. Make sure plates and frings follow
+  them"; shown mockups of every page: "Proposed is great".
+- **Proof:** tables differ from 73dcf1e's only in page, slot and those titles. 360 random-setting renders (120 each, fixed
+  seed), old against new: all identical, and so are the saves; each old save loads, re-saves the same bytes and sounds the same. Both
+  bit-identity harnesses pass (native and web); run on the old build, the native one fails, as it should. Beans' and Clowns'
+  four `.so` files and `mi.wasm` are byte-identical. Validator 47/0 × 7 and ctest 8/8 in both builds, `plugin_checks.sh` passed. Page
+  dump: only Plates, Frings and Frings FX lines differ; smoke `errors: none`; Impeccable 22, as before. Self-checked; no separate
+  review (order and names only). **Not tested:** a Maschine+.
+
 ## 2026-12-22 — Standard: knob order for new plug-ins (landed, `main`)
 - **What:** seven rules in `docs/STANDARDS.md` §4 "Knob order", pointed to from `STRUCTURE` "Adding a plug-in". Docs only; existing plug-ins unchanged (BACKLOG 93 lists where they differ).
 - **Owner:** 2026-12-22 (knob-order rules).

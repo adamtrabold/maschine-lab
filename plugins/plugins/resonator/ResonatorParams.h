@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The parameter tables of Frings and Frings FX: design/params-spec.md v1.2, sections 2 and 3, rows in
-// the spec's order (page 1, then page 2).
+// The parameter tables of Frings and Frings FX: design/params-spec.md v1.2, sections 2 and 3.
 // Row index = VST3 parameter ID = what saved projects refer to: append rows, never reorder.
 // Each row's `role` names the engine input it drives (ResonatorEngine.h). Model is a List row
 // saved by stable ID (0..5 resonator models, 6..11 Peace models), so the list can change later
@@ -72,11 +71,11 @@ inline constexpr P kClipRow = {"Clip", "Clip", "", Scale::Linear, Display::List,
 constexpr int kInstrumentModelSteps = kPeaceInInstrument ? 11 : 5;   // owner decision pending
 
 enum InstrumentParamId : int32_t {
-    kInModel, kInStructure, kInBrightness, kInDamping, kInPosition, kInPolyphony, kInVelocity, kInPressure,  // page 1
-    kInVelTarget, kInTune, kInBend,                                                                           // page 2
-    kInWander, kInWanderClock, kInWanderDiv, kInWanderRate, kInWanderSteps,                                   // page 2, Wander
-    kInClip,                                                                                                  // page 3, v1.2
-    kInEnvAttack, kInEnvDecay, kInEnvSustain, kInEnvRelease, kInPitch, kInNoteBase, kInLfoPhase,               // page 3, v1.4
+    kInModel, kInStructure, kInBrightness, kInDamping, kInPosition, kInPolyphony, kInVelocity, kInPressure,
+    kInVelTarget, kInTune, kInBend,
+    kInWander, kInWanderClock, kInWanderDiv, kInWanderRate, kInWanderSteps,                                   // Wander (Random Mod)
+    kInClip,                                                                                                  // v1.2
+    kInEnvAttack, kInEnvDecay, kInEnvSustain, kInEnvRelease, kInPitch, kInNoteBase, kInLfoPhase,               // v1.4
     kInJackFirst,                                                                                             // pages 4-6
     kInAfterJacks = kInJackFirst + 20,                                                                        // 44
 #if LAB_PAGE1_PATCH
@@ -91,7 +90,7 @@ enum InstrumentParamId : int32_t {
 
 inline const auto kInstrumentParams = lab::params::concat(
     std::array{
-        // 0-7, page 1
+        // 0-7
         P{"Model", "Model", "", Scale::Linear, Display::List, 0, kInstrumentModelSteps, 0, kInstrumentModelSteps, kModelNames,
           kRoleModel},
         P{"Structure", "Structure", "%", Scale::Linear, Display::Percent, 0, 0.9995, 0.4, 0, nullptr, kRoleStructure},
@@ -101,14 +100,14 @@ inline const auto kInstrumentParams = lab::params::concat(
         P{"Polyphony", "Polyphony", "", Scale::Linear, Display::Integer, 1, 4, 2, 3, nullptr, kRolePolyphony},
         P{"Velocity", "Velocity", "%", Scale::Linear, Display::Percent, 0, 1, 0.6, 0, nullptr, kRoleVelocity},
         P{"Pressure", "Pressure", "%", Scale::Linear, Display::Percent, -1, 1, 0.4, 0, nullptr, kRolePressure},
-        // 8-9, page 2
+        // 8-9
         P{"Vel Target", "Vel Target", "", Scale::Linear, Display::List, 0, 2, 0, 2, kVelTargetNames, kRoleVelTarget},
         P{"Tune", "Tune", "st", Scale::Linear, Display::Semitones, -24, 24, 0, 48, nullptr, kRoleTune},
     },
     rows::bendRange(kRoleBendRange),   // 10
     rows::randomMod(kRandomModRoles),  // 11-15 (spec v1.1 "Wander"; IDs unchanged by the 2026-12-19 rename)
     std::array{kClipRow},              // 16 (spec v1.2)
-    // 17-23, v1.4, page 3: envelope and keys
+    // 17-23, v1.4: envelope and keys
     rows::envelope(kEnvelopeRoles),
     rows::pitchAndNoteBase(kRolePitch, kRoleNoteBase),
     rows::lfoPhase(kRoleLfoPhase),
@@ -125,11 +124,11 @@ inline const auto kInstrumentParams = lab::params::concat(
 static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kInstrumentParams)>> == kNumInstrumentParams);
 
 enum EffectParamId : int32_t {
-    kFxModel, kFxStructure, kFxBrightness, kFxDamping, kFxPosition, kFxNote, kFxInput, kFxMix,  // page 1
-    kFxPolyphony, kFxFine, kFxBend,                                                             // page 2
-    kFxWander, kFxWanderClock, kFxWanderDiv, kFxWanderRate, kFxWanderSteps,                     // page 2, Wander
-    kFxClip,                                                                                    // page 3, v1.2
-    kFxStrum, kFxStrumRate, kFxEnvAttack, kFxEnvDecay, kFxEnvSustain, kFxEnvRelease, kFxLfoPhase,  // page 3, v1.4
+    kFxModel, kFxStructure, kFxBrightness, kFxDamping, kFxPosition, kFxNote, kFxInput, kFxMix,
+    kFxPolyphony, kFxFine, kFxBend,
+    kFxWander, kFxWanderClock, kFxWanderDiv, kFxWanderRate, kFxWanderSteps,                     // Wander (Random Mod)
+    kFxClip,                                                                                    // v1.2
+    kFxStrum, kFxStrumRate, kFxEnvAttack, kFxEnvDecay, kFxEnvSustain, kFxEnvRelease, kFxLfoPhase,  // v1.4
     kFxJackFirst,                                                                               // pages 4-6
     kFxPitchHold = kFxJackFirst + 20,                                                           // page 6 (owner, after Review 3)
 #if LAB_PAGE1_PATCH
@@ -141,7 +140,7 @@ enum EffectParamId : int32_t {
 
 inline const auto kEffectParams = lab::params::concat(
     std::array{
-        // 0-7, page 1
+        // 0-7
         P{"Model", "Model", "", Scale::Linear, Display::List, 0, 5, 0, 5, kModelNames, kRoleModel},
         P{"Structure", "Structure", "%", Scale::Linear, Display::Percent, 0, 0.9995, 0.4, 0, nullptr, kRoleStructure},
         P{"Brightness", "Brightness", "%", Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleBrightness},
@@ -149,16 +148,16 @@ inline const auto kEffectParams = lab::params::concat(
         P{"Position", "Position", "%", Scale::Linear, Display::Percent, 0, 1, 0.3, 0, nullptr, kRolePosition},
         // C0..C5 in semitones (MIDI 12..72: the module's FREQUENCY range, tonic = 12 + 60 x knob).
         P{"Note", "Note", "", Scale::Linear, Display::Integer, 12, 72, 36, 60, nullptr, kRoleNote},
-        P{"Input", "Input", "dB", Scale::Linear, Display::DecibelValue, -24, 24, 0, 0, nullptr, kRoleInputGain},
-        P{"Mix", "Mix", "%", Scale::Linear, Display::Percent, 0, 1, 1, 0, nullptr, kRoleMix},
-        // 8-9, page 2
+        P{"Input Gain", "Input Gain", "dB", Scale::Linear, Display::DecibelValue, -24, 24, 0, 0, nullptr, kRoleInputGain},
+        P{"Dry/Wet", "Dry/Wet", "%", Scale::Linear, Display::Percent, 0, 1, 1, 0, nullptr, kRoleMix},
+        // 8-9
         P{"Polyphony", "Polyphony", "", Scale::Linear, Display::Integer, 1, 4, 1, 3, nullptr, kRolePolyphony},
         P{"Fine", "Fine", "ct", Scale::Linear, Display::Cents, -100, 100, 0, 0, nullptr, kRoleFine},
     },
     rows::bendRange(kRoleBendRange),   // 10
     rows::randomMod(kRandomModRoles),  // 11-15
     std::array{kClipRow},              // 16 (spec v1.2)
-    // 17-23, v1.4, page 3: strum and envelope
+    // 17-23, v1.4: strum and envelope
     std::array{
         P{"Strum", "Strum", "", Scale::Linear, Display::List, 0, 2, 0, 2, kStrumNames, kRoleStrum},
         P{"Strum Rate", "Strum Rate", "", Scale::Linear, Display::Number, 0, 1, 8.5 / 34.0, 0, nullptr, kRoleStrumRate, nullptr,
@@ -174,38 +173,49 @@ inline const auto kEffectParams = lab::params::concat(
     std::array{P{"Patch", "Patch", "", Scale::Linear, Display::List, 0, kNumFxPatchPresets - 1, 0, kNumFxPatchPresets - 1,
                  patchNames(true), kRolePatch}},
 #endif
-    // v1.7, page 6: as on Frings; they act on the Frings sound only, before Mix
+    // v1.7, page 6: as on Frings; they act on the Frings sound only, before Dry/Wet
     std::array{rows::outputBalance("Odd > Even", 0.5, kRoleOddEven)},
     rows::spread(1, kRoleSpread)
 );
 static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kEffectParams)>> == kNumEffectParams);
 
-// Knob pages (spec v1.4): ID order, 8 per page. With the page-1 fallback, Patch takes slot 8 and
-// what was there (Pressure / Input) moves to the front of page 2.
-constexpr auto makeDisplayOrder(int count, int displaced, int patch)
+// Knob pages, 8 per page, by the knob-order rules (docs/STANDARDS.md §4; spec v1.9). Row = ID never changes;
+// only this order does. `first` lists pages 1 to 3; the rest (the jacks, then the outputs) follows in ID order.
+// With the page-1 fallback, Patch takes slot 8 and the knob in slot 8 (Frings: Bend) or, to keep Dry/Wet
+// on page 1, slot 7 (Frings FX: Polyphony) moves to the front of page 2.
+constexpr auto makeDisplayOrder(const uint32_t (&first)[24], int count, int displacedSlot, int patch)
 {
     std::array<uint32_t, lab::params::kMaxParams> order{};
     int n = 0;
-    for (int i = 0; i < 7; ++i)
-        if (i != displaced || patch < 0)
-            order[n++] = static_cast<uint32_t>(i);
-    if (patch < 0) {
-        order[n++] = 7;
-    } else {
-        if (displaced != 7)
-            order[n++] = 7;
-        order[n++] = static_cast<uint32_t>(patch);
-        order[n++] = static_cast<uint32_t>(displaced);
+    for (int slot = 0; slot < 24; ++slot) {
+        if (patch >= 0 && slot == 8) {
+            order[n++] = static_cast<uint32_t>(patch);
+            order[n++] = first[displacedSlot];
+        }
+        if (patch < 0 || slot != displacedSlot)
+            order[n++] = first[slot];
     }
-    for (int i = 8; i < count; ++i)
+    for (int i = 24; i < count; ++i)
         if (i != patch)
             order[n++] = static_cast<uint32_t>(i);
     return order;
 }
+inline constexpr uint32_t kInstrumentPages[24] = {
+    kInModel, kInStructure, kInBrightness, kInDamping, kInPosition, kInPolyphony, kInTune, kInBend,
+    kInVelocity, kInPressure, kInVelTarget, kInWander, kInWanderClock, kInWanderDiv, kInWanderRate, kInWanderSteps,
+    kInEnvAttack, kInEnvDecay, kInEnvSustain, kInEnvRelease, kInClip, kInPitch, kInNoteBase, kInLfoPhase,
+};
+inline constexpr uint32_t kEffectPages[24] = {
+    kFxModel, kFxStructure, kFxBrightness, kFxDamping, kFxPosition, kFxNote, kFxPolyphony, kFxMix,
+    kFxInput, kFxFine, kFxBend, kFxWander, kFxWanderClock, kFxWanderDiv, kFxWanderRate, kFxWanderSteps,
+    kFxEnvAttack, kFxEnvDecay, kFxEnvSustain, kFxEnvRelease, kFxClip, kFxStrum, kFxStrumRate, kFxLfoPhase,
+};
 // The Patch row (page-1 builds) is the row after the jacks: kInPatch exists only there.
-inline constexpr auto kInstrumentDisplayOrder = makeDisplayOrder(kNumInstrumentParams, kInPressure, LAB_PAGE1_PATCH ? kInAfterJacks : -1);
+inline constexpr auto kInstrumentDisplayOrder =
+    makeDisplayOrder(kInstrumentPages, kNumInstrumentParams, 7, LAB_PAGE1_PATCH ? kInAfterJacks : -1);
 // The Patch row (page-1 builds) is the row after Pitch Hold: kFxPatch exists only there.
-inline constexpr auto kEffectDisplayOrder = makeDisplayOrder(kNumEffectParams, kFxInput, LAB_PAGE1_PATCH ? kFxPitchHold + 1 : -1);
+inline constexpr auto kEffectDisplayOrder =
+    makeDisplayOrder(kEffectPages, kNumEffectParams, 6, LAB_PAGE1_PATCH ? kFxPitchHold + 1 : -1);
 static_assert(kNumInstrumentParams <= lab::params::kMaxParams && kNumEffectParams <= lab::params::kMaxParams);
 static_assert(lab::params::isValidDisplayOrder(std::span<const uint32_t>(kInstrumentDisplayOrder.data(), kNumInstrumentParams),
                                                kNumInstrumentParams));

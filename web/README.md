@@ -41,7 +41,7 @@ to `site/mi.wasm` means it rebuilt byte for byte), or `sha256sum site/mi.wasm`.
 
 The engine code itself isn't copied here: the build reads it straight from `plugins/`, so the
 page and the plug-ins can't drift apart. The same goes for the shared pieces around the engines:
-`web_glue.cpp` uses the plug-ins' own `core/engine/DryWetMix.h` (Frings FX's Mix and input clean-up)
+`web_glue.cpp` uses the plug-ins' own `core/engine/DryWetMix.h` (Frings FX's Dry/Wet and input clean-up)
 and `Transport.h`.
 
 ## The knob tables: one source for plug-ins and page

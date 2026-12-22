@@ -96,7 +96,7 @@ plaits_flow = [
 rings_flow = [
     dict(k='ext', t=['Host'], s=['MIDI, knobs, transport; FX: audio in']),
     noteplugin_box(),
-    dict(a='hooks', t=['ResonatorPlugin.cpp · one file, 2 builds'], s=['RESONATOR_EFFECT 0 = Frings, 1 = Frings FX', 'Frings’ own: adapters, FX input and Mix'],
+    dict(a='hooks', t=['ResonatorPlugin.cpp · one file, 2 builds'], s=['RESONATOR_EFFECT 0 = Frings, 1 = Frings FX', 'Frings’ own: adapters, FX input and Dry/Wet'],
          ref=f"{R(RS+'ResonatorPlugin.cpp','#if RESONATOR_EFFECT')} · {R(RS+'ResonatorPlugin.cpp','void render(ProcessData &data')}"),
     dict(split=[
         ('Frings', [dict(t=['GeneratorAdapter'], s=['pulls 24-sample', 'blocks'], ref=R(RS+'ResonatorPlugin.cpp', 'instrumentAdapter_.pull')),
@@ -107,7 +107,7 @@ rings_flow = [
                  ref=f"{R(RS+'ResonatorPlugin.cpp','lab::mi::copyFiniteOrZero(inL + at')} · {R(EN+'DryWetMix.h','inline void copyFiniteOrZero')} · {R(RS+'ResonatorPlugin.cpp','kMaxScratch = ')}"),
             dict(t=['ProcessorAdapter'], s=['Speex up to 48 kHz,', 'FIFO of 24 samples'],
                  ref=f"{R(RS+'ResonatorPlugin.cpp','effectAdapter_.process')} · {R(EN+'RateAdapter.h','class ProcessorAdapter')}"),
-            dict(t=['Input (in the shim)'], s=['L+R / 2 × Input,', 'clip ±1, noise gate', 'Follower: level'],
+            dict(t=['Input (in the shim)'], s=['L+R / 2 × Input Gain,', 'clip ±1, noise gate', 'Follower: level'],
                  ref=f"{R(RS+'ResonatorEngine.cpp','std::clamp(0.5f * (inLeft')} · {R(RS+'ResonatorEngine.cpp','inLevel_ <= kNoise')} · {R(RS+'ResonatorEngine.cpp','follower_.process')}")]),
     ]),
     dict(a='process() per 24 samples', t=['Engine shim · ResonatorEngine.cpp'], s=['one Rings: its own polyphony, no allocator', 'notes queue up, strums 9 samples apart'],
@@ -474,7 +474,7 @@ files = [
         F('MultiRateAdapter.h', 'several rates behind one latency (Beans FX)', 'ours'),
         F('DryWetMix.h', 'Mix with the dry delayed (does nothing before prepare); copyFiniteOrZero', 'ours'),
         F('OutputPair.h', 'two different outputs → left, right: the A > B and Spread gain law, automatic level matching', 'ours'),
-        F('SharedRows.h', 'rows that plug-ins share: Random Mod, envelope, jacks, Pitch, Bend, LFO Phase, A > B, Spread', 'ours'),
+        F('SharedRows.h', 'rows that plug-ins share: Random Mod, envelope, jacks, Key/Fixed, Bend, LFO Phase, A > B, Spread', 'ours'),
         F('FormatNames.h', 'the export names of the shared text formatters (rate, pitch, note)', 'ours')]),
     ('core/params · lab::params (no VST3)', [
         F('ParamTable.h / .cpp', 'row format (ASCII texts), scales, displays, parsing, concat', 'NI, modified'),
@@ -572,7 +572,7 @@ handoff = [
 done = [
     f'<b>One process loop.</b> <span>pushRoles, events, flush path, reset and buses moved into core/vst/NotePlugin; the factory into LAB_VST3_FACTORY. {C(RR(VS+"NotePlugin.cpp","tresult PLUGIN_API NotePlugin::process","data.outputs[0].silenceFlags"))} · {C(R(VS+"Factory.h","#define LAB_VST3_FACTORY"))}</span>',
     f'<b>One control layer.</b> <span>Smoothing, jack knobs, Patch cables and the uses-scan are in engine/Controls.h, called by the Plates and Frings engines. Beans takes only the uses-scan: its knobs and jacks read as Beads’ own do. {C(R(EN+"Controls.h","inline void smoothRoles("))} · {C(R(PV+"PVoiceEngine.cpp","lab::mi::smoothRoles("))} · {C(R(RS+"ResonatorEngine.cpp","lab::mi::smoothRoles("))}</span>',
-    f'<b>Shared rows written once.</b> <span>Random Mod, envelope, jacks, Pitch, Bend and LFO Phase rows come from SharedRows.h; Beans takes the envelope, Bend and LFO Phase. {C(R(EN+"SharedRows.h","constexpr std::array<ParamSpec, 5> randomMod("))} · {C(R(RS+"ResonatorParams.h","rows::randomMod(kRandomModRoles)"))}</span>',
+    f'<b>Shared rows written once.</b> <span>Random Mod, envelope, jacks, Key/Fixed, Bend and LFO Phase rows come from SharedRows.h; Beans takes the envelope, Bend and LFO Phase. {C(R(EN+"SharedRows.h","constexpr std::array<ParamSpec, 5> randomMod("))} · {C(R(RS+"ResonatorParams.h","rows::randomMod(kRandomModRoles)"))}</span>',
     f'<b>What a plug-in is, as data.</b> <span>PluginInfo holds names, class ID, state magic/version, table and knob order; NotePlugin and the export read it. One vendor name, lab::params::kVendor. {C(R(PA+"PluginInfo.h","struct PluginInfo"))} · {C(R(PA+"PluginInfo.h","inline constexpr const char *kVendor"))}</span>',
     f'<b>A wrong knob order fails.</b> <span>isValidDisplayOrder: every ID exactly once; a static_assert in each *Params.h, and the export and ParamEffect refuse one too. {C(R(PA+"PluginInfo.h","constexpr bool isValidDisplayOrder("))} · {C(R(PV+"PVoiceParams.h","static_assert(lab::params::isValidDisplayOrder("))} · {C(R(VS+"ParamEffect.cpp","if (!isValidDisplayOrder(displayOrder_"))}</span>',
     f'<b>Mix and input clean-up shared.</b> <span>DryWetMix.h is used by Frings FX and by the web glue instead of a copy, and its input clean-up by Beans FX; it does nothing before prepare(). {C(R(RS+"ResonatorPlugin.cpp","mix_.process("))} · {C(R(WB+"src/web_glue.cpp","lab::mi::DryWetMix mix;"))} · {C(R(EN+"DryWetMix.h","Before prepare() there is no delay to read"))}</span>',

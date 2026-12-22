@@ -40,10 +40,10 @@ inline constexpr const char *kVoicesNames[6] = {"Mono", "Legato", "2", "4", "6",
 
 enum ParamId : int32_t {
     kParamEngine, kParamHarmonics, kParamTimbre, kParamMorph, kParamMode, kParamDecay, kParamTimbreEnv,
-    kParamMorphEnv,                                                                   // page 1
+    kParamMorphEnv,
     kParamColour, kParamPitchEnv, kParamVoices, kParamVelocity, kParamPressure, kParamOutAux, kParamTune,
-    kParamBend, kParamGlide,                                                          // page 2
-    kParamWander, kParamWanderClock, kParamWanderDiv, kParamWanderRate, kParamWanderSteps,   // page 2, Wander
+    kParamBend, kParamGlide,
+    kParamWander, kParamWanderClock, kParamWanderDiv, kParamWanderRate, kParamWanderSteps,   // Wander (Random Mod)
     // v1.4
     kParamEnvAttack, kParamEnvDecay, kParamEnvSustain, kParamEnvRelease, kParamPitch, kParamNoteBase, kParamLfoPhase,
     kParamJackFirst,                                   // 5 jacks x (Src, Amt, Shape, Rate), Jack order
@@ -73,16 +73,16 @@ namespace rows = lab::mi::rows;
 // ID order. Count rows when editing: the comment on each group says which IDs it holds.
 inline const auto kParams = lab::params::concat(
     std::array{
-        // 0-7, page 1: the sound (left), how it moves (right)
+        // 0-7: the sound (left), how it moves (right)
         P{"Engine", "Engine", "", Scale::Linear, Display::List, 0, 23, 8, 23, kEngineNames, kRoleEngine},
         P{"Harmonics", "Harmonics", "%", Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleHarmonics},
         P{"Timbre", "Timbre", "%", Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleTimbre},
         P{"Morph", "Morph", "%", Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleMorph},
-        P{"Mode", "Mode", "", Scale::Linear, Display::List, 0, 3, 0, 3, kModeNames, kRoleMode},
+        P{"Play Mode", "Play Mode", "", Scale::Linear, Display::List, 0, 3, 0, 3, kModeNames, kRoleMode},
         P{"Decay", "Decay", "%", Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleDecay},
         P{"Timbre Env", "Timbre Env", "%", Scale::Linear, Display::Percent, -1, 1, 0, 0, nullptr, kRoleTimbreEnv},
         P{"Morph Env", "Morph Env", "%", Scale::Linear, Display::Percent, -1, 1, 0, 0, nullptr, kRoleMorphEnv},
-        // 8-14, page 2
+        // 8-14
         P{"LPG Colour", "LPG Colour", "%", Scale::Linear, Display::Percent, 0, 1, 0.5, 0, nullptr, kRoleColour},
         P{"Pitch Env", "Pitch Env", "%", Scale::Linear, Display::Percent, -1, 1, 0, 0, nullptr, kRolePitchEnv},
         P{"Voices", "Voices", "", Scale::Linear, Display::List, 0, 5, 3, 5, kVoicesNames, kRoleVoices},
@@ -95,11 +95,11 @@ inline const auto kParams = lab::params::concat(
     std::array{P{"Glide", "Glide", "", Scale::Linear, Display::Time, 0, 1, 0, 0, nullptr, kRoleGlide}},   // 16
     // 17-21: Random Mod (spec v1.1 "Wander"; IDs unchanged by the owner's 2026-12-19 rename)
     rows::randomMod({kRoleWander, kRoleWanderClock, kRoleWanderDiv, kRoleWanderRate, kRoleWanderSteps}),
-    // 22-28, v1.4, page 3: envelope and keys
+    // 22-28, v1.4: envelope and keys
     rows::envelope({kRoleEnvAttack, kRoleEnvDecay, kRoleEnvSustain, kRoleEnvRelease}),
     rows::pitchAndNoteBase(kRolePitch, kRoleNoteBase),
     rows::lfoPhase(kRoleLfoPhase),
-    // 29-52, v1.4, pages 4-6: jacks (Level, 49-52: owner, 2026-12-19)
+    // 29-52, v1.4: jacks (Level, 49-52: owner, 2026-12-19)
     rows::jack({"Timb Src", "Timb Amt", "Timb Shape", "Timb Rate"}, lab::mi::kSrcNamesEnv, jackRole(kJackTimbre, kJackSrc)),
     rows::jack({"Morph Src", "Morph Amt", "Morph Shp", "Morph Rate"}, lab::mi::kSrcNamesEnv, jackRole(kJackMorph, kJackSrc)),
     rows::jack({"Harm Src", "Harm Amt", "Harm Shape", "Harm Rate"}, lab::mi::kSrcNamesOff, jackRole(kJackHarmonics, kJackSrc)),
@@ -116,20 +116,22 @@ inline const auto kParams = lab::params::concat(
 );
 static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kParams)>> == kNumParams);
 
-// Knob pages (spec v1.4): what Maschine+ shows, 8 per page.
+// Knob pages: what Maschine+ shows, 8 per page, by the knob-order rules (docs/STANDARDS.md §4; spec v1.9).
+// Row = ID never changes; only this order does. The jacks follow page 1's order (Model drives Engine), then
+// the inputs without a knob there. Out > Aux sits by Spread at the end of the last page.
 inline constexpr uint32_t kDisplayOrder[] = {
 #if LAB_PAGE1_PATCH
     0, 1, 2, 3, 4, 5, 6, kParamPatch,                      // page 1: Patch replaces Morph Env (slot 8)...
-    7, 8, 9, 10, 11, 12, 13, 14, 15,                       // ...which moves to the front of page 2
+    7, 8, 9, 10, 11, 12, 14, 15, 16,                       // ...which moves to the front of page 2
 #else
     0, 1, 2, 3, 4, 5, 6, 7,                                // page 1: the sound | how it moves
-    8, 9, 10, 11, 12, 13, 14, 15,                          // page 2
+    8, 9, 10, 11, 12, 14, 15, 16,                          // page 2: the rest of the sound (+ Glide)
 #endif
-    22, 23, 24, 25, 26, 27, 28, 16,                        // page 3: envelope and keys (+ Glide, moved)
-    29, 30, 31, 32, 33, 34, 35, 36,                        // page 4: Timbre | Morph jacks
-    37, 38, 39, 40, 41, 42, 43, 44,                        // page 5: Harmonics | FM jacks
-    45, 46, 47, 48, 49, 50, 51, 52,                        // page 6: Model jack | Level jack
-    17, 18, 19, 20, 21, kParamSpread,                      // page 7: Random Mod | Spread (v1.7)
+    22, 23, 24, 25, 26, 27, 28, 17,                        // page 3: envelope, keys, Random Mod's amount
+    45, 46, 47, 48, 37, 38, 39, 40,                        // page 4: Model | Harmonics jacks
+    29, 30, 31, 32, 33, 34, 35, 36,                        // page 5: Timbre | Morph jacks
+    41, 42, 43, 44, 49, 50, 51, 52,                        // page 6: FM | Level jacks
+    18, 19, 20, 21, 13, kParamSpread,                      // page 7: Random Mod's clock | Out > Aux, Spread
 };
 static_assert(sizeof(kDisplayOrder) / sizeof(kDisplayOrder[0]) == kNumParams);
 static_assert(lab::params::isValidDisplayOrder(kDisplayOrder, kNumParams));

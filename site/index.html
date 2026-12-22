@@ -464,7 +464,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   <div id="howP">
     <div class="sgrid">
       <div class="label">
-        <h2 class="sec">Mode: what a note does</h2>
+        <h2 class="sec">Play Mode: what a note does</h2>
         <div class="lh"><b>Ping · Gate · Drone · ADSR</b><span class="ink2">Plates knob 5</span></div>
         <div class="lf">Time runs left to right · one note held, then let go</div>
         <div class="slip top"><b>Ping</b>like patching TRIG</div>
@@ -620,7 +620,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <div class="mini-h" style="margin-top:22px">Note as a source <span class="ink2" style="font-weight:500">· pads from Note Base up</span></div>
       <div class="figrow" id="kit-row">
         <button class="btn" id="kit-load">Load the drum kit (Plates)</button>
-        <span class="ink2" style="font-size:12.5px" id="kit-t">Engine Kick · Model Src Note 100% · Pitch C2</span>
+        <span class="ink2" style="font-size:12.5px" id="kit-t">Engine Kick · Model Src Note 100% · Key/Fixed C2</span>
       </div>
       <div class="egrid" id="notepads"></div>
       <div class="cap2" id="note-cap"></div>
@@ -833,7 +833,7 @@ const P_PARAMS=[
     note:S=>isSixOp(S)?['On 6-Op it picks one of 32 DX7 patches.']:isChordEng(S.engine)?['Picks the chord (17). The strip steps up from it; each note takes its chord at note-on.']:[]}),
   pct('timbre','patch.timbre',{note:()=>['Pad pressure adds to it.']}),
   pct('morph','patch.morph',{note:()=>['The touch strip adds to it.']}),
-  en('mode','see “Mode: what a note does”'),
+  en('mode','see “Play Mode: what a note does”'),
   pct('decay','patch.decay (hidden setting under MORPH)'),
   bip('tenv','timbre_modulation_amount (TIMBRE attenuverter)',{fmt:(v,S)=>S.mode===2?'off':BIP(v),dim:S=>S.mode===2&&'does nothing in Drone (needs TRIG on the module)',note:S=>S.engine===7?['On Chiptune it picks the envelope shape.']:[]}),
   bip('menv','morph_modulation_amount',{fmt:(v,S)=>S.mode===2?'off':BIP(v),dim:S=>S.mode===2&&'does nothing in Drone (needs TRIG on the module)',note:S=>S.engine===15?['On Speech it sets the speed.']:[]}),
@@ -928,7 +928,7 @@ const PL={
   P:{code:'Plates',kind:'instrument',params:fromTable('P',P_PARAMS),
      line:'Left half is the sound (the big knobs). Right half is how it moves (what CV used to do).'},
   R:{code:'Frings',kind:'instrument',params:fromTable('R',R_PARAMS),
-     line:'The module’s 5 knobs and 2 buttons, plus velocity and pressure.'},
+     line:'The module’s knobs and 2 buttons, plus Bend. Velocity and Pressure open page 2.'},
   F:{code:'Frings FX',kind:'effect · Frings with IN patched',params:fromTable('F',F_PARAMS),
      line:'Audio in rings the strings. No easter egg: those models ignore the input.'}
 };
@@ -1044,7 +1044,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ================= knob screens ================= */
 let PAGE=0,FB=false,SEL='engine';
 // The knob pages, as the plug-in lays them out (v1.4 fallback: Patch takes slot 8; what was there,
-// or Input on the FX, opens page 2).
+// or Polyphony on Frings FX, opens page 2).
 function pagesFor(k){return tablePages(k,FB)}
 function knobSVG(){
   const s=el('svg',{width:40,height:40,viewBox:'0 0 40 40','aria-hidden':'true'});
@@ -1175,7 +1175,7 @@ function wiresDef(){
       {id:'wan',t:'Random Mod',r:'rack: LFO / Marbles',v:st.wamt?PCT(st.wamt):'0% · off'},
       {id:'auto',t:'Automation',r:'rack: hand-turned CV',v:'any knob'}
     ],outs:[
-      {id:'o_mode',t:'Mode · '+modeW,v:st.mode===2?(PLAY.gate?'VCA open':'VCA closed'):(PLAY.gate?(st.mode===0?'pinged · LPG + envelope':'LPG open while held'):'waiting for a note')},
+      {id:'o_mode',t:kn('P','mode')+' · '+modeW,v:st.mode===2?(PLAY.gate?'VCA open':'VCA closed'):(PLAY.gate?(st.mode===0?'pinged · LPG + envelope':'LPG open while held'):'waiting for a note')},
       {id:'o_acc',t:'Accent + LPG peak',v:st.mode===2?'VCA follows velocity':`vel ${PLAY.vel} × Velocity ${PCT(st.vel)}`},
       {id:'o_pitch',t:'Pitch',v:`${midiName(PLAY.note)} ${pitch>=0?'+':MINUS}${Math.abs(pitch).toFixed(1)} st`},
       {id:'o_tim',t:'Timbre',v:`${PCT(st.timbre)} → ${PCT(tb)}`+(wa?` ± ${Math.round(wa*100)}%`:'')},
@@ -1209,7 +1209,7 @@ function wiresDef(){
   }
   const wp=st.wamt*st.wamt;
   return{ins:[
-    {id:'aud',t:'Audio in',r:'rack: IN',v:`Input ${PL.F.byId.input.fmt(st.input)}`},
+    {id:'aud',t:'Audio in',r:'rack: IN',v:`${kn('F','input')} ${PL.F.byId.input.fmt(st.input)}`},
     {id:'hit',t:'Hits in the audio',r:'onset detector',v:'no MIDI needed'},
     {id:'gate',t:'MIDI note',r:'rack: STRUM + V/OCT',q:3,pad:true},
     {id:'bend',t:'Pitch bend',r:'rack: FM',q:3,sl:['bend',-1,1,.01]},
@@ -1321,7 +1321,7 @@ function drawModes(ph){
   svg.setAttribute('height',modes.length*MH+4);clear(svg);
   const t0=.12,t1=.62;const X=t=>G+t*PW;
   const tau=.06+st.decay*.5;
-  // ADSR (Mode ADSR), from the Env knobs; the figure spans 2.4 s (the demo note).
+  // ADSR (Play Mode ADSR), from the Env knobs; the figure spans 2.4 s (the demo note).
   const pv=PL.P.byId;const SEC=2.4,A=toPlain(pv.eatk,st.eatk),D=toPlain(pv.edec,st.edec),SU=st.esus,R=toPlain(pv.erel,st.erel);
   const adsrAt=t=>{const s0=(t-t0)*SEC,s1=(t1-t0)*SEC;if(s0<0)return 0;
     const held=x=>x<A?x/A:SU+(1-SU)*Math.exp(-4.6*(x-A)/D);
@@ -1511,10 +1511,10 @@ function buildChain(){
   $('#chain').innerHTML=`
    <div class="blk">Audio in <span>stereo, from the group</span></div><div class="arr"></div>
    <div class="blk soft">Sum to mono <span></span></div><div class="arr"></div>
-   <div class="blk">Input <span>${f.input.fmt(st.input)}</span></div><div class="arr"></div>
+   <div class="blk">${f.input.name} <span>${f.input.fmt(st.input)}</span></div><div class="arr"></div>
    <div class="blk soft">Noise gate <span>firmware’s own</span></div><div class="arr"></div>
    <div class="blk">Resonator <span>${f.model.list[st.model]} · exciter off</span></div><div class="arr"></div>
-   <div class="blk">Mix <span>${f.mix.fmt(st.mix)}</span></div><div class="arr"></div>
+   <div class="blk">${f.mix.name} <span>${f.mix.fmt(st.mix)}</span></div><div class="arr"></div>
    <div class="blk soft">Out <span>${st.voices===0?'two pickups, L/R':'odd voices L, even R'}</span></div>`;
   const s=$('#f-sel');s.innerHTML='<span class="k">Polyphony</span>';['1','2','3','4'].forEach((w,i)=>{const b=document.createElement('button');b.textContent=w;if(i===st.voices)b.className='on';b.onclick=()=>{STATE.F.voices=i;emit('fpoly')};s.appendChild(b)});
 }
@@ -1633,7 +1633,7 @@ function updWctl(){
   $('#w-note').disabled=st.wclk!==2;$('#w-note').style.opacity=st.wclk===2?1:.45;
   const dest=CUR==='P'?'Moves Timbre ±30% and Morph ±30% at 100%. Not Harmonics, not pitch.':'Moves Position ±25% and Brightness ±15% at 100%. Not Structure, not Damping.';
   $('#w-dest').textContent=dest;
-  $('#w-code').textContent=PL[CUR].code+(CUR==='P'?' · page 7':' · end of page 2');
+  $('#w-code').textContent=PL[CUR].code+(CUR==='P'?' · pages 3 and 7':' · end of page 2');
 }
 $('#w-bpm').addEventListener('input',e=>setTempo(+e.target.value));
 $('#w-note').addEventListener('click',()=>{wanderNote()});
@@ -2190,7 +2190,7 @@ function drawPads(){
       if(CUR==='P'&&k==='jh'&&isChordEng(st.engine))return JON[clamp(Math.floor(st.harm*1.02*17)+noteSteps(i*a),0,16)];
       return l+' '+BIP(a*Math.min(1,i/15))});lab+='<br><b>'+parts.join(' · ')+'</b>'}
     b.innerHTML=lab;b.style.fontSize='11px';b.onclick=()=>tapNote('pad'+i,n,PLAY.vel/127);box.appendChild(b)}
-  $('#note-cap').textContent=CUR==='BX'&&jk.length?'Measured from '+kn('BX','nbase')+', and only if MIDI reaches the effect.':jk.length?(CUR==='F'?'Frings FX: measured from the Note knob, and only if MIDI reaches the effect.':(CUR==='B'?kn('B','pitch'):'Pitch')+' '+(st.pitch?PITCHFMT(st.pitch)+' (fixed): every pad plays it.':'Key: pads play their own pitch.'))+' Use Keyboard mode, no scale: in Pad mode every pad sends the same note.':'Pick Note as a source on any jack (tap Note, then an input) to give each pad its own value.';
+  $('#note-cap').textContent=CUR==='BX'&&jk.length?'Measured from '+kn('BX','nbase')+', and only if MIDI reaches the effect.':jk.length?(CUR==='F'?'Frings FX: measured from the Note knob, and only if MIDI reaches the effect.':kn(CUR,'pitch')+' '+(st.pitch?PITCHFMT(st.pitch)+' (fixed): every pad plays it.':'Key: pads play their own pitch.'))+' Use Keyboard mode, no scale: in Pad mode every pad sends the same note.':'Pick Note as a source on any jack (tap Note, then an input) to give each pad its own value.';
 }
 $('#kit-load').addEventListener('click',()=>{if(CUR!=='P')setPlugin('P');const st=STATE.P;st.engine=21;st.josrc=3;st.joamt=1;st.pitch=25;emit('jack')});
 listeners.push(()=>drawJacks());

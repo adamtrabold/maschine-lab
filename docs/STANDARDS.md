@@ -59,11 +59,12 @@ built to best practices…"; written into every refactor brief).
 | A spec change that **appends rows** passes the bit-identity harness only if they are its sole difference in tables and saves, each at its default (`plugins/tests/appended_rows.py`, run by `bitidentity_refactor.sh`); every render, an old save's included, must still be byte-identical, except renders the owner's own change moves, each listed with its reason in `plugins/tests/bitidentity_expected.txt` (a listed one that comes out identical fails). | guard rails; spec v1.7 (LOG 2026-12-21, "Outputs"); `owner` 2026-12-21: "Yes do it for any settings  that get quieter" |
 | A **refactor changes nothing you can hear or see**: every render byte-identical to the 3051426 baseline, native and web (`tests/bitidentity_refactor.sh`, `web/tools/bitidentity_web.js`, all sections 100 %). The baseline was captured under the names before the rename: `plugins/tests/renamed.py` maps its names, case IDs, class IDs and each saved state's tag (bytes 0–3) to the current ones and nothing else. Differences and changes meant to change the sound: `HR` QA-1. | guard rails; `STRUCTURE`; `HR` QA-1 |
 
-### Knob order (new plug-ins)
+### Knob order
 
 For every agent who designs or builds a plug-in (owner, 2026-12-22: "What rules can we write about knob order so
-all of our plugins follow a similar ux pattern" → "Yes, for new plug-ins"). Existing plug-ins aren't changed; where
-they differ is BACKLOG 93. If a module doesn't fit a rule, ask the owner.
+all of our plugins follow a similar ux pattern" → "Yes, for new plug-ins"). Plates, Frings and Frings FX
+follow it too since spec v1.9 (owner, 2026-12-22: "Make sure plates and frings follow them", then "Proposed is great" to
+mockups of every page). Clowns isn't changed; where it differs is BACKLOG 93. If a module doesn't fit a rule, ask the owner.
 
 1. **Knob 1 is what kind of sound it is:** Engine, Model, Mode, Bank. If the module has nothing like that, the knob
    that shares its place on the module (Beans FX: Feedback).

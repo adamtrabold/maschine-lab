@@ -7,7 +7,7 @@ Read in this order (the same as `README.md` "Start here" and `docs/PROCESS.md` "
 2. this file
 3. the bottom of `design/owner.md` (Adam's decisions, verbatim)
 4. `docs/BUILDING.md`, `docs/STANDARDS.md`, `docs/PROCESS.md`, `docs/HOUSE-RULES.md`, the top of `docs/LOG.md`, `docs/BACKLOG.md`
-5. `design/params-spec.md` (v1.7, the source of truth for what the plug-ins do; Beans: `design/beads/spec.md`)
+5. `design/params-spec.md` (v1.9, the source of truth for what the plug-ins do; Beans: `design/beads/spec.md`)
 6. `plugins/STRUCTURE.md` (how the code is put together)
 
 ## Where things stand
@@ -20,6 +20,7 @@ Read in this order (the same as `README.md` "Start here" and `docs/PROCESS.md` "
   - **The web playground built the same way:** `web/build.sh` compiles the plug-ins' own engine code from `plugins/`; the page reads its knob tables from the plug-ins' exported tables (`site/param-tables.js`).
   - **Proof:** every render bit-identical to the pre-refactor build 3051426, native and web; IDs and saved states unchanged; validator 47/0 × 3, ctest, `plugin_checks.sh` all pass.
   - **Docs:** `docs/` (build directions, standards, process, log, backlog); `CLAUDE.md` rules 5–7.
+- **Spec v1.9, knob order (landed 2026-12-22):** Plates, Frings and Frings FX follow the knob-order rules (`docs/STANDARDS.md` §4), with five knobs renamed. IDs, saves and sound are unchanged. This order hasn't been on the Maschine+ yet.
 - **Beans and Beans FX (landed 2026-12-22, both final reviews passed; not yet on a Maschine+):** a straight port of Mutable's Beads as an instrument (its synth mode) and an effect (cloud and delay), from `design/beads/spec.md`. A frozen recording, and a held chord on the synth, save with the project. Results, open points and what wasn't run: `design/beads/handback.md`. On the web page too.
 - **Now:** the refactor is on `main` and the site is published. Adam's house rules (github.com/adamtrabold/housekeeping) are adopted: `docs/HOUSE-RULES.md`, `CLAUDE.md` rule 8, a pruned `docs/STANDARDS.md`; agents land and publish without asking unless something needs his answer, and `site/NOTES.md` is no longer published.
 - **Spec v1.7, outputs (landing, branch `feat/outputs`, waiting for a fresh review):** Frings and Frings FX get **Odd > Even**, all three get **Spread** (−100 % to +100 %), on their last pages; defaults sound as before, bit for bit. The owner's pattern for any module with two different outputs: `plugins/STRUCTURE.md`, "Two different outputs". A blend that comes out quieter is level-matched automatically (owner: "Yes do it for any settings  that get quieter"); No peak cap (owner: "Yes, remove the cap"): overs are the user's to turn down; Frings' Clip cuts them. Plates projects saved with Out > Aux between 0 and 100 % now sound up to 4.2 dB louder (owner, 2026-12-21: "Yes, louder is fine"; six harness cases and four saved states, listed in `plugins/tests/bitidentity_expected.txt`). `dist/` is not repackaged on the branch: repackage when it lands (BUILDING §9).

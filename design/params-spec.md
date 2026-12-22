@@ -1,4 +1,4 @@
-# Parameter spec — Plates / Frings plug-ins for Maschine+ (v1.8, 2026-12-21)
+# Parameter spec — Plates / Frings plug-ins for Maschine+ (v1.9, 2026-12-22)
 
 Plug-ins: **Plates** (instrument, a port of Mutable Instruments Plaits), **Frings** (instrument)
 and **Frings FX** (effect), ports of Mutable Instruments Rings. Your names (v1.8).
@@ -36,7 +36,7 @@ chords ("yes"), and Plates gets a Level jack for tremolo ("sure").
    - Plates FM already uses voice.cc's curve.
 3. **The page-1 fallback presets don't use the Level jack.**
 
-   Ask: add **Tremolo** = Level Src LFO, Sine, 1/8, Amt 50%, in Mode Gate.
+   Ask: add **Tremolo** = Level Src LFO, Sine, 1/8, Amt 50%, in Play Mode Gate.
 
 ## Tests on the unit (the builder runs these)
 1. Does a non-NKS plug-in get pages beyond page 1? Plates now has 7 pages.
@@ -53,6 +53,15 @@ chords ("yes"), and Plates gets a Level jack for tremolo ("sure").
    the same note from every pad for a plug-in Sound.
 
 ## Changelog
+- **v1.9 (2026-12-22):** knob order and five names, by the knob-order rules (`docs/STANDARDS.md` §4). You saw
+  every page before and after and said "Proposed is great". No id, default, value or sound changes, and saves load.
+  - **Plates:** Mode is now **Play Mode**, Pitch is **Key/Fixed**. Out > Aux moves next to Spread on the last page;
+    Glide takes its place on page 2 and Random Mod's amount takes Glide's on page 3. The jacks follow page 1:
+    Model, Harmonics, Timbre, Morph, then FM, Level.
+  - **Frings:** Pitch is now **Key/Fixed**. Tune and Bend move up to page 1; Velocity and Pressure lead page 2.
+    Page 3 starts with the envelope.
+  - **Frings FX:** Input is now **Input Gain** and leads page 2, Polyphony takes its place on page 1, Mix is now
+    **Dry/Wet**. Page 3 starts with the envelope.
 - **v1.8 (2026-12-21):** names. You said "Change names of. plaits to plates, and rings to
   frings", "Frings FX", and "Everything, IDs too": the plug-ins are **Plates**, **Frings** and
   **Frings FX**, with new class IDs, so projects saved with earlier builds don't find them. The
@@ -117,7 +126,7 @@ Note: Plaits 1.2 has 24 engines in 3 banks of 8 (yellow, green and red).
 | Rack | Maschine+ |
 |---|---|
 | TRIG / gate | note-on / note-off |
-| LEVEL (accent + LPG) | velocity; the **ADSR** in Mode ADSR; the **Level jack** (tremolo, per-hit level) |
+| LEVEL (accent + LPG) | velocity; the **ADSR** in Play Mode ADSR; the **Level jack** (tremolo, per-hit level) |
 | a patch cable into an input | that input's **jack**: Src (the source), Amt, Shape, Rate |
 | LFO / random module | each jack's own **LFO** (shapes include Random and S&H); **Random Mod** |
 | a fixed voltage per step | **Note** source: each pad/key gives its own value |
@@ -211,7 +220,7 @@ move.
   - Harmonics on the chord engines (the 17 chords)
   - Harmonics on 6-Op (the 32 patches)
 - **Pitch-like inputs** (Plates FM, Frings FM): 1 semitone per note at
-  Amt 100%. With Pitch set to Fixed, this brings key-following back at any
+  Amt 100%. With Key/Fixed on a note, this brings key-following back at any
   scale.
 - **Use Keyboard mode, chromatic** (no scale). In Pad mode every pad sends
   the same note. With a scale on, some values get skipped.
@@ -219,15 +228,15 @@ move.
   confirms it.
 
 Example, a kit from one Plates: Engine Kick, Model Src Note, Model Amt
-100%, Pitch Fixed.
+100%, Key/Fixed on a note.
 - Pad 1 plays Kick, pad 2 Snare, pad 3 Hi-Hat.
 - Plates reads Model when each note starts, so each voice keeps its own
   drum while it rings.
 - A second jack, Morph Src Note, would give each pad a different Morph as
   well.
 
-### Pitch (Plates and Frings instrument)
-**Pitch:** **Key** (default), or a fixed note from C0 to C6, all on one
+### Key/Fixed (Plates and Frings instrument; called Pitch before v1.9)
+**Key/Fixed:** **Key** (default), or a fixed note from C0 to C6, all on one
 knob. The display shows "Key" or the note name, e.g. "G1".
 - **Fixed:** every note plays that pitch, plus Tune, Bend and the FM jack.
 - Notes still trigger and still feed the Note source.
@@ -247,7 +256,7 @@ knob. The display shows "Key" or the note name, e.g. "G1".
 
 **Plates:**
 - One ADSR per voice.
-- **Mode = ADSR:** TRIG is patched as a gate, so the internal envelope, the
+- **Play Mode = ADSR:** TRIG is patched as a gate, so the internal envelope, the
   Env knobs and 6-Op's gate still work. LEVEL = ADSR × velocity, with the
   Velocity knob setting the depth as in Ping and Gate.
 - The LPG then opens and closes with the ADSR, so you get volume and
@@ -255,7 +264,7 @@ knob. The display shows "Key" or the note name, e.g. "G1".
 - **The LPG can't close faster than its own Decay setting.** For a snappy
   Env Rel, keep Decay low; a high Decay adds the vactrol's slow tail on top.
 - Engines that bypass the LPG (6-Op, String, Modal and the drums) ignore
-  LEVEL in every Mode, the same as on the module. Use ADSR as a jack source
+  LEVEL in every Play Mode, the same as on the module. Use ADSR as a jack source
   on those.
 
 **Frings:** a source only.
@@ -295,9 +304,9 @@ knob. The display shows "Key" or the note name, e.g. "G1".
 
 ## 1. Plates (instrument)
 
-Order = page order. **New** marks a new knob; existing ids are unchanged.
+Order = page order (v1.9). **New** marks a knob that was new in v1.4; ids never change.
 
-**Page 1: the sound | how it moves** (unchanged)
+**Page 1: the sound | how it moves**
 
 | # | id | Name | Range | Default | Notes |
 |---|---|---|---|---|---|
@@ -305,16 +314,16 @@ Order = page order. **New** marks a new knob; existing ids are unchanged.
 | 2 | harm | Harmonics | 0–100% | 50% | Shows the patch name on 6-Op and the chord name on the chord engines |
 | 3 | timbre | Timbre | 0–100% | 50% | |
 | 4 | morph | Morph | 0–100% | 50% | |
-| 5 | mode | Mode | Ping / Gate / Drone / **ADSR** | Ping | ADSR is new and comes last in the list. The index is what gets saved. |
+| 5 | mode | Play Mode | Ping / Gate / Drone / **ADSR** | Ping | ADSR is new and comes last in the list. The index is what gets saved. |
 | 6 | decay | Decay | 0–100% | 50% | `patch.decay` |
 | 7 | tenv | Timbre Env | ±100% | 0% | Envelope → Timbre, when Timb Src = Env |
 | 8 | menv | Morph Env | ±100% | 0% | Envelope → Morph, when Morph Src = Env |
 
-**Page 2** (unchanged): 9 LPG Colour · 10 Pitch Env (penv; envelope → FM
-when FM Src = Env) · 11 Voices · 12 Velocity · 13 Pressure · 14 Out > Aux ·
-15 Tune · 16 Bend
+**Page 2:** 9 LPG Colour · 10 Pitch Env (penv; envelope → FM
+when FM Src = Env) · 11 Voices · 12 Velocity · 13 Pressure · 14 Tune ·
+15 Bend · 16 Glide (0–1 s, default 0)
 
-**Page 3: envelope and keys** (17 = glide, moved; the rest are new)
+**Page 3: envelope and keys**
 
 | # | Name | Range | Default |
 |---|---|---|---|
@@ -322,25 +331,25 @@ when FM Src = Env) · 11 Voices · 12 Velocity · 13 Pressure · 14 Out > Aux ·
 | 18 | Env Decay | 5 ms–10 s | 200 ms |
 | 19 | Env Sus | 0–100% | 70% |
 | 20 | Env Rel | 5 ms–10 s | 300 ms |
-| 21 | Pitch | Key / C0–C6 | Key |
+| 21 | Key/Fixed | Key / C0–C6 | Key |
 | 22 | Note Base | C-1–G8 | C3 |
 | 23 | LFO Phase | Free / Note | Free |
-| 24 | Glide | 0–1 s | 0 (existing id `glide`) |
+| 24 | Random Mod | 0–100% | 0% (its other knobs: page 7) |
 
-**Page 4: Timbre | Morph jacks** (all new)
+**Page 4: Model | Harmonics jacks**
+Model Src · Model Amt · Model Shp · Model Rate · Harm Src · Harm Amt ·
+Harm Shape · Harm Rate
+
+**Page 5: Timbre | Morph jacks**
 Timb Src · Timb Amt · Timb Shape · Timb Rate · Morph Src · Morph Amt ·
 Morph Shp · Morph Rate
 
-**Page 5: Harmonics | FM jacks** (all new)
-Harm Src · Harm Amt · Harm Shape · Harm Rate · FM Src · FM Amt · FM Shape ·
-FM Rate
+**Page 6: FM | Level jacks**
+FM Src · FM Amt · FM Shape · FM Rate · Level Src · Level Amt · Level Shp ·
+Level Rate
 
-**Page 6: Model | Level jacks** (Level is new, ids 49–52)
-Model Src · Model Amt · Model Shp · Model Rate · Level Src · Level Amt ·
-Level Shp · Level Rate
-
-**Page 7: Random Mod** (existing ids, moved) **| Spread** (new in v1.7, id 53)
-Random Mod · Rnd Clock · Rnd Div · Rnd Rate · Rnd Steps · Spread (see **Outputs**)
+**Page 7: Random Mod's clock | outputs**
+Rnd Clock · Rnd Div · Rnd Rate · Rnd Steps · Out > Aux · Spread (see **Outputs**)
 
 **What Amt 100% does on each Plates jack:**
 
@@ -353,20 +362,20 @@ Random Mod · Rnd Clock · Rnd Div · Rnd Rate · Rnd Steps · Spread (see **Out
 | Level | the source sweeps the volume from 0 to full | See **Level jack** |
 
 **Not patchable:** TRIG and V/OCT. These come from the notes, and the
-Pitch knob.
+Key/Fixed knob.
 
 **Level jack** (as built)
 - **Src** starts at Off, which is the default and the v1.3 sound,
   bit-identical. Any other Src counts as a cable in LEVEL, so the LPG and
   accent follow it, as on the module.
-- **LEVEL = what the Mode sends to LEVEL × gain.**
+- **LEVEL = what Play Mode sends to LEVEL × gain.**
   - gain = 1 − |Amt| × (1 − u), where u is the source on a 0–1 scale. LFO
     and Bend are rescaled from their ±1 range.
   - A negative Amt flips the source.
   - At Amt 0% nothing changes. At 100% the source sweeps the volume from 0 to
     full.
 - **It only works while a note sounds.** Notes still start and stop the
-  sound, and Velocity still sets the level. What the Mode sends:
+  sound, and Velocity still sets the level. What Play Mode sends:
   - **Ping:** the short pulse at each hit. The Level jack therefore sets each
     hit's level and accent; it can't make tremolo, because the LPG closes
     on its own.
@@ -405,14 +414,14 @@ Modal · Kick · Snare · Hi-Hat
 
 ## 2. Frings (instrument)
 
-**Page 1** (unchanged): 1 Model · 2 Structure · 3 Brightness · 4 Damping ·
-5 Position · 6 Polyphony · 7 Velocity · 8 Pressure
+**Page 1:** 1 Model · 2 Structure · 3 Brightness · 4 Damping ·
+5 Position · 6 Polyphony · 7 Tune · 8 Bend
 
-**Page 2** (unchanged): 9 Vel Target · 10 Tune · 11 Bend · 12 Random Mod ·
+**Page 2:** 9 Velocity · 10 Pressure · 11 Vel Target · 12 Random Mod ·
 13 Rnd Clock · 14 Rnd Div · 15 Rnd Rate · 16 Rnd Steps
 
-**Page 3:** 17 Clip (existing) · Env Attack · Env Decay · Env Sus · Env Rel
-· Pitch · Note Base · LFO Phase
+**Page 3:** Env Attack · Env Decay · Env Sus · Env Rel · Clip
+· Key/Fixed · Note Base · LFO Phase
 
 **Page 4: Structure | Brightness jacks**
 Struct Src · Struct Amt · Struct Shp · Struct Rt · Brt Src · Brt Amt ·
@@ -434,7 +443,7 @@ v1.7 (see **Outputs**); 2 knobs free for later
 | FM | ±24 semitones | Goes to `performance_state.fm`. Note: 1 semitone per note. |
 
 **Not patchable:** STRUM and V/OCT, which come from the notes, and the
-Pitch knob.
+Key/Fixed knob.
 
 **Unchanged:**
 - Every note-on strums the next voice.
@@ -449,18 +458,18 @@ Pitch knob.
 
 ## 3. Frings FX (effect)
 
-**Page 1** (unchanged): Model · Structure · Brightness · Damping · Position
-· Note · Input · Mix
+**Page 1:** Model · Structure · Brightness · Damping · Position
+· Note · Polyphony · Dry/Wet
 
-**Page 2** (unchanged): 9 Polyphony · 10 Fine · 11 Bend · 12–16 the Random
+**Page 2:** 9 Input Gain · 10 Fine · 11 Bend · 12–16 the Random
 Mod block
 
-**Page 3:** 17 Clip · **Strum** · **Strum Rate** · Env Attack · Env Decay ·
-Env Sus · Env Rel · LFO Phase
+**Page 3:** Env Attack · Env Decay · Env Sus · Env Rel · Clip · Strum · Strum Rate ·
+LFO Phase
 
 **Pages 4–6:** the same jacks as the Frings instrument. The Src list adds
 **Follower**. Page 6 then has **Pitch Hold** (id 44), **Odd > Even** (id 45) and **Spread**
-(id 46); the last two are new in v1.7 and act on the Frings sound only, before Mix (see
+(id 46); the last two are new in v1.7 and act on the Frings sound only, before Dry/Wet (see
 **Outputs**).
 
 | id | Name | Values | Default | What it does |
@@ -477,7 +486,7 @@ Env Sus · Env Rel · LFO Phase
 - In both settings, the Strum knob decides strumming, and onset detection
   keeps working after MIDI.
 
-**Input:** after the Input gain, the signal is kept within ±1, as the
+**Input Gain:** after it, the signal is kept within ±1, as the
 module's audio converter does. This also stops a NaN, an invalid value
 that breaks the audio.
 
@@ -503,7 +512,7 @@ negative 100 which would flip left right signal".
 
 | Plug-in | Knob | id | Range | Default | Page |
 |---|---|---|---|---|---|
-| Plates | Out > Aux (existing) | 13 | 0–100 % | 0 % (OUT only) | 2 |
+| Plates | Out > Aux (existing) | 13 | 0–100 % | 0 % (OUT only) | 7 |
 | Plates | **Spread** | 53 | −100 % to +100 % | 0 % | 7 |
 | Frings | **Odd > Even** | 44 | 0–100 % | 50 % | 6 |
 | Frings | **Spread** | 45 | −100 % to +100 % | +100 % | 6 |
@@ -554,7 +563,7 @@ negative 100 which would flip left right signal".
   instrument's String and Sym Chord but removes more elsewhere.
 - **Smoothing:** both knobs are smoothed like the module's pots (one-pole, 0.01 per DSP
   block), so a sweep doesn't click.
-- **Frings FX:** the knobs act on the Frings sound only, before Mix. The dry signal keeps its
+- **Frings FX:** the knobs act on the Frings sound only, before Dry/Wet. The dry signal keeps its
   own stereo.
 
 ## Random Mod (existing, kept)
@@ -574,7 +583,7 @@ envelope keeps working.
 ## Clip (Frings and Frings FX)
 Unchanged from v1.2. A hard clip at ±1.0 of the module's own output level,
 on L and R separately, after Rings sums its voices. It comes before DC
-removal and before Mix. Default **On**. Since v1.7 it also acts after Odd > Even's level matching
+removal and before Dry/Wet. Default **On**. Since v1.7 it also acts after Odd > Even's level matching
 (see **Outputs**): with Clip On, a matched blend is cut at full scale again; with Clip Off it can
 go over.
 - Correction: the Peace models actually peak at −4.8 to −10.3 dBFS. The
@@ -596,7 +605,7 @@ go over.
   Frings chord models step floor(strip × 11).
 - **Note on Frings Structure** in the chord models: 0.1 per note, which is
   one chord.
-- **Follower** reads the FX input before the Input gain, so Input doesn't
+- **Follower** reads the FX input before Input Gain, so that knob doesn't
   change its level.
 - **FX Clock strum** after MIDI re-strikes the last MIDI note.
 - **Velocity between 0 and 100%:** LEVEL = (1 − amount) + amount ×
@@ -614,7 +623,7 @@ go over.
   string sits.
 - **Strike click:** one sample, height Velocity × velocity × 20.
 - **DC blocker** at 10 Hz on Frings and on Frings FX's wet signal.
-- **Mix** is a linear crossfade, smoothed over 10 ms.
+- **Dry/Wet** is a linear crossfade, smoothed over 10 ms.
 - **Sym Chord at Polyphony 3–4:** the source's tables are unnamed
   intervals, so Structure shows %.
 - **State format 2:** saves on chord engines from before v1.4 are remapped
@@ -630,15 +639,15 @@ go over.
    45–46, Frings FX 46–47), so no id moves in either build. That build has never shipped; a
    project saved in one build and opened in the other would read those ids differently.
    - Plates: Morph Env
-   - Frings: Pressure
-   - FX: Input
+   - Frings: Bend
+   - FX: Polyphony (Dry/Wet moves to slot 7)
 
    What it replaced moves to the front of page 2. Patch picks a named
    patching setup. Each setup sets Src, Amt, Shape and Rate on the jacks it
    uses, and leaves the rest alone.
    - **Plates:** Unpatched · ADSR Amp · ADSR>Timb · LFO>Timb · LFO>Morph ·
      S&H>Harm · Rnd>Morph · Note>Model · Note>Morph · Note>Harm ·
-     Strip>FM · Vel>Timb · Drum Kit (Note>Model with Pitch fixed at C2) · Tremolo (ask 3)
+     Strip>FM · Vel>Timb · Drum Kit (Note>Model with Key/Fixed at C2) · Tremolo (ask 3)
    - **Frings and FX:** Unpatched · ADSR>Brt · LFO>Pos · S&H>Struc ·
      Note>Struc · Vel>Brt · Follow>Brt (FX) · Clk Strum (FX)
 
@@ -653,10 +662,10 @@ go over.
 - v1.7: a save without the Outputs knobs loads them at their defaults, which are the v1.6
   sound (format version unchanged).
 - **New knobs default to the v1.3 sound.** Every jack's Src is Env or Off,
-  Mode is Ping, Pitch is Key and LFO Phase is Free. So older saves sound the
+  Play Mode is Ping, Key/Fixed is Key and LFO Phase is Free. So older saves sound the
   same, with one exception: the chord remap on chord engines (see
   **Chords**).
-- Stepped knobs are saved as their index. Mode is saved as an index, so
+- Stepped knobs are saved as their index. Play Mode is saved as an index, so
   adding ADSR doesn't move older saves. If a save from before 1.4 stored a
   normalized value, it's converted from the old 3-value scale.
 - Engine and model are saved by stable ID.

@@ -63,17 +63,17 @@ Please note the answer to each question (a phone photo of the screen is perfect)
 play a pad: do you hear it?
 
 **B. Page 2 (spec question 1, 1 min)** — On Plates, the first knob page shows Engine, Harmonics,
-Timbre, Morph, Mode, Decay, Timbre Env, Morph Env. Can you get to a **second page** (LPG Colour,
-Pitch Env, Voices…)? Is there a third (Random Mod, Rnd Clock…)? Do you see any knob called "Pitch Bend",
+Timbre, Morph, Play Mode, Decay, Timbre Env, Morph Env. Can you get to a **second page** (LPG Colour,
+Pitch Env, Voices…)? Is there a third (Env Attack…Random Mod)? Do you see any knob called "Pitch Bend",
 "Mod Wheel" or "Channel Pressure"? (You shouldn't.)
 
-**C. Pressure (question 2, 2 min)** — Plates, Engine **VA**, Mode **Gate**. Hold two pads and press
+**C. Pressure (question 2, 2 min)** — Plates, Engine **VA**, Play Mode **Gate**. Hold two pads and press
 harder on **one** of them only. Does just that note get brighter (per-note pressure), or both
 (one pressure for all)? Or nothing?
 
 **D. Display (question 4, 1 min)** — Turn **Engine** to **6-Op FM 1**. Does the Harmonics knob now
 show a name like "SOLID BASS" instead of a %? Turn Engine to **Chords**: does Harmonics show a chord
-name ("Minor 9")? Set Mode to **Drone**: do Timbre Env and Morph Env read "off"? If the text only
+name ("Minor 9")? Set Play Mode to **Drone**: do Timbre Env and Morph Env read "off"? If the text only
 changes after you touch the Harmonics knob, say so.
 
 **E. Effect gets MIDI? (question 3, 2 min)** — Put **Frings FX** on a drum Sound and play: you
@@ -87,12 +87,12 @@ pad's pitch until you tap another. Now set **Pitch Hold Off** and tap again: the
 back to the **Note** knob's pitch as soon as you let go. Which do you prefer for short pad taps?
 (Turning it back On brings back the last pad you played, even one played while it was Off.)
 
-**F. Tempo (question 5, 2 min)** — Plates, Mode **Drone**, Engine **VA**. On page 2/3 set
-**Random Mod 100 %**, **Rnd Steps** to **Steps**, **Rnd Div 1/4**. Hold a pad with the transport **stopped**:
+**F. Tempo (question 5, 2 min)** — Plates, Play Mode **Drone**, Engine **VA**. Set
+**Random Mod 100 %** (page 3), then on page 7 **Rnd Steps** to **Steps** and **Rnd Div 1/4**. Hold a pad with the transport **stopped**:
 does the sound change in steps? Then press **PLAY** with the metronome on: do the steps land on the
 clicks? Change the tempo: do they follow?
 
-**G. CPU (1 min)** — Plates, Voices **8**, Engine **2-Op FM**, Mode **Gate**. Hold 8 pads (or a
+**G. CPU (1 min)** — Plates, Voices **8**, Engine **2-Op FM**, Play Mode **Gate**. Hold 8 pads (or a
 chord on a keyboard). Any crackles or dropouts? If your Maschine+ shows a CPU meter, note the
 value with and without the 8 notes held. Then the same with Frings, Polyphony 4, Model Modal.
 
@@ -111,20 +111,20 @@ seconds, and gets much louder than its notes (about 19 dB) and can clip, as on t
 level down first. The web page turns drones down for you; the plug-in doesn't.
 
 **Test 6. Macros beyond page 1 (spec v1.4, 2 min)** — Plates now has 7 knob pages (page 3: Env
-Attack…LFO Phase; pages 4–6: the jacks, e.g. **Timb Src / Timb Amt / Timb Shape / Timb Rate**;
-page 6 also has **Level Src…Level Rate**; page 7: Random Mod). In Maschine+'s **Macro** settings
+Attack…Random Mod; pages 4–6: the jacks, e.g. **Timb Src / Timb Amt / Timb Shape / Timb Rate**;
+page 6 also has **Level Src…Level Rate**; page 7: Random Mod's clock and the outputs). In Maschine+'s **Macro** settings
 for the Sound, can you assign a Macro to **Timb Amt** (or any knob on page 4 or later)? Turn the
 Macro: does the value change on the plug-in's own page? Write down yes or no. (If no, and only
 page 1 is reachable, the "Patch" fallback build is the answer: see NOTES.md.)
 
-**Test 7. Which note does pad 1 send? (spec v1.4, 2 min)** — Plates, Engine **Kick**, page 6:
-**Model Src = Note**, **Model Amt = 100 %**; page 3: **Pitch = C2**. Put the pads in **Keyboard**
+**Test 7. Which note does pad 1 send? (spec v1.4, 2 min)** — Plates, Engine **Kick**, page 4:
+**Model Src = Note**, **Model Amt = 100 %**; page 3: **Key/Fixed = C2**. Put the pads in **Keyboard**
 mode with no scale and play pads 1, 2, 3: do you hear Kick, Snare, Hi-Hat? If pad 1 already gives
 Snare or Hi-Hat, turn **Note Base** (page 3) until pad 1 is the Kick and write down the note it
 shows (default C3). Also write down what Maschine+ calls MIDI note 60 (C3 or C4): the plug-in calls
 it C4. Then switch the pads to **Pad** mode: do all pads play the same drum (they
 should: every pad sends the same note there)? On page 6, set **Level Src = LFO**, **Level Amt
-100 %**, **Level Shp = Square**, Mode **Gate** and hold a pad: does the volume chop in time?
+100 %**, **Level Shp = Square**, Play Mode **Gate** and hold a pad: does the volume chop in time?
 
 ## 6. Beans: ten more minutes
 
