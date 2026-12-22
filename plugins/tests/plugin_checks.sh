@@ -20,6 +20,8 @@
 #   Rings / Rings FX 16: Clip (Off 0, On 1)
 #            Plaits 17-21 / Rings 11-15 / Rings FX 11-15: Wander, W Clock (Tempo 0, Free .5,
 #            Note 1), W Div (index/16; 1 bar = 3/16, 1/8 = 11/16), W Rate (log 0.02..20 Hz), W Steps
+#   Spec v1.7: Plaits 53 Spread ((s+1)/2; 13 is Out>Aux); Rings 44 Odd>Even, 45 Spread; Rings FX 45 Odd>Even,
+#            46 Spread (page-1 build: Plaits 54, Rings 45-46, Rings FX 46-47; tests/outputs_check.py)
 #   hidden:  65536 pitch bend, 65537 mod wheel (CC1), 65538 channel pressure
 set -u
 # Wander's random sequence is fixed in tests (Wander.h, wanderSeed), so every run is the same.
@@ -800,17 +802,22 @@ for rate in 44100 48000; do   # the host's rate (44.1: through the input resampl
     fin "$T/n.wav" >/dev/null && gt "$(stat "$T/n.wav" 1.2 2.0 | cut -d' ' -f2)" -60 && echo "   $rate Hz host, NaN and inf samples in the input (Mix 50 %): output finite, still sounding" || fail "host NaN input latches at $rate"
 done
 
-echo "## 20. Beads and Beads FX (design/beads/spec.md, acceptance checks)"
+echo "## 20. Spec v1.7 Outputs: Out > Aux / Odd > Even and Spread away from their defaults"
+mkdir -p "$T/outputs"
+py "$here/tests/outputs_check.py" "$B" "$T/outputs" > "$T/outputs.log" 2>&1 || fail "outputs checks (tests/outputs_check.py)"
+grep -v '^   ok ' "$T/outputs.log"; echo "$(grep -c '^   ok ' "$T/outputs.log") checks ok (the full list: tests/outputs_check.py)"
+
+echo "## 21. Beads and Beads FX (design/beads/spec.md, acceptance checks)"
 BI=$V/Beads.vst3; BX=$V/BeadsFX.vst3
-echo "-- 20a. Against upstream's own sound, sample by sample"
+echo "-- 21a. Against upstream's own sound, sample by sample"
 py "$here/tests/beads_reference.py" "$B" || fail "Beads differs from upstream"
-echo "-- 20b. As a host sees them: seeds, saving, clocks, damaged states, random settings"
+echo "-- 21b. As a host sees them: seeds, saving, clocks, damaged states, random settings"
 "$B/bin/Release/beads_tests" "$BI" "$BX" > "$T/beads.txt"; beads=$?
 grep -v "^pass" "$T/beads.txt"
 [ $beads -eq 0 ] || fail "beads_tests (see above)"
-echo "-- 20c. A heap with old bytes in it (as section 0)"
+echo "-- 21c. A heap with old bytes in it (as section 0)"
 MALLOC_MMAP_THRESHOLD_=200000000 MALLOC_PERTURB_=165 "$B/bin/Release/beads_tests" "$BI" "$BX" quick > "$T/beads.txt" || fail "beads_tests on a perturbed heap: $(grep FAIL "$T/beads.txt")"
-echo "-- 20d. The texts worked out from the knobs"
+echo "-- 21d. The texts worked out from the knobs"
 texts() {   # plugin, params -> "Density, Size, Pitch"
     "$R" --plugin "$1" --out "$T/x.wav" --seconds 0.02 --params "$2" --state-out "$T/x.state" >/dev/null
     "$R" --plugin "$1" --out "$T/x.wav" --seconds 0.02 --preset "$T/x.state" --show-params | sed -n 's/^  [024] [A-Z][a-z]* = \(.*\) ([0-9.]*)$/\1/p' | paste -sd, -
@@ -822,7 +829,7 @@ want "$(texts "$BX" "0=0.79,2=0.5,4=1")" "Random 58%,33 ms,+24.0 st"
 want "$(texts "$BX" "2=1")" "Random 60%,Delay,+0.0 st"
 want "$(texts "$BI" "2=0.75")" "Random 60%,364 ms,+0.0 st"
 if [ -d "$P1B/VST3/Release/Beads.vst3" ] || { [ -z "$P1B" ] && [ -d "$here/out/page1/VST3/Release/Beads.vst3" ]; }; then
-    echo "-- 20e. Page-1 build: Patch"
+    echo "-- 21e. Page-1 build: Patch"
     P1=${P1B:-$here/out/page1}
     "$P1/bin/Release/beads_tests" "$P1/VST3/Release/Beads.vst3" "$P1/VST3/Release/BeadsFX.vst3" quick > "$T/beads.txt" || fail "beads_tests, page-1 build: $(grep FAIL "$T/beads.txt")"
     # Each setup must equal the same knobs set by hand.

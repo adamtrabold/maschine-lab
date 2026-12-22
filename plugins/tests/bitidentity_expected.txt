@@ -1,0 +1,20 @@
+# Renders that may differ from the 3051426 baseline, and why: each line "<id> <reason>".
+# <id> is a corpus case (section 2) or "state:<name>" (section 3: its .wav, and the render's peak
+# line in its .show). bitidentity_refactor.sh lists every one it meets; one that comes out
+# identical fails the run, so this list can't go stale. Anything not listed must be byte-identical.
+#
+# Spec v1.7 "Outputs", automatic level matching (owner, 2026-12-21: "Yes do it for any settings
+# that get quieter"; peak cap removed: "Yes, remove the cap"; old saves louder:
+# "Yes, louder is fine"): Plaits with Out > Aux between 0 and
+# 100 % now makes up the level its blend of OUT and AUX loses. These cases set Out > Aux to 60 %;
+# measured: RMS +0.23 to +4.23 dB (cases), +0.37 to +2.41 dB (states).
+plaits-knobs-000 spec v1.7 level matching (Out > Aux 60 %)
+plaits-knobs-001 spec v1.7 level matching (Out > Aux 60 %)
+plaits-knobs-002 spec v1.7 level matching (Out > Aux 60 %)
+plaits-knobs-003 spec v1.7 level matching (Out > Aux 60 %)
+plaits-knobs-004 spec v1.7 level matching (Out > Aux 60 %)
+plaits-knobs-005 spec v1.7 level matching (Out > Aux 60 %)
+state:Plaits-std spec v1.7 level matching (saved Out > Aux 60 %)
+state:Plaits-page1 spec v1.7 level matching (saved Out > Aux 60 %)
+state:Plaits-v1 spec v1.7 level matching (saved Out > Aux 60 %)
+state:Plaits-v2short spec v1.7 level matching (saved Out > Aux 60 %)

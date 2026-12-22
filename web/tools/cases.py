@@ -33,6 +33,12 @@ CASES = [
     dict(name='FX Pitch Hold Off, MIDI note + input hits', pl='F', plugin='RingsFX', rate=48000, seconds=2.0, roles={0:2,5:4,51:0}, params={0:2/5,8:1,44:0}, notes='60:0.3:0.1:1', input=True, source='mic'),
     dict(name='FX FM Voice, Input +24 dB (codec clip, REVIEW4)', pl='F', plugin='RingsFX', rate=48000, seconds=2.0, roles={0:3,12:24,3:0}, params={0:3/5,6:1,3:0}, notes='', input=True, source='mic'),
     dict(name='FX String, noise-burst input', pl='F', plugin='RingsFX', rate=48000, seconds=2.0, roles={0:2}, params={0:2/5}, notes='', input=True, source='mic'),
+    # v1.7 Outputs: Plaits Out > Aux role/ID 13, Spread role 54 / ID 53; Rings Odd > Even role 52 / ID 44
+    # (FX 45), Spread role 53 / ID 45 (FX 46). Spread's normalized value is (s + 1) / 2.
+    pv('P v1.7 Out > Aux 50 %, Spread -60 %', 14, 1, notes='48:0:0.8:0.9,55:0.3:0.8:0.7', extra_web={13:.5,54:-.6}, extra_nat={13:.5,53:.2}),
+    rr('R v1.7 String, Odd > Even 30 %, Spread +40 %', 2, extra_web={52:.3,53:.4}, extra_nat={44:.3,45:.7}),
+    rr('R v1.7 Modal, Spread -100 % (sides swapped)', 0, extra_web={53:-1}, extra_nat={45:0}),
+    dict(name='FX v1.7 String, Odd > Even 70 %, Spread 0', pl='F', plugin='RingsFX', rate=48000, seconds=2.0, roles={0:2,52:.7,53:0}, params={0:2/5,45:.7,46:.5}, notes='', input=True, source='mic'),
 ]
 if __name__ == '__main__':
     print(json.dumps(CASES))

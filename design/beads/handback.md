@@ -23,7 +23,7 @@ Maschine+. "Render" means the offline test host on this machine.
 | 14 | Saving while Freeze flips | **pass** | 400 saves with a recording, none torn; thread checker clean on the short run |
 | 15 | State cut at 20 places | **pass** | also one wrong bit, and 300 states per plug-in with wrong values under a right checksum |
 | 16 | Held chord on the synth | **pass** | see below |
-| 17 | The three faults, checkers on | **pass** | one known report outside Beads (`docs/BACKLOG.md` 66). The checkers ran the short version of the tests |
+| 17 | The three faults, checkers on | **pass** | one known report outside Beads (`docs/BACKLOG.md` 72). The checkers ran the short version of the tests |
 | 18 | 10 minutes of random settings | **pass** | both plug-ins, without the checkers; 1 minute with them |
 | 19 | Rates, pitch, latency | **pass** | latency 188 samples at 48 kHz, 175 at 44.1, 376 at 96, the same for every quality |
 | 20 | Clock on the sample and the beat | **pass** | 60, 120, 174 BPM; ÷4 after stops and jumps. Exact samples checked on the FX at 48 kHz. On the synth, the first tick after PLAY can be up to 11 samples late (from the code) |
@@ -64,4 +64,4 @@ All 32 grains are saved in full (3.8 KB) and go on from the moment Freeze caught
 ## Next
 
 A fresh review, then the device tests in `INSTALL.md` section 6. The web page and the architecture page are open
-(`docs/BACKLOG.md` 64 and 65). Checks: `docs/BUILDING.md` §5 and §6.
+(`docs/BACKLOG.md` 70 and 71). Checks: `docs/BUILDING.md` §5 and §6.

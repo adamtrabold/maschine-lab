@@ -99,7 +99,7 @@ Move to "Done" once `fix/code` lands on `main`.
 15. **stmlib `Random` is one static shared by all instances**: a benign data race if the host runs
     instances on parallel threads; Random Mod doesn't use it. Upstream, can't be edited. (p; HO)
 16. **`wanderSeed`'s static counter isn't thread-safe** (constructor only; benign). (R2 nit)
-17. **`kMaxParams` is 64** (`core/params/ParamTable.h`); Plaits uses 54 (+ Patch). Why: headroom
+17. **`kMaxParams` is 64** (`core/params/ParamTable.h`); Plaits uses 54 (55 with Patch, since spec v1.7). Why: headroom
     for new rows. (map)
 18. **Comment merged onto one line**, `plugins/plugins/resonator/ResonatorEngine.h`
     (`nonFiniteResets_` comment after `testNanAtBlock_`). (R4 round 2 nit)
@@ -164,17 +164,53 @@ Move to "Done" once `fix/code` lands on `main`.
 36. **Builder choices the spec left open** (12 items in `plugins/NOTES.md` "Builder choices"):
     confirm or change. (p)
 
+62. ~~**Rings' blend polarity is a trade-off**~~ decided by the owner, 2026-12-21: automatic level
+    matching ("Yes do it for any settings  that get quieter"); with it the plain ODD + EVEN keeps
+    more of the sound than the inverted one, so the blend adds them as the module does (spec v1.7
+    "Outputs"). (outputs, 2026-12-21)
+63. **The page-1 build's IDs differ from the default build's after Patch** (*owner*, before that
+    build is ever used). Patch kept its ID (Plaits 53, Rings 44, Rings FX 45) so no ID moved and the
+    harnesses stay byte-identical; Spread and Odd > Even come after it there. A project saved with
+    one build and opened in the other reads those IDs as different knobs. Neither build of v1.7 has
+    shipped; the alternative (Patch always last, after the new rows) would need old page-1 saves
+    converted. (outputs, 2026-12-21)
+64. **`tests/outputs_check.py` tests at 48 kHz only**, one note pattern; the knobs' smoothing and the
+    level matching run at 48 kHz inside the engine, so other host rates should match, but no check
+    says so. (outputs, 2026-12-21)
+65. ~~**Level matching is held short by the peak rule on some sounds**~~ closed: the owner removed
+    the peak cap (2026-12-21, "Yes, remove the cap"), so blends now match in full. (outputs)
+66. ~~**The peak rule ducks hits.**~~ closed with 65: no peak cap, no ducking. What is left is the
+    boost itself falling over 20 ms where a blend stops cancelling (largest applied-gain step 3.9 dB
+    per 10 ms, Rings String Polyphony 2; median 1.4 dB). (outputs)
+67. **Level matching overshoots on one sound** (Rings FX Modal, Polyphony 4, percussive input):
+    within each hit the blend swings between cancelling and adding, and the boost made up on the
+    first part carries into the second for its 20 ms fall: +0.7 dB above the outputs heard
+    separately over the whole render (the check allows this one sound up to +1.0 dB, elsewhere
+    +0.5). A shorter fall leaves other sounds short; no setting tried met both (simulated over 22
+    sounds). (outputs, 2026-12-21)
+68. **Matched blends can peak above full scale on Plaits** (no clip switch there): the peak cap is
+    gone by the owner's choice, and the measured peaks go up to +5.7 dB above the louder output.
+    Plaits' 1/8 voice gain leaves 18 dB of room for one voice, so overs need several loud voices.
+    (outputs, 2026-12-21)
+69. **The checks don't pin the level matching's own numbers** (fresh review of 29653b7).
+    `plugins/tests/bitidentity_expected.txt` lets a listed render change by any amount (halving the
+    +12 dB limit still passed both harnesses), and `testOutputPair` in `mi_tests` checks what the
+    timings do (level within −1 / +0.5 dB, boost steps ≤ 0.5 dB per 10 ms), not the timing constants
+    (100 ms power, 100 ms rise, 20 ms fall, 10 ms warm start) or the +12 dB limit themselves. Why: a
+    later change to them would pass unnoticed. Fix: record each listed render's expected level (or
+    hash) and test the constants and the limit directly. (review, 2026-12-21)
+
 ### Beads (`beads/build`, 2026-12-21)
-64. **Beads on the web playground.** STRUCTURE "Adding a plug-in" step 9. Not started: the owner asked for the
+70. **Beads on the web playground.** STRUCTURE "Adding a plug-in" step 9. Not started: the owner asked for the
     Maschine plug-ins first. `site/param-tables.js` doesn't have their tables yet. (coordinator)
-65. **Architecture page: Beads, `MultiRateAdapter`, `StateSection`** aren't on `site/architecture.html`, and
+71. **Architecture page: Beads, `MultiRateAdapter`, `StateSection`** aren't on `site/architecture.html`, and
     `DESCRIBES` in `gen.py` is behind; the generator refuses to run until both are done. Open, as
     STANDARDS §6 allows. (`beads/build`)
-66. **Marbles' LagProcessor reads one value past its curve** when a phase rounds to 1.0
+72. **Marbles' LagProcessor reads one value past its curve** when a phase rounds to 1.0
     (`marbles/random/lag_processor.cc`, `lut_raised_cosine`): every plug-in, Random LFO shape and Random
     Mod. Multiplied by 0, so silent. Reproduce: `tests/beads_sanitizers.sh quick` (the known report). Fix:
     keep the phase below 1 in `engine/Wander.h` and `LfoVoice`; the shared `.so` bytes change. (`beads/build`)
-67. **Tools need a clean build after a new header in `upstream/beads_shim/`**: ninja doesn't notice a header that
+73. **Tools need a clean build after a new header in `upstream/beads_shim/`**: ninja doesn't notice a header that
     now comes first on the include path. (`beads/build`)
 
 ## Next up
