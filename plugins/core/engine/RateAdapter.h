@@ -180,6 +180,11 @@ class ProcessorAdapter
     static constexpr double kRate = kRateHz;
 
 public:
+    static constexpr int kDspBlock = kBlock;
+    static constexpr int kDspRateHz = kRateHz;
+    /// How far the input converter puts a sound back, in samples at the DSP's rate.
+    int inputLatency() const { return bypass_ ? 0 : up_.outputLatency(); }
+
     void prepare(double hostRate)
     {
         hostRate_ = hostRate;

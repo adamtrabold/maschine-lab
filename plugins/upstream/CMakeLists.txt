@@ -55,7 +55,8 @@ target_link_libraries(mi_marbles PUBLIC mi_stmlib)
 
 # Beads (spike, 2026-12-21): the granular processor and its wavetable synth, plus the firmware's input
 # gain stage (gain_control.cc, not in dsp/ but part of the sound). beads_shim/ stands in for the one
-# driver header that file includes and silences a debug print; see the comments there.
+# driver header that file includes, silences a debug print and gives each thread its own random state; see
+# the comments there.
 mi_dsp_library(mi_beads
     ${MI_ROOT}/beads/dsp/delay_clock.cc
     ${MI_ROOT}/beads/dsp/delay_controller.cc

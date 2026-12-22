@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -31,6 +32,7 @@ public:
     void prepare(double hostRate)
     {
         latency_ = 0;
+        hostRate_ = hostRate;
         each([&](auto &adapter, size_t i) {
             adapter.prepare(hostRate);
             own_[i] = adapter.latencySamples();
@@ -51,6 +53,7 @@ public:
         std::fill(delayL_.begin(), delayL_.end(), 0.f);
         std::fill(delayR_.begin(), delayR_.end(), 0.f);
         position_ = 0;
+        hostSamples_ = dspSamples_ = 0;
     }
 
     /// Nothing happens if `index` (the order of the template arguments) already runs.
@@ -60,6 +63,18 @@ public:
             return;
         selected_ = index;
         reset();
+    }
+
+    /// Where the next host sample will be in the DSP's time: samples at the selected DSP's rate from the
+    /// start of its next block. For putting a note or a clock tick on the sound it belongs to.
+    double ahead() const
+    {
+        double position = 0;
+        const_cast<MultiRateAdapter *>(this)->each([&](const auto &adapter, size_t i) {
+            if (i == selected_)
+                position = static_cast<double>(hostSamples_) * adapter.kDspRateHz / hostRate_ + adapter.inputLatency();
+        });
+        return position - static_cast<double>(dspSamples_);
     }
 
     /// In host samples, the same whichever adapter runs.
@@ -76,8 +91,12 @@ public:
     {
         each([&](auto &adapter, size_t i) {
             if (i == selected_)
-                adapter.process(inL, inR, outL, outR, frames, dsp);
+                adapter.process(inL, inR, outL, outR, frames, [&](const float *il, const float *ir, float *ol, float *orr) {
+                    dsp(il, ir, ol, orr);
+                    dspSamples_ += adapter.kDspBlock;
+                });
         });
+        hostSamples_ += frames;
         const size_t length = delayL_.size();
         if (length == 0)
             return;   // before prepare()
@@ -102,6 +121,8 @@ private:
 
     std::tuple<Adapters...> adapters_;
     std::array<int, kCount> own_{};
+    double hostRate_ = kDspRate;
+    int64_t hostSamples_ = 0, dspSamples_ = 0;   // since the last reset
     int latency_ = 0;
     size_t selected_ = 0;
     std::vector<float> delayL_, delayR_;

@@ -1,16 +1,15 @@
 // SPDX-License-Identifier: MIT
 //
 // beads_guards: runs settings that can crash Beads' delay mode through the whole unmodified engine,
-// with no guard, with the first proposal and with the full guard (beads_guard.h). Every run is a
+// without and with the guard the plug-in uses (plugins/beads/DelayGuard.h). Every run is a
 // child process, so a crash is counted rather than ending the program. The recording sits between
 // pages that may not be touched, so reading outside it is a crash too.
 //
-//   beads_guards [runs per kind, default 300] [none|first|full: run only that guard, for a sanitizer build]
+//   beads_guards [runs per kind, default 300]
 
 #include "beads_spike.h"
 
 #include <cstdlib>
-#include <cstring>
 #include <sys/mman.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -120,7 +119,7 @@ bool anything(Beads &b, Dice &d)
             s.shape = d.next();
             s.pitch = d.chance(0.3f) ? d.between(-24, 24) : 0.f;
             s.freeze = d.chance(0.7f);
-            s.button = static_cast<beads::SeedButtonState>(d.below(3));
+            s.button = d.chance(0.5f) ? beads::SEED_BUTTON_STATE_LOCKED : beads::SEED_BUTTON_STATE_OFF;
             plugged = d.chance(0.5f);
             const float seconds = d.chance(0.3f) ? d.between(0.0001f, 0.02f) : d.between(0.02f, 3.99f);
             period = std::max(static_cast<int>(b.dsp->sample_rate() * seconds) & ~1, 2);
@@ -138,7 +137,7 @@ using Case = bool (*)(Beads &, Dice &);
 struct Outcome { int crashed = 0, notANumber = 0; };
 
 /// How `runs` varied runs of a case end.
-Outcome survey(Case run, Guard guard, int runs, uint8_t *recording)
+Outcome survey(Case run, bool guarded, int runs, uint8_t *recording)
 {
     Outcome o;
     for (int i = 0; i < runs; ++i) {
@@ -148,7 +147,7 @@ Outcome survey(Case run, Guard guard, int runs, uint8_t *recording)
             for (int k = 0; k < 4; ++k)
                 d.next();
             Beads b(i % 4, i % 8 >= 4, recording);
-            b.guard = DelayGuard(guard);
+            b.guarded = guarded;
             _exit(run(b, d) ? 0 : 99);
         }
         int status = 0;
@@ -165,19 +164,16 @@ Outcome survey(Case run, Guard guard, int runs, uint8_t *recording)
 int main(int argc, char **argv)
 {
     const int runs = argc > 1 ? atoi(argv[1]) : 300;
-    const char *only = argc > 2 ? argv[2] : nullptr;
     uint8_t *recording = fencedRecording();
     const struct { const char *name; Case run; } cases[] = { { "early tick", earlyTick }, { "density CV", densityCv }, { "anything", anything } };
-    const struct { const char *name; Guard guard; } guards[] = { { "none", Guard::None }, { "first", Guard::First }, { "full", Guard::Full } };
     bool safe = true;
     for (const auto &c : cases)
-        for (const auto &g : guards) {
-            if (only && strcmp(only, g.name) != 0)
-                continue;
-            const Outcome o = survey(c.run, g.guard, runs, recording);
-            printf("%-11s guard %-6s %3d of %d runs crashed, %d with a value that isn't a number\n", c.name, g.name, o.crashed, runs, o.notANumber);
+        for (const bool guarded : { false, true }) {
+            const Outcome o = survey(c.run, guarded, runs, recording);
+            printf("%-11s %-10s %3d of %d runs crashed, %d with a value that isn't a number\n", c.name,
+                   guarded ? "guarded" : "unguarded", o.crashed, runs, o.notANumber);
             fflush(stdout);
-            safe = safe && (g.guard != Guard::Full || (o.crashed == 0 && o.notANumber == 0));
+            safe = safe && (!guarded || (o.crashed == 0 && o.notANumber == 0));
         }
     return safe ? 0 : 1;
 }

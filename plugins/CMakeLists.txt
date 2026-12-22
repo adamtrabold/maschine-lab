@@ -33,6 +33,7 @@ add_subdirectory(upstream)
 add_subdirectory(core)
 add_subdirectory(plugins/pvoice)
 add_subdirectory(plugins/resonator)
+add_subdirectory(plugins/beads)
 
 if(LAB_BUILD_TOOLS)
     add_subdirectory(tools/vst3render)

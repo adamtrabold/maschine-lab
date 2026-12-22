@@ -2,7 +2,7 @@
 //
 // beads_probe: small experiments on the unmodified Beads DSP, each answering one question of the
 // spike (design/beads/tech.md). Run without arguments for all of them. Upstream is not edited; where
-// a check needs a private member it uses `Reach` (beads_spike.h).
+// a check needs a private member it uses `Reach` (BeadsUpstream.h).
 
 #include "beads_spike.h"
 
@@ -49,7 +49,7 @@ int survivors(int notes, int chords, bool sorted)
             sortGrains(b);
         b.run(s, in, out, 2, hit);
     }
-    const auto &grains = (b.dsp.get()->*reach(DigitalOf())).*reach(PlayerOf()).*reach(GrainsOf());
+    const auto &grains = (b.dsp.get()->*reach(DigitalOf())).*reach(DigitalPlayerOf()).*reach(CloudGrainsOf());
     return static_cast<int>(std::count_if(std::begin(grains), std::end(grains), [](const auto &g) { return !g.done(); }));
 }
 
@@ -116,14 +116,14 @@ void liveGrains()
         s.pitch = i > 3950 ? 7.f : 0.f;
         b.run(s, in, out, 12, i > 3600 && i % 100 == 0);
     }
-    const auto &grains = (b.dsp.get()->*reach(DigitalOf())).*reach(PlayerOf()).*reach(GrainsOf());
+    const auto &grains = (b.dsp.get()->*reach(DigitalOf())).*reach(DigitalPlayerOf()).*reach(CloudGrainsOf());
     int alive = 0;
     for (const auto &g : grains) {
         if (g.done())
             continue;
-        const auto &gain = g.*reach(GainsOf());
+        const auto &gain = g.*reach(CloudGainsOf());
         printf("  grain: %.3f s ago, pitch x%.3f, %.2f s left, gains L<-L %.2f L<-R %.2f R<-L %.2f R<-R %.2f\n",
-               (g.*reach(DelayOf())) / 1024.0 / 48000, (g.*reach(SpeedOf())) / 1024.0, g.remaining_samples() / 48000.0,
+               (g.*reach(CloudDelayOf())) / 1024.0 / 48000, (g.*reach(CloudSpeedOf())) / 1024.0, g.remaining_samples() / 48000.0,
                gain[0][0], gain[0][1], gain[1][0], gain[1][1]);
         ++alive;
     }

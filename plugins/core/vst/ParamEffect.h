@@ -2,7 +2,7 @@
 // Copyright (c) 2026 inMusic NI GmbH
 // Modified 2026-12-18: see ParamEffect.cpp.
 // Modified 2026-12-21: the table format moved to params/ParamTable.h (namespace lab::params); a
-// display order must list every ID once (params::isValidDisplayOrder).
+// display order must list every ID once (params::isValidDisplayOrder); setNormalized().
 
 #pragma once
 
@@ -52,6 +52,13 @@ protected:
     /// The current value of a parameter in its unit, e.g. Hz or seconds. Safe on any thread.
     double plain(Steinberg::Vst::ParamID id) const { return params::toPlain(params_[id], normalized(id)); }
     double normalized(Steinberg::Vst::ParamID id) const { return values_[id].load(std::memory_order_relaxed); }
+
+    /// Sets a parameter from our side, e.g. a loaded state that asks for something it can't have.
+    void setNormalized(Steinberg::Vst::ParamID id, double value)
+    {
+        values_[id].store(value, std::memory_order_relaxed);
+        setParamNormalized(id, value);
+    }
 
     /// Takes the last point of each parameter's queue for this block. The plug-ins smooth their
     /// parameters themselves, so the points inside a block are not applied one by one.

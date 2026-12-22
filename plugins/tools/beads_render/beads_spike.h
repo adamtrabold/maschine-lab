@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: MIT
 //
 // The pieces the Beads spike's programs share: an instance of the unmodified DSP, access to a few of
-// its private members, the synth reassembled from its parts, and a WAV writer.
+// its private members (plugins/beads/BeadsUpstream.h), the synth reassembled from its parts, and a WAV writer.
 
 #pragma once
 
-#include "beads_guard.h"
+#include "BeadsUpstream.h"
+#include "DelayGuard.h"
 
-#include "beads/dsp/processor.h"
-#include <cstdio>   // upstream's synth header prints under TEST; see upstream/beads_shim
-#include "beads/dsp/synth.h"
 #include "stmlib/utils/random.h"
 
 #include <algorithm>
@@ -19,36 +17,10 @@
 #include <string>
 #include <vector>
 
-// ---------------------------------------------------------------- reading private members
-// C++ lets an explicit template instantiation name a private member. `Reach` uses that to hand out a
-// pointer to the member: standard C++, no change to upstream's files or to the class layout.
-template <typename Tag, typename Tag::Type member>
-struct Reach
-{
-    friend typename Tag::Type reach(Tag) { return member; }
-};
-#define REACH(name, owner, type, member)                                                                            \
-    struct name { using Type = type owner::*; friend Type reach(name); };                                           \
-    template struct Reach<name, &owner::member>;
-
-using Digital = beads::GranularProcessor<beads::RESOLUTION_16_BIT, 192000, 1>;
-using GrainBase = beads::GranularPlayer<beads::DelayGrain, 32>;
-using GrainArray = beads::DelayGrain[32];
-using GrainOrder = beads::DelayGrain *[32];
-using Gains = float[2][2];
-REACH(DigitalOf, beads::Processor, Digital, processor_digital_)
-REACH(TriggersOf, beads::Processor, beads::TriggerGenerator, trigger_generator_)
-REACH(PulseCountOf, beads::TriggerGenerator, int, pulse_count_)
-REACH(PlayerOf, Digital, beads::DelayGranularPlayer, granular_player_)
-REACH(GrainsOf, GrainBase, GrainArray, grain_)
-REACH(OrderOf, GrainBase, GrainOrder, grain_priority_list_)
-REACH(DelayOf, beads::DelayGrain, int32_t, delay_)
-REACH(SpeedOf, beads::DelayGrain, int32_t, speed_)
-REACH(GainsOf, beads::DelayGrain, Gains, gain_)
-
 namespace spike {
 
 using beads::FloatFrame;
+using namespace beads_upstream;
 using Media = beads::Processor::Media;
 constexpr size_t kBank = 262144;
 constexpr size_t kSaved = 3 * kBank - 256 * sizeof(FloatFrame);   // everything but the freeze tail
@@ -80,7 +52,8 @@ struct Beads
     std::vector<uint16_t> reverb = std::vector<uint16_t>(32768);
     std::unique_ptr<beads::Processor> dsp { new beads::Processor() };
     stmlib::GateFlags flags = stmlib::GATE_FLAG_LOW;
-    DelayGuard guard { Guard::None };
+    beads_plugin::DelayGuard guard;
+    bool guarded = false;
 
     /// `recording`: 3 * kBank bytes to use instead of the instance's own.
     explicit Beads(int quality = 3, bool mono = false, uint8_t *recording = nullptr)
@@ -94,22 +67,23 @@ struct Beads
     /// One call of n <= 12 samples; `hit`: a SEED pulse on its first sample.
     void run(const Setup &s, const FloatFrame *in, FloatFrame *out, size_t n, bool hit, bool patched = true)
     {
-        DelayInputs x { s.size, s.density, s.densityCv, s.button, hit, patched };
-        guard.apply(x, n, dsp->sample_rate());
         bool freeze[12];
         stmlib::GateFlags seed[12];
         for (size_t i = 0; i < n; ++i) {
             freeze[i] = s.freeze;
-            flags = seed[i] = stmlib::ExtractGateFlags(flags, x.tick && i == 0);
+            flags = seed[i] = stmlib::ExtractGateFlags(flags, hit && i == 0);
         }
-        dsp->Process(x.button, patched ? seed : nullptr, freeze, { x.density, x.densityCv }, s.parameters(), s.mix(), in, out, n);
+        beads::ModulatedParameter density { s.density, s.densityCv };
+        if (guarded)
+            guard.apply(*dsp, density, patched ? seed : nullptr, s.button == beads::SEED_BUTTON_STATE_LOCKED, n);
+        dsp->Process(s.button, patched ? seed : nullptr, freeze, density, s.parameters(), s.mix(), in, out, n);
     }
 };
 
 /// Puts finished grains first in upstream's list of grains to reuse. Digital quality only.
 inline void sortGrains(Beads &b)
 {
-    auto &order = (b.dsp.get()->*reach(DigitalOf())).*reach(PlayerOf()).*reach(OrderOf());
+    auto &order = (b.dsp.get()->*reach(DigitalOf())).*reach(DigitalPlayerOf()).*reach(CloudOrderOf());
     std::stable_sort(order, order + 32, [](const auto *x, const auto *y) { return x->remaining_samples() < y->remaining_samples(); });
 }
 
