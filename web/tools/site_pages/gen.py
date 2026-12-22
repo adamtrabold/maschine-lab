@@ -85,7 +85,7 @@ plaits_flow = [
     dict(k='up', a='Patch + Modulations', t=['plaits::Voice::Render'], s=['×8 voices · Mutable’s code, as is'],
          ref=R(PV+'PVoiceEngine.cpp', 'v.voice.Render')),
     dict(a='16-bit frames', t=['Output stage (in the shim)'], s=['un-invert, Drone fade, ×1/8 per voice;', 'one output: L = R, else OutputPair'],
-         ref=f"{R(PV+'PVoiceEngine.cpp','outAux) * static_cast')} · {R(PV+'PVoiceEngine.cpp','x *= v.vca')} · {R(PV+'PVoiceEngine.cpp','left[s] += x * kVoiceGain')} · {R(PV+'PVoiceEngine.cpp','std::copy(left, left + kBlock, right)')} · {R(PV+'PVoiceEngine.cpp','lab::mi::pairGains(outAux')}"),
+         ref=f"{R(PV+'PVoiceEngine.cpp','outAux) * static_cast')} · {R(PV+'PVoiceEngine.cpp','x *= v.vca')} · {R(PV+'PVoiceEngine.cpp','left[s] += x * kVoiceGain')} · {R(PV+'PVoiceEngine.cpp','std::copy(left, left + kBlock, right)')} · {R(PV+'PVoiceEngine.cpp','outputPair_.process(sumOut')}"),
     dict(k='up', a='48 kHz', t=['SpeexDSP resampler'], s=['48 kHz → host rate (bypassed at 48)'],
          ref=f"{R(EN+'RateAdapter.h','bypass_ = std::fabs(hostRate - kDspRate)')} · {R(EN+'RateAdapter.h','speex_resampler_process_float')}"),
     dict(k='ext', a='stereo out', t=['Host'], s=[]),
@@ -116,7 +116,7 @@ rings_flow = [
             dict(k='up', t=['3 · rings::Part / StringSynthPart'], s=['the 6 models / the 6 Peace models'],
                  ref=f"{R(RS+'ResonatorEngine.cpp','p.part.Process')} · {R(RS+'ResonatorEngine.cpp','p.synth.Process')}")]),
     dict(a='ODD, EVEN', t=['NaN guard → Clip → DC → outputs'], s=['non-finite block: silence + reset; Clip ±1,', '10 Hz high-pass; then OutputPair'],
-         ref=f"{R(RS+'ResonatorEngine.cpp','if (!finite)')} · {R(RS+'ResonatorEngine.cpp','const bool clip')} · {R(RS+'ResonatorEngine.cpp','dcY_[0] = l')} · {R(RS+'ResonatorEngine.cpp','lab::mi::pairGains(balance, spread)')}"),
+         ref=f"{R(RS+'ResonatorEngine.cpp','if (!finite)')} · {R(RS+'ResonatorEngine.cpp','const bool clip')} · {R(RS+'ResonatorEngine.cpp','dcY_[0] = l')} · {R(RS+'ResonatorEngine.cpp','outputPair_.process(odd, even')}"),
     dict(split=[
         ('Rings', [dict(k='up', t=['Speex 48 kHz →', 'host rate'], s=[], ref=R(EN+'RateAdapter.h', 'class GeneratorAdapter'))]),
         ('Rings FX', [dict(k='up', t=['Speex → host rate'], s=['latency reported'],
