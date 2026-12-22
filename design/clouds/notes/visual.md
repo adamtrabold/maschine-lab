@@ -1,41 +1,55 @@
 # Notes: product designer (visual focus)
 
-## Where things stand (2026-12-21, jam turn 2)
-- My first jam entry is in `../jam.md`. No director steering yet, no concepts, no scores. `feasibility.md` didn't exist when I wrote.
-- Sketches: `visual-strip-sketches.svg` (six low-fidelity line drawings, checked rendered). They show ideas, not a look.
-- The owner hasn't decided effect, instrument or both. He asked "Does it come with a sound source?" It doesn't. Effect is the main case. "Its own rain" stays open and must always say it adds something the module doesn't have.
+## Where things stand (2026-12-21, jam turn 5, pass 2)
+- My turns are 2 and 5 in `../jam.md`. No concept sheets, `jobs.md` or scores yet. `feasibility.md` hadn't landed.
+- **Owner's decision:** the effect, plus an instrument played from the pads with both sounds. His words: "Yes but I want both parasites and drone iptions". I read "parasites" as Resonestor, the choice he was shown.
+- Sketches: `visual-strip-sketches.svg` (pass 1) and `visual-states.svg` (six states with device text). Low fidelity; ideas, not a look.
 
-## Positions so far (mine, none decided)
-- **The strip:** now at right, oldest at left, a door at the now end. Moving = open, still = held. A door shape and a word carry it too, for reduced motion. No green: the site keeps green for "note held".
-- **Who shuts the door?** One hold control: Hand, Clock (Tide), Gap (Answer), Hit.
-- **Contact sheet** replaces Well: each pad is one sixteenth note back, and draws its own slice in the browser. Even depths were about 60 ms apart at best quality, and letting go wiped the catch.
-- **Keep and Back** replace the shelf that fills itself.
-- **Develop** absorbs Far: the travel from here to far, by hand or over bars after a catch.
-- **Reach:** the touch strip as the memory, with Live at one end. An extra gesture, since it gives up Position while live.
-- **Test strip:** a preset and demo using the existing Note source.
-- **Choir:** second meaning for pads, not the default.
-- Density and Texture keep their names; the value text says what they do in the current mode.
-- Playground: reuse the Rings FX sources, plus a default loop of four unmistakable sounds.
+## Positions now (mine unless marked; none approved)
 
-## Facts I checked in upstream code (read-only)
-- Granular Density 47 to 53 % = zero overlap, so no self-started grains: `dsp/granular_processor.cc:97-104`. Don't default to 50 %.
-- Granular Texture above 75 % adds diffusion: lines 105-107 and 214-221.
-- Freeze fade between feedback and reverb: 0.0005 per block (line 190), blocks of 32 (`dsp/frame.h:37`), so about 2 s at 32 kHz. My arithmetic, not heard.
-- Loop mode, not held: Position is the delay time, unless triggers set it. Held: Position and Size pick the loop. `dsp/looping_sample_player.h:90-123`.
-- Sixteenths at 120 BPM that fit each memory (from the systems designer's lengths): 1.0 s = 8, 1.9 s = 15, 4.1 s = 32, 7.4 s = 59.
+**Effect (Clouds FX)**
+- C is not a concept: on a loop with no gaps it does nothing. It becomes a jack source, `Gaps` (0 while you play, 1 once you've stopped), patched to Freeze and Blend. Freeze stays Off / On.
+- Device text says only what the ear can't tell. So `Waiting` gets text and the gaps states don't.
+- Kept against alive = still against moving. Kept: strip still, thick bar, Feedback reads `Rev 65%`. Alive: strip moving, nothing at the door, a loop back in whose thickness is Feedback.
+- Waiting: any sound in the memory, shut at once. Only silence: wait, then shut when the memory is full or the sound stops. The threshold sits above the added -90 dBFS hiss.
+- Page 1 agreed: Freeze, Position, Size, Pitch, Density, Texture, Feedback, Mix. In the fallback, Patch replaces Texture, not Feedback.
 
-## Director's objections
-None yet.
+**Instrument (Clouds)**
+- Two versions to show him: a `Sound` switch (`Parasites` / `Drone`), or one sound that grows (a Parasites strike feeding Clouds). I'd build the switch and test the other.
+- Drone: the pad sets the pitch of a seed, not the Pitch knob. It lives while held and dies when let go. `Latch` keeps it.
+- The two sounds need level matching before anyone compares them.
+- Page 1 is unsolved: Feedback, Freeze and Latch have no known Parasites job.
+
+**Both**
+- Names proposed: Key Follow, `7.4s LoFi M`, `Unfreeze>` in place of `Spectral *`.
+- No green in the strip: the site keeps green for "note held".
+- Playground: reuse the Rings FX sources, plus a default phrase of four unmistakable sounds.
+
+## Dropped since pass 1
+Contact sheet's own mechanism (kept as the picture of Position Src = Note), Reach, Develop, the self-filling shelf, Answer as its own concept. The director's reasons are in turn 3.
+
+## Director's steering that binds me
+Freeze is a jack. Pads mean pitch plus trigger. Plain names, no metaphors on the device. The ten-second test. Freeze never catches nothing. Show kept against alive.
+
+## Sheets proposed
+1. Clouds FX. 2. Clouds FX, answering (a patch). 3. Clouds, one switch. 4. Clouds, one that grows. Requirements are in turn 5. He makes two choices: answering or not, and 3 or 4.
+
+## Facts
+- Granular Density 47 to 53 % starts no grains by itself: `dsp/granular_processor.cc:97-104`.
+- Freeze fade between feedback and reverb: about 2 s (my arithmetic, line 190, 32-sample blocks).
+- A 1/4-note gap at 120 BPM is 0.5 s: half the 1.0 s memory, an eighth of the 4.1 s one.
+- From the systems designer's measurements: fed 220 Hz at Pitch 0, Granular and Spectral held it for 30 s; Loop drifted to 135 Hz.
 
 ## Open questions
-- Owner: effect, instrument or both.
-- Device tests 3 (MIDI, and so pads and strip, into an insert effect), 4 (text redraw), 5 (tempo and position).
-- Feasibility: gap and hit detection and its delay; grain positions for the page; the freeze reverb on a fast tide.
-- Does 8-bit quality sound good enough to be Contact sheet's default? Nobody has listened.
-- Wording for Spectral's Texture value ("Coarse" is a placeholder).
-- Whether the memory opens again on the bar line, or at once, when the transport is stopped.
+- Does a seed hold its pitch across the pads, and what does a second note do? Unmeasured.
+- Processor cost of Resonestor and Clouds together. Unknown.
+- Can Rate set how long a silence counts as a gap? Does a Gaps hold ever end?
+- How do the answering patch and the growing sound actually sound? Unheard.
+- How long can a value text be on the device? Unknown.
+- Owner: did "parasites" mean only Resonestor?
+- Device tests 1 (pages past page 1), 3 (MIDI into an effect), 4 (text redraw).
 
 ## Next
-1. Take the director's steering: which spine, which meaning for pads.
-2. Read `feasibility.md` when it lands.
-3. With the systems designer, build concepts that differ in kind, each with the strip drawn in every state: empty, open, waiting, held, reopening, kept, wiped.
+1. Systems designer: the seed measurement and the instrument's page 1.
+2. The director's call on the four sheets and on `Gaps`.
+3. Build the sheets together. Check them at 390 px.

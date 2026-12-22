@@ -455,3 +455,129 @@ Resonestor has now been run (`mods.md`, last section): silent without triggers, 
 - Device: does MIDI reach an effect, and do pages past page 1 show?
 
 NEXT: product designer (visual focus) — A's page 1, `Waiting`, `In Gaps` and kept against alive all need to be readable, and C needs an answer to whether it's a concept or a setting. Then the director can close the jam.
+
+## Product designer (visual focus) — turn 5 (pass 2)
+
+**The owner decided while I was writing.** Asked whether he wants a pad-played Clouds as well as the effect: "Yes but I want both parasites and drone iptions". So it's an effect plus an instrument, and the instrument has both sounds. The Parasites choice he was shown was Resonestor, so that's how I read "parasites".
+
+`feasibility.md` hadn't landed. States are drawn in `notes/visual-states.svg`, line sketches only.
+
+### The draw
+
+Python's `secrets`, lists written first: strategy 8 of 12, **"Use fewer notes"**; field 9 of 16, **subtitles**; constraint 8 of 8, **remove one knob**.
+
+- *Subtitles* gave me the rule for the device: **the text says only what the ear can't tell.**
+- *Fewer notes* and *remove one knob* undid `In Gaps` as a step of Freeze, below.
+
+### C is a setting. Better: it's a cable.
+
+**Not a concept,** because it fails the ten-second test. Load it on a drum loop that never stops, and nothing happens. A patch can afford that; a plug-in can't.
+
+**And I'd move it off the Freeze knob.** Freeze should stay `Off / On`, a switch you can slam without looking. With a third step, a hard twist right lands on the wrong one. Instead, add one source to the effect's Src list, next to Follower: **`Gaps`**. It's 0 while you play and 1 once you've stopped.
+
+| Patch | You get |
+|---|---|
+| Freeze Src `Gaps` | the sound is caught when you stop |
+| plus Mix 0 %, Blend Src `Gaps`, Amt 60 % | the cloud is silent while you play, then answers |
+| Size, Pitch or Texture Src `Gaps` | things nobody listed |
+
+- It follows "patchable into any modifier", and puts the muting on a knob he can see.
+- It avoids a trap: if In Gaps muted the cloud itself, then at Mix 100 % you'd hear nothing at all while playing.
+- **Cost:** two jacks on two pages instead of one step. So it needs a one-tap **Load** button in the browser, like the Plaits drum kit has, and a place in the fallback Patch list.
+- **How long a silence counts?** Longer than the space between notes, or every sixteenth is a gap. Say 1/4 note: 0.5 s at 120 BPM. That's half of the 1.0 s memory gone to silence, but an eighth of the 4.1 s one, so this patch should load with the longer memory. Systems designer: could Rate set this when Src is `Gaps`?
+- Position still has to skip the silence, as you said. It must judge the *input*, not the output, or a cloud that feeds itself never leaves a gap.
+
+### Making the states readable
+
+| State | Device reads | Ear tells you | Browser draws |
+|---|---|---|---|
+| **Waiting** | Freeze `Waiting` | nothing, so text has to | empty strip, the bar hanging above the open door |
+| **Open** | Freeze `Off` | your playing, clouded | strip moving, arrow in |
+| **Kept** | Freeze `On`, Feedback `Rev 65%` | same moment, forever | strip still, thick bar |
+| **Alive** | Freeze `Off`, Feedback `65%` | carries on without you, and changes | strip moving, nothing at the door, a loop from the strip back in |
+| **Gaps, you play** | no change | just you | strip moving, no grain marks |
+| **Gaps, you stop** | no change | the cloud | thick bar, grain marks start before the gap |
+
+- **Kept against alive is still against moving.** The loop's thickness is Feedback. When Freeze shuts, the loop lets go over the module's own 2 s.
+- **`Rev 65%` is true.** Frozen, the module turns Feedback into reverb. That one word says which world you're in, and why the knob now sounds different.
+- **No `Alive` text.** The point where it sustains differs by mode and was measured at one group of settings, so the word would sometimes lie.
+- **If the device doesn't redraw** (test 4), `Waiting` suffers most: it would say `On` over silence. Harmless, because the next sound is caught and heard. `Rev` would be stale until Feedback is touched.
+
+**I'd change the Waiting rule.** "Shuts once the memory has filled" makes Freeze feel late if you hit something and freeze straight after. Instead:
+- Any sound in the memory: **shut at once.**
+- Only silence: wait. Then shut when the memory is full or the sound has stopped, whichever is first.
+- "Silence" has to sit above our own −90 dBFS hiss.
+
+**`Spectral *`:** a star doesn't say what to do. I'd use `Unfreeze>`.
+
+### The effect's page 1: agreed, with one change to the fallback
+
+Keep the eight and their order. The first four are *which moment*, the last four are *what becomes of it*.
+
+**In the page-1-only fallback, Patch should replace Texture, not Feedback.** Feedback is the only way to start and stop alive by hand, and it's half of kept against alive. Each Patch can set a good Texture. Add the Gaps patch to the list; I'd give up `LFO>Pos` for it.
+
+### The instrument: Parasites and Drone
+
+**What a pad does has to be one rule for both: hit it and a note starts.** Drone breaks that today. Alive, moving Pitch turns it to hiss or rumble; it's only playable once frozen, and only roughly.
+
+**A way round it: play the seed, not the Pitch knob.** In the systems designer's test, stock Clouds fed a 220 Hz tone with Pitch at 0 still held 220 Hz (Granular) and 218 Hz (Spectral) after 30 s. So let the pad choose the pitch of what goes *in*, and leave Pitch alone. Loop drifted to 135 Hz, so it's out. Not tested: other notes, a second note while the first still lives, or anything by ear. The seed is ours, not the module's, and the page should say so.
+
+**Two ways they could live together, different in kind:**
+
+| | **Two sounds, one switch** | **One sound that grows** |
+|---|---|---|
+| How | Page 1 starts with `Sound`: `Parasites` or `Drone` | Every pad strikes Parasites, and that note feeds Clouds. Feedback decides if it dies or stays. |
+| Feels like | Two instruments in one box | A plucked string that refuses to end |
+| Good | Exactly the options he asked for. One engine at a time. | One gesture, no mode, and the seed problem solves itself |
+| Risk | Knobs change meaning when you switch | Two engines at once, processor cost unknown. He asked for *options*, and this hides them. |
+
+**I'd build the switch and test the growing one.** The switch is what he said. If the growing one sounds good and the processor allows it, it becomes how `Drone` gets its seed, so the switch still stands.
+
+**Holding and stopping.**
+- **Drone lives while the pad is held.** Let go, and Feedback falls to 0: measured, it drops 40 dB in 0.4 s in Granular and 0.7 s in Spectral. Nothing runs away, and his hand always knows how to stop it.
+- **Latch**, `Off / On`, keeps it going without the hand. Default Off.
+- **Parasites** rings for as long as Density says, held or not.
+- **Freeze** keeps the drone. Then pads move Pitch, and the pitch is approximate: most readings were within a semitone, Spectral at +12 nearly 2 flat. Say it on the page. Don't let him find it.
+
+**Level.** Parasites measured about −25 dBFS and the drone −4 to −15. Flipping the switch would jump by 10 dB or more on headphones. The two need matching before anyone hears them side by side.
+
+**Page 1, a first position for you to break:** `Sound · Position · Size · Density · Texture · Feedback · Freeze · Latch`. Pitch moves to page 2, because the pads do that job. Feedback, Freeze and Latch have no Parasites job that I know of, and three dead knobs is too many. That's the hardest thing left here.
+
+### Names
+
+| Now | Mine | Why |
+|---|---|---|
+| the effect | **Clouds FX** | Matches Rings and Rings FX. All module names are temporary. |
+| the instrument | **Clouds** | Same pattern |
+| Struck / Grown | `Parasites` / `Drone` | His own words. The browser can add "Resonestor" for people who know it. |
+| key/fixed "Pitch" | **Key Follow**, On / Off | Ends the clash with Clouds' own Pitch |
+| the fourth memory | `7.4s LoFi M`, beside `4.1s LoFi` | Seconds first |
+
+Blend To is good.
+
+### The concept sheets
+
+On all of them: one drawing, one sentence, the eight knobs with real names and starting values, and one line saying what it costs. Readable at 390 px without zooming, text 15 px or larger, and a sound to press.
+
+| Sheet | The drawing must show | The line he decides on |
+|---|---|---|
+| **1. Clouds FX** | One strip at three moments: open, kept, alive. A finger on Freeze, then on Feedback. One cable from an LFO to Freeze, open on beat 1. | "The module, with a cable for every input." |
+| **2. Clouds FX, answering** | Two rows, *you* and *cloud*, taking turns, and the two cables. Labelled **a patch on sheet 1**. | "It waits for you to stop." |
+| **3. Clouds, one switch** | The same pad twice. Parasites: a burst, a ringing string that fades. Drone: a hand holding, a strip feeding itself, the hand lifting, silence. | "Two sounds. You pick." |
+| **4. Clouds, one that grows** | One pad, one string, and the loop getting thicker as Feedback turns up, until the note doesn't end. | "One sound. You decide if it dies." |
+
+- **He makes two choices:** answering, yes or no; and sheet 3 or 4. Both work as tappable buttons.
+- Sheets 3 and 4 say plainly that Parasites is a **mod**, not Mutable's own Clouds, and that Drone's pitch is approximate once frozen.
+- Each effect sheet uses the same four-sound phrase, so the difference he hears is the idea.
+- He has clips of the drone and Resonestor. Open, kept, answering and growing still need rendering.
+- Our Plaits playing into Clouds FX drops from a sheet to a browser source.
+- **For the director:** the effect has one concept and one patch, not two rivals. I think that's honest. If you want a rival, name what it should disagree about.
+
+### Still open
+
+- Does a held seed keep its pitch across the pads, and what does a second note do to the first? This decides whether Drone is honest as I've drawn it. It can be measured with the code already in `notes/`.
+- Does a `Gaps` hold ever end? Stop for good and it sustains forever, like any freeze. My lean is yes, forever, because that's the module.
+- Did "parasites" mean only Resonestor, or more of that firmware? I've assumed Resonestor. Sheet 3 can name it, so he can correct us.
+- Whether his two-output rule touches Resonestor's stereo control: the systems designer's question, now live.
+
+NEXT: product designer (systems focus) — measure the seed across several notes, then fix the instrument's page 1, where three knobs have no Parasites job. After that the director can close the jam on the four sheets.
