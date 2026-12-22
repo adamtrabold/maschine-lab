@@ -15,7 +15,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
-## 2026-12-21 — Rename: Plates, Frings, Frings FX, new class IDs (landing, `feat/rename`)
+## 2026-12-21 — Rename: Plates, Frings, Frings FX, new class IDs (landed, `feat/rename`)
 - **What:** Plaits → **Plates**, Rings → **Frings**, Rings FX → **Frings FX** everywhere they are
   ours: host names (`kName`, `kInstrumentName`, `kEffectName`), bundles and `.so` (`Plates.vst3`,
   `Frings.vst3`, `FringsFX.vst3`), CMake targets and ctests (`Plates_param_tables`,
@@ -55,6 +55,10 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   a kept module or credit mention); 26 panel stills: same sizes, changes only where names are
   drawn; smoke `errors: none`; Impeccable 21 findings before and after. `gen.py` with `DESCRIBES`
   bumped. Package: `dist/` rebuilt from a clean build.
+
+## 2026-12-21: standard: every plug-in gets a playable page
+
+- **What:** new STANDARDS §6 rule: every plug-in, Beans, Beans FX and Clowns included, gets a playable page on the site, and isn't finished until it plays there. Owner: "The website needs to be updated too - and future projects should always be added to the website for playgroundinf".
 
 ## 2026-12-21 — Status table in the README, kept up to date by every agent (landed, `main`)
 - **What:** `README.md` "Status": one row per plug-in, five stages. New rule: whoever moves a plug-in a stage updates its row on `main` right away (`CLAUDE.md` 6, `docs/PROCESS.md` "Keeping records", `docs/STANDARDS.md` §8). Recorded: Plates, Frings and Frings FX work on the owner's Maschine+.
@@ -579,7 +583,3 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   Replaced by the Custom VSTs route once OS 2.4 allowed third-party plug-ins.
 - **Owner:** 2026-11-11: "i'd say plaits and rings are top…" (the rest of that order is no longer
   current, per 2026-12-21).
-
-## 2026-12-21: standard: every plug-in gets a playable page
-
-- **What:** new STANDARDS §6 rule: every plug-in, Beans, Beans FX and Clowns included, gets a playable page on the site, and isn't finished until it plays there. Owner: "The website needs to be updated too - and future projects should always be added to the website for playgroundinf".
