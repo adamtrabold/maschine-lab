@@ -11,7 +11,8 @@ Mutable Instruments modules as Linux VST3 plug-ins for the Maschine+ (OS 2.4 Cus
 | **Frings FX** | [Rings](https://github.com/pichenettes/eurorack/tree/master/rings), processing your sound | effect |
 | **Beans** | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads), as a synth | instrument |
 | **Beans FX** | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads), processing your sound | effect |
-| **Clowns** | [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds) | in design |
+| **Clowns** | [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds), played from the pads | instrument |
+| **Clowns FX** | [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds), processing your sound | effect |
 
 The original modules are by Émilie Gillet / Mutable Instruments. The files, the plug-in menu and the
 site still say Plaits, Rings and Rings FX until the rename lands.
@@ -25,7 +26,8 @@ site still say Plaits, Rings and Rings FX until the rename lands.
 | **Frings FX** | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Beans** | ✓ | ✓ | in progress | – | – |
 | **Beans FX** | ✓ | ✓ | in progress | – | – |
-| **Clowns** | in progress | – | – | – | – |
+| **Clowns** | in progress | in progress | – | – | – |
+| **Clowns FX** | in progress | in progress | – | – | – |
 
 Updated 2026-12-21. ✓ done · – not started. "Works on Maschine+" is ticked only when Adam says so;
 the detailed device tests are in [`INSTALL.md`](INSTALL.md). Every agent keeps this table true as it
