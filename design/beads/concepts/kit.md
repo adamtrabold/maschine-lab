@@ -74,3 +74,20 @@ That was five moves in `jobs.md`; the setup is now two, Freeze and Seed.
 - `Slices`, `Waves` and `Cut` are ours, not the module's.
 - Time has two meanings, a place or a nudge. Its text may lag until you touch it (test 4).
 - Builder: a separate short engine call per note, plus the fix for lost notes in repeated chords.
+
+# How it looks and feels
+By the product designer (visual), 2026-12-21. Sketches: `sheet.html`. Nothing has been heard or tried on the device.
+
+**What the hands do.** Left hand turns Freeze then Seed, once. After that both hands are on pads, as with any drum kit, and the strip is the one expressive move: slide up and the hits smear into fog.
+
+**How the knob row reads.** *Which piece* (Freeze, Time, Size, Shape), then *how it's played* (Seed, Density, Pitch, Dry/Wet). Knob 5 is always "make it a kit": Seed on the FX, Pads on the synth. Keep that.
+
+**Read-outs.** `Live` / `Held`. `Free` / `Hits` / `Rolls`. Size `250 ms`, or `< 250 ms` when backwards. Time stays a plain `25%` in every mode, so its text can never be out of date.
+
+**The web page.** The string closes at both ends and a comb with 16 teeth drops onto it. Pads and pieces share numbers 1 to 16, left to right. A hit fills its piece with a solid bead. The synth shows its 16 waves in a row, and the one playing is underlined.
+
+**Challenge: Time's two meanings.** The comb gives it one: Time slides whatever is on the string. In Free that's the loose beads, in Slices it's the comb. The systems design doesn't change; the picture explains it.
+
+**Risk.** On the device nobody sees the comb, so lining up the cuts there is by ear.
+
+**If this wins,** take Grid's repeat lengths as a third `Pads` value (`Slices`, `Notes`, `Repeats`). It's the same hardware move with a different pad map, and it gives Kit the beat repeat it lacks. *Cost: it needs tempo and song position (test 5).*

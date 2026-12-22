@@ -62,7 +62,7 @@ Beads has one pitch, so each new grain takes the next held note and the steady t
 - **Ask with device test 3:** when pads do reach an effect, do they also play the Sound's own instrument? If so, the FX needs its own Sound, fed from the loop's.
 
 ## The web page: the String
-One line is the recording, newest at one end, and every grain is a bead drawn from the engine's real ones. **You play it:** drag along for Time, stretch a bead for Size, lift it for Pitch. Pads work from touch and the computer keyboard, and the knobs do everything alone. The microphone is the first thing to try. The synth shows a row of 16 waves instead.
+One line is the recording, newest at the **right**, so Kit's pieces read 1 to 16 left to right, and every grain is a bead drawn from the engine's real ones. **You play it:** drag along for Time, stretch a bead for Size, lift it for Pitch. Pads work from touch and the computer keyboard, and the knobs do everything alone. The microphone is the first thing to try. The synth shows a row of 16 waves instead.
 
 ## Coverage
 ✓ supported · ◐ only if the unproven part holds · ✗ not supported

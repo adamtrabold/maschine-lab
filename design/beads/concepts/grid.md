@@ -27,7 +27,7 @@ Page 3: Env Attack, Env Decay, Env Sus, Key Follow, Note Base, LFO Phase, Bend.
 ## One knob turns the grid on
 **Seed** holds the clock rate itself: `Free` · `Hits` · `1 bar` … `1/8` · `1/16` · `1/32`.
 - **On a rate:** Time and Size snap to steps (sixteenths), Density reads `Every 4` / `None` / `Odds 60%`, and Freeze lands on the next step.
-- **On `Free`:** nothing snaps, everything reads in seconds, and it's the plain module.
+- **On `Free`:** nothing snaps, and it's the plain module. Time and Size still read in steps (see "How it looks and feels").
 
 **Beat repeat without the wait.** The module's own beat repeat lives in delay mode, which takes 1.5 s to enter. But held grains, one per tick, all reading the same place, *are* a beat repeat, and Freeze starts it on the next step. *From reading the code; needs a listen.* Delay is still there at the top of Size.
 
@@ -67,10 +67,23 @@ Page 3: Env Attack, Env Decay, Env Sus, Key Follow, Note Base, LFO Phase, Bend.
 
 ## Jobs
 - **Best:** 5, 8, 2. The safest on an untested device.
-- **Worst:** 1 (away from `Free`, it's the least like the module) and 10 (Time, Size and Density need Seed's value for their text; if test 4 fails, they're out of date until touched).
+- **Worst:** 1 (away from `Free`, it's the least like the module) and 10 (Density needs Seed's value for its text; if test 4 fails, it's out of date until touched).
 
 ## Costs and risks
 - Needs tempo **and song position** from Maschine (test 5). Without position, repeats keep time but may sit off the beat.
 - Beat repeat is common on grooveboxes. The reason to use this one is that it melts into fog on one knob.
 - He may miss the mess: Beads is loved for being loose.
 - Builder: sample-accurate ticks, snapping, and the guard for the clock crash in `tech.md`.
+
+# How it looks and feels
+By the product designer (visual), 2026-12-21. Sketches: `sheet.html`. Nothing has been heard or tried on the device.
+
+**One change I made above: Time and Size always read in steps.** Switching between seconds and steps made three knobs depend on Seed for their text. Now only Density does. On `Free` nothing snaps, so between two steps the text gets a plus: `4 steps +`. *Open: on a rate, the knob can still sit between steps and show the plus while the sound snaps. Is that honest enough? They also need the tempo to draw the text, and go out of date if it changes.*
+
+**What the hands do.** Hold a pad and the beat stutters; slide to the next for a tighter one; lift and the loop is back. Bottom two rows play forwards, top two the same lengths backwards, so the hand learns one shape twice.
+
+**How the knob row reads.** Like a sentence about a beat: "4 steps ago, 1 step long, every 1/16, 60% of the time." It's the clearest row of the three. `Odds 60%` and `Every 4` need no manual.
+
+**The web page.** A ruler sits under the string, counting back from `now`. One bead snaps to it and is read again on every tick. The synth's chord walks along the ruler, and dashed beads are the notes chance dropped. Turn Seed to `Free` and the ruler goes.
+
+**Challenge.** This may be a feature rather than an instrument. The pads of repeat lengths are the best single idea here, but they fit inside Kit as a pad map. I'd still score it whole: it leans least on the untested parts. **If Kit wins, move the repeat pads there and drop the rest.**

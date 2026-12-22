@@ -1,7 +1,25 @@
 # Notes: product designer (visual)
 
-## Where things stand (2026-12-21, after jam turn 2)
-Concept phase. My turn is in `jam.md`, "Turn 2". No director steering yet; nothing approved. `tech.md` didn't exist when I wrote.
+## Where things stand (2026-12-21, after concepts turn)
+Concept phase, step 3. Kit, Hold and Grid each have a "How it looks and feels" part, and `concepts/sheet.html` shows all three side by side in line sketches. The director hasn't scored; the slots on the sheet are empty. Nothing is approved. `jam.md` turn 3 holds the director's rulings, which replace anything below that disagrees.
+
+## This turn: what I changed and why
+- **Hold FX:** Reverb to page 1, Feedback to page 2, because Feedback does nothing while held. Freeze's middle position renamed `Pads` → `On press`.
+- **Grid:** Time and Size always read in steps, so only Density's text depends on Seed.
+- **Kit:** no table change. The comb on the string gives Time one meaning. Knob 5 is "make it a kit" on both plug-ins.
+- **String:** newest is now at the **right** (I had it at the left), so Kit's pieces read 1 to 16. Side effect: turning Time up moves a bead left.
+- **My view:** no concept killed. If Kit wins, take Grid's repeat pads as a third `Pads` value and drop the rest of Grid.
+
+## The sheet
+- One hand-editable HTML file; Inter loads from `site/fonts/`, so serve from the worktree root (falls back to system fonts).
+- Tokens are the site's, light only. Ink only: solid = pressed, sounding, or the knob that makes the idea. The wobble is an SVG filter.
+- Rendered and looked at, at 390 and 1440 (DPR 2, port 8772): no sideways scroll, nothing clipped. Columns sit side by side from 1180 px. At 320 px a few knob labels run slightly wider than their column.
+- Hold's FX is drawn with Freeze on `On press`, though it loads on `Live`; the sheet says so.
+
+## Open from this turn
+- Systems: happy with the Hold swap and the Grid read-outs, including the `+` between steps?
+- Builder: can the text formatter know the tempo, for steps?
+- Everyone: nothing has been heard. Kit depends on whether a slice of a loop sounds like a clean hit.
 
 ## Proposed, not approved
 - **Pages line up by column:** page 2 holds the second job of the knob above it. Page 1 reads "which piece" (1–4), then "how it's played" (5–8). Tables for both plug-ins are in jam.md.
@@ -35,4 +53,4 @@ Seen at 390×844 and 1440×900, with the opening sound dialog up. Two dark windo
 - Director: is the string the page's heart or decoration?
 
 ## Next
-Director's steering, then concepts with the systems designer.
+The director scores all three on the sheet. Then the winning concept goes to the owner, or back here with objections.
