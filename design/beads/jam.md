@@ -76,3 +76,58 @@ So no A > B, no Spread, and nowhere to hook in `OutputPair.h`.
 - **Visual designer:** Feedback means "bank" and Time means "wave" on the instrument. Keep the module's names and let the value explain? And how does a knob page show that something is caught?
 
 NEXT: product designer (visual focus) — make catch, slice and seed readable on eight knobs, and break my page 1.
+
+## Turn 2: product designer (visual), 2026-12-21
+
+Random draws: *"Make a blank valuable by putting it in an exquisite frame"* / bird ringing / eyes closed.
+
+### Page 1, broken and rebuilt
+Turn 1 follows the module's panel, which nobody will be looking at. Read the row as a sentence instead, one half per screen: **which piece** (1–4), then **how it's played** (5–8).
+
+| Knob | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| **FX p1** | Freeze | Time | Size | Shape | Density | Pitch | Feedback | Dry/Wet |
+| **FX p2** | Quality | Time Amt | Size Amt | Shape Amt | Seed | Pitch Amt | Reverb | Input |
+| **Beads p1** | Bank | Wave | Size | Shape | Density | Pitch | Reverb | Grains |
+| **Beads p2** | Freeze | Wave Amt | Size Amt | Shape Amt | Seed | Pitch Amt | *free* | Quality |
+
+- *Eyes closed:* **page 2 sits underneath page 1.** Time's randomness is under Time, and Seed is under Density. Turn the page and your finger stays on the subject.
+- Freeze sits beside Time: catch, then scrub.
+
+### Read-outs do the explaining
+A knob may only redraw its *own* text (device test 4), so each says what it can alone.
+- **Freeze:** `Live` / `Held`. A jack can freeze too, and this text won't show that. The web page can.
+- **Size:** `< 4.0 s` … `8 ms` … `3.3 s` … `Delay`. The bottom third plays backwards (delay_granular_player.h:52), and the shortest grain is a third of the way up.
+- **Density:** `Even 8/s` … `None` … `Random 8/s`. The exquisite frame: the silent middle becomes a **mute you can aim for**. With Seed on Clock it reads `Every 4` / `None` / `Odds 60%`; that needs Seed's value, so it may lag until Density moves.
+- **Pitch:** semitones. The module's knob has flat spots at 0, 1, 3, 4, 7, 12 and 24 (cv_reader.h:121). Keep them, so you can land an octave blind.
+- **Quality:** `Digital 4s` · `Vintage 8s` · `Tape 11s` · `Worn 16s`. Stereo recording lengths, worked out from processor.h. The real choice is clean and short or rough and long.
+
+### Pushing on turn 1
+- **Bank and Wave, not Feedback and Time**, on the instrument. A value can't rescue a label that says Feedback and changes the wave. Dry/Wet becomes **Grains**, 0% = steady tone.
+- **Patch source starts at `Random`, not `Off`.** Unpatched, the small knob *is* randomness, so `Off` would lie. Plaits already does this with `Env`.
+- **Freeze on the instrument is a sustain pedal.** It stops new grains and holds the sounding ones (wavetable_grain.h:182, wavetable_granular_player.h:52). Freeze a shimmering chord and it hangs there, while the steady tone still follows notes: play a lead over your own frozen chord. Turn 1 missed it, and it's the best reason for the instrument to exist. The ADSR mustn't close on the held chord.
+- **Challenge to the split:** two is right, but Beads is a texture machine first, so build **Beads FX first**.
+
+### Pads as ring numbers
+Bird ringers catch, tag, release. Freeze, and the 16 pads become numbered places in the caught sound, 1 newest, 16 oldest. That takes turn 1's slice pads into grains as well as delay. If effects can't receive pads (test 3), automate Time.
+
+### The web page: the string
+One diagram, drawn from the module's name. A 1.5 px ink line is the recording, newest at the left. Each grain is a **bead on it**:
+- place = Time, length = Size, height = Pitch
+- outline = Shape's real fade; an arrow for backwards
+- up to 32, the engine's limit
+
+Live, the line drifts right as sound comes in. Freeze, and it **stops dead**, closes at both ends and shows 16 numbered ticks. In delay, beads become evenly spaced taps. On the instrument, the line is the bank's row of waves.
+
+It answers job 8 at a glance, fits a phone and uses the page's existing inks. Draw it from the engine's real grains, never a lookalike animation.
+
+### Dropped
+- **One knob for Freeze and Time** (bottom = live, turn up = caught): you lose Time while live.
+- **Several caught sounds per project:** that turns an instrument into a file manager.
+
+### Open
+- **Builder:** can the engine report its live grains to the page without editing upstream code? Can Density's text refresh when Seed changes?
+- **Systems:** Delay hides at the top of Size, so leaving it lands you on 4-second grains, not your old size. I'd give beat repeat its own `Grains / Delay` knob on FX page 3. Agree?
+- **Director:** is the string the heart of the page, or decoration?
+
+NEXT: design director — judge the column-aligned pages, the renames and FX-first before concepts.
