@@ -1,4 +1,6 @@
-# 5. Clouds FX, combined
+# 5. Clowns FX, combined
+
+Clowns FX is the owner's final name for the effect. Files 1 to 4 call it Clouds FX.
 
 **Any hand can hold the sound: the knob, the strip, a pad, a cable or the clock.** Let go with all of them, and it's live again.
 
@@ -120,7 +122,7 @@ While the strip holds, it sets the spot and the Position knob waits. If the Free
 
 | | **Own Sound, first slot** | **Insert after an instrument** |
 |---|---|---|
-| How | Clouds FX sits alone in a Sound, and other Sounds are sent into it | Clouds FX is the next plug-in on the same Sound |
+| How | Clowns FX sits alone in a Sound, and other Sounds are sent into it | Clowns FX is the next plug-in on the same Sound |
 | Pads | **should reach it.** In Group mode one pad of the kit is Freeze, beside the drums. In Keyboard mode all 16 are. | go to the instrument |
 | Strip | probably follows the pads | probably goes to the instrument |
 | Still works | everything | knobs, AutoFreeze, `Gaps`, LFOs and Follower on the jacks |

@@ -1,8 +1,10 @@
 # Concept clips (2026-12-21)
 
+The plug-ins are now called **Clowns** (instrument) and **Clowns FX** (effect). "Clouds" here means Mutable's module and its code.
+
 Throwaway sound for judging the sheets. **Nobody has listened to these.** Everything below is measured or read from the code; how they sound is for you to judge.
 
-All are mp3, 192 kb/s, about −18.5 LUFS, with every peak below −1.4 dBFS. The beat, chords and notes are made up in code, at 120 BPM (one bar = 2 s). No samples.
+All are mp3, 192 kb/s, about −18.5 LUFS, with every peak below −1.2 dBFS. The beat, chords and notes are made up in code, at 120 BPM (one bar = 2 s). No samples.
 
 ## 1. `1-fx-by-hand.mp3` (22 s)
 

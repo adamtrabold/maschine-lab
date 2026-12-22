@@ -1,5 +1,8 @@
 # Notes: product designer (systems focus)
 
+## Names
+- **Final, from the owner (2026-12-21): Clowns** (instrument) and **Clowns FX** (effect). "Clouds" means only Mutable's module and its code. Files, folders and the branch keep their names, and concept files 1 to 4 aren't rewritten.
+
 ## Where things stand (2026-12-21, after round 1)
 - Round 1 scores: 1 FX by hand 8, 2 FX by itself 6, 3 pick a sound 6, 4 both at once 8 (`../scores.md`).
 - **Owner on the effect:** "This is all free let's build my own", then "I like all of these . What if the tougher controlled freeze? Or could we use a pad of it's in fx mode? I doubt it". "Tougher" is read as the touch strip.
