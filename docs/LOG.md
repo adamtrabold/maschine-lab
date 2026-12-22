@@ -15,7 +15,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
-## 2026-12-21 — Outputs: Odd > Even and Spread (spec v1.7) (landing, `feat/outputs`)
+## 2026-12-21 — Outputs: Odd > Even, Spread and level matching (spec v1.7) (landing, `feat/outputs`)
 - **What:**
   - **Rings, Rings FX: Odd > Even** (0–100 %, default 50 %) and **Spread** (−100 % to +100 %,
     default +100 %); **Plaits: Spread** (default 0 %; Out > Aux was already there). On the last
@@ -23,43 +23,53 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
     45–46. Roles appended (Plaits 54; Rings 52–53).
   - **Gain law, shared:** `plugins/core/engine/OutputPair.h` (`pairGains`): `q = min(a, 1 − a)`,
     `left = (1 − a)A + aB + s·q(A − B)`, `right = (1 − a)A + aB − s·q(A − B)`. Each channel's gains
-    are ≥ 0 and sum to 1 (no setting peaks above the louder output); `a` = 0 or 1 → nothing to
-    spread; `a` = 50 %, `s` = ±100 % → each output on its own side. Rows: `rows::outputBalance`,
-    `rows::spread` in `SharedRows.h`. Smoothed like the module's pots (0.01 per DSP block).
-  - **Bit-identical defaults:** Plaits runs its old code path while Spread is exactly 0; Rings passes
-    ODD and EVEN through untouched at exactly 50 % / +100 %.
-  - **Mono law / polarity (Rings):** where ODD and EVEN are blended, EVEN is inverted (`EvenPolarity`);
-    at Spread exactly ±100 % it keeps its own polarity, with a 10 ms fade between. Measured against
-    each output on its own side (RMS): plain ODD + EVEN loses up to 7.2 dB on the instrument's String
-    and Sym Chord, ODD − EVEN about 1 dB; but on Rings FX Modal with a percussive input ODD − EVEN
-    loses 9.6 dB and ODD + EVEN 0.5 dB. Kept the inverted blend (the brief's rule) and asked Adam
-    (spec "Your calls"; BACKLOG 62).
+    are ≥ 0 and sum to 1; `a` = 0 or 1 → nothing to spread; `a` = 50 %, `s` = ±100 % → each output
+    on its own side. Rows: `rows::outputBalance`, `rows::spread` in `SharedRows.h`. Smoothed like
+    the module's pots (0.01 per DSP block).
+  - **Automatic level matching** (`OutputPair::process`; owner: "Automatic level matching", "Yes do
+    it for any settings  that get quieter"): a channel that blends both outputs is boosted by
+    `sqrt((gA·PA + gB·PB) / blend power)`: power averages 100 ms, boost smoothed 100 ms both ways,
+    ≥ 1, ≤ +12 dB, held in silence; a peak ceiling (instant attack, 200 ms release) keeps every
+    sample at or under the louder output's recent peak. Plaits now sums OUT and AUX over the voices
+    separately and blends after (before: per voice).
+  - **Bit-identical defaults:** Plaits runs its old code path while Out > Aux is exactly 0 or 100 %
+    and Spread exactly 0; Rings passes ODD and EVEN through untouched at exactly 50 % / +100 %.
+  - **Rings blend = ODD + EVEN** as they come out (the first build inverted EVEN). Measured with
+    ideal level matching on 24 model / polyphony / input cases, against the two heard separately
+    in 1/3-octave bands: plain sum off by 1.36 dB on average, worst band −12.3 dB; inverted 1.66 dB,
+    worst band −27.6 dB (Rings FX Modal).
   - **Page-1 build:** Patch keeps its ID (Plaits 53, Rings 44, Rings FX 45); the new rows come after
     it there. No ID moves in either build, at the cost of the two builds differing after Patch
     (BACKLOG 63). `web/tools/make_param_tables.py` maps that build's layout onto the page's rows.
-  - **Harness:** `tests/bitidentity_refactor.sh` accepts rows appended after the baseline's, at
-    their defaults, and lists each (`tests/appended_rows.py`, strict: any other difference fails;
-    checked against hand-made bad saves). New `tests/outputs_check.py` (plugin_checks section 20):
-    corners, exact mirror, peaks, blend levels, clicks.
+  - **Harnesses:** `tests/bitidentity_refactor.sh` accepts rows appended after the baseline's, at
+    their defaults, and lists each (`tests/appended_rows.py`); both harnesses accept renders listed
+    with a reason in `tests/bitidentity_expected.txt` (a listed render that comes out identical
+    fails). New `tests/outputs_check.py` (plugin_checks section 20) and `testOutputPair` in
+    `mi_tests`.
   - **Web:** the page's `ROWKEY` and knob explanations (Spread dims when only one output is heard),
     four fidelity cases. Stills: `design/outputs/stills/`.
-  - **Docs:** spec v1.7 "Outputs"; STRUCTURE "Patterns: Two different outputs"; STANDARDS §4 (the
-    pattern, with the owner's words; appended rows); BUILDING §6–7; PROCESS; web/README; HANDOFF;
-    the architecture and principles pages (a patterns entry; DESCRIBES 44c3fcf).
+  - **Docs:** spec v1.7 "Outputs"; STRUCTURE "Patterns: Two different outputs" (merged with main's
+    9057141 copy: one copy, with the gain law and level matching); STANDARDS §4; BUILDING §6–7;
+    PROCESS; web/README; HANDOFF; BACKLOG 62 closed, 63–66; the architecture and principles pages.
+- **Changes the sound of old projects:** Plaits saved with Out > Aux between 0 and 100 % (where the
+  blend lost level). In the harnesses: 6 render cases (Out > Aux 60 %, 44.1 kHz) RMS +0.20 to
+  +3.98 dB, peaks +0.32 to +4.00 dB; 4 saved states (Out > Aux 60 %) RMS +0.29 to +1.73 dB. Nothing
+  else moved.
 - **Owner decisions:** 2026-12-21, "Don’t call them the same thing — but have it be the same
   separate 0-100 control for each out"; "Yes and also let spread go negative 100 which would flip
   left right signal"; the pattern: "Log this in architecture and patterns — when there are two
-  separate outs that are different than standard stereo out it should work like this".
-- **Proof (clean builds of both):** validator 47/0 × 6; ctest 4/4 × 2; native harness: tables
-  12/12, renders 620/620, states 18/18 (12 loads and 6 saves, each identical but for the appended
-  rows at their defaults; every .wav byte-identical), own vst3render 62/62, "RESULT: bit-identical
-  to the baseline, plus appended rows at their defaults (36 files)"; web harness 601/601;
-  `plugin_checks.sh` ALL PASSED (section 20: 89 checks over 309 renders: peaks never above the
-  louder output, +0.00 dB; ±100 % exact mirrors; largest step within 30 ms of a knob jump or a
-  ±100 % crossing ≤ 25 % of the signal's own largest step elsewhere; no level jump); fidelity 34
-  cases, the 4 new ones identical or < −400 dB; page: dump gains only the new knobs (role lists
-  only gain appended values), panel stills pages 1–2 unchanged (26/26), smoke errors none,
-  Impeccable 21 (unchanged). Not listened to by a person.
+  separate outs that are different than standard stereo out it should work like this"; "Can you
+  build in an offset?" → "Automatic level matching" → "Yes do it for any settings  that get quieter".
+- **Proof:** validator 47/0 × 6; ctest 4/4 × 2 (mi_tests includes `testOutputPair`: a −0.8-correlated
+  blend that loses > 3 dB comes back within 1 dB; the boost moves ≤ 0.5 dB per 10 ms on hits; no
+  sample above the louder output's peak; B = A gets no boost). Native harness: tables 12/12, renders
+  614 identical + 6 as listed, states 18/18 (4 renders as listed), own vst3render 62/62; web harness
+  595 identical + 6 as listed. `plugin_checks.sh` ALL PASSED (section 20: 166 checks over 694
+  renders; every blend within 1 dB of the outputs heard separately or held by the peak rule, never
+  above them by more than 0.5 dB; no peak above the louder output; exact mirrors; no clicks).
+  Fidelity: the 4 v1.7 cases identical or < −400 dB. Page: dump changes only the new knobs and two
+  knob notes; stills pages 1–2 unchanged; smoke errors none; Impeccable 21 (unchanged). Not
+  listened to by a person.
 
 ## 2026-12-21 — Two-output pattern recorded on main ahead of the outputs change
 - **What:** STANDARDS §4 row and STRUCTURE "Patterns" for modules with two different outputs (A > B knob, Spread −100..+100, last page, defaults reproduce the module, automatic level matching where a blend gets quieter).
