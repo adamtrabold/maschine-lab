@@ -61,3 +61,4 @@
 - 2026-12-21 (Rings blend level): asked which way the Rings ODD/EVEN blend should go (inverted / plain sum / a switch) → "Can you build in an offset?"; offered a fixed boost, automatic level matching or a polarity knob → "Automatic level matching"
 - 2026-12-21 (Rings blend level, go-ahead): "Yes do it for any settings  that get quieter"
 - 2026-12-21 (Beads): "Following the principles of the maschine labs repo, and my own build standards and processes, let’s build another module — mutable instruments’ beads. Get a team goin." → design loop started in `design/beads/`; Beads' source is public since 2026-10-12 and is in the upstream commit already pinned
+- 2026-12-21 (Beads, Random Mod): told that Beads has its own randomness on Time, Size, Shape and Pitch, and that the team wants to leave Random Mod off → "Yes remove custom randomness if it already comes with it" → no Random Mod on Beads or Beads FX; the module's own randomness is used
