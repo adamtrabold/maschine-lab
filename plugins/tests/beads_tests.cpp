@@ -620,7 +620,9 @@ void saving(bool quick)
 void flipping(bool quick)
 {
     // Every live stretch records a level one step higher than the last. In a torn copy, the place that is
-    // written next would already hold more than the newest sample.
+    // written next would already hold more than the newest sample. The levels start over after kLevels, so
+    // "more" is counted around that point; an old sample is about 750 steps behind.
+    constexpr int kLevels = 20000;
     Instance fx(true);
     fx.set(DryWet, 1);
     std::atomic<bool> stop{false};
@@ -628,7 +630,7 @@ void flipping(bool quick)
     std::thread audio([&] {
         for (int i = 0; !stop; ++i) {
             fx.set(Freeze, i % 2);
-            const float level = static_cast<float>(1 + i / 2 % 20000) / 32768.f;
+            const float level = static_cast<float>(1 + i / 2 % kLevels) / 32768.f;
             const Audio out = fx.play(256.0 / 48000, [&](int64_t, int) { return level; });
             gaps += !clean(out);
         }
@@ -646,7 +648,8 @@ void flipping(bool quick)
         std::vector<int16_t> samples(2 * 192000);
         std::memcpy(samples.data(), section + 88, samples.size() * 2);
         const int newest = samples[2 * ((at + 1) % 192000)], next = samples[2 * at];
-        torn += next > newest + 1;
+        const int ahead = (next - newest + kLevels) % kLevels;
+        torn += ahead > 1 && ahead < kLevels / 2;
     }
     stop = true;
     audio.join();
