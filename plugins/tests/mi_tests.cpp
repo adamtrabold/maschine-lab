@@ -8,6 +8,7 @@
 #include "engine/Modulation.h"
 #include "engine/Wander.h"
 #include "engine/DryWetMix.h"
+#include "engine/OutputPair.h"
 #include "params/ParamTable.h"
 #include "params/PluginInfo.h"
 
@@ -606,6 +607,94 @@ void testDisplayOrderAndMix()
 
 } // namespace
 
+// Spec v1.7 "Outputs": the gain law and the level matching (engine/OutputPair.h).
+void testOutputPair()
+{
+    using lab::mi::OutputPair;
+    // Gains: corners exact.
+    auto g = lab::mi::pairGains(0.5f, 1.f);
+    CHECK(g.aLeft == 1.f && g.bLeft == 0.f && g.aRight == 0.f && g.bRight == 1.f);
+    g = lab::mi::pairGains(0.5f, -1.f);
+    CHECK(g.aLeft == 0.f && g.bLeft == 1.f && g.aRight == 1.f && g.bRight == 0.f);
+    g = lab::mi::pairGains(0.f, 1.f);
+    CHECK(g.aLeft == 1.f && g.bLeft == 0.f && g.aRight == 1.f && g.bRight == 0.f);
+    g = lab::mi::pairGains(0.3f, 0.7f);
+    CHECK(std::fabs(g.aLeft + g.bLeft - 1.f) < 1e-6f && std::fabs(g.aRight + g.bRight - 1.f) < 1e-6f);
+
+    // Signals: A noise, B partly its inverse (correlation -0.8): their blend at 50 % loses level.
+    const int rate = 48000, n = rate * 4;
+    std::mt19937 rng(5);
+    std::normal_distribution<float> nd(0.f, 0.1f);
+    std::vector<float> a(n), b(n), hitA(n), hitB(n), l(n), r(n);
+    for (int i = 0; i < n; ++i) {
+        const float x = nd(rng), y = nd(rng);
+        a[i] = x;
+        b[i] = -0.8f * x + 0.6f * y;
+        const float env = std::exp(-static_cast<float>(i % (rate / 4)) / (0.02f * rate));   // a hit every 250 ms
+        hitA[i] = a[i] * env;
+        hitB[i] = b[i] * env;
+    }
+    auto db = [](double p) { return 10.0 * std::log10(p); };
+
+    // One output only, or each on its own side: exactly the input, no boost.
+    {
+        OutputPair p;
+        p.process(a.data(), b.data(), l.data(), r.data(), n, 0.f, 0.6f);
+        bool same = true;
+        for (int i = 0; i < n; ++i)
+            same = same && l[i] == a[i] && r[i] == a[i];
+        CHECK(same);
+        p.reset();
+        p.process(a.data(), b.data(), l.data(), r.data(), n, 0.5f, 1.f);
+        same = true;
+        for (int i = 0; i < n; ++i)
+            same = same && l[i] == a[i] && r[i] == b[i];
+        CHECK(same && p.applied(0) == 1.f && p.applied(1) == 1.f);
+    }
+    // Steady blend: within 1 dB of the outputs heard separately, after it settles (0.5 s).
+    for (float spread : {0.f, 0.5f}) {
+        OutputPair p;
+        p.process(a.data(), b.data(), l.data(), r.data(), n, 0.5f, spread);
+        const auto gg = lab::mi::pairGains(0.5f, spread);
+        double pa = 0, pb = 0, pl = 0, plain = 0;
+        for (int i = rate / 2; i < n; ++i) {
+            pa += a[i] * a[i];
+            pb += b[i] * b[i];
+            pl += l[i] * l[i];
+            const float v = gg.aLeft * a[i] + gg.bLeft * b[i];
+            plain += v * v;
+        }
+        const double ref = gg.aLeft * pa + gg.bLeft * pb;
+        CHECK(db(plain / ref) < -3.0);                    // the blend alone loses level...
+        CHECK(std::fabs(db(pl / ref)) < 1.0);             // ...and comes back to within 1 dB
+    }
+    // Percussive hits: the boost (before the peak ceiling) moves at most 0.5 dB per 10 ms, holds in
+    // the gaps, and no sample goes above the louder output's peak so far.
+    {
+        OutputPair p;
+        float last = 1.f, worstStep = 0.f, runningPeak = 0.f;
+        bool peaksOk = true;
+        for (int i = 0; i < n; i += 480) {
+            p.process(hitA.data() + i, hitB.data() + i, l.data() + i, r.data() + i, 480, 0.5f, 0.f);
+            for (int k = i; k < i + 480; ++k) {
+                runningPeak = std::max(runningPeak, std::max(std::fabs(hitA[k]), std::fabs(hitB[k])));
+                peaksOk = peaksOk && std::fabs(l[k]) <= runningPeak * 1.000001f;
+            }
+            if (i >= rate / 2)
+                worstStep = std::max(worstStep, std::fabs(20.f * std::log10(p.boost(0) / last)));
+            last = p.boost(0);
+        }
+        CHECK(worstStep <= 0.5f);
+        CHECK(peaksOk);
+    }
+    // Two outputs that add up (B = A): nothing lost, so no boost.
+    {
+        OutputPair p;
+        p.process(a.data(), a.data(), l.data(), r.data(), n, 0.5f, 0.f);
+        CHECK(p.boost(0) == 1.f && p.applied(0) == 1.f);
+    }
+}
+
 int main()
 {
     testGeneratorBypass();
@@ -619,6 +708,7 @@ int main()
     testWanderClock();
     testModulation();
     testDisplayOrderAndMix();
+    testOutputPair();
     std::printf(failures ? "%d FAILURES\n" : "all mi tests passed\n", failures);
     return failures ? 1 : 0;
 }

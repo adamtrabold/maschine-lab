@@ -7,13 +7,15 @@
 #
 #   appended_rows.py table <baseline dump> <new dump>
 #   appended_rows.py show  <baseline .show> <new .show> <new dump>
+#                          (RENDER_LINE_MAY_DIFFER=1: ignore the render's "x.wav: 1.50 s, peak" line,
+#                          for a state whose render is listed in bitidentity_expected.txt)
 #   appended_rows.py state <baseline .state> <new .state> <new dump>
 #
 # Exit 0 and one line "appended: id=default ..." if so; exit 1 with the reason if not. Strict:
 # every baseline row (or line, or saved entry) must be there byte for byte and in the same order;
 # the new IDs must all be above the baseline's highest table ID and below the MIDI controller IDs
 # (65536); a saved or shown new row must hold the default of the new build's own table.
-import re, struct, sys
+import os, re, struct, sys
 
 MIDI_FIRST = 65536
 ROW = re.compile(r'^\s*\d+ id=(\d+) (.*)$')
@@ -80,6 +82,10 @@ def show(base, new, dump):
     d = defaults(dump)
     b = open(base).read().splitlines()
     n = open(new).read().splitlines()
+    if os.environ.get('RENDER_LINE_MAY_DIFFER'):   # a render listed in bitidentity_expected.txt
+        stat = re.compile(r'^\S+\.wav: [0-9.]+ s, peak ')
+        b = [l for l in b if not stat.match(l)]
+        n = [l for l in n if not stat.match(l)]
     ids = lambda lines: [int(m.group(1)) for m in map(SHOW.match, lines) if m]
     extra, err = check_new(ids(b), ids(n))
     if err:

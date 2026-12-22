@@ -31,7 +31,9 @@
 #   Rows appended by a later spec (new parameter IDs after the baseline's, never a moved one) are
 #   the one allowed difference in sections 1 and 3: tests/appended_rows.py checks that a file
 #   differs only by them, and that every loaded or saved one holds its default; each is listed.
-#   Renders (sections 2 and 4, and every state's .wav) are always compared byte for byte.
+#   Renders (sections 2 and 4, and every state's .wav) are compared byte for byte, except those
+#   listed with their reason in tests/bitidentity_expected.txt (changes the owner asked for); each
+#   is reported, and a listed one that comes out identical fails the run.
 # Exit status 0 = everything identical. Any difference is listed and makes it non-zero.
 #
 # CAPTURE=1 tests/bitidentity_refactor.sh <build> <baseline> <page-1 build>   writes the baseline
@@ -168,6 +170,9 @@ EOF
 pt_same=0; pt_diff=0
 APPENDED=$here/tests/appended_rows.py
 appended=0   # files that differ only by appended rows at their defaults (appended_rows.py)
+EXPECTED_FILE=$here/tests/bitidentity_expected.txt
+expected=0   # renders that differ as tests/bitidentity_expected.txt says they may
+reason() { grep -v '^#' "$EXPECTED_FILE" | awk -v id="$1" '$1 == id { $1 = ""; sub(/^ /, ""); print; f = 1 } END { exit !f }'; }
 for build in std page1; do
     V=$B/VST3/Release; [ $build = page1 ] && V=$B1/VST3/Release
     for p in Plaits Rings RingsFX; do
@@ -372,6 +377,10 @@ while read -r id rest; do
     fi
     if [ -s "$OUT/wav/$id.wav" ] && cmp -s "$C/wav/$id.wav" "$OUT/wav/$id.wav" && [ "$rc" = "$(cat "$C/wav/$id.rc")" ]; then
         same=$((same + 1)); echo "$area same" >> "$summary"
+        reason "$id" >/dev/null && fail "$id is listed as expected to differ but is identical (tests/bitidentity_expected.txt)"
+    elif [ -s "$OUT/wav/$id.wav" ] && [ "$rc" = "$(cat "$C/wav/$id.rc")" ] && why=$(reason "$id"); then
+        expected=$((expected + 1)); echo "$area expected" >> "$summary"
+        echo "differs as expected: $id ($why)"
     else
         diff=$((diff + 1)); echo "$area diff" >> "$summary"
         echo "DIFFERS: $id $rest (exit $rc, baseline $(cat "$C/wav/$id.rc"))"
@@ -387,7 +396,7 @@ else
     cut -d' ' -f1 "$summary" | sort -u | while read -r a; do
         printf '  %-28s %4d / %d\n' "$a" "$(grep -c "^$a same" "$summary")" "$(grep -c "^$a diff" "$summary")"
     done
-    echo "corpus: $same identical, $diff different (of $total)"
+    echo "corpus: $same identical, $diff different, $expected differing as expected (of $total)"
 fi
 rm -f "$summary"
 
@@ -448,17 +457,27 @@ for st in "$C"/states/*.state; do
     # the plug-in path differs between builds; the shown values must not
     sed -i -e '1s|.*|(plug-in)|' -e "s|$OUT/states/||g" "$OUT/states/$k.show"
     [ "$CAPTURE" = 1 ] && continue
-    ok=1; plus=""; dump=$OUT/params/$plugin-std.txt; [ "$kind" = page1 ] && dump=$OUT/params/$plugin-page1.txt
+    sx=""; sx_why=$(reason "state:$k") && sx=1
+    ok=1; plus=""; msg=""; dump=$OUT/params/$plugin-std.txt; [ "$kind" = page1 ] && dump=$OUT/params/$plugin-page1.txt
     for ext in show resaved wav; do
-        cmp -s "$C/states/$k.$ext" "$OUT/states/$k.$ext" && continue
+        if cmp -s "$C/states/$k.$ext" "$OUT/states/$k.$ext"; then
+            [ $ext = wav ] && [ -n "$sx" ] && fail "state:$k is listed as expected to differ but renders identically (tests/bitidentity_expected.txt)"
+            continue
+        fi
         mode=$ext; [ $ext = resaved ] && mode=state
-        if [ $ext != wav ] && msg=$(python3 -I "$APPENDED" $mode "$C/states/$k.$ext" "$OUT/states/$k.$ext" "$dump"); then
+        if [ $ext = wav ] && [ -n "$sx" ]; then
+            expected=$((expected + 1)); plus="$plus (its render differs as expected: $sx_why)"; echo "state $k: .wav differs as expected ($sx_why)"
+        elif [ $ext = show ] && [ -n "$sx" ] && msg=$(RENDER_LINE_MAY_DIFFER=1 python3 -I "$APPENDED" show "$C/states/$k.show" "$OUT/states/$k.show" "$dump"); then
+            echo "state $k: .show identical but for its render's peak line and rows $msg"
+            appended=$((appended + 1)); plus="$plus (plus the appended rows at their defaults)"
+        elif [ $ext != wav ] && msg=$(python3 -I "$APPENDED" $mode "$C/states/$k.$ext" "$OUT/states/$k.$ext" "$dump"); then
             appended=$((appended + 1)); plus=" (plus the appended rows at their defaults)"; echo "state $k: .$ext identical but for rows $msg"
         else
             ok=0; fail "state $k: .$ext differs ${msg:-}"
         fi
     done
-    [ $ok = 1 ] && echo "$k: baseline save loads with identical values, re-saves the same bytes, renders identically$plus"
+    [ $ok = 1 ] && if [ -n "$sx" ]; then echo "$k: baseline save loads with identical values, re-saves the same bytes$plus"
+    else echo "$k: baseline save loads with identical values, re-saves the same bytes, renders identically$plus"; fi
 done
 [ "$CAPTURE" = 1 ] && rm -f "$OUT/states/x.wav"
 
@@ -484,8 +503,8 @@ if [ "$CAPTURE" = 1 ]; then
     cp "$OUT/cases.txt" "$C/cases.txt" 2>/dev/null || true
     rm -f "$OUT/one.sh" "$OUT/paramdump.py" "$OUT/statecases.txt"
     echo "captured into $C (status $status)"
-elif [ $status = 0 ] && [ $appended -gt 0 ]; then
-    echo "RESULT: bit-identical to the baseline, plus appended rows at their defaults ($appended files, listed above)"
+elif [ $status = 0 ] && { [ $appended -gt 0 ] || [ $expected -gt 0 ]; }; then
+    echo "RESULT: bit-identical to the baseline except as listed above: $appended files with appended rows at their defaults, $expected renders differing as tests/bitidentity_expected.txt allows"
 elif [ $status = 0 ]; then
     echo "RESULT: bit-identical to the baseline"
 else

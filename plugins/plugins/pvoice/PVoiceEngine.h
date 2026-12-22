@@ -23,6 +23,7 @@
 #include "engine/VoiceAllocator.h"
 #include "engine/Modulation.h"
 #include "engine/Wander.h"
+#include "engine/OutputPair.h"
 
 #include <cstdint>
 #include <memory>
@@ -145,8 +146,8 @@ public:
     void polyPressure(int pitch, int32_t noteId, float pressure);
     void allNotesOff();
 
-    /// One block of kBlock samples at 48 kHz. With Spread at 0 % the same signal is written to both;
-    /// otherwise OUT and AUX are spread apart (engine/OutputPair.h).
+    /// One block of kBlock samples at 48 kHz. One output heard and Spread 0 %: the same signal in
+    /// both; otherwise OUT and AUX blended, spread and level-matched (engine/OutputPair.h).
     void render(float *left, float *right);
 
 private:
@@ -171,6 +172,7 @@ private:
     lab::mi::Transport transport_;
     lab::mi::LfoClock jackClocks_[kNumJacks];
     lab::mi::WanderRandom wanderRandom_;
+    lab::mi::OutputPair outputPair_;   // spec v1.7: Out > Aux, Spread, level matching (48 kHz)
 };
 
 } // namespace pvoice

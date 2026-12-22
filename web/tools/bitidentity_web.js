@@ -18,7 +18,10 @@
 // Determinism: the wasm reads LAB_TEST_WANDER_SEED through WASI environ (as the native tests do)
 // and its clock; the page's Host stubs both, so this harness answers them itself (seed 12345, a
 // fixed clock) by wrapping WebAssembly.Instance. Nothing else of the Host is changed.
-// Exit status 0 = everything identical.
+// Renders listed in plugins/tests/bitidentity_expected.txt (changes the owner asked for, with the
+// reason) may differ in audio, never in messages; each is reported, and a listed case that comes out
+// identical fails the run.
+// Exit status 0 = everything identical (or differing only as listed).
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os');
 const repo = path.resolve(__dirname, '../..');
@@ -237,7 +240,9 @@ if (CAPTURE) {
 }
 console.log(`web engine: ${wasmPath}\nworklet:    ${worklet}\nbaseline:   ${C}\n${cases.length} cases`);
 const byArea = {};
-let same = 0, diff = 0;
+let same = 0, diff = 0, expected = 0;
+const EXPECTED = new Map(fs.readFileSync(path.join(repo, 'plugins/tests/bitidentity_expected.txt'), 'utf8').split('\n')
+  .filter(l => l.trim() && !l.startsWith('#')).map(l => { const i = l.indexOf(' '); return [l.slice(0, i), l.slice(i + 1)]; }));
 for (const c of cases) {
   let out;
   try { out = render(c); } catch (e) { out = { wav: Buffer.from('ERROR ' + e.message), msgs: Buffer.alloc(0) }; }
@@ -249,7 +254,9 @@ for (const c of cases) {
   }
   const bw = path.join(C, 'wav', c.id + '.wav'), bm = path.join(C, 'wav', c.id + '.msgs.json');
   const okW = fs.existsSync(bw) && fs.readFileSync(bw).equals(out.wav), okM = fs.existsSync(bm) && fs.readFileSync(bm).equals(out.msgs);
-  if (okW && okM) { same++; a[0]++; }
+  const why = EXPECTED.get(c.id);
+  if (okW && okM) { same++; a[0]++; if (why) { status = 1; console.log(`FAIL: ${c.id} is listed as expected to differ but is identical (bitidentity_expected.txt)`); } }
+  else if (why && okM && fs.existsSync(bw)) { expected++; console.log(`differs as expected: ${c.id} (${why})`); }
   else {
     diff++; a[1]++; status = 1;
     console.log(`DIFFERS: ${c.id} (${okW ? '' : 'audio '}${okM ? '' : 'messages'}) ${JSON.stringify(c)}`);
@@ -258,7 +265,9 @@ for (const c of cases) {
 }
 console.log(CAPTURE ? 'captured, by area:' : 'by area (identical / different):');
 for (const [k, [s, d]] of Object.entries(byArea)) console.log(`  ${k.padEnd(28)} ${String(s).padStart(4)}${CAPTURE ? '' : ' / ' + d}`);
-if (!CAPTURE) console.log(`corpus: ${same} identical, ${diff} different (of ${cases.length})`);
+if (!CAPTURE) console.log(`corpus: ${same} identical, ${diff} different, ${expected} differing as expected (of ${cases.length})`);
 console.log(`time: ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-console.log(CAPTURE ? `captured into ${C} (status ${status})` : status ? 'RESULT: DIFFERENCES (see above)' : 'RESULT: bit-identical to the baseline');
+console.log(CAPTURE ? `captured into ${C} (status ${status})` : status ? 'RESULT: DIFFERENCES (see above)'
+  : expected ? `RESULT: bit-identical to the baseline except as listed above: ${expected} renders differing as bitidentity_expected.txt allows`
+  : 'RESULT: bit-identical to the baseline');
 process.exit(status);

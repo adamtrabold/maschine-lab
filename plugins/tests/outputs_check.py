@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: MIT
 #
-# Spec v1.7 "Outputs": the A > B knob (Plaits' Out > Aux, Rings' Odd > Even) and Spread, at settings
-# other than their defaults (the defaults are covered by the bit-identity harness). Renders with
-# vst3render and checks: the corners do what the spec says (exact where the gain law is exact),
-# Spread -100 % mirrors +100 %, no setting peaks above the louder single output, Rings' blend
-# doesn't cancel (EVEN inverted), and moving either knob, or crossing Spread +-100 %, doesn't click.
+# Spec v1.7 "Outputs": the A > B knob (Plaits' Out > Aux, Rings' Odd > Even), Spread and the
+# automatic level matching, at settings other than their defaults (the defaults are covered by the
+# bit-identity harness). Renders with vst3render and checks: the corners do what the spec says
+# (exact where the gain law is exact), Spread -100 % mirrors +100 %, no setting peaks above the
+# louder single output, a blend's level is within 1 dB of the outputs heard separately where it
+# would lose level (and never boosted above that), the matching doesn't pump, and moving either
+# knob doesn't click.
 #
 #   python3 tests/outputs_check.py <build dir> [work dir]      (needs numpy; exit 0 = passed)
 import os, subprocess, sys, tempfile
@@ -20,6 +22,7 @@ T = sys.argv[2] if len(sys.argv) > 2 else tempfile.mkdtemp()
 R = os.path.join(B, 'bin', 'Release', 'vst3render')
 V = os.path.join(B, 'VST3', 'Release')
 failed = []
+STEPS = []
 
 
 def check(ok, text):
@@ -69,10 +72,16 @@ sys.path.insert(0, os.path.join(here, '..', 'tools'))
 from wavstats import write_wav  # noqa: E402
 write_wav(inp, 48000, np.stack([x, x], 1))
 
-# Models for Rings: Modal, String (worst cancellation), Sym Chord, Str+Verb. Plaits: engines VA, Chords, Swarm.
-SOUNDS = {'Plaits': ['0=%r' % (e / 23) for e in (8, 14, 16)],
-          'Rings': ['0=0', '0=0.4', '0=0.8', '0=1', '0=0.4,5=0'],
-          'RingsFX': ['0=0,7=1', '0=0.4,7=1', '0=0.8,7=1']}
+# Plaits: VA VCF, VA, Waveshape (its blend loses most), Chords, Swarm, Modal. Rings: the 6 models at
+# Polyphony 1, two at 4. Rings FX: the 6 models on the percussive input, two at Polyphony 4.
+SOUNDS = {'Plaits': ['0=%r' % (e / 23) for e in (0, 8, 9, 14, 16, 20)],
+          'Rings': ['0=%r,5=0' % (m / 5) for m in range(6)] + ['0=0.4', '0=0.8'],
+          'RingsFX': ['0=%r,8=0' % (m / 5) for m in range(6)] + ['0=0,8=1', '0=1,8=1']}
+
+
+def gains(a, s):   # core/engine/OutputPair.h pairGains
+    q = min(a, 1 - a) * s
+    return (1 - a) + q, a - q, (1 - a) - q, a + q
 
 for plugin in ('Plaits', 'Rings', 'RingsFX'):
     print('-- %s' % plugin)
@@ -98,18 +107,52 @@ for plugin in ('Plaits', 'Rings', 'RingsFX'):
                 y = render(plugin, p(plugin, a, s, pre))
                 worst = max(worst, db(np.abs(y).max()) - db(loud))
         check(worst <= 0.01, '%s %s: highest peak over 15 settings %+.2f dB against the louder single output' % (plugin, snd, worst))
-        # 4. The blend at Spread 0 against the outputs apart (A > B 50 %, Spread +100 %), RMS of L+R.
-        apart = render(plugin, p(plugin, 0.5, 1, pre))
-        mono = render(plugin, p(plugin, 0.5, 0, pre))
-        rms = lambda y: np.sqrt(np.mean(y ** 2))
-        lv = db(rms(mono[:, 0])) - db(np.sqrt((rms(apart[:, 0]) ** 2 + rms(apart[:, 1]) ** 2) / 2))
-        # Measured, not a pass mark: two uncorrelated outputs blend 3 dB down; correlated ones more or
-        # less, by their polarity (spec v1.7 "Outputs": EVEN is inverted in Rings' blend, which helps the
-        # instrument's String and Sym Chord and hurts Rings FX Modal on a percussive input, about -10 dB).
-        # The check only catches a near-total cancellation.
-        check(lv > -12, '%s %s: blend at Spread 0 is %+.1f dB against each output on its own side' % (plugin, snd, lv))
+        # 4. Level matching. The outputs heard separately: A from A > B 0 %, B from 100 % (the DSP
+        # doesn't depend on the knob). A channel with gains gA, gB carries ref = gA PA + gB PB when
+        # they don't interfere; the plain blend gA A + gB B carries less where they cancel. The
+        # plug-in must make up that loss to within 1 dB, and never boost above max(ref, plain).
+        A, Bo = only_a[:, 0], only_b[:, 0]
+        PA, PB = np.mean(A ** 2), np.mean(Bo ** 2)
+        lo, hi, limited, gainstep = 1e9, -1e9, [], 0.0
+        for a in (0.25, 0.5, 0.75):
+            for sp in (0, 0.5):
+                y = render(plugin, p(plugin, a, sp, pre))
+                gl, bl, gr, br = gains(a, sp)
+                for ch, (ga, gb) in enumerate(((gl, bl), (gr, br))):
+                    plain = ga * A + gb * Bo
+                    ref = ga * PA + gb * PB
+                    lv = 10 * np.log10(np.mean(y[:, ch] ** 2) / ref)
+                    hi = max(hi, 10 * np.log10(np.mean(y[:, ch] ** 2) / max(ref, np.mean(plain ** 2))))
+                    # Short by more than 1 dB only where the peak rule stops it: the output then
+                    # peaks within 1.5 dB of the louder output.
+                    if lv < -1.0:
+                        head = db(loud) - db(np.abs(y[:, ch]).max())
+                        limited.append((a, sp, ch, lv, head))
+                        if head > 1.5:
+                            lo = min(lo, lv)
+                    else:
+                        lo = min(lo, lv)
+                    # The applied gain (out / plain) in 10 ms windows where the blend sounds (above
+                    # -30 dB of its peak): its largest step per window, reported (the slow boost is
+                    # bounded by mi_tests; the peak ceiling acts like a limiter, instantly).
+                    w = 480
+                    m = (len(plain) // w) * w
+                    rp = np.sqrt(np.mean(plain[:m].reshape(-1, w) ** 2, 1))
+                    ro = np.sqrt(np.mean(y[:m, ch].reshape(-1, w) ** 2, 1))
+                    ok = rp > rp.max() * 10 ** (-30 / 20)
+                    both = ok[1:] & ok[:-1]
+                    if both.any():
+                        gdb = 20 * np.log10(np.maximum(ro, 1e-20) / np.maximum(rp, 1e-20))
+                        gainstep = max(gainstep, float(np.abs(np.diff(gdb))[both].max()))
+        check(lo >= -1.0 and hi <= 0.5, '%s %s: level against the outputs heard separately %+.1f dB at worst, never above '
+              'them or the plain blend by more than %+.1f dB (6 settings x 2 channels)' % (plugin, snd, lo, hi))
+        for a, sp, ch, lv, head in limited:
+            print('   note %s %s: A > B %d %%, Spread %d %%, %s: %+.1f dB, held by the peak rule (peak %.1f dB under the louder output)'
+                  % (plugin, snd, a * 100, sp * 100, 'LR'[ch], lv, head))
+        STEPS.append(gainstep)
+        print('   info %s %s: applied gain moves at most %.1f dB per 10 ms' % (plugin, snd, gainstep))
 
-    # 5. Clicks: knobs jumped while sounding (smoothed); crossing Spread +-100 % (EVEN's polarity, 10 ms fade).
+    # 5. Clicks: knobs jumped while sounding (smoothed), into and out of the defaults.
     ia, isp = IDS[plugin]
     snd = SOUNDS[plugin][1]
     moves = [('A > B 0 -> 100 %', '%d=0,%d=1,%d=1@0.6' % (isp, ia, ia)),
@@ -132,6 +175,6 @@ for plugin in ('Plaits', 'Rings', 'RingsFX'):
         check(near <= far * 1.05 and jump < 1.0,
               '%s: %s: largest step near the move %.1f%% of the largest elsewhere, level %+.1f dB' % (plugin, name, 100 * near / far, jump))
 
-print('%d renders' % count[0])
+print('%d renders; applied gain step per 10 ms: largest %.1f dB, median %.1f dB' % (count[0], max(STEPS), float(np.median(STEPS))))
 print('OUTPUT CHECKS PASSED' if not failed else 'OUTPUT CHECKS FAILED (%d)' % len(failed))
 sys.exit(1 if failed else 0)

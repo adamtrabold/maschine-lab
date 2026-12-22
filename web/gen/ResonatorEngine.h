@@ -199,7 +199,7 @@ private:
     int samplesSinceStrum_ = 1 << 20;
     float inLevel_ = 0.f;     // rings.cc noise-gate follower (effect)
     float dcX_[2] = {}, dcY_[2] = {};
-    lab::mi::EvenPolarity evenPolarity_;   // spec v1.7: EVEN's sign where it is blended with ODD
+    lab::mi::OutputPair outputPair_;   // spec v1.7: Odd > Even, Spread, level matching (48 kHz)
     lab::mi::WanderClock wanderClock_;
     lab::mi::WanderNotePhase wanderNote_;
     lab::mi::WanderRandom wanderRandom_;
