@@ -14,3 +14,4 @@ Decisions are logged verbatim at the bottom of `design/owner.md` too.
 - 2026-12-21 (Clouds, which effect, asked again): "I guess I’m not understanding the workflow of these options diagram it out for me" → drew the signal path and who turns Freeze in each option; no choice made yet
 - 2026-12-21 (Clouds, who should turn Freeze on and off): "How does the unit work I can’t remember?" → answered from the firmware; no choice made yet
 - 2026-12-21 (Clouds, which effect to build): "I like all of these . What if the tougher controlled freeze? Or could we use a pad of it’s in fx mode? I doubt it" → likes all three; read "tougher" as the touch strip; findings in `design/clouds/strip-and-pads.md`; the effect goes forward as 1 with 2 folded in, plus strip and pad control of Freeze to be designed
+- 2026-12-21 (Clouds name): "Had a name idea - clowns instead of clouds" → name idea logged ("Clowns" / "Clowns FX"); nothing renamed yet
