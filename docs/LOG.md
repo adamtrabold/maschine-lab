@@ -15,7 +15,8 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
-## 2026-12-22 — Clowns and Clowns FX on top of Beans: seven plug-ins together (landing, `clowns/finish`)
+## 2026-12-22 — Clowns and Clowns FX on top of Beans: seven plug-ins together (landed, `main`; site published)
+- **Reviewed:** fresh review 3 of bf198b0, Pass (`docs/reviews/2026-12-22-clowns-3.md`). Its doc fixes are in the landing commit.
 - **What:** `main` with Beans and Beans FX merged in. One build, one `mi.wasm`, one page with seven tabs (two rows on a phone).
   - **How a frozen Clowns recording is saved is settled:** the shared section (`core/vst/StateSection.h`), tag `REC1`,
     version 1, instead of Clowns' own tag and checksum. No project had the old one. From now on it is permanent.

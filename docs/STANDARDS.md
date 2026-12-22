@@ -30,7 +30,7 @@ built to best practices…"; written into every refactor brief).
 |---|---|
 | How the team works (roles, rounds, reviews, what the owner sees, questions) is the owner's skill, currently **design-buds**; its authoritative copy is github.com/adamtrabold/design-buds (use it when a local copy differs). This repo doesn't restate it; [`PROCESS.md`](PROCESS.md) holds only this project's specifics. | `CLAUDE.md` 1; `owner` 2026-12-21 (process docs) |
 | `design/params-spec.md` is the source of truth for what a plug-in does (knobs, ranges, behaviour); `plugins/STRUCTURE.md` for how the code is put together. | `CLAUDE.md` 2; `STRUCTURE` |
-| The 2026-11-11 build order (hurdy-gurdy, drone, chords) is **not current**; the work is Plates, Frings, Frings FX, Beans, Beans FX and the web playground. | `owner` 2026-12-21 (Job 3; Beads) |
+| The 2026-11-11 build order (hurdy-gurdy, drone, chords) is **not current**; the work is Plates, Frings, Frings FX, Beans, Beans FX, Clowns, Clowns FX and the web playground. | `owner` 2026-12-21 (Job 3; Beads; Clowns) |
 
 ## 2. Upstream and licences
 
@@ -43,7 +43,7 @@ built to best practices…"; written into every refactor brief).
 
 | Rule | Source |
 |---|---|
-| The plug-ins are named **Plates**, **Frings**, **Frings FX**, **Beans** and **Beans FX** (ports of Mutable Instruments Plaits, Rings and Beads; credits and licences still name the modules). The first three were renamed 2026-12-21 with **new class IDs** (old projects don't find them). Names and class IDs are **not frozen** yet; freezing them is the owner's call (parked until after the device test). | `owner` 2026-12-21 (names): "Change names of. plaits to plates, and rings to frings", "Frings FX", "Everything, IDs too"; `BACKLOG` 26 |
+| The plug-ins are named **Plates**, **Frings**, **Frings FX**, **Beans**, **Beans FX**, **Clowns** and **Clowns FX** (ports of Mutable Instruments Plaits, Rings, Beads and Clouds; credits and licences still name the modules). The first three were renamed 2026-12-21 with **new class IDs** (old projects don't find them). Names and class IDs are **not frozen** yet; freezing them is the owner's call (parked until after the device test). | `owner` 2026-12-21 (names): "Change names of. plaits to plates, and rings to frings", "Frings FX", "Everything, IDs too"; `BACKLOG` 26 |
 | A new plug-in gets **new random class IDs** and a new four-letter state magic; never reuse another's. | `STRUCTURE` "Adding a plug-in" |
 
 ## 4. What never moves (IDs, state, sound)

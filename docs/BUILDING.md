@@ -117,14 +117,14 @@ The build used if the Maschine+ only shows the first page of 8 knobs (adds a Pat
 cd "$REPO/plugins"
 cmake --preset maschine-plus-zig -B out/page1 -DLAB_PAGE1_PATCH=ON && cmake --build out/page1
 ```
-Validator 47/0 × 5 again.
+Validator 47/0 × 7 again.
 
 ## 5. Unit tests (ctest)
 
 ```sh
 cd "$REPO/plugins"
-(cd out/maschine-plus && ctest)        # 6/6 passed
-(cd out/page1 && ctest)                # 6/6 passed
+(cd out/maschine-plus && ctest)        # 8/8 passed
+(cd out/page1 && ctest)                # 8/8 passed
 ```
 The eight: `Plates_param_tables`, `Frings_param_tables`, `Beans_param_tables`, `Clowns_param_tables` (exported tables vs the
 committed copies in `tests/param_tables/`, and `tests/param_tables/page1/` for the page-1 build), `common_tests`,

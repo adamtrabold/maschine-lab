@@ -71,6 +71,9 @@ at edb3122 plus this round's fixes).
   undefined: 0 on the module's ARM chip, unshifted on x86 and WebAssembly. About 1 in 32 splice candidates. From
   reading, not measured on ARM; `clowns_fidelity.py` can't see it. (Clowns review 1, 2026-12-21)
 
+- **The page's top line is out of date:** "Spec v1.2 · 18 Dec · not on the unit yet" (`site/index.html`). Plates, Frings
+  and Frings FX work on the owner's Maschine+. (landing Clowns, 2026-12-22)
+
 ## Open tasks
 
 - **Longer recording in Clowns must still open today's projects.** A frozen recording is saved with the size of its
