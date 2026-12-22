@@ -581,3 +581,107 @@ On all of them: one drawing, one sentence, the eight knobs with real names and s
 - Whether his two-output rule touches Resonestor's stereo control: the systems designer's question, now live.
 
 NEXT: product designer (systems focus) — measure the seed across several notes, then fix the instrument's page 1, where three knobs have no Parasites job. After that the director can close the jam on the four sheets.
+
+## Product designer (systems focus) — turn 6
+
+The owner wants the effect **and** an instrument with both sounds. An interim `feasibility.md` landed as I finished. What it changes is at the end of this turn.
+
+### The seed: it works, within limits
+
+Measured on unmodified stock code, best quality, Pitch at 0, a sine seed, 30 s runs. Code: `notes/seed-pitch.cc` and `.py`. Numbers only; nobody has listened.
+
+**Does the drone keep the note that seeded it?** Cents off after 25 to 30 s:
+
+| Note | Granular, Density 20 % | Spectral, Density 80 % |
+|---|---|---|
+| C2 | lost | lost |
+| G2 | 0 to +8 | +46 at Feedback 80 %, lost at 95 % |
+| C3 | +6 to +10 | +5 to +12 |
+| G3 | −6 | −26 to −28 |
+| C4 to C6 | within 5 | within 5 |
+
+- **Playable from C3 up.** Low notes die because the module filters lows out of its feedback, from about 85 to 110 Hz at these settings (my arithmetic, `dsp/granular_processor.cc:190-196`). Lower pads should be moved up an octave, and the page should say so.
+- **Loop is out.** It drifted off every note.
+- **Granular only sustains near the ends of Density:** up to about 20 to 30 %, and from about 75 to 80 %. Between, it fell silent, even at Feedback 95 %.
+
+**What does a second note do?** By itself, almost nothing: the first note wins. Even a loud second seed ended 20 dB or more below it. But if Feedback drops to 0 **for half a second** while the new note is seeded, the new note takes over, within 3 cents, in both modes.
+
+**So the Drone rule is:** a new pad lets go of the old note and grows the new one, taking about half a second. One note at a time. Two notes seeded together both survived in Granular, but in Spectral one swamped the other.
+
+### A correction to my turn 4
+
+I proposed Density 70 % as the effect's starting value. **Feedback can't sustain there in Granular,** so Alive would seem broken. Start at **80 %**, still to be tuned by ear.
+
+### The three knobs with no Parasites job
+
+Two of them do have one, in the mod's own code (Parasites `32fa66f`, `clouds/dsp/granular_processor.cc:231-272`):
+
+| Knob | In Drone | In Parasites |
+|---|---|---|
+| **Feedback** | whether the note lives | **harmonics:** moves the overtones (line 247) |
+| **Freeze** | keeps the sound as it is | **protects the last note:** it rings on while new pads all use the other voice (`resonestor.h:144-152`). Measured: the first note stayed present through three more pads, where without Freeze it was gone after two. It still fades. |
+| **Latch** | the note goes on without the hand | none |
+
+So **Latch goes to page 2**. Freeze already keeps a Drone going hands-free.
+
+### The instrument's page 1
+
+`Freeze · Position · Size · Sound · Density · Texture · Feedback · Reverb`
+
+It's the effect's page with two swaps: **Sound** takes Pitch's place, because pads do pitch, and **Reverb** takes Mix's, because there's nothing dry to mix. Six knobs stay under the same fingers in both plug-ins.
+
+| Knob | Parasites | Drone |
+|---|---|---|
+| Freeze | protect the last note | keep the sound |
+| Position | how hard and bright the strike is | where in the memory it reads |
+| Size | the chord | grain length |
+| Sound | `Parasites` | `Drone` |
+| Density | how long it rings | how thick; dead in the middle |
+| Texture | dark to open to narrow | grain shape |
+| Feedback | harmonics | does it live |
+| Reverb | staggers the strings of the chord | reverb |
+
+- The value text says the job, as we agreed for the effect: `Harm 40%`, `Ring 60%`, a chord name.
+- **The two sounds keep separate settings.** Otherwise a good Parasites setting could switch to a silent Drone. This needs two values behind each shared knob, so the engineer has to say how that saves. If it can't, Sound loads safe starting values.
+- Page 2: Latch, Drone's mode (Grains or Spectral), Memory, Grain Pan, Drive (Parasites' distortion), Tune, Bend, Key Follow.
+- **Level:** the two must be matched before he hears them side by side.
+
+### Your changes, answered
+
+| Change | Answer |
+|---|---|
+| **`Gaps` as a jack source** | **Yes.** Better than mine: Freeze stays a plain switch, and the muting is on a knob he can see. |
+| Rate sets how long a silence counts | **Yes.** Rate does nothing unless Src is LFO, so it's free. Its default is 1 bar, so the Load button must set 1/4. |
+| Position skips the silence | **Yes, only when Freeze's Src is `Gaps`.** Gaps listens to the input, never the output. |
+| A Gaps hold lasts forever | **Yes.** It ends when he plays again. |
+| Freeze shuts at once if any sound is in the memory | **Yes.** Mine would have felt late. |
+| Fallback: Patch replaces Texture | **Yes, on both plug-ins.** Feedback matters more. |
+| Fallback list: Gaps in, `LFO>Pos` out | **Yes.** |
+| Latch | **Yes, on page 2.** |
+| Clouds FX, Clouds, Key Follow, `Unfreeze>`, `Rev 65%` | **Yes.** |
+
+C is a patch, then, and not a concept.
+
+### Switch, or one sound that grows?
+
+**The switch.** He asked for options, and it runs one engine at a time. The growing one has a problem the numbers show: a second note doesn't take over unless the first is let go, so strikes over a living note would mostly vanish. It could still be worth a sheet if the director wants him to choose.
+
+### The two-output rule and Resonestor
+
+My reading from turn 4 stands: its two voices take turns, so an A > B knob would mute every other pad. **This is now live and is the owner's call,** with buttons: *keep the mod's own stereo control* (my recommendation) or *use your A > B and Spread*. If the second, `OutputPair.h` hooks in straight after Resonestor.
+
+### Still open
+
+- Owner: the stereo question above, and whether "parasites" meant only Resonestor.
+- By ear: everything. Start with half-second handovers, which may feel slow.
+- Engineer: Resonestor's processor cost, separate settings per sound, and carrying Parasites beside stock, since both use the same internal names.
+
+### What the interim feasibility report changes
+
+- **A caught sound can be saved with the project,** 119 to 131 KB each. That overturns my turn 4: a project saved while frozen should come back frozen, with its sound. `Waiting` is then only for a memory with nothing in it.
+- **Stretch is silent in our copy of the code,** because of an upstream bug. A fix outside that code looks possible but is untested. Until it works, Stretch stays off the Mode list and the fallback Patch list. What I said about Stretch came from reading the code, not from hearing it.
+- **Spectral's cost comes in lumps.** Its worst block is estimated at 55 to 85 % of one audio buffer on the device. So **Drone starts in Granular**, and Spectral is the second choice until that work is spread out.
+- **The dry sound should be mixed outside the module,** which loses 9 dB and the top end otherwise.
+- **Two-output rule:** the report notes one exception, that Spectral's glitch differs per side in stereo. It's still one glitching stereo sound, so I'd leave the rule out there.
+
+NEXT: design director — the seed holds, page 1 is settled and `jobs.md` is written. Close the jam: which sheets go ahead, and whether the growing sound gets one.

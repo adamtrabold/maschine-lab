@@ -1,41 +1,42 @@
 # Notes: product designer (systems focus)
 
-## Where things stand (2026-12-21, jam pass 2, turn 4)
-- My turns are 1 and 4 in `../jam.md`. `jobs.md` and concepts aren't started.
-- `feasibility.md` hadn't landed. Assumed: one stock Clouds fits the processor, the mix can happen outside the module, a saved project can't carry the memory.
-- The owner hasn't said whether he wants an instrument. Both outcomes work: B is separate, and dropping it takes nothing from A.
+## Where things stand (2026-12-21, jam turn 6)
+- My turns are 1, 4 and 6 in `../jam.md`. `../jobs.md` is written, short list first. No concepts yet.
+- **Owner's decision:** effect plus instrument, the instrument with both the Parasites sound and the drone. "Parasites" is read as Resonestor.
+- An interim `feasibility.md` landed at the end of turn 6 and is folded in. Resonestor, drone, delay and the web build are still to come in it.
 
-## Positions (proposed to the team, not approved)
-- **A, patchable effect,** contains Alive. **B, instrument:** Resonestor leads, because the first pad makes a note. **C, answering:** may be only a Freeze setting.
-- Page 1: Freeze, Position, Size, Pitch, Density, Texture, Feedback, Mix. Mode on page 2.
-- Page-1-only build: slot 7 becomes Patch, whose setups include the mode.
-- Eight jacks, eight pages. Blend To picks what the Blend jack reaches.
-- Freeze jack: shut when Freeze + Amt x source >= 0.5. On + Saw Up at 1 bar is open one beat, held three.
-- Freeze reads Off, On, In Gaps. In Gaps has its own detector, because the follower is too late and its scale is wrong.
-- Hiss always on at about -90 dBFS. No burst in A.
-- A wiping change waits while frozen. Freeze with nothing caught reads Waiting.
-- Stock modes only in A. Oliverb and Beat-Repeat could be later plug-ins.
+## Positions (proposed, not approved)
+- **Clouds FX** page 1: Freeze, Position, Size, Pitch, Density, Texture, Feedback, Mix. Density starts at 80 %, not 70 %.
+- **Clouds** page 1: Freeze, Position, Size, Sound, Density, Texture, Feedback, Reverb. Same places as the effect; Sound for Pitch, Reverb for Mix.
+- Latch on page 2. The two sounds keep separate settings, if the engineer can save them.
+- Drone: one note at a time, from C3, about half a second to change notes, Granular first, Spectral second (its cost comes in lumps). Never Loop.
+- Answering is a patch: `Gaps` as a jack source, Rate sets how long a silence counts, Position skips the silence.
+- Freeze shuts at once if any sound is in the memory; otherwise `Waiting`.
+- A project saved while frozen comes back with its sound.
+- Stretch stays off the lists until its upstream bug has a working fix outside upstream code.
+- Freeze jack: shut when Freeze + Amt x source >= 0.5.
+- Eight jacks, eight pages on the effect. Blend To picks what the Blend jack reaches.
+- Fallback: Patch replaces Texture on both plug-ins.
+- Switch over the growing sound. A new strike over a living note mostly vanishes.
 
-## Measured (code: `alive-pitch.cc`, `alive-pitch.py`)
-- Self-sustaining sound doesn't hold a pitch other than 0. It climbs to hiss, falls to rumble, or dies.
-- Grown at 0 and then frozen, it follows Pitch roughly. Spectral is the least accurate.
-- Feedback to 0: a 40 dB fall takes 0.4 to 0.7 s.
-- One setting of the other knobs only, and nobody has listened.
-- Resonestor was run by the orchestrator, not me: `../mods.md`, last section, and `resonestor-test.cc`.
+## Measured
+- `seed-pitch.cc/.py`: seeds hold their note from C3 up; the first note wins unless Feedback drops for about 0.5 s; Granular sustains only near the ends of Density.
+- `alive-pitch.cc/.py`: moving Pitch while alive ruins the note; frozen, it follows roughly.
+- Resonestor's Freeze keeps the last note's voice from being taken over. It still fades.
+- Sine seeds, best quality, few settings. Nobody has listened.
 
 ## Settled from code
-- Stock Clouds' outputs are a stereo pair in all modes and qualities. No A > B, no Spread, no `OutputPair.h` hook.
-- Resonestor: my reading is that the pattern doesn't apply, because its two voices alternate on each trigger. Confirm with the owner if B goes ahead. The hook would sit right after that mode.
-- The module's "stereo spread" is called Grain Pan here (director, turn 3) and only acts in Granular.
+- Stock Clouds' outputs are a stereo pair. The two-output pattern doesn't apply.
+- In Resonestor, Feedback sets harmonics, Reverb staggers the chord's strings, dry/wet is distortion.
 
 ## Open
-- Owner: instrument or not. Level matching on dry/wet only if measurements show a dip.
-- By ear: starting values, Alive's level on headphones, Bar Freeze's reverb, Spectral's tuning.
-- Names: the shared key/fixed "Pitch" knob clashes with Clouds' Pitch; the 7.4 s memory setting needs a short name.
-- Whether Random Mod is wanted here, since every jack's LFO already has random shapes. Kept for consistency.
+- Owner, with buttons: Resonestor's own stereo control (recommended), or his A > B and Spread? Did "parasites" mean only Resonestor?
+- By ear: all of it, first the half-second handover, levels between the two sounds, and starting values.
+- Engineer: Resonestor's cost, separate settings per sound, Parasites beside stock with clashing names, the Stretch fix, spreading out Spectral's work.
 - Device tests 1, 3, 4 and 6 in `params-spec.md`.
+- Whether Random Mod is wanted, since every jack's LFO has random shapes.
 
 ## Next
-1. Read `feasibility.md`; revisit the three assumptions.
-2. After the visual designer and director close the jam: write `jobs.md` with flows for catching, playing the catch, growing and stopping, returning to live, and reopening a project.
-3. In the concepts: what every page-1 knob does in each mode.
+1. The director closes the jam and picks the sheets.
+2. With the visual designer: the concept sheets, including what every page-1 knob does in each mode.
+3. Before the owner sees them: check each 9+ concept against `jobs.md`.
