@@ -33,7 +33,6 @@ namespace clowns {
 constexpr bool kEffect = CLOWNS_EFFECT != 0;
 inline const lab::params::PluginInfo &kInfo = kEffect ? kEffectInfo : kInstrumentInfo;
 constexpr uint32_t kRecordingTag = lab::params::fourCharCode('R', 'E', 'C', '1');
-static_assert(int(kInMode) == int(kFxMode));
 
 class Plugin : public lab::vst::NotePlugin
 {
@@ -95,7 +94,8 @@ protected:
     bool formatDynamic(ParamID id, ParamValue value, char *text, size_t size) override
     {
         const lab::params::ParamSpec &row = kInfo.params[id];
-        return formatForMode(row.role, static_cast<int>(std::lround(plain(kInMode))),
+        const int mode = kEffect ? static_cast<int>(std::lround(plain(kFxMode))) : kInstrumentMode;
+        return formatForMode(row.role, mode,
                              static_cast<float>(lab::params::toPlain(row, value)), text, size);
     }
 

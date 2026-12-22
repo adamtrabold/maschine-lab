@@ -440,7 +440,8 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
     // ---- cv_scaler.cc Read() ----
     const float once = snap_ ? 1.f : 0.f;
     auto follow = [&](float &value, float target, float coefficient) { value += std::max(once, coefficient) * (target - value); };
-    follow(position_, std::clamp(targets_[kRolePosition] + jack[kJackPosition], 0.f, 1.f), kPositionSmoothing);
+    const float positionLow = effect_ ? 0.f : kInstrumentPositionLow, positionHigh = effect_ ? 1.f : kInstrumentPositionHigh;
+    follow(position_, std::clamp(targets_[kRolePosition] + jack[kJackPosition], positionLow, positionHigh), kPositionSmoothing);
     follow(density_, std::clamp(targets_[kRoleDensity] + jack[kJackDensity], 0.f, 1.f), kDensitySmoothing);
     follow(sizeJack_, jack[kJackSize], kSizeJackSmoothing);
     follow(textureJack_, jack[kJackTexture], kTextureJackSmoothing);

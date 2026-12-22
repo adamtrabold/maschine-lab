@@ -11,7 +11,7 @@ Mutable Instruments modules as Linux VST3 plug-ins for the Maschine+ (OS 2.4 Cus
 | **Frings FX** | [Rings](https://github.com/pichenettes/eurorack/tree/master/rings), processing your sound | effect |
 | **Beans** | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads), as a synth | instrument |
 | **Beans FX** | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads), processing your sound | effect |
-| **Clowns** | [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds), played from the pads | instrument |
+| **Clowns** | Resonestor, the tuned strings of [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds) with the Parasites firmware, played from the pads | instrument |
 | **Clowns FX** | [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds), processing your sound | effect |
 
 The original modules are by Émilie Gillet / Mutable Instruments.

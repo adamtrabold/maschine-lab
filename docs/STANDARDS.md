@@ -46,6 +46,16 @@ built to best practices…"; written into every refactor brief).
 | The plug-ins are named **Plates**, **Frings**, **Frings FX**, **Beans**, **Beans FX**, **Clowns** and **Clowns FX** (ports of Mutable Instruments Plaits, Rings, Beads and Clouds; credits and licences still name the modules). The first three were renamed 2026-12-21 with **new class IDs** (old projects don't find them). Names and class IDs are **not frozen** yet; freezing them is the owner's call (parked until after the device test). | `owner` 2026-12-21 (names): "Change names of. plaits to plates, and rings to frings", "Frings FX", "Everything, IDs too"; `BACKLOG` 26 |
 | A new plug-in gets **new random class IDs** and a new four-letter state magic; never reuse another's. | `STRUCTURE` "Adding a plug-in" |
 
+## 3b. Which settings a plug-in shows
+
+| Rule | Source |
+|---|---|
+| **No setting that does nothing.** Every mode, option and knob in a plug-in does something you can hear, in the way that plug-in is used. | owner 2026-12-22: "Any mode should not give me settings that don’t do anything." |
+| **If a mode or knob can't work for what the plug-in is, leave it out.** An instrument is played from pads with nothing coming in, so a mode that only processes sound isn't in the instrument; it goes in the FX. Being on the original module isn't a reason to keep it. (Clowns lost five of its six modes to this.) | owner 2026-12-22: "it shouldn’t be there at all" |
+| **A knob that another setting switches off is fine**, if some setting of the plug-in makes it work. Dim it on the page while it's off, and say which setting turns it on. | owner 2026-12-22: "It’s fine if there are disabled ones sometimes that turn on when another setting is set a certain way" |
+| **A knob's travel doesn't end in silence by surprise.** If the module goes silent at an end only because nothing comes in, the instrument stops short of it. | from the rules above (Clowns' Position) |
+| **Check it, don't assume it:** before review, play a pad (or run the drum loop, for an FX) in every mode at the defaults, and move every knob in each. Anything silent or unchanged is a finding. | 2026-12-22: Clowns passed three reviews with five silent modes |
+
 ## 4. What never moves (IDs, state, sound)
 
 | Rule | Source |
@@ -82,6 +92,7 @@ build enforces the layers. Only what breaks the device or the proof is repeated 
 | Everything the owner should see lives on the site as pages. | `owner` 2026-12-18: "i want to make it a page"; the first HANDOFF (`git show 3051426:HANDOFF.md`, owner preferences) |
 | The site uses its own **Herbarium** visual system: palette tokens (ground `#E6E4DF` … ink `#1B1B19`), Inter (self-hosted), 1.5 px ink rules, word segments with a 2 px underline, lamp green only for "note held", 8 px grid, breakpoints 600/1024. New pieces reuse the tokens. | `owner` 2026-12-18 ("use the template / system we've been using for other project sites"); `site/NOTES` |
 | The panel is a functional stand-in in the site's own style, **not a replica** of NI's hardware or screens. | `owner` 2026-12-18 (page); `HANDOFF` |
+| **On/off knobs switch with one tap on the page,** on the knob or on its screen, in every plug-in (Freeze and any other Off/On list). `isSwitch()` in `site/index.html` does it for every Off/On row by itself: name the two texts `Off` and `On`. | owner 2026-12-22: "On the freeze/on off controls I want to be able to tap the button or the screen on the website (true for any plugin)" |
 | Light theme only for now; dark mode is a separate later job (parked). | `owner` 2026-12-21 (architecture page) |
 | **Impeccable is for the site only** (`site/`), never the plug-in code, and **not pinned**: it is kept at the newest `skill-v*` tag of github.com/pbakaus/impeccable, updated in place by the skill's `tools/impeccable.md` steps. The installed tag and detector version are recorded in `.claude/skills/impeccable/VENDOR.txt` (2026-12-21: `skill-v4.13.20`; detector `impeccable@4.13.16`). | `owner` 2026-12-21 (Impeccable; Impeccable version: "Impeccable should be the latest version.") |
 | Page checks (BUILDING §8): Playwright at 390×844 and 1440×900, DPR 2: no console errors, no horizontal scroll. **Known exception:** `index.html` scrolls 3 px sideways at 390 px today (`smoke.js`: `phone scroll [ 393, 390 ]`, pre-existing; [`BACKLOG.md`](BACKLOG.md) Bugs 3); a change must not make it worse, and new pages must pass. | `site/NOTES`; `web/NOTES`; `HR` SITE-3 |

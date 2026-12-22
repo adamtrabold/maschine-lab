@@ -42,7 +42,7 @@ const NO_KNOB = {
   // Bank, Velocity, Key/Fixed, Bend or Drone. Neither engine reads the other one's.
   B: { 6: 0, 15: 0, 37: 0, 38: 0, 39: 0 },
   BX: { 7: 0, 16: 0, 49: 0, 50: 0, 51: 0 },
-  C: { 16: 0 },   // Clowns has no In Gain (ClownsEngine.h)
+  C: { 0: 5, 16: 0 },   // Clowns is always Resonestor and has no In Gain (ClownsParams.h)
   G: {},
 };
 // Each role's starting value, by role number: the default of the knob that drives it, else NO_KNOB.

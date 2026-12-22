@@ -264,7 +264,7 @@ exact, the rest more than 120 dB below the peak (wasm vs glibc maths in the resa
 
 Clowns and Clowns FX have their own, because their input noise is random (it fixes the seed on both sides):
 ```sh
-python3 web/tools/clowns_fidelity.py   # "48 of 48 identical"
+python3 web/tools/clowns_fidelity.py   # "28 of 28 cases identical"
 node web/tools/clowns_level.js         # the page's level control: all "ok"
 ```
 `node web/tools/clowns_loudness.js [url]` measures what reaches the speakers in every mode, in Chromium.

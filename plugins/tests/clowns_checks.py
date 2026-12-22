@@ -22,7 +22,8 @@ PAGE1 = sys.argv[2] if len(sys.argv) > 2 else None
 os.environ.setdefault('LAB_TEST_WANDER_SEED', '12345')
 MODES = ['Granular', 'Stretch', 'Loop', 'Spectral', 'Oliverb', 'Resonestor']
 # Parameter IDs (ClownsParams.h). Jacks: Src, Amt, Shape, Rate from the first ID.
-C = dict(mode=0, pos=1, size=2, pitch=3, dens=4, text=5, freeze=6, fb=7, dw=8, spread=9, reverb=10, quality=12, voct=13, bend=15)
+# Clowns has no Mode: it is Resonestor. Its jacks have the same IDs as the effect's.
+C = dict(pos=0, size=1, pitch=2, dens=3, text=4, freeze=5, fb=6, dw=7, spread=8, reverb=9, quality=11, voct=12, bend=14)
 G = dict(mode=0, pos=1, size=2, pitch=3, dens=4, text=5, freeze=6, dw=7, spread=8, fb=9, reverb=10, gain=12, quality=13, voct=14)
 JPOS, JFREEZE, JTRIG = 24, 44, 48
 STRIP = 65537
@@ -83,6 +84,11 @@ def notes_and_pitch():
     print('-- 22a. Notes')
     x = render('Clowns', notes='60:0.05:0.3:1')
     check(-25 < 20 * np.log10(np.abs(x).max()) < 0, f'one pad at the defaults is heard (peak {20 * np.log10(np.abs(x).max()):.1f} dBFS)')
+    quietest = min(rms(render('Clowns', [(C['pos'], v)], f'{n}:0.05:0.3:1')[2205:13230]) for v in (0, 0.01, 0.1, 0.9, 0.99, 1) for n in (36, 60, 84))
+    check(quietest > -45, f'a pad is heard wherever Position is, ends included (quietest {quietest:.1f} dBFS)')
+    jack = [(C['pos'], 0), (JPOS, 4 / 7), (JPOS + 1, 0)]   # the strip pulls it below 0
+    low = rms(render('Clowns', jack + [(STRIP, 1)], '60:0.3:0.3:1')[13230:24255])
+    check(low > -45, f'and with a jack pulling it past the end ({low:.1f} dBFS)')
     unison = [(C['size'], 0), (C['dens'], 0.8)]
     got = [pitch(render('Clowns', unison, f'{n}:0.02:0.8:1')[8000:]) for n in (48, 60, 67, 72)]
     check(max(abs(g - n) for g, n in zip(got, (48, 60, 67, 72))) < 0.15, 'Resonestor plays the key: ' + ', '.join(f'{g:.2f}' for g in got))
@@ -207,11 +213,14 @@ def freeze():
 def drones():
     print('-- 22d. The drone, from the input noise alone')
     for mode, seconds in ((0, 12), (1, 30), (2, 35), (3, 14)):
-        x = render('Clowns', [(C['mode'], mode / 5), (C['dens'], 0.2), (C['fb'], 1)], seconds=seconds)
+        x = render('ClownsFX', [(G['mode'], mode / 5), (G['dens'], 0.2), (G['fb'], 1)], seconds=seconds, x=np.zeros((seconds * 44100, 2)))
         level = rms(x[-44100:])
         check(level > -20, f'{MODES[mode]}, Feedback 100 %, Density 20 %: {level:.1f} dBFS after {seconds} s')
-    x = render('Clowns', [(C['mode'], 0)], seconds=5)
+    x = render('ClownsFX', seconds=5, x=np.zeros((5 * 44100, 2)))
     check(rms(x[44100:]) < -85, f'Feedback 0: {rms(x[44100:]):.1f} dBFS')
+    print('-- 22d. Clowns: strings that never stop, on every pad')
+    levels = [rms(render('Clowns', [(C['dens'], 0.92)], f'{n}:0.1:0.2:1', seconds=20)[-44100:]) for n in range(48, 64)]
+    check(min(levels) > -40, f'Density 92 %: C3 to D#4 all still ring after 20 s ({min(levels):.1f} to {max(levels):.1f} dBFS)')
 
 
 def host():
@@ -238,11 +247,11 @@ def stress():
     rng = np.random.default_rng(11)
     bad, total, peak = [], 0, 0
     for plugin, ids in (('Clowns', C), ('ClownsFX', G)):
-        for mode in range(6):
+        for mode in range(6) if plugin == 'ClownsFX' else [5]:
             for quality in range(4):
                 corners = [np.zeros(9), np.ones(9)] + [rng.integers(0, 2, 9) for _ in range(6)]
                 for corner in corners:
-                    p = [(ids['mode'], mode / 5), (ids['quality'], quality / 3)] + [(ids[k], v) for k, v in zip(knobs, corner)]
+                    p = ([(ids['mode'], mode / 5)] if plugin == 'ClownsFX' else []) + [(ids['quality'], quality / 3)] + [(ids[k], v) for k, v in zip(knobs, corner)]
                     p += [(ids['freeze'], 1, 0.7), (ids['freeze'], 0, 0.9)]
                     if plugin == 'ClownsFX':
                         p.append((ids['gain'], 1))
@@ -253,7 +262,7 @@ def stress():
                         bad.append(f'{plugin} {MODES[mode]} q{quality} {corner}')
     check(not bad, f'{total} knob corners, every mode and quality: finite, highest peak {20 * np.log10(peak):+.1f} dBFS' + ''.join('\n        ' + b for b in bad[:5]))
     bad = 0
-    for plugin, count in (('Clowns', 53), ('ClownsFX', 54)):   # every row jumping about, every 20 ms
+    for plugin, count in (('Clowns', 52), ('ClownsFX', 54)):   # every row jumping about, every 20 ms
         for seed in range(6):
             r = np.random.default_rng(seed)
             p = [(int(r.integers(0, count)), float(r.choice([0, 1, r.uniform()])), round(t, 3)) for t in np.arange(0.02, 6, 0.004)]
@@ -282,7 +291,7 @@ def page1():
         return
     print('-- 22g. Page-1 build: Patch')
     a = render('Clowns', [(C['dens'], 0.4)], seconds=3, build=PAGE1, extra=['--tempo', 120])
-    b = render('Clowns', [(C['dens'], 0.4), (53, 9 / 9)], seconds=3, build=PAGE1, extra=['--tempo', 120])
+    b = render('Clowns', [(C['dens'], 0.4), (52, 9 / 9)], seconds=3, build=PAGE1, extra=['--tempo', 120])
     c = render('Clowns', [(C['dens'], 0.4), (JTRIG, 2 / 7), (JTRIG + 1, 1), (JTRIG + 2, 4 / 6), (JTRIG + 3, 8.5 / 34)], seconds=3, extra=['--tempo', 120])
     check(rms(a) < -80 and rms(b) > -50, 'Clk>Trig plays by itself; Unpatched does not')
     check(np.array_equal(b, c), 'and is the same as patching the Trig jack by hand')

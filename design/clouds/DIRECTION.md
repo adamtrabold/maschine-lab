@@ -13,6 +13,8 @@ This replaces everything in `concepts/`, `jam.md` and `jobs.md` as direction. Th
 - What he decided for the whole family: a jack per input with its own LFO, ADSR and Note source; the parameter table, state and web playground conventions.
 - A frozen sound comes back with the project (the module saves its recordings too).
 
+**Changed 2026-12-22:** Clowns (the instrument) is only Resonestor. The owner: a mode that processes sound "shouldn’t be there at all" in an instrument. All six modes are in Clowns FX, and so are the additions below; Clowns drones with Density up.
+
 **Next, on top of the module** (the owner, 2026-12-21: "I actually like those additions — we just need to figure out how to make them work well")
 
 AutoFreeze and Gaps, the touch strip on Freeze, and the longer recording (about 4 s).

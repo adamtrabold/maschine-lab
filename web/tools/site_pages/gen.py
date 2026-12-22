@@ -175,7 +175,7 @@ clowns_flow = [
                  ref=f"{R(CL+'ClownsConfig.h','constexpr int kChangeFadeBlocks')} · {R(CL+'ClownsEngine.cpp','bool Engine::applyChanges()')}"),
             dict(t=['ClownsRecording.h'], s=['held sound ↔ the saved project, no locks'],
                  ref=f"{R(CL+'ClownsEngine.h','RecordingSlot saved_;')} · {R(CL+'ClownsEngine.cpp','void Engine::keepRecording()')}")]),
-    dict(a='ClownsFirmware.h', t=['ClownsFirmware.cpp, built twice'], s=['one runs at a time, chosen by Mode;', 'spreads Spectral’s work over blocks'],
+    dict(a='ClownsFirmware.h', t=['ClownsFirmware.cpp, built twice'], s=['one runs at a time: by Mode, or Resonestor in Clowns;', 'spreads Spectral’s work over blocks'],
          ref=f"{R(CL+'ClownsEngine.h','Firmware &firmware()')} · {R(CL+'CMakeLists.txt','foreach(firmware clouds parasites)')}"),
     dict(split=[
         ('Modes 1–4', [dict(k='up', t=['Mutable’s Clouds'], s=['Granular, Stretch,', 'Loop, Spectral'], ref=R(CL+'ClownsFirmware.cpp', 'std::unique_ptr<Firmware> makeClouds()'))]),
@@ -451,11 +451,11 @@ files = [
         F('BeadsConfig.h · ExportParams.cpp · CMakeLists.txt', 'roles, the Pitch curve, Patch setups; the export; Beans and BeansFX', 'ours')]),
     ('Clowns, Clowns FX · plugins/plugins/clowns/', [
         F('ClownsPlugin.cpp', 'both plug-in classes (CLOWNS_EFFECT): 32 kHz adapters, texts that follow Mode, the recording in the save', 'ours'),
-        F('ClownsParams.h', 'two tables: Clowns 53 rows, FX 54 (+1 with Patch), two PluginInfos', 'ours'),
+        F('ClownsParams.h', 'two tables: Clowns 52 rows, FX 54 (+1 with Patch), two PluginInfos', 'ours'),
         F('ClownsEngine.h / .cpp', 'roles, notes to Trig and V/Oct, jacks, Freeze, input noise, fades around changes', 'ours'),
         F('ClownsFirmware.h / .cpp', 'the module’s engine behind one interface, compiled once per firmware', 'ours, partly after Mutable’s stft.cc'),
         F('ClownsRecording.h', 'hands a held recording between the audio and host threads', 'ours'),
-        F('ClownsConfig.h', 'start modes, noise level, gate and fade times, Patch setups', 'ours'),
+        F('ClownsConfig.h', 'which mode Clowns is, noise level, gate and fade times, Patch setups', 'ours'),
         F('ExportParams.cpp', 'writes both tables as JSON', 'ours'),
         F('CMakeLists.txt', 'the two firmwares, Clowns and ClownsFX, the export', 'ours')]),
     ('core/vst · lab::vst (VST3)', [
@@ -540,7 +540,7 @@ tests = [
     ('tests/bitidentity_refactor.sh', 'the refactor gate: tables, 620 renders, saved states and vst3render of Plates, Frings and Frings FX against the 3051426 baseline, byte for byte, except renders listed with their reason in bitidentity_expected.txt'),
     ('web/tools/bitidentity_web.js', 'the same gate for mi.wasm: 601 renders of the same three plug-ins through the worklet’s own code'),
     ('web/tools/fidelity.py + render_cases.js', 'web vs the plug-ins, sample by sample'),
-    ('web/tools/clowns_fidelity.py · clowns_level.js · clowns_loudness.js', 'Clowns on the page = the plug-ins, 48 cases; what PageLevel does; loudness at the speakers in Chromium'),
+    ('web/tools/clowns_fidelity.py · clowns_level.js · clowns_loudness.js', 'Clowns on the page = the plug-ins, 28 cases; what PageLevel does; loudness at the speakers in Chromium'),
     ('web/tools/page_dump.js · panel_shots.js', 'a page change: the knob panel as text before/after, and stills'),
     ('web/tools/smoke.js · shots.js · probe.js · samples_test.js', 'the page loads and plays at phone and desktop width; screenshots; the Samples source'),
     ('tests/bitidentity_v14.sh', 'v1.3 bundles and these render byte-identical WAVs, except the by-design chord and strip cases (needs out/baseline-v13)'),

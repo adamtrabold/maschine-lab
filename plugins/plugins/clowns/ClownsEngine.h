@@ -63,7 +63,7 @@ constexpr Role jackRole(int jack, int field) { return static_cast<Role>(kRoleJac
 
 /// Values before a table row or the page sets them (the instrument's; the effect opens in Granular).
 constexpr float kRoleDefaults[kNumRoles] = {
-    static_cast<float>(kInstrumentStartMode),
+    static_cast<float>(kInstrumentMode),   // Clowns has no knob for it
     0.5f, 0.5f, 0.5f, 0.7f, 0.5f,   // Position, Size, Pitch, Density, Texture
     0.f,                            // Freeze
     1.f, 0.5f, 0.f, 0.f,            // Dry/Wet, Spread, Feedback, Reverb (settings.cc)

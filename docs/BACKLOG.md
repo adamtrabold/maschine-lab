@@ -43,9 +43,9 @@ at edb3122 plus this round's fixes).
    the panel is dead. Since **bef6830** the page logs a clear console error and the worklet says
    what it needs; whether the page should also *show* a message is a *design call*. (final B)
 
-- **Clowns drones can go over full scale.** Granular, Density 20 %, Feedback 100 %: the engine peaks at
+- **Clowns FX drones can go over full scale.** Granular, nothing coming in, Density 20 %, Feedback 100 %: the engine peaks at
   -1.2 dBFS at its own 32 kHz, but +5.0 dBFS after conversion to 44.1 kHz (+4.9 at 48). Render:
-  `vst3render --rate 44100 --seconds 12 --plugin Clowns.vst3 --params "0=0,4=0.2,7=1" --out x.wav`. The
+  `vst3render --rate 44100 --seconds 12 --in silence.wav --plugin ClownsFX.vst3 --params "0=0,4=0.2,9=1" --out x.wav`. The
   clipped wave swings past its samples between them. The web page turns it down (`PageLevel`); on the Maschine+
   it is as the module. Whether to change that is a *design call* for the owner. (2026-12-21; review 1)
 - **Clowns: a step can still follow a mode change, after the fade.** Clowns FX with a steady 110 Hz tone (level 0.3):
@@ -71,10 +71,9 @@ at edb3122 plus this round's fixes).
   undefined: 0 on the module's ARM chip, unshifted on x86 and WebAssembly. About 1 in 32 splice candidates. From
   reading, not measured on ARM; `clowns_fidelity.py` can't see it. (Clowns review 1, 2026-12-21)
 
-- **Clowns: pads are silent in five of the six modes.** The module works on what's plugged in, and nothing is. Only Resonestor plays
-  notes; a drone needs C4 (Spectral excepted). `design/clowns/spec.md` section 3. *Owner's call* whether pads get a sound source. (owner, 2026-12-22)
-
-- **The page is 3 px too wide at 390 px** on Plates: the Random Mod tempo number (`#w-bpmv`) sticks out. (2026-12-22)
+- **Clowns plays an octave low in both lo-fi qualities** (key 60 plays 48.0): the module runs at half the rate with the same string
+  lengths. Kept as the module; a pad that plays the wrong octave is odd in an instrument. *Design call.* (2026-12-22)
+- **Check Plates, Frings and Beans against STANDARDS 3b** (no setting that does nothing, owner 2026-12-22): every mode and knob, measured as Clowns' were.
 
 ## Open tasks
 
@@ -85,8 +84,6 @@ at edb3122 plus this round's fixes).
   apart, because sharing them would change Beans or do nothing for Clowns: how a loaded recording reaches the
   audio thread (Beans swaps in a new engine, Clowns fills a slot), and `MultiRateAdapter` (Clowns has one rate). With no
   recording to load, Beans turns its Freeze knob Off and Clowns leaves it On, unfrozen: a *design call*. (2026-12-22)
-- **Owner: should Clowns offer Oliverb at all?** It is a reverb, so with nothing coming in it is silent
-  (spec section 3). The page says so; the Maschine+ can't. *Design call.* (review 1, 2026-12-21)
 
 ### Fixed on `fix/code` (final review, 2026-12-21; merged into `fix/docs`)
 Move to "Done" once `fix/code` lands on `main`.

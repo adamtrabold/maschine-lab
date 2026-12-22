@@ -15,6 +15,20 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-22 — Clowns is only what pads can play; on/off knobs switch with a tap; two rules for every plug-in (landing)
+- **What, plug-in:** Clowns (the instrument) is always Resonestor: no Mode knob, 52 knobs. LFO Phase moves to page 2, so the ADSR and jacks
+  still start on page 3 with the same ids. Quality's names lose the seconds. Position (knob and jack) stays within 4 to 97 %, because the ends are silent.
+  **New class ID**, as every id on pages 1 and 2 moved; it had been on no Maschine+ that we know of. Dry/Wet in Resonestor reads "100% clean" at both ends. **Clowns FX** keeps
+  all six modes; its sound, ids and class ID don't change.
+- **What, page:** Clowns' tab without modes. One tap on an on/off knob, or on its screen, switches it, in every plug-in (Clip, Pitch Hold, Freeze,
+  Seed Latch, Drone); Space and Enter too.
+- **What, rules:** `CLAUDE.md` 9, `docs/STANDARDS.md` 3b (which settings a plug-in shows) and 6 (tap).
+- **Why:** the owner: "Any mode should not give me settings that don’t do anything…" and "On the freeze/on off controls I want to be able to tap the
+  button or the screen on the website (true for any plugin)" (`design/owner.md`, 2026-12-22).
+- **Proof:** Clowns and Clowns FX equal the unmodified firmwares sample for sample (`clowns_fidelity.py`); the page equals the plug-ins, 28 of 28;
+  a pad is heard at every Position; Density 92 % still rings after 20 s on all 16 pads; `tap_switches.js` 40 taps, no failures; all 16 pads sound on the page at
+  phone and desktop size. Not tested: listening, a Maschine+, Safari.
+
 ## 2026-12-22 — The page: the clock switch says what it does, Clowns says why it's silent (landed, `main`; site published)
 - **What:** page only; no engine, table or plug-in change.
   - The switch reads "Drum loop on/off" on an FX tab with the drum loop going in, "Clock on/off" everywhere else. The Random Mod copy follows it.

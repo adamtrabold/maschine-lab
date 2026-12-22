@@ -368,7 +368,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <div class="slip top"><b>Sound on</b>tap first · no sound on iPhone? flip the silent switch</div>
       <div class="slip"><b>Pads</b>tap higher on a pad = louder</div>
       <div class="slip"><b>Pressure</b>hold a pad, slide up</div>
-      <div class="slip"><b>Knobs</b>drag up or down · tap a screen value for details</div>
+      <div class="slip"><b>Knobs</b>drag up or down · tap an on/off one to switch it · tap any screen value for details</div>
       <div class="slip"><b>Keys</b>1–4 · Q–R · A–F · Z–V play the pads</div>
       <div class="slip"><b>MIDI</b>a controller plays it too, with real velocity and pressure</div>
       <p class="oneline" id="k-line"></p>
@@ -1079,7 +1079,7 @@ function buildScreens(){
       const p=prm(id);
       w.innerHTML=`<div class="nm">${p.name}</div><div class="vl"></div>`;
       c.appendChild(knobSVG());
-      c.tabIndex=0;c.setAttribute('role','slider');c.setAttribute('aria-label',p.name);
+      c.tabIndex=0;c.setAttribute('role',isSwitch(p)?'switch':'slider');c.setAttribute('aria-label',p.name);
       const moved=FB&&((PAGE===0&&sc*4+i===PL[CUR].fb.slot)||(PAGE===1&&sc*4+i===0));
       if(moved)w.classList.add('moved');
       attachKnob(c,p);attachKnob(w,p,true);wc.appendChild(w);kr.appendChild(c);cells.push({c,w,p});
@@ -1106,7 +1106,7 @@ function updScreens(){
     const v=st[p.id];const t=p.fmt(v,st);w.querySelector('.vl').textContent=t;if(isBeans(CUR)||PL[CUR].tight)fitText(w.querySelector('.vl'));updKnob(c.querySelector('svg'),p,v);
     const d=p.dim&&p.dim(st);w.classList.toggle('dim',!!d);c.classList.toggle('dim',!!d);
     w.classList.toggle('sel',p.id===SEL);c.classList.toggle('sel',p.id===SEL);
-    c.setAttribute('aria-valuetext',t);
+    if(isSwitch(p))c.setAttribute('aria-checked',!!v);else c.setAttribute('aria-valuetext',t);
   }
   const e=$('#engline');
   if(isBeans(CUR)){e.innerHTML=CUR==='BX'&&inDelay(st)?'<b>Delay</b> · Your sound repeats. '+kn('BX','dens')+' sets the time; pads or a clock on Seed can set it too.':'<b>Grains</b> · '+seedLine(st);return}
@@ -1114,7 +1114,10 @@ function updScreens(){
   else if(CUR==='P'){e.innerHTML=`<b>${ENG[st.engine]}</b> · `+(engNotes(st.engine).join(' ')||'Uses the LPG. Nothing else changes.')}
   else{const m=PL[CUR].byId.model.list[st.model];e.innerHTML=`<b>${m}</b> · `+(modelNotes(st.model).join(' ')||'Nothing else changes.')}
 }
+// An on/off knob switches with one tap, on the knob or on its screen, in every plug-in (docs/STANDARDS.md 6). Dragging works too.
+const isSwitch=p=>!!p.list&&p.list.length===2&&p.list[0]==='Off'&&p.list[1]==='On';
 function attachKnob(c,p,isCell){
+  const flip=isSwitch(p)?()=>setVal(p.id,S()[p.id]?0:1,'knob'):null;if(flip)c.style.cursor='pointer';
   let y0=0,n0=0,moved=false,id=null,lastTap=0,lastX=0,lastY=0;
   c.addEventListener('dblclick',ev=>ev.preventDefault());
   c.addEventListener('pointerdown',ev=>{id=ev.pointerId;c.setPointerCapture(id);y0=ev.clientY;n0=norm(p,S()[p.id]);moved=false;if(SEL!==p.id){SEL=p.id;buildInsp();updScreens()}});
@@ -1123,11 +1126,12 @@ function attachKnob(c,p,isCell){
     const span=(ev.pointerType==='touch'?420:240)*(ev.shiftKey?4:1);
     const v=fromNorm(p,n0+dy/span);if(v!==S()[p.id])setVal(p.id,v,'knob')});
   const end=ev=>{if(id!==ev.pointerId)return;id=null;
-    if(ev.type==='pointerup'&&!moved){const t=performance.now();
+    if(ev.type==='pointerup'&&!moved){if(flip){flip();return}const t=performance.now();
       if(t-lastTap<320&&Math.abs(ev.clientX-lastX)<30&&Math.abs(ev.clientY-lastY)<30){setVal(p.id,p.def,'reset');if(!isCell)buildInsp();lastTap=0;return}
       lastTap=t;lastX=ev.clientX;lastY=ev.clientY}};
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
   if(isCell)return;
+  if(flip)c.addEventListener('keydown',ev=>{if(ev.key!==' '&&ev.key!=='Enter')return;ev.preventDefault();ev.stopPropagation();if(!ev.repeat)flip()});
   c.addEventListener('keydown',ev=>{const step=p.t==='e'||p.t==='i'?1/((p.list?p.list.length:p.max-p.min+1)-1):0.01;let n=norm(p,S()[p.id]);if(ev.key==='ArrowUp'||ev.key==='ArrowRight')n+=step;else if(ev.key==='ArrowDown'||ev.key==='ArrowLeft')n-=step;else return;ev.preventDefault();SEL=p.id;setVal(p.id,fromNorm(p,n),'key');buildInsp()});
   c.addEventListener('focus',()=>{if(SEL!==p.id){SEL=p.id;buildInsp();updScreens()}});
 }
@@ -1683,7 +1687,7 @@ function noteOn(src,pitch,vel,pad){
   pitch=Math.max(0,Math.min(127,pitch));vel=Math.max(1/127,Math.min(1,vel));
   const pl=target(),id=NID++;
   HELD.set(src,{pitch,id,pl,pad,p:0});
-  post({t:'on',pl,pitch,id,vel});const moved=PL[pl].last!==pitch;PL[pl].last=pitch;if(moved&&pl==='C'&&CUR==='C')updScreens();
+  post({t:'on',pl,pitch,id,vel});
   PLAY.gate=true;PLAY.note=pitch;PLAY.vel=Math.round(vel*127);
   if(pl==='P'){VHELD.add(pitch);VEV.push({on:true,note:pitch,id});if(VEV.length>16)VEV=VEV.slice(-16);if(CUR==='P')drawVroll();liveMode(true)}
   else if(isBeans(pl)){}   // the engine's own grains are drawn (GRAINS below)

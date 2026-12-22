@@ -101,14 +101,16 @@ value with and without the 8 notes held. Then the same with Frings, Polyphony 4,
 triads. Then hold a long ringing note (Damping high) and press **PLAY** and **STOP**: does the
 ringing cut off when the transport starts or stops? Write down yes or no.
 
-**Clowns (3 min)** — Load **Clowns** and tap a pad: it opens in Resonestor and should ring at the pad's
-pitch. Put **Clowns FX** on a drum Sound and play the pattern: you should hear it in pieces. Turn **Freeze**
+**Clowns (3 min)** — Load **Clowns** and tap pads: each should pluck a chord at the pad's pitch (**Size** picks
+the chord). Turn **Density** to about 90 %: the strings should never stop. Put **Clowns FX** on a drum Sound and play the pattern: you should hear it in pieces. Turn **Freeze**
 On: does the sound hold? Save the project, load it again: is the held sound still there? Set **Mode** to
 **Spectral** on two Sounds at once: any crackles?
 
-**Clowns drones are loud: start low.** With **Feedback** near 100 % Clowns plays by itself, after 5 to 20 quiet
-seconds, and gets much louder than its notes (about 19 dB) and can clip, as on the module. Turn the Sound's
-level down first. The web page turns drones down for you; the plug-in doesn't.
+**Drones are loud: start low.** In **Clowns**, several notes with **Density** near 100 % build up. In **Clowns FX**,
+**Feedback** near 100 % plays by itself after 5 to 20 quiet seconds, much louder than what goes in, and can clip, as on the module. Turn the Sound's
+level down first. The web page turns them down for you; the plug-ins don't.
+
+If you copied the first Clowns (it had a **Mode** knob): this one replaces it, and a project made with that one won't find it.
 
 **Test 6. Macros beyond page 1 (spec v1.4, 2 min)** — Plates now has 7 knob pages (page 3: Env
 Attack…LFO Phase; pages 4–6: the jacks, e.g. **Timb Src / Timb Amt / Timb Shape / Timb Rate**;
