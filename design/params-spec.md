@@ -61,7 +61,7 @@ chords ("yes"), and Plaits gets a Level jack for tremolo ("sure").
   - The defaults sound exactly as v1.6.
   - **Automatic level matching** where a blend gets quieter (all three); the Rings blend adds
     ODD and EVEN as the module does. Plaits projects saved with Out > Aux between 0 and 100 %
-    sound louder where their blend lost level.
+    sound louder where their blend lost level (owner, 2026-12-21: "Yes, louder is fine").
   - Ids: Plaits 53; Rings 44–45; Rings FX 45–46. In the page-1 fallback build Patch keeps its
     id, and these come after it.
 - **v1.6 (2026-12-19):** Rings FX gets a new knob, **Pitch Hold** (Off /
@@ -541,7 +541,7 @@ negative 100 which would flip left right signal".
   - A channel that carries one output only (A > B 0 or 100 %, or each output on its own side)
     gets exactly 1: nothing in its path.
   - **Old projects:** a Plaits project saved with Out > Aux between 0 and 100 % now sounds louder
-    where its blend lost level (the harness's six such cases: RMS +0.2 to +4.2 dB).
+    where its blend lost level (the harness's six such cases: RMS +0.2 to +4.2 dB; owner, 2026-12-21: "Yes, louder is fine").
 - **The Rings blend adds ODD and EVEN as they come out** (the module's own one-cable mix).
   Measured with level matching, against the two heard separately, over 24 model / polyphony /
   input cases (1/3-octave bands): the plain sum is off by 1.4 dB on average, worst band −12 dB;
