@@ -205,6 +205,26 @@ built, tested plug-in; 8 ships it; 9–10 put it on the page.
 10. Update `site/architecture.html` through its generator and bump `DESCRIBES`
     (`web/tools/site_pages/`), and add the `docs/LOG.md` entry.
 
+## Patterns
+
+### Two different outputs
+
+The owner, 2026-12-21: "Log this in architecture and patterns — when there are two separate outs
+that are different than standard stereo out it should work like this". A module whose two outputs
+are different sounds, not a stereo pair (Plaits OUT / AUX, Rings ODD / EVEN), gets:
+
+- an **"A > B" knob**, 0–100 %, named for the module's own outputs (`Out > Aux`, `Odd > Even`):
+  0 % = A only, 100 % = B only, in between both, weighted;
+- **Spread**, −100 % to +100 %: + puts A toward the left and B toward the right, 0 % = the blend in
+  both channels, − swaps the sides;
+- both on the **last page**, appended to the table, with **defaults that reproduce the module's
+  usual sound**;
+- **automatic level matching** wherever a blend comes out quieter than the two outputs heard
+  separately (owner: "Yes do it for any settings  that get quieter"), never above the louder output.
+
+The shared code (`core/engine/OutputPair.h`) and the gain law land with the outputs change
+(branch `feat/outputs`, in review); this section is updated with them when it lands.
+
 ## Checking a change
 
 From the root of a fresh clone (Linux x86-64; needs git, cmake ≥ 3.25, ninja, python3 with numpy, node for
