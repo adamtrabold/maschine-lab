@@ -3,7 +3,7 @@
 // Beans and Beans FX as a host sees them: loads the built plug-ins and checks design/beads/spec.md's
 // acceptance list. The numbers are that list's. (Against upstream's own sound: tests/beads_reference.py.)
 //
-//   beads_tests <Beans.vst3> <BeansFX.vst3> [quick] [only this number]
+//   beads_tests <Beans.vst3> <BeansFX.vst3> [quick|sweep] [only this number]
 //
 // Also built with the address, undefined-behaviour and thread checkers: tests/beads_sanitizers.sh.
 
@@ -619,18 +619,19 @@ void saving(bool quick)
 
 void flipping(bool quick)
 {
-    // Every live stretch records a level one step higher than the last. In a torn copy, the place that is
-    // written next would already hold more than the newest sample. The levels start over after kLevels, so
-    // "more" is counted around that point; an old sample is about 750 steps behind.
-    constexpr int kLevels = 20000;
+    // Every live stretch records a level kStep higher than the last, starting over after kLevels. In a whole
+    // copy, the places written next (below the write position) hold the oldest sound, about 750 stretches back.
+    // In a torn one they hold levels from the newest up. Several places are looked at, because the module fades
+    // from the old level to the new over the first 256 samples, and once per round from the top level to 0.
+    constexpr int kStep = 4, kLevels = 20000;
     Instance fx(true);
     fx.set(DryWet, 1);
     std::atomic<bool> stop{false};
     std::atomic<int> gaps{0};
     std::thread audio([&] {
-        for (int i = 0; !stop; ++i) {
-            fx.set(Freeze, i % 2);
-            const float level = static_cast<float>(1 + i / 2 % kLevels) / 32768.f;
+        for (int64_t i = 0; !stop; ++i) {
+            fx.set(Freeze, static_cast<double>(i % 2));
+            const float level = static_cast<float>(1 + i / 2 * kStep % kLevels) / 32768.f;
             const Audio out = fx.play(256.0 / 48000, [&](int64_t, int) { return level; });
             gaps += !clean(out);
         }
@@ -647,9 +648,11 @@ void flipping(bool quick)
         std::memcpy(&at, section + 8, 4);
         std::vector<int16_t> samples(2 * 192000);
         std::memcpy(samples.data(), section + 88, samples.size() * 2);
-        const int newest = samples[2 * ((at + 1) % 192000)], next = samples[2 * at];
-        const int ahead = (next - newest + kLevels) % kLevels;
-        torn += ahead > 1 && ahead < kLevels / 2;
+        const int newest = samples[2 * ((at + 1) % 192000)];
+        int overwritten = 0;
+        for (uint32_t back = 0; back < 256; back += 16)
+            overwritten += (samples[2 * ((at + 192000 - back) % 192000)] - newest + kLevels) % kLevels < 50 * kStep;
+        torn += overwritten >= 4;
     }
     stop = true;
     audio.join();
@@ -723,6 +726,226 @@ void damage(bool quick)
         }
         check(15, fine, text("%s: %d states with wrong values under a right checksum: no crash, clean output", effect ? "Beans FX" : "Beans", runs));
     }
+}
+
+// ---------------------------------------------------------------- every frozen setting
+
+/// Even noise, so that any part of the recording is as loud as any other.
+float noise(int64_t frame, int channel)
+{
+    uint32_t x = static_cast<uint32_t>(frame * 2 + channel) * 2654435761u;
+    x = (x ^ (x >> 15)) * 2246822519u;
+    return static_cast<float>(0.4 * (static_cast<double>(x ^ (x >> 13)) / 4294967296.0 - 0.5));
+}
+
+/// The owner's rule: what Freeze holds comes back, at every setting. Record, freeze, save, a new instance, load.
+/// quick: Density in steps of 5 %, the knob only. "sweep": steps of 1 % everywhere.
+bool sweep = false;
+void everyFrozenSetting(bool quick)
+{
+    const char *const froze[3] = {"knob", "notes", "clock"}, *const seeds[3] = {"off", "notes", "clock"};
+    int cases = 0, lost = 0, wrong = 0;
+    double worst = 0;
+    std::string first;
+    for (int q = 0; q < 4; ++q)
+        for (const bool mono : {false, true})
+            for (const bool delay : {true, false})
+                for (int held = 0; held < (quick ? 1 : 3); ++held) {
+                    const double rate = (q + held) % 2 ? 44100 : 48000;
+                    Instance fx(true, rate, mono);
+                    fx.set(Quality, quality(q));
+                    fx.set(DryWet, 1);
+                    fx.set(Shape, 0);   // loops without a fade: as loud from their first sample
+                    fx.set(Size, delay ? 1 : 0.6);
+                    fx.set(FrzSrc, held * 0.5);
+                    fx.set(FrzRate, division(3));
+                    fx.playing = true;
+                    fx.play(kLength[q] * (mono ? 2.2 : 1.1), noise);   // the whole recording: a long loop may start anywhere in it
+                    for (int seed = 0; seed < 3; ++seed)
+                        for (const bool latched : {true, false}) {
+                            const bool dense = delay && seed == 0 && latched;   // Density alone sets the loop's length here
+                            if (quick && !dense)
+                                continue;
+                            const int step = sweep ? 1 : quick ? 5 : dense ? (held ? 5 : 2) : 25;
+                            for (int d = 0; d <= 100; d += step) {
+                                fx.set(SeedSrc, seed * 0.5);
+                                fx.set(SeedLatch, latched);
+                                fx.set(Density, d / 100.);
+                                fx.set(Freeze, 0);
+                                fx.ppq = 7.7;   // the clock that freezes is low until 8
+                                fx.play(0.15, noise, {{60, 0, 0.1}});
+                                if (held == 0)
+                                    fx.set(Freeze, 1);
+                                fx.play(0.1, noise, held == 1 ? std::vector<Note>{{60, 0, 9}} : std::vector<Note>{});
+                                const auto state = fx.save();
+                                Instance again(true, rate, mono, &state);
+                                again.playing = true;
+                                again.ppq = fx.ppq;
+                                const auto second = again.save();
+                                ++cases;
+                                std::string fault;
+                                if (state.size() <= kRecording)
+                                    fault = "not saved";
+                                else if (second != state)
+                                    fault = second.size() <= kRecording ? "LOST" : "changed";
+                                else {
+                                    const Audio b = again.play(0.3, noise), a = fx.play(0.3, noise);
+                                    const auto after = again.save();
+                                    if (!clean(a) || !clean(b) || !sameRecording(state, after)) {
+                                        fault = "not held";
+                                    }
+                                    else if (delay) {
+                                        const double limit = dense ? 2 : 3.5;
+                                        double apart = db(rms(b.l, 4800, b.size())) - db(rms(a.l, 4800, a.size()));
+                                        // The original may still be fading to a new clock, which the copy opens
+                                        // at. Then what counts is where both arrive. Play heads start fresh: two
+                                        // on loops of one length may be in or out of step (3 dB).
+                                        if (std::fabs(apart) > limit) {
+                                            const Audio later = fx.play(1, noise), reopened = again.play(1, noise);
+                                            apart = db(rms(reopened.l, 24000, 44100)) - db(rms(later.l, 24000, 44100));
+                                        }
+                                        worst = std::max(worst, std::fabs(apart));
+                                        if (std::fabs(apart) > limit)
+                                            fault = text("%+.1f dB", apart);
+                                    }
+                                }
+                                if (!fault.empty()) {
+                                    ++(fault == "LOST" ? lost : wrong);
+                                    if (first.empty())
+                                        first = "; first: ";
+                                    if (first.size() < 1200)
+                                        first += text("[quality %d %s %s, seed %s %s, frozen by %s, Density %d %%: %s] ", q, mono ? "mono" : "stereo", delay ? "delay" : "cloud",
+                                                      seeds[seed], latched ? "latched" : "unlatched", froze[held], d, fault.c_str());
+                                }
+                            }
+                        }
+                }
+    check(26, lost == 0 && wrong == 0, text("%d frozen settings saved and reopened: %d recordings lost, %d otherwise wrong; levels within %.1f dB", cases, lost, wrong, worst) + first);
+}
+
+/// Clocks close to the slowest that the delay follows, longer than some recordings allow for.
+void slowClocks(bool)
+{
+    int lost = 0, cases = 0;
+    for (int q = 0; q < 4; ++q)
+        for (const bool mono : {false, true}) {
+            Instance fx(true, 48000, mono);
+            fx.set(Quality, quality(q));
+            fx.set(DryWet, 1);
+            fx.set(Size, 1);
+            fx.set(SeedSrc, kClock);
+            fx.set(SeedRate, division(3));
+            fx.set(Density, kMiddle);
+            fx.playing = true;
+            fx.tempo = 60.2;   // a bar: 3.99 s
+            fx.play(13, noise);
+            fx.set(Freeze, 1);
+            fx.play(0.5, noise);
+            const auto state = fx.save();
+            Instance again(true, 48000, mono, &state);
+            ++cases;
+            lost += state.size() <= kRecording || again.save() != state || rms(again.play(1).l, 9600, 48000) < 0.003;
+        }
+    check(26, lost == 0, text("a tick every 3.99 s, %d cases: %d lost or silent", cases, lost));
+}
+
+/// Held by the clock when saved: still held after opening, until that clock next goes high and low again. The
+/// host's song position reaches the engine a few ms after its first sample when a converter is in between.
+void clockHolds(bool)
+{
+    for (const double rate : {44100., 48000.}) {
+        int let = 0;
+        for (int q = 0; q < 4; ++q) {
+            Instance fx(true, rate);
+            fx.set(Quality, quality(q));
+            fx.set(FrzSrc, kClock);
+            fx.set(FrzRate, division(3));   // 1 bar: high for two beats
+            fx.playing = true;
+            fx.ppq = 3;
+            fx.play(0.7, noise);   // past the bar at 4
+            const auto state = fx.save();
+            Instance again(true, rate, false, &state);
+            again.playing = true;
+            again.ppq = fx.ppq;
+            again.play(0.5, noise);
+            let += !sameRecording(state, again.save());
+        }
+        check(26, let == 0, text("frozen by a clock, %.0f Hz: %d of 4 qualities let go right after opening", rate, let));
+    }
+}
+
+/// Saved while the delay still fades from one clock length to the next: it opens at the new one.
+void changingClock(bool)
+{
+    Instance fx(true);
+    fx.set(Quality, 1);
+    fx.set(Size, 1);
+    fx.set(SeedSrc, kNotes);
+    fx.set(SeedLatch, 1);
+    fx.play(3, noise, {{60, 0.5, 0.6}, {60, 1.2, 1.3}, {60, 1.9, 2.0}, {60, 2.6, 2.7}});   // every 0.7 s
+    fx.play(0.85, noise, {{60, 0.3, 0.4}, {60, 0.45, 0.5}});                             // 0.7 s, then 0.15 s
+    fx.set(Freeze, 1);
+    fx.play(0.01, noise);
+    fx.set(Freeze, 0);
+    fx.play(1.05, noise, {{60, 0.25, 0.3}, {60, 0.95, 1.0}});   // 0.7 s again
+    fx.play(0.15, noise, {{60, 0.05, 0.1}});                     // and 0.15 s, too soon for the fade to be over
+    fx.set(Freeze, 1);
+    fx.play(0.02, noise);
+    const auto state = fx.save();
+    float length = 0;
+    std::memcpy(&length, state.data() + knobBytes(state) + 16 + 20, 4);
+    check(26, std::fabs(length - 7200) < 100, text("saved in the middle of a change of clock: opens with loops of %.0f samples (the new clock's: 7200)", length));
+}
+
+/// A right checksum and size, but odd values beside the recording: it still opens, frozen, with every sample.
+/// The same for the synth's chord.
+void oddHelpers(bool)
+{
+    const auto put = [](std::vector<char> state, size_t field, uint32_t value) {
+        char *content = state.data() + knobBytes(state) + 16;
+        std::memcpy(content + 4 * field, &value, 4);
+        const uint32_t crc = crc32(content, state.size() - knobBytes(state) - 16);
+        std::memcpy(content - 4, &crc, 4);
+        return state;
+    };
+    const uint32_t odd[8] = {0, 1, 0xFFFFFFFFu, 0x7F800000u, 0xFF800000u, 0x7FC00000u, 0x7F7FFFFFu, 0x80000000u};
+    for (const bool effect : {true, false}) {
+        std::vector<char> state;
+        if (effect)
+            state = frozen(1, false, true)->save();
+        else {
+            const auto synth = chord();
+            synth->set(Freeze, 1);
+            synth->play(0.1);
+            state = synth->save();
+        }
+        // Not the first two fields of the effect's: without quality and channels the bytes can't be read.
+        const size_t from = effect ? 2 : 0, to = effect ? 22 : (state.size() - knobBytes(state) - 16) / 4;
+        int cases = 0, lost = 0, dirty = 0;
+        std::string first;
+        for (size_t field = from; field < to; field += field < 80 ? 1 : 7)
+            for (const uint32_t value : odd) {
+                const auto bad = put(state, field, value);
+                Instance again(effect, 48000, false, &bad);
+                const bool kept = again.get(Freeze) == 1 && (effect ? sameRecording(state, again.save()) : again.save().size() == state.size());
+                const bool fine = clean(again.play(0.03, music)) && (!effect || sameRecording(state, again.save()));
+                ++cases;
+                if (!kept && lost++ == 0)
+                    first = text("; first: field %zu = %08x", field, value);
+                dirty += !fine;
+            }
+        check(26, lost == 0 && dirty == 0, text("%s: %d odd values under a right checksum: %d lost what was held, %d misbehaved", effect ? "Beans FX" : "Beans", cases, lost, dirty) + first);
+    }
+}
+
+void frozenComesBack(bool quick)
+{
+    oddHelpers(quick);
+    clockHolds(quick);
+    changingClock(quick);
+    if (!quick)
+        slowClocks(quick);
+    everyFrozenSetting(quick);
 }
 
 void heldChord(bool)
@@ -1001,7 +1224,7 @@ void together(bool)
 int main(int argc, char **argv)
 {
     if (argc < 3) {
-        fprintf(stderr, "usage: beads_tests Beans.vst3 BeansFX.vst3 [quick] [number]\n");
+        fprintf(stderr, "usage: beads_tests Beans.vst3 BeansFX.vst3 [quick|sweep] [number]\n");
         return 2;
     }
     setenv("LAB_TEST_WANDER_SEED", "33", 1);   // the same dice in every instance
@@ -1017,11 +1240,12 @@ int main(int argc, char **argv)
     int only = 0;
     for (int i = 3; i < argc; ++i) {
         quick = quick || strcmp(argv[i], "quick") == 0;
+        sweep = sweep || strcmp(argv[i], "sweep") == 0;
         only = atoi(argv[i]) ? atoi(argv[i]) : only;
     }
     const struct { int first, last; void (*run)(bool); } groups[] = {
         {3, 5, sounds}, {6, 7, seeds}, {8, 13, saving}, {14, 14, flipping}, {15, 15, damage}, {16, 16, heldChord}, {17, 18, safety},
-        {19, 19, rates}, {20, 20, clocks}, {21, 21, together}};
+        {19, 19, rates}, {20, 20, clocks}, {21, 21, together}, {26, 26, frozenComesBack}};
     for (const auto &g : groups)
         if (!only || (only >= g.first && only <= g.last))
             g.run(quick);

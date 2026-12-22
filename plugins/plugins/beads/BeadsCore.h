@@ -73,7 +73,8 @@ public:
     void note(float timeKnob);
     /// On any thread, while nothing records or configures (BeadsEngine sees to that).
     void save(std::vector<uint8_t> &out) const;
-    /// False if the content can't be right. Call on a fresh object, not on the audio thread.
+    /// False only if the size is wrong, or the quality or the channels aren't there to read it by. Anything
+    /// else that is odd is brought into range. Call on a fresh object, not on the audio thread.
     bool load(std::span<const uint8_t> in, float &timeKnob);
 
 private:
@@ -101,6 +102,7 @@ private:
     beads::GainControl *gain_;
     DelayGuard guard_;
     std::array<std::atomic<uint32_t>, kNoted> noted_{};
+    std::atomic<uint32_t> notedCount_{0};   // odd while note() writes
     bool loaded_ = false;
     Levels loadedLevels_{};
 };
