@@ -4,20 +4,32 @@ Mutable Instruments modules as Linux VST3 plug-ins for the Maschine+ (OS 2.4 Cus
 
 ## The plug-ins
 
-| Plug-in | Replicates | Type | Status |
-|---|---|---|---|
-| **Plates** | [Plaits](https://github.com/pichenettes/eurorack/tree/master/plaits) | instrument | built |
-| **Frings** | [Rings](https://github.com/pichenettes/eurorack/tree/master/rings) | instrument | built |
-| **Frings FX** | [Rings](https://github.com/pichenettes/eurorack/tree/master/rings), processing your sound | effect | built |
-| **Beans** | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads), as a synth | instrument | in review |
-| **Beans FX** | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads), processing your sound | effect | in review |
-| **Clowns** | [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds) | in design | in the works |
+| Plug-in | Replicates | Type |
+|---|---|---|
+| **Plates** | [Plaits](https://github.com/pichenettes/eurorack/tree/master/plaits) | instrument |
+| **Frings** | [Rings](https://github.com/pichenettes/eurorack/tree/master/rings) | instrument |
+| **Frings FX** | [Rings](https://github.com/pichenettes/eurorack/tree/master/rings), processing your sound | effect |
+| **Beans** | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads), as a synth | instrument |
+| **Beans FX** | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads), processing your sound | effect |
+| **Clowns** | [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds) | in design |
 
 The original modules are by Émilie Gillet / Mutable Instruments. The files, the plug-in menu and the
 site still say Plaits, Rings and Rings FX until the rename lands.
 
-Status: in progress. Plaits (now Plates) has loaded and played on a Maschine+; the full device tests in
-[`INSTALL.md`](INSTALL.md) are still to do.
+## Status
+
+| Plug-in | Designed | Built | Reviewed | Works on Maschine+ | Web page |
+|---|---|---|---|---|---|
+| **Plates** | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Frings** | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Frings FX** | ✓ | ✓ | ✓ | to test | ✓ |
+| **Beans** | ✓ | ✓ | in progress | – | – |
+| **Beans FX** | ✓ | ✓ | in progress | – | – |
+| **Clowns** | in progress | – | – | – | – |
+
+Updated 2026-12-21. ✓ done · – not started. "Works on Maschine+" is ticked only when Adam says so;
+the detailed device tests are in [`INSTALL.md`](INSTALL.md). Every agent keeps this table true as it
+works ([`docs/PROCESS.md`](docs/PROCESS.md), "Keeping records").
 
 ## Start here
 

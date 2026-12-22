@@ -66,3 +66,4 @@
 - 2026-12-21 (README): "The repo should add a table showing all the plugins they are replicsting" → a table near the top of `README.md`
 - 2026-12-21 (names): "Yes but plaits is plates clouds is clowns rings is frings" → Plaits is Plates, Rings is Frings (Rings FX is Frings FX), Clouds is Clowns
 - 2026-12-21 (names in the repo): "Put the name in the repo I just fixed it with the agent" → Clowns is final; all the names are in `README.md` on `main` now, ahead of the rename in the code
+- 2026-12-21 (status): "Plates and frings work— the others are in progress. Add a status table to the readme and make it part of operating procedure to update as you build (for all agents)" → Plates and Frings work on his Maschine+; status table in `README.md`; the rule is in `CLAUDE.md` 6, `docs/PROCESS.md` and `docs/STANDARDS.md` §8

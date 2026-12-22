@@ -134,6 +134,11 @@ work**:
 - a change to code under `plugins/`, `web/` or the playable page → the architecture page and
   `DESCRIBES` in `web/tools/site_pages/gen.py` (or a [`BACKLOG.md`](BACKLOG.md) entry saying
   they're out of date);
+- a plug-in starts, finishes or falls back a stage (designed, built, reviewed, works on Maschine+,
+  web page) → its row in the **status table in `README.md`**, and the date under it. Do it **when it
+  happens, on `main`**, not when the branch lands: a docs-only commit is fine. A new plug-in gets a row
+  in both README tables when its design starts. "Works on Maschine+" is ticked only on the owner's word
+  (owner, 2026-12-21: "make it part of operating procedure to update as you build (for all agents)");
 - what's next or where things stand changed → `HANDOFF.md`;
 - a problem found outside the task → [`BACKLOG.md`](BACKLOG.md) (below);
 - the builder's running notes stay in `plugins/NOTES.md` / `web/NOTES.md` / `site/NOTES.md`
