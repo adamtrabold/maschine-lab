@@ -15,6 +15,22 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Beans and Beans FX on the playable page (branch `beans/web`, to be reviewed)
+- **What:** two more entries in the page's picker, played by the plug-ins' own engine code in `site/mi.wasm`
+  (`web/src/web_beads.cpp`, `web/sources.sh`, `web/build.sh`), their knobs from the exported tables, wiring, jacks,
+  the page-1 switch, and the sources Rings FX has. One new diagram, "Grains": the recording as a line, each sounding
+  grain a bead on it (place Time, length Size, height Pitch); it stops when frozen. The synth shows its bank's 16 waves
+  instead. Drawn from the engine (`bd_picture()`), 30 times a second, only while on screen. A Freeze switch sits beside it.
+- **Why:** owner, 2026-12-21: "Playground on the website when it’s ready".
+- **Found on the way:** without flush-to-zero the effect took up to 56 % of a core here after its input went
+  silent (Vintage); `flushDenormals()` in `web_beads.cpp` keeps it under 10 %.
+- **Proof:** `fidelity.py`: ten Beans cases, five identical to the plug-ins, the rest 96 dB or more below the peak
+  (`web/NOTES.md`). `bitidentity_web.js`: Plaits, Rings and Rings FX as before (595 identical, 6 as listed).
+  `page_dump.js`: those three differ only in the header, picker and credits; 24 of 26 `panel_shots.js` stills identical,
+  the other two show the header. No console errors, no new sideways scroll. `ctest` 6/6. Architecture page regenerated.
+- **Not run:** WebKit (its download is blocked here) and a real iPhone. Impeccable: one more finding (22, was 21), the
+  10.5 px section heading every section uses.
+
 ## 2026-12-21 — Status table in the README, kept up to date by every agent (landed, `main`)
 - **What:** `README.md` "Status": one row per plug-in, five stages. New rule: whoever moves a plug-in a stage updates its row on `main` right away (`CLAUDE.md` 6, `docs/PROCESS.md` "Keeping records", `docs/STANDARDS.md` §8). Recorded: Plates, Frings and Frings FX work on the owner's Maschine+.
 - **Owner:** 2026-12-21 (status).
