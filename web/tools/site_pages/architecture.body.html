@@ -17,7 +17,7 @@
     <div>
       <div class="lampline"><i class="lamp snapshot" aria-hidden="true"></i><span class="cap">Read from the code · commit {{COMMIT}} · 21 Dec</span></div>
       <div class="name">How the plug-ins are built</div>
-      <div class="sub">Plates, Frings and Frings FX, and the web page that plays them · drawn from the source, not the notes</div>
+      <div class="sub">Plates, Frings, Frings FX, Clowns and Clowns FX, and the web page that plays them · drawn from the source, not the notes</div>
     </div>
   </div>
 </header>
@@ -42,9 +42,9 @@
     <div class="label">
       <h2 class="sec">1 · Signal and control</h2>
       <div class="lh"><b>One block of sound</b><span class="ink2">host → NotePlugin → shim → DSP → host</span></div>
-      <div class="lf">One VST3 class, NotePlugin, runs the block for all three plug-ins. Each plug-in wraps Mutable’s code in a “shim” that feeds it the way the module’s firmware does, with MIDI in place of CV.</div>
-      <div class="slip top"><b>48 kHz</b>the DSP always runs at 48 kHz; a resampler meets the host’s rate</div>
-      <div class="slip"><b>Blocks</b>Plaits 12 samples, Rings 24, as on the modules</div>
+      <div class="lf">One VST3 class, NotePlugin, runs the block for every plug-in. Each plug-in wraps Mutable’s code in a “shim” that feeds it the way the module’s firmware does, with MIDI in place of CV.</div>
+      <div class="slip top"><b>Rate</b>the DSP runs at its module’s own rate: Plaits and Rings 48 kHz, Clouds 32; a resampler meets the host’s rate</div>
+      <div class="slip"><b>Blocks</b>Plaits 12 samples, Rings 24, Clouds 32, as on the modules</div>
       <div class="slip"><b>Knobs</b>read once per host block, smoothed once per DSP block</div>
       <div class="slip"><b>Hover</b>a box to see the file and line it comes from</div>
     </div>
@@ -54,6 +54,8 @@
       <div class="fig">{{PLAITS}}</div>
       <div class="mini-h">Frings and Frings FX · the FX input path on the right</div>
       <div class="fig">{{RINGS}}</div>
+      <div class="mini-h">Clowns and Clowns FX · the FX input path on the right</div>
+      <div class="fig">{{CLOWNS}}</div>
       <div class="mini-h">The playable page</div>
       <div class="fig">{{WEB}}</div>
       <div class="mini-h">One table, two kinds of reader</div>
@@ -89,7 +91,7 @@
       <h2 class="sec">3 · Build and test</h2>
       <div class="lh"><b>Two builds</b><span class="ink2">CMake for the plug-ins, shell for the page</span></div>
       <div class="lf">Both run from a fresh clone, stop unless zig is exactly 0.17.1, and compile the same upstream files with the same optimisation and math flags (-O2, no fast-math, -DTEST), except SSE in the native resampler. The web build also turns off exceptions and RTTI and sets JON_CHORDS on every upstream file; native sets it on mi_plaits only. A second preset, maschine-plus, uses NI’s SDK instead of zig.</div>
-      <div class="slip top"><b>Page 1</b>-DLAB_PAGE1_PATCH=ON adds a Patch knob in slot 8 of all three, and checks the page1/ tables</div>
+      <div class="slip top"><b>Page 1</b>-DLAB_PAGE1_PATCH=ON adds a Patch knob in slot 8 of every plug-in, and checks the page1/ tables</div>
       <div class="slip"><b>Voices</b>-DPVOICE_MAX_VOICES=n caps Plates (default 8)</div>
       <div class="slip"><b>Spacing</b>-DRESONATOR_CHORD_SPACING=144: 3 ms between chord strums</div>
       <div class="slip"><b>Warnings</b>-Wall -Wextra on every target of ours (cmake/LabWarnings.cmake)</div>
@@ -112,6 +114,8 @@
       <div class="slip top"><b>Plates</b>54 rows · Spread = ID 53 · page-1 build: Patch 53, Spread 54 · 7 pages · 55 roles · PLTS v2</div>
       <div class="slip"><b>Frings</b>46 rows · Odd > Even, Spread = IDs 44–45 · page-1 build: Patch 44, then 45–46 · 6 pages · 54 roles · FRNG v2</div>
       <div class="slip"><b>Frings FX</b>47 rows · Odd > Even, Spread = IDs 45–46 · page-1 build: Patch 45, then 46–47 · 6 pages · 54 roles · FRFX v2</div>
+      <div class="slip"><b>Clowns</b>53 rows · page-1 build: Patch 53 · 7 pages · 55 roles · CLWN v1 · a held recording after the knobs</div>
+      <div class="slip"><b>Clowns FX</b>54 rows · page-1 build: Patch 54 · 7 pages · 55 roles · CLFX v1 · the same</div>
       <div class="slip"><b>Hidden</b>bend, CC1, pressure: IDs 65536–65538, not saved</div>
     </div>
     <div class="work">
@@ -138,7 +142,7 @@
     <div class="label">
       <h2 class="sec">6 · Modularity</h2>
       <div class="lh"><b>What was done, what’s still open</b></div>
-      <div class="lf">The shared core was built from Plates, Frings, Frings FX and the web playground, before the device test (owner, 2026-12-21). Nothing you can hear or see changed.</div>
+      <div class="lf">The shared core was built from Plates, Frings, Frings FX and the web playground, before the device test (owner, 2026-12-21). Clowns came after, on top of it. Nothing you can hear or see changed.</div>
       <div class="slip top"><b>Snapshot</b>this page describes the code at {{COMMIT}}</div>
       <div class="slip"><b>Guard</b>bit-identical renders, IDs and state never move, fresh review</div>
     </div>
@@ -151,7 +155,7 @@
   </div>
 </section>
 
-<footer>Drawn from the source at commit {{COMMIT}}, 21 Dec 2026. Upstream: Mutable Instruments eurorack and stmlib (MIT), SpeexDSP (BSD), Steinberg VST3 SDK (MIT), NI’s Maschine+ SDK examples (MIT). Inter, SIL OFL. <a class="u" href="principles.html">Principles</a> · <a class="u" href="index.html">back to the playable page</a>.</footer>
+<footer>Drawn from the source at commit {{COMMIT}}, 21 Dec 2026. Upstream: Mutable Instruments eurorack and stmlib (MIT), Parasites by Matthias Puech (MIT), SpeexDSP (BSD), Steinberg VST3 SDK (MIT), NI’s Maschine+ SDK examples (MIT). Inter, SIL OFL. <a class="u" href="principles.html">Principles</a> · <a class="u" href="index.html">back to the playable page</a>.</footer>
 </main>
 </body>
 </html>

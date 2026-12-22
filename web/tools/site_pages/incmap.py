@@ -4,21 +4,27 @@ import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parents[3]   # the repo root (web/tools/site_pages/ is three below it)
 
 GROUP_FILES = {
-    'PLUG': ['plugins/plugins/pvoice/PVoicePlugin.cpp', 'plugins/plugins/resonator/ResonatorPlugin.cpp'],
+    'PLUG': ['plugins/plugins/pvoice/PVoicePlugin.cpp', 'plugins/plugins/resonator/ResonatorPlugin.cpp',
+             'plugins/plugins/clowns/ClownsPlugin.cpp'],
     'TAB': ['plugins/plugins/pvoice/PVoiceParams.h', 'plugins/plugins/resonator/ResonatorParams.h',
-            'plugins/plugins/pvoice/ExportParams.cpp', 'plugins/plugins/resonator/ExportParams.cpp'],
+            'plugins/plugins/pvoice/ExportParams.cpp', 'plugins/plugins/resonator/ExportParams.cpp',
+            'plugins/plugins/clowns/ClownsParams.h', 'plugins/plugins/clowns/ExportParams.cpp'],
     'SHIM': ['plugins/plugins/pvoice/PVoiceEngine.h', 'plugins/plugins/pvoice/PVoiceEngine.cpp',
              'plugins/plugins/resonator/ResonatorEngine.h', 'plugins/plugins/resonator/ResonatorEngine.cpp',
+             'plugins/plugins/clowns/ClownsEngine.h', 'plugins/plugins/clowns/ClownsEngine.cpp',
+             'plugins/plugins/clowns/ClownsFirmware.h', 'plugins/plugins/clowns/ClownsFirmware.cpp',
+             'plugins/plugins/clowns/ClownsRecording.h',
              'web/gen/ResonatorEngine.h', 'web/gen/ResonatorEngine.cpp'],
-    'CFG': ['plugins/plugins/pvoice/PVoiceConfig.h', 'plugins/plugins/resonator/ResonatorConfig.h'],
-    'WEB': ['web/src/web_glue.cpp', 'web/src/web_pvoice.cpp'],
+    'CFG': ['plugins/plugins/pvoice/PVoiceConfig.h', 'plugins/plugins/resonator/ResonatorConfig.h',
+            'plugins/plugins/clowns/ClownsConfig.h'],
+    'WEB': ['web/src/web_glue.cpp', 'web/src/web_pvoice.cpp', 'web/src/web_clowns.cpp'],
 }
 for layer, key in [('vst', 'VST'), ('engine', 'ENG'), ('params', 'PAR'), ('dsp', 'DSP')]:
     GROUP_FILES[key] = sorted(str(p.relative_to(ROOT)) for p in (ROOT / 'plugins/core' / layer).iterdir()
                               if p.suffix in ('.h', '.cpp'))
 
 FILE_GROUP = {f: g for g, fs in GROUP_FILES.items() for f in fs}
-PLAIN = {'PVoiceEngine.h': 'SHIM', 'PVoiceEngine.cpp': 'SHIM', 'ResonatorEngine.h': 'SHIM',
+PLAIN = {'PVoiceEngine.h': 'SHIM', 'PVoiceEngine.cpp': 'SHIM', 'ResonatorEngine.h': 'SHIM', 'ClownsEngine.h': 'SHIM',
          'PVoiceParams.h': 'TAB', 'ResonatorParams.h': 'TAB', 'PVoiceConfig.h': 'CFG', 'ResonatorConfig.h': 'CFG',
          'speex_resampler.h': 'UP'}
 
@@ -28,7 +34,7 @@ def resolve(src, inc):
         return {'engine': 'ENG', 'vst': 'VST', 'params': 'PAR', 'dsp': 'DSP'}[top]
     if top in ('pluginterfaces', 'public.sdk', 'base'):
         return 'SDK'
-    if top in ('plaits', 'rings', 'stmlib', 'marbles'):
+    if top in ('plaits', 'rings', 'clouds', 'stmlib', 'marbles'):
         return 'UP'
     if inc in PLAIN:
         return PLAIN[inc]

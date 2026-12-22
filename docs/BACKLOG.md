@@ -77,11 +77,6 @@ at edb3122 plus this round's fixes).
 
 ## Open tasks
 
-- **The architecture and principles pages don't cover Clowns** (`site/architecture.html`,
-  `site/principles.html`; `DESCRIBES` in `web/tools/site_pages/gen.py` is still 2415b45, so the generator
-  refuses to run). Left for one pass after the rename and Beans land, because all three change the code
-  map. To add: `plugins/clowns/`, the shim and Parasites in the build map, `site/clowns.js`,
-  `web/src/web_clowns.cpp`, the recording after the knobs in the saved state.
 - **Owner: should Clowns offer Oliverb at all?** It is a reverb, so with nothing coming in it is silent
   (spec section 3). The page says so; the Maschine+ can't. *Design call.* (review 1, 2026-12-21)
 

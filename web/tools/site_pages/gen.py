@@ -16,8 +16,8 @@ from svg import chain, legend, Svg, WARN, E, draw, arrow_between
 import incmap
 from css import page_css
 
-DESCRIBES = '69ddf75'   # update together with the pages when the code they describe changes
-CODE_PATHS = ['plugins', 'web', 'site/index.html', 'site/engine-worklet.js', 'site/param-tables.js', 'site/mi.wasm',
+DESCRIBES = '26fc2d7'   # update together with the pages when the code they describe changes
+CODE_PATHS = ['plugins', 'web', 'site/index.html', 'site/engine-worklet.js', 'site/clowns.js', 'site/param-tables.js', 'site/mi.wasm',
               ':(exclude)web/tools/site_pages', ':(exclude,glob)**/*.md']   # notes and docs don't count as code
 
 def check_describes():
@@ -34,6 +34,8 @@ COMMIT = DESCRIBES
 WASM = hashlib.sha256((ROOT / 'site' / 'mi.wasm').read_bytes()).hexdigest()
 PV = 'plugins/plugins/pvoice/'
 RS = 'plugins/plugins/resonator/'
+CL = 'plugins/plugins/clowns/'
+EW = 'site/engine-worklet.js'
 EN = 'plugins/core/engine/'
 VS = 'plugins/core/vst/'
 PA = 'plugins/core/params/'
@@ -60,7 +62,7 @@ def ev(items):
 
 # =============================== 1. FLOWS ===============================
 noteplugin_box = lambda: dict(
-    a='process()', t=['NotePlugin::process · core/vst'], s=['the same loop for all three plug-ins:', 'knobs → setRole, then split at events'],
+    a='process()', t=['NotePlugin::process · core/vst'], s=['the same loop for every plug-in:', 'knobs → setRole, then split at events'],
     ref=f"{R(VS+'NotePlugin.cpp','tresult PLUGIN_API NotePlugin::process')} · {R(VS+'NotePlugin.cpp','    pushRoles();',3)} · {R(VS+'NotePlugin.cpp','render(data, position, until - position)')}",
     c=[dict(k='ni', t=['ParamEffect · State'], s=['table rows → VST3 params, saved state'],
             ref=f"{R(VS+'ParamEffect.cpp','ParamEffect::initialize')} · {R(VS+'ParamEffect.cpp','void ParamEffect::applyParameterChanges')}"),
@@ -127,16 +129,50 @@ rings_flow = [
     dict(k='ext', a='stereo out', t=['Host'], s=[]),
 ]
 
+clowns_flow = [
+    dict(k='ext', t=['Host'], s=['MIDI, knobs, transport; FX: audio in']),
+    noteplugin_box(),
+    dict(a='hooks', t=['ClownsPlugin.cpp · one file, 2 builds'], s=['CLOWNS_EFFECT 0 = Clowns, 1 = Clowns FX', 'its own: adapters, a held recording in the save'],
+         ref=f"{R(CL+'ClownsPlugin.cpp','constexpr bool kEffect = CLOWNS_EFFECT != 0;')} · {R(CL+'ClownsPlugin.cpp','void render(ProcessData &data')} · {R(CL+'ClownsPlugin.cpp','tresult PLUGIN_API getState')}"),
+    dict(split=[
+        ('Clowns', [dict(t=['GeneratorAdapter'], s=['pulls 32-sample', 'blocks at 32 kHz'], ref=R(CL+'ClownsPlugin.cpp', 'instrumentAdapter_.pull')),
+                    dict(t=['IN: input noise'], s=['-84 dBFS, always on;', 'nothing else comes in'], ref=R(CL+'ClownsConfig.h', 'constexpr float kInputNoisePeak'))]),
+        ('Clowns FX · input path', [
+            dict(t=['NaN → 0 · Processor-', 'Adapter'], s=['Speex to 32 kHz,', 'blocks of 32'],
+                 ref=f"{R(CL+'ClownsPlugin.cpp','lab::mi::copyFiniteOrZero(inL + offset')} · {R(CL+'ClownsPlugin.cpp','effectAdapter_.process(')}"),
+            dict(t=['Input (in the shim)'], s=['× In Gain + the noise,', '16 bits · Follower'],
+                 ref=f"{R(CL+'ClownsEngine.cpp','x = x * gain + kInputNoisePeak')} · {R(CL+'ClownsEngine.cpp','follower_.process(mono, kBlock)')}")]),
+    ]),
+    dict(a='process() per 32 samples', t=['Engine shim · ClownsEngine.cpp'], s=['the panel, jacks and buttons, as cv_scaler.cc', 'and ui.cc; a note is Trig and V/Oct'],
+         ref=f"{R(CL+'ClownsEngine.cpp','void Engine::process')} · {R(CL+'ClownsEngine.cpp','void Engine::noteOn')}",
+         c=[dict(t=['Modulation.h · Controls.h'], s=['8 jacks, one ADSR, LFOs'],
+                 ref=f"{R(CL+'ClownsEngine.h','lab::mi::Adsr adsr_;')} · {R(CL+'ClownsEngine.h','lab::mi::LfoVoice lfos_[kNumJacks];')}"),
+            dict(t=['Mode, Quality: 5 ms fades'], s=['out before the change, in after it'],
+                 ref=f"{R(CL+'ClownsConfig.h','constexpr int kChangeFadeBlocks')} · {R(CL+'ClownsEngine.cpp','bool Engine::applyChanges()')}"),
+            dict(t=['ClownsRecording.h'], s=['held sound ↔ the saved project, no locks'],
+                 ref=f"{R(CL+'ClownsEngine.h','RecordingSlot saved_;')} · {R(CL+'ClownsEngine.cpp','void Engine::keepRecording()')}")]),
+    dict(a='ClownsFirmware.h', t=['ClownsFirmware.cpp, built twice'], s=['one runs at a time, chosen by Mode;', 'spreads Spectral’s work over blocks'],
+         ref=f"{R(CL+'ClownsEngine.h','Firmware &firmware()')} · {R(CL+'CMakeLists.txt','foreach(firmware clouds parasites)')}"),
+    dict(split=[
+        ('Modes 1–4', [dict(k='up', t=['Mutable’s Clouds'], s=['Granular, Stretch,', 'Loop, Spectral'], ref=R(CL+'ClownsFirmware.cpp', 'std::unique_ptr<Firmware> makeClouds()'))]),
+        ('Modes 5–6', [dict(k='up', t=['Parasites’ Clouds'], s=['Oliverb, Resonestor'], ref=R(CL+'ClownsFirmware.cpp', 'std::unique_ptr<Firmware> makeParasites()'))]),
+    ]),
+    dict(k='up', a='32 kHz', t=['SpeexDSP resampler'], s=['32 kHz → host rate; no separate dry path:', 'Dry/Wet is the module’s'],
+         ref=f"{R(EN+'RateAdapter.h','class GeneratorAdapter')} · {R(EN+'RateAdapter.h','class ProcessorAdapter')}"),
+    dict(k='ext', a='stereo out', t=['Host'], s=[]),
+]
+
 web_flow = [
-    dict(t=['index.html · the page'], s=['knob names, ranges, defaults, lists,', 'pages, roles: from param-tables.js'],
-         ref=f"{R('site/index.html','<script src=\"param-tables.js\"></script>')} · {R('site/index.html','const TABLE={P:LAB_PARAM_TABLES.plates')} · {R('site/index.html','function rolesOf(pl)')}"),
+    dict(t=['index.html · the page'], s=['knob names, ranges, defaults, lists,', 'pages, roles: from param-tables.js', '+ clowns.js: Clowns’ own part of the page'],
+         ref=f"{R('site/index.html','<script src=\"param-tables.js\"></script>')} · {R('site/index.html','const TABLE={P:LAB_PARAM_TABLES.plates')} · {R('site/index.html','function rolesOf(pl)')} · {R('site/index.html','<script src=\"clowns.js\"></script>')}"),
     dict(a='postMessage', t=['engine-worklet.js · AudioWorklet'], s=['start values from the tables + NO_KNOB;', 'sets every role each block; FX input:', 'loop, Plates, mic or samples'],
          ref=f"{R('site/engine-worklet.js','const TABLES = ')} · {R('site/engine-worklet.js','const NO_KNOB = {')} · {R('site/engine-worklet.js','for (let i = 0; i < r.length; i++) x.pv_set(h, i, r[i]);')} · {R('site/engine-worklet.js',LOOP)}"),
-    dict(a='C calls', t=['web_glue.cpp · the C ABI'], s=['uses core/engine’s RateAdapter and', 'DryWetMix, as the plug-ins do'],
+    dict(a='C calls', t=['web_glue.cpp, web_clowns.cpp · the C ABI'], s=['use core/engine’s RateAdapter and', 'DryWetMix, as the plug-ins do'],
          ref=f"{R(WB+'src/web_glue.cpp','#include \"engine/DryWetMix.h\"')} · {R(WB+'src/web_glue.cpp','lab::mi::DryWetMix mix;')} · {R(WB+'src/web_glue.cpp','lab::mi::copyFiniteOrZero(h->inL')}"),
-    dict(t=['Engine shims, read from plugins/'], s=['Plates: PVoiceEngine.cpp #included,', '+ denormal flush · Frings: generated copy', 'gen/ResonatorEngine.* (+ accessors, guard)'],
+    dict(t=['Engine shims, read from plugins/'], s=['Plates: PVoiceEngine.cpp #included,', '+ denormal flush · Frings: generated copy', 'gen/ResonatorEngine.* (+ accessors, guard)', '· Clowns: the plug-in’s files, as they are'],
          ref=f"{R(WB+'src/web_pvoice.cpp','#include \"PVoiceEngine.cpp\"')} · {R(WB+'sources.sh','ENGINE_INCLUDE_DIRS=')} · {R(WB+'build.sh','make_gen.py\" \"$RESONATOR_ENGINE_DIR\"')}"),
-    dict(k='up', t=['Same upstream DSP → site/mi.wasm'], s=['plaits, rings, marbles, stmlib, Speex'], ref=R(WB+'sources.sh', 'MI_SOURCES=')),
+    dict(k='up', t=['Same upstream DSP → site/mi.wasm'], s=['plaits, rings, clouds, parasites,', 'marbles, stmlib, Speex'], ref=f"{R(WB+'sources.sh','MI_SOURCES=')} · {R(WB+'build.sh','for fw in clouds parasites; do')}"),
+    dict(a='back in the worklet', t=['PageLevel · Clowns and Clowns FX only'], s=['holds drones down and fades a returning', 'sound in; the plug-ins don’t do this'], ref=R(EW, 'class PageLevel {')),
 ]
 
 table_flow = [
@@ -177,14 +213,14 @@ def codemap():
         return h
     files = lambda g: ' · '.join(incmap.GROUP_FILES[g])
     yA = 10
-    hA = grp('PLUG', LX, yA, LW, 'Plug-in classes', [('PVoicePlugin.cpp', 1), ('ResonatorPlugin.cpp', 1), ('the hooks NotePlugin calls', 'note')], tip=files('PLUG'))
-    grp('WEB', RX, yA, RW, 'Web glue (wasm)', [('web_glue.cpp', 1), ('web_pvoice.cpp', 1)], tip=files('WEB'))
+    hA = grp('PLUG', LX, yA, LW, 'Plug-in classes', [('PVoicePlugin.cpp', 1), ('ResonatorPlugin.cpp', 1), ('ClownsPlugin.cpp', 1), ('the hooks NotePlugin calls', 'note')], tip=files('PLUG'))
+    grp('WEB', RX, yA, RW, 'Web glue (wasm)', [('web_glue.cpp', 1), ('web_pvoice.cpp', 1), ('web_clowns.cpp', 1)], tip=files('WEB'))
     yB = yA + hA + 34
-    hB = grp('TAB', LX, yB, LW, 'Tables + PluginInfo', [('PVoiceParams.h', 1), ('ResonatorParams.h', 1), ('ExportParams.cpp ×2', 1)], tip=files('TAB'))
-    hS = grp('SHIM', RX, yB, RW, 'Engine shims', [('PVoiceEngine.h / .cpp', 1), ('ResonatorEngine.h / .cpp', 1), ('web: gen/ResonatorEngine.*', 1)], tip=files('SHIM'))
+    hB = grp('TAB', LX, yB, LW, 'Tables + PluginInfo', [('PVoiceParams.h', 1), ('ResonatorParams.h', 1), ('ClownsParams.h', 1), ('ExportParams.cpp ×3', 1)], tip=files('TAB'))
+    hS = grp('SHIM', RX, yB, RW, 'Engine shims', [('PVoiceEngine.h / .cpp', 1), ('ResonatorEngine.h / .cpp', 1), ('ClownsEngine.h / .cpp', 1), ('ClownsFirmware · Recording', 1), ('web: gen/ResonatorEngine.*', 1)], tip=files('SHIM'))
     yC = yB + max(hB, hS) + 34
     hV = grp('VST', LX, yC, LW, 'core/vst · VST3 side', [('NotePlugin · NoteEffect', 1), ('Factory · DsoFinalize', 1), ('ParamEffect · State (NI)', 1)], tip=files('VST'))
-    hC = grp('CFG', RX, yC, RW, 'Build choices', [('PVoiceConfig.h', 1), ('ResonatorConfig.h', 1)], tip=files('CFG'))
+    hC = grp('CFG', RX, yC, RW, 'Build choices', [('PVoiceConfig.h', 1), ('ResonatorConfig.h', 1), ('ClownsConfig.h', 1)], tip=files('CFG'))
     yD = yC + max(hV, hC) + 34
     half = (LW - 10) / 2
     hD = grp('DSP', LX, yD, half, 'core/dsp (NI)', [('Denormals.h', 1)], kind='ni', tip=files('DSP'))
@@ -194,7 +230,7 @@ def codemap():
                                                                ('VoiceAllocator · DryWetMix', 1), ('SharedRows · FormatNames', 1)], tip=files('ENG'))
     yF = max(yD + max(hD, hP), yE_eng + hE) + 40
     grp('SDK', LX, yF, LW, 'Upstream', [('Steinberg VST3 SDK', 1)], kind='up', tip='plugins/third_party/vst3sdk')
-    grp('UP', RX, yF, RW, 'Upstream', [('plaits · rings · stmlib', 1), ('marbles lag · SpeexDSP', 1)], kind='up', tip='plugins/third_party/eurorack, speexdsp')
+    grp('UP', RX, yF, RW, 'Upstream', [('plaits · rings · clouds · stmlib', 1), ('marbles lag · SpeexDSP', 1)], kind='up', tip='plugins/third_party/eurorack, parasites, speexdsp')
     s.h = yF + G['UP'][3] + 12
     L = s.line
     def side(k, which, f):
@@ -219,8 +255,9 @@ def codemap():
     def lchan(a, b, x, fa, yb):
         pa = side(a, 'l', fa)
         edge(a, b, [pa, (x, pa[1]), (x, yb), (G[b][0] - 2, yb)])
-    lchan('PLUG', 'VST', LX - 16, .55, G['VST'][1] + 22)
-    lchan('VST', 'SDK', LX - 30, .8, G['SDK'][1] + 22)
+    lchan('PLUG', 'VST', LX - 13, .55, G['VST'][1] + 22)
+    lchan('VST', 'SDK', LX - 25, .8, G['SDK'][1] + 14)
+    lchan('PLUG', 'SDK', LX - 37, .8, G['SDK'][1] + 32)
     # centre channels (between the columns), each its own x
     cx = [LX + LW + 10 + 11 * i for i in range(7)]
     def cchan(a, b, i, fa, yb, into='l', bx=None):
@@ -257,16 +294,16 @@ build_flow = [
             dict(k='ni', t=['CMakePresets.json'], s=['maschine-plus-zig', 'maschine-plus (NI SDK)'], ref=R('plugins/CMakePresets.json', '"name": "maschine-plus-zig"')),
             dict(t=['zig toolchain'], s=['stops unless zig is', '0.17.1 · glibc 2.35', 'x86-64-v2 · static libc++'],
                  ref=f"{R('plugins/toolchain/zig-env.sh','ZIG_WANT=0.17.1')} · {R('plugins/toolchain/zig-env.sh','ZIG_TARGET=')}"),
-            dict(t=['upstream/CMakeLists'], s=['mi_plaits (JON_CHORDS)', 'mi_rings · mi_marbles', 'mi_stmlib · speex (SSE)'],
-                 ref=f"{R('plugins/upstream/CMakeLists.txt','mi_dsp_library(mi_plaits')} · {R('plugins/upstream/CMakeLists.txt','PRIVATE USE_SSE EXPORT=)')}"),
+            dict(t=['upstream/CMakeLists'], s=['mi_plaits (JON_CHORDS)', 'mi_rings · mi_marbles', 'mi_clouds · mi_parasites', 'mi_stmlib · speex (SSE)'],
+                 ref=f"{R('plugins/upstream/CMakeLists.txt','mi_dsp_library(mi_plaits')} · {R('plugins/upstream/CMakeLists.txt','PRIVATE USE_SSE EXPORT=)')} · {R('plugins/upstream/CMakeLists.txt','mi_dsp_library(mi_parasites')}"),
             dict(k='ni', t=['core/CMakeLists'], s=['lab::dsp · lab::params', 'lab::engine · lab::vst', '+ core_layer_check'],
                  ref=f"{R('plugins/core/CMakeLists.txt','add_library(lab::dsp ALIAS lab_dsp)')} · {R('plugins/core/CMakeLists.txt','add_library(lab::vst ALIAS lab_vst)')} · {R('plugins/core/CMakeLists.txt','add_library(core_layer_check OBJECT')}"),
-            dict(k='ni', t=['lab_add_plugin()'], s=['Plates · Frings · FringsFX', '+ validator, moduleinfo'],
+            dict(k='ni', t=['lab_add_plugin()'], s=['Plates · Frings · FringsFX', 'Clowns · ClownsFX', '+ validator, moduleinfo'],
                  ref=f"{R('plugins/cmake/AddPlugin.cmake','function(lab_add_plugin target)')} · {R('plugins/cmake/AddPlugin.cmake','COMMAND validator')}"),
-            dict(t=['lab_add_param_export()'], s=['Plates_params, Frings_params', '→ out/<preset>/params', '+ a ctest per folder'],
+            dict(t=['lab_add_param_export()'], s=['Plates_, Frings_ and', 'Clowns_params', '→ out/<preset>/params', '+ a ctest per folder'],
                  ref=f"{R('plugins/cmake/AddPlugin.cmake','function(lab_add_param_export name)')} · {R(RS+'CMakeLists.txt','lab_add_param_export(Frings')}"),
             dict(t=['tools/package.sh'], s=['every bundle built', '→ dist/VST + licences'], ref=f"{R('plugins/tools/package.sh','set -- "$B"/VST3/Release/*.vst3')} · {R('plugins/tools/package.sh','dist=$(cd')}"),
-            dict(k='ni', na=True, t=['Also built: tools, tests'], s=['vst3render · mi_render', 'common_tests · mi_tests', '(vst3render, common_tests: NI)'],
+            dict(k='ni', na=True, t=['Also built: tools, tests'], s=['vst3render · mi_render', 'common_tests · mi_tests', 'clowns_tests', '(vst3render, common_tests: NI)'],
                  ref=f"{R('plugins/CMakeLists.txt','add_subdirectory(tools/vst3render)')} · {R('plugins/tests/CMakeLists.txt','add_executable(common_tests')} · {R('plugins/tests/CMakeLists.txt','add_executable(mi_tests')}"),
         ]),
         ('Web page (shell)', [
@@ -296,7 +333,7 @@ def statefig():
         s.text(x + cw / 2, y + 32, sz, size=11, anchor='middle')
         x += cw + 4
     y += 52
-    s.text(10, y + 6, 'magic and version come from PluginInfo: PLTS · FRNG · FRFX, v2', size=11.5)
+    s.text(10, y + 6, 'PluginInfo: PLTS · FRNG · FRFX v2, CLWN · CLFX v1', size=11.5)
     y += 22
     steps = [
         dict(k='ext', t=['Host loads a project or preset'], s=[]),
@@ -306,7 +343,7 @@ def statefig():
              ref=f"{R(VS+'ParamEffect.cpp','version == 0 || version > stateVersion_')} · {R(VS+'ParamEffect.cpp','loaded[id] = toNormalized(spec, spec.defaultPlain);')}"),
         dict(k='ni', t=['List rows by stable ID'], s=['valueIds unset everywhere,', 'so stable ID = list position'],
              ref=f"{R(VS+'ParamEffect.cpp','List rows are stored by stable ID')} · {R(PA+'ParamTable.cpp','int32_t listStableId')}"),
-        dict(a='if version 1', t=['migrateState()'], s=['Plates: old 11-chord Harmonics →', 'same-named chord of 17 · Frings: none'],
+        dict(a='if version 1', t=['migrateState()'], s=['Plates: old 11-chord Harmonics →', 'same-named chord of 17 · others: none'],
              ref=R(PV + 'PVoicePlugin.cpp', 'bool migrateState')),
         dict(a='next process()', t=['NotePlugin::pushRoles()'], s=['not called by setState: runs at the next', 'process / setActive / setProcessing;', 'row.role names the engine input'],
              ref=f"{R(VS+'NotePlugin.cpp','    pushRoles();')} · {R(VS+'NotePlugin.cpp','    pushRoles();',2)} · {R(VS+'NotePlugin.cpp','    pushRoles();',3)} · {R(VS+'NotePlugin.cpp','void NotePlugin::pushRoles()')}"),
@@ -320,7 +357,7 @@ def statefig():
 
 # =============================== EVIDENCE ===============================
 ev_flow = [
-    ('One process loop for all three plug-ins', RR(VS+'NotePlugin.cpp', 'tresult PLUGIN_API NotePlugin::process', 'data.outputs[0].silenceFlags')),
+    ('One process loop for every plug-in', RR(VS+'NotePlugin.cpp', 'tresult PLUGIN_API NotePlugin::process', 'data.outputs[0].silenceFlags')),
     ('Plug-in classes derive from NotePlugin', f"{R(PV+'PVoicePlugin.cpp','class Plugin : public lab::vst::NotePlugin')} · {R(RS+'ResonatorPlugin.cpp','class Plugin : public lab::vst::NotePlugin')}"),
     ('Hooks a plug-in connects', RR(VS+'NotePlugin.h', 'virtual void setRole(int32_t role, float value) = 0;', 'virtual void polyPressure')),
     ('Every row with a role → setRole', R(VS+'NotePlugin.cpp', 'setRole(role, static_cast<float>(plain(')),
@@ -332,6 +369,9 @@ ev_flow = [
     ('Plates voice gain = 1/8', R(PV+'PVoiceConfig.h', 'constexpr float kVoiceGain = 1.f / 8.f;')),
     ('Strummer runs every block (FX onset detector)', R(RS+'ResonatorEngine.cpp', 'p.strummer.Process(p.in')),
     ('Notes queue; chord strums 9 samples apart', f"{R(RS+'ResonatorEngine.cpp',CH9)} · {R(RS+'ResonatorEngine.h','static constexpr int kSettleCalls = 8;')}"),
+    ('Clowns: 32-sample blocks at 32 kHz', f"{R(CL+'ClownsEngine.h','static constexpr int kBlock = Firmware::kBlock;')} · {R(CL+'ClownsEngine.h','static constexpr int kRate = Firmware::kRate;')}"),
+    ('Clowns: the held recording follows the knobs in the save', f"{R(CL+'ClownsPlugin.cpp','constexpr uint32_t kRecordingTag')} · {R(CL+'ClownsPlugin.cpp','tresult PLUGIN_API setState')}"),
+    ('Stretch: our window.h is found before upstream’s', R('plugins/upstream/CMakeLists.txt', 'target_include_directories(mi_clouds SYSTEM BEFORE')),
     ('NaN guard resets the engine', R(RS+'ResonatorEngine.cpp', '++nonFiniteResets_;')),
     ('Clip before DC removal; 10 Hz corner', f"{R(RS+'ResonatorEngine.cpp','here before the DC removal')} · {R(RS+'ResonatorConfig.h','constexpr float kDcBlockHz = 10.f;')}"),
     ('Mix: core/engine/DryWetMix.h, used by the FX plug-in and the web glue', f"{R(EN+'DryWetMix.h','class DryWetMix')} · {R(RS+'ResonatorPlugin.cpp','lab::mi::DryWetMix mix_;')} · {R(WB+'src/web_glue.cpp','lab::mi::DryWetMix mix;')}"),
@@ -373,6 +413,15 @@ files = [
         F('ResonatorConfig.h', 'tonic base, strike gain, chord spacing, Patch setups', 'ours'),
         F('ExportParams.cpp', 'writes both tables as JSON', 'ours'),
         F('CMakeLists.txt', 'Frings and FringsFX from the same sources, the export', 'ours')]),
+    ('Clowns, Clowns FX · plugins/plugins/clowns/', [
+        F('ClownsPlugin.cpp', 'both plug-in classes (CLOWNS_EFFECT): 32 kHz adapters, texts that follow Mode, the recording in the save', 'ours'),
+        F('ClownsParams.h', 'two tables: Clowns 53 rows, FX 54 (+1 with Patch), two PluginInfos', 'ours'),
+        F('ClownsEngine.h / .cpp', 'roles, notes to Trig and V/Oct, jacks, Freeze, input noise, fades around changes', 'ours'),
+        F('ClownsFirmware.h / .cpp', 'the module’s engine behind one interface, compiled once per firmware', 'ours, partly after Mutable’s stft.cc'),
+        F('ClownsRecording.h', 'hands a held recording between the audio and host threads', 'ours'),
+        F('ClownsConfig.h', 'start modes, noise level, gate and fade times, Patch setups', 'ours'),
+        F('ExportParams.cpp', 'writes both tables as JSON', 'ours'),
+        F('CMakeLists.txt', 'the two firmwares, Clowns and ClownsFX, the export', 'ours')]),
     ('core/vst · lab::vst (VST3)', [
         F('NotePlugin.h / .cpp', 'buses, process loop, events, role push, reset', 'ours'),
         F('NoteEffect.h', 'IMidiMapping: bend, CC1, channel pressure', 'ours'),
@@ -401,11 +450,14 @@ files = [
         F('cmake/LabWarnings.cmake', 'lab_target_warnings: -Wall -Wextra on every target of ours', 'ours'),
         F('cmake/Vst3Sdk · TargetLauncher', 'SDK fetch; running the validator', 'NI (Vst3Sdk modified)'),
         F('core/CMakeLists.txt', 'the four libraries, their declared links, core_layer_check', 'NI, modified'),
-        F('upstream/CMakeLists.txt', 'eurorack, stmlib, marbles, SpeexDSP, unedited', 'ours'),
+        F('upstream/CMakeLists.txt', 'eurorack, stmlib, marbles, Parasites, SpeexDSP, unedited', 'ours'),
+        F('upstream/shim/', 'a wrapper for Clouds’ window.h, which leaves Stretch silent as published', 'ours'),
         F('toolchain/ · fetch_third_party.sh', 'zig wrappers (pinned 0.17.1); upstream at pinned commits', 'ours')]),
     ('Tests and tools · plugins/', [
         F('tests/CMakeLists.txt · common_tests.cpp', 'NI’s unit tests of core/dsp and the table', 'NI, modified'),
         F('tests/mi_tests.cpp', 'core/engine and core/params, built without VST3', 'ours'),
+        F('tests/clowns_tests.cpp', 'the Clowns engine, built without VST3', 'ours'),
+        F('tests/clowns_fidelity.py · clowns_checks.py', 'Clowns against the unmodified firmwares; its behaviour', 'ours'),
         F('tests/param_tables/ (+ page1/)', 'committed exported tables, checked by ctest', 'generated, committed'),
         F('tests/plugin_checks.sh', 'end-to-end checks on the built bundles (args: build dir, page-1 build dir)', 'ours'),
         F('tests/bitidentity_refactor.sh · appended_rows.py', 'the refactor gate, native side; rows a spec appends pass only at their defaults', 'ours'),
@@ -418,13 +470,15 @@ files = [
     ('Web · web/', [
         F('build.sh · sources.sh', 'the wasm build, from the repo; what it compiles', 'ours'),
         F('src/web_glue.cpp · web_pvoice.cpp', 'C ABI for the worklet; Plates + a denormal flush', 'ours'),
+        F('src/web_clowns.cpp', 'the same C ABI for Clowns and Clowns FX', 'ours'),
         F('gen/ResonatorEngine.* · .diff', 'generated copy of the Frings shim with web additions', 'ours, generated'),
         F('tools/make_gen.py · make_param_tables.py', 'the two generators build.sh runs (the second checks page-1 adds exactly Patch, and maps its IDs)', 'ours'),
         F('tools/site_pages/', 'generates this page and the principles page, with the anchor checks', 'ours'),
         F('tools/*.js · *.py', 'bit-identity, fidelity, page dump, panel stills, smoke', 'ours')]),
     ('Site · site/', [
         F('index.html', 'the playable page; its knob tables from param-tables.js', 'ours'),
-        F('engine-worklet.js', 'AudioWorklet host for mi.wasm', 'ours'),
+        F('clowns.js', 'Clowns’ and Clowns FX’s part of the page', 'ours'),
+        F('engine-worklet.js', 'AudioWorklet host for mi.wasm; PageLevel for Clowns', 'ours'),
         F('param-tables.js · mi.wasm', 'generated by web/build.sh, committed', 'built'),
         F('architecture.html · principles.html', 'generated by web/tools/site_pages/gen.py, committed', 'built')]),
 ]
@@ -437,12 +491,13 @@ def filelist():
 
 tests = [
     ('core_layer_check (build)', 'every core/dsp, params and engine header compiles alone without the VST3 SDK'),
-    ('ctest (4)', 'common_tests, mi_tests, and Plates_param_tables / Frings_param_tables: each exported table equals its committed copy'),
+    ('ctest (6)', 'common_tests, mi_tests, clowns_tests, and Plates_, Frings_ and Clowns_param_tables: each exported table equals its committed copy'),
     ('validator (every build)', 'Steinberg’s 47 conformance tests on each bundle; a failure fails the build'),
     ('tests/plugin_checks.sh [build] [page-1 build]', 'end-to-end behaviour: fidelity to the upstream DSP, pitch, block sizes, state, headroom, modes, jacks, Random Mod, NaN guard; §17d needs the page-1 build (a given dir that’s missing fails; none found: SKIPPED)'),
     ('tests/bitidentity_refactor.sh', 'the refactor gate: tables, 620 renders, saved states and vst3render against the 3051426 baseline, byte for byte'),
     ('web/tools/bitidentity_web.js', 'the same gate for mi.wasm: 601 renders through the worklet’s own code'),
     ('web/tools/fidelity.py + render_cases.js', 'web vs the plug-ins, sample by sample'),
+    ('web/tools/clowns_fidelity.py · clowns_level.js · clowns_loudness.js', 'Clowns on the page = the plug-ins, 48 cases; what PageLevel does; loudness at the speakers in Chromium'),
     ('web/tools/page_dump.js · panel_shots.js', 'a page change: the knob panel as text before/after, and stills'),
     ('web/tools/smoke.js · shots.js · probe.js · samples_test.js', 'the page loads and plays at phone and desktop width; screenshots; the Samples source'),
     ('tests/bitidentity_v14.sh', 'v1.3 bundles and these render byte-identical WAVs, except the by-design chord and strip cases (needs out/baseline-v13)'),
@@ -453,14 +508,14 @@ tests = [
 # The check of HANDOFF.md's "Architecture in brief" against the code. Each bullet is an anchor in
 # full: if HANDOFF's text changes at all, R() can't find it and the run stops, so this section is
 # rechecked whenever the paragraph is edited.
-HO_PLUGINS = "- `plugins/` is CMake on NI's maschine-plus-sdk-examples structure. Plug-ins: `plugins/plugins/pvoice/` (Plates) and `plugins/plugins/resonator/` (Frings, built twice: instrument and FX). Each has `*Params.h` (the parameter table, row index = VST3 param ID; `ResonatorParams.h` holds two, `kInstrumentParams` and `kEffectParams`), `*Config.h`, `*Engine.*` (the shim that feeds upstream DSP the way the firmware does), `*Plugin.cpp` (hooks into `NotePlugin`), `ExportParams.cpp`."
+HO_PLUGINS = "- `plugins/` is CMake on NI's maschine-plus-sdk-examples structure. Plug-ins: `plugins/plugins/pvoice/` (Plates), `plugins/plugins/resonator/` (Frings, built twice: instrument and FX) and `plugins/plugins/clowns/` (Clowns, the same way). Each has `*Params.h` (the parameter table, row index = VST3 param ID; `ResonatorParams.h` holds two, `kInstrumentParams` and `kEffectParams`), `*Config.h`, `*Engine.*` (the shim that feeds upstream DSP the way the firmware does), `*Plugin.cpp` (hooks into `NotePlugin`), `ExportParams.cpp`."
 HO_CORE = "- Shared code in `plugins/core/`: `params/` (table format, export), `engine/` (shared engine pieces), `vst/` (the VST3 side), `dsp/` (NI's small DSP blocks; the plug-ins use only `Denormals.h`, 12 others are covered by `common_tests`, and `OnePole.h` and `Smoother.h` are unused: `docs/BACKLOG.md` 53)."
 HO_UPSTREAM = '- Upstream is compiled in place by `plugins/upstream/CMakeLists.txt` from `third_party/` (fetched by `plugins/fetch_third_party.sh` at pinned commits). Never edit it.'
 HO_TOOLCHAIN = "- Toolchain: zig 0.17.1 targeting glibc 2.35, x86-64-v2 (no AVX). Two CMake presets: `maschine-plus-zig` (the one used) and `maschine-plus` (NI's SDK toolchain; its download was blocked from the cloud sandbox, never built)."
 HO_WEB = '- Web: `web/build.sh` → `site/mi.wasm` and `site/param-tables.js`; details in `web/README.md`.'
 handoff = [
-    ('Plug-in folders, five files each; ResonatorParams.h holds two tables.', HO_PLUGINS,
-     f'{C(R("plugins/CMakeLists.txt","Built on NI\'s Maschine+ SDK example project"))} · {C(R(PV+"CMakeLists.txt","lab_add_plugin(Plates"))} · {C(R(RS+"CMakeLists.txt","lab_add_plugin(FringsFX"))} · {C(R(PV+"ExportParams.cpp","exportMain("))} · {C(R(RS+"ResonatorParams.h","inline const auto kInstrumentParams = lab::params::concat("))} · {C(R(RS+"ResonatorParams.h","inline const auto kEffectParams = lab::params::concat("))} · {C(R(PV+"PVoicePlugin.cpp","class Plugin : public lab::vst::NotePlugin"))}'),
+    ('Three plug-in folders, the same five files in each (Clowns has two more); ResonatorParams.h holds two tables.', HO_PLUGINS,
+     f'{C(R("plugins/CMakeLists.txt","Built on NI\'s Maschine+ SDK example project"))} · {C(R(PV+"CMakeLists.txt","lab_add_plugin(Plates"))} · {C(R(RS+"CMakeLists.txt","lab_add_plugin(FringsFX"))} · {C(R(CL+"CMakeLists.txt","lab_add_plugin(ClownsFX"))} · {C(R(PV+"ExportParams.cpp","exportMain("))} · {C(R(RS+"ResonatorParams.h","inline const auto kInstrumentParams = lab::params::concat("))} · {C(R(RS+"ResonatorParams.h","inline const auto kEffectParams = lab::params::concat("))} · {C(R(PV+"PVoicePlugin.cpp","class Plugin : public lab::vst::NotePlugin"))}'),
     ('core/: params, engine, vst, dsp; the plug-ins use only Denormals.h from dsp.', HO_CORE,
      f'{C(R(PA+"ParamExport.h","namespace lab::params {"))} · {C(R(VS+"NotePlugin.cpp","#include \"dsp/Denormals.h\""))} · {C(R("plugins/tests/common_tests.cpp","#include \"dsp/Allpass.h\""))} · {C(R(BL,"**Unused shared DSP headers**"))}'),
     ('Upstream compiled in place, fetched at pinned commits, never edited.', HO_UPSTREAM,
@@ -515,6 +570,7 @@ page('architecture.body.html', ROOT / 'site/architecture.html', {
     'LEGEND': legend(),
     'PLAITS': chain('pf', 'Plates: from the host through NotePlugin, the shim and upstream DSP back to the host', plaits_flow),
     'RINGS': chain('rf', 'Frings and Frings FX: instrument and effect paths', rings_flow),
+    'CLOWNS': chain('kf', 'Clowns and Clowns FX: instrument and effect paths, and the two firmwares', clowns_flow),
     'WEB': chain('wf', 'The web page: same engines in an AudioWorklet', web_flow),
     'TABLEFLOW': chain('tf', 'One parameter table, read by the plug-ins and, through the JSON export, by the page', table_flow),
     'EV_FLOW': ev(ev_flow),
@@ -535,7 +591,7 @@ layers_fig = [
          ref=R('plugins/STRUCTURE.md', '| `*Config.h` |')),
     dict(a='uses', tag='core/', t=[], s=[], k='grp',
          c=[dict(t=['core/vst'], s=['the VST3 side: NotePlugin, parameters, state']),
-            dict(t=['core/engine'], s=['48 kHz adapters, modulation, smoothing, Mix,', 'two outputs, shared rows · no VST3']),
+            dict(t=['core/engine'], s=['rate adapters, modulation, smoothing, Mix,', 'two outputs, shared rows · no VST3']),
             dict(t=['core/params'], s=['the table format, PluginInfo, JSON export', 'no VST3'])],
          ref=R('plugins/STRUCTURE.md', '### Layers: who may use whom')),
     dict(k='up', a='uses', t=['Upstream, never edited'], s=['Mutable’s DSP, SpeexDSP, the VST3 SDK']),
@@ -544,7 +600,7 @@ layers_fig = [
 add_steps = [
     ('Copy a folder', 'plugins/pvoice/ for an instrument or plugins/resonator/ for an effect (one build of it, for a plain effect); rename the files; add it to plugins/CMakeLists.txt.'),
     ('Two CMake lines', 'lab_add_plugin(…) and lab_add_param_export(…), which also turn on the warnings; new upstream sources go in upstream/CMakeLists.txt.'),
-    ('Write the shim', 'a Role enum, setRole, reset, notes, render at 48 kHz, using engine/Controls.h and engine/Modulation.h.'),
+    ('Write the shim', 'a Role enum, setRole, reset, notes, render at the module’s own rate (Plaits and Rings 48 kHz, Clouds 32), using engine/Controls.h and engine/Modulation.h.'),
     ('Write the table', 'rows and PluginInfo in *Params.h: new random class IDs, a new four-letter state magic, the shared vendor name, and the knob-order static_asserts.'),
     ('Connect it', 'derive from lab::vst::NotePlugin, fill in the hooks, end with LAB_VST3_FACTORY.'),
     ('Build both builds', 'default and page-1; commit the new tables (tests/param_tables/ and page1/) so ctest passes in both.'),
@@ -558,7 +614,7 @@ patterns = [
 ]
 rules_never = [
     ('Parameter IDs', 'a row’s position is its ID: add at the end, never reorder or remove.'),
-    ('Class IDs and state magics', 'PLTS, FRNG, FRFX never change.'),
+    ('Class IDs and state magics', 'PLTS, FRNG, FRFX, CLWN, CLFX never change.'),
     ('Stored meaning', 'if a stored value changes meaning, raise stateVersion and convert in migrateState.'),
     ('Engine role numbers', 'append only: the page and its tests set engines by number.'),
     ('Sound in a refactor', 'byte-identical to the 3051426 baseline, native and web. A change meant to change the sound is a design decision.'),
