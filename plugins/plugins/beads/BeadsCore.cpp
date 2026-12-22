@@ -6,6 +6,7 @@
 
 #include <cmath>
 #include <cstring>
+#include <new>
 #include <type_traits>
 
 namespace beads_plugin {
@@ -104,6 +105,11 @@ FxCore::FxCore()
     : recording_(3 * kBank), reverb_(kReverbSize), parts_(new Parts()), processor_(&parts_->processor),
       gain_(&parts_->gain)
 {
+    init();
+}
+
+void FxCore::init()
+{
     uint8_t *banks[3] = {recording_.data(), recording_.data() + kBank, recording_.data() + 2 * kBank};
     processor_->Init(banks, reverb_.data());
     gain_->Init(48000.f, beads::GainControl::SOFT_CLIPPING_MODE_OFF, true);
@@ -135,6 +141,18 @@ void FxCore::process(ControlBlock &c, uint8_t gain, const float *inL, const floa
     setTickNumber((*processor_).*reach(TriggersOf()), c.tickNumber);
     processor_->Process(button(c.latched), seed, c.freeze, density, c.parameters, c.mix, dry, wet, static_cast<size_t>(n));
     clipOut(wet, outL, outR, n);
+}
+
+void FxCore::restart()
+{
+    const int was = quality();
+    const bool wasMono = mono();
+    // No allocation: a new object in the same, zeroed place.
+    Parts *parts = parts_.get();
+    parts->~Parts();
+    new (parts) Parts();
+    init();
+    configure(was, wasMono);
 }
 
 void FxCore::quiet()

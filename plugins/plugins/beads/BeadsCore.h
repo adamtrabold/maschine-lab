@@ -53,6 +53,8 @@ public:
     /// `gain`: the module's hidden setting, 0 = auto, 1..255 = manual.
     void process(ControlBlock &c, uint8_t gain, const float *inL, const float *inR, float *outL, float *outR);
 
+    /// Everything as at power-up, the recording empty, at the same quality.
+    void restart();
     /// Stops the sounding grains and the reverb. The recording stays.
     void quiet();
     /// After the silent run that follows load(): quiet(), with the limiters as they were saved.
@@ -75,6 +77,7 @@ public:
     bool load(std::span<const uint8_t> in, float &timeKnob);
 
 private:
+    void init();
     // As the section lists them: delay mode on, its clock's two intervals and their average, the Time
     // pot, the delay's two filters, the two limiters' levels (two values each), and which slice each of
     // the four play heads is on, out of how many.

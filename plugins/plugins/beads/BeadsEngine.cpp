@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <limits>
 
 namespace beads_plugin {
 
@@ -60,6 +62,10 @@ Engine::Engine(bool effect) : random_(lab::mi::wanderSeed(this)), dice_(lab::mi:
     notes_.setActiveVoices(1);
     if (synth_)
         heldChord_.reserve(SynthCore::sectionSize());
+    // Test hook, as in ResonatorEngine: a NaN in the DSP at this block, to exercise the recovery. Read here,
+    // never on the audio thread.
+    if (const char *at = std::getenv("LAB_TEST_NAN_AT_BLOCK"))
+        testNanAtBlock_ = std::atol(at);
     // rings/dsp/strummer.h, for one call per control block. (The input reaches it at 48 kHz.)
     onsets_.Init(8.f / 48000.f, 160.f / 48000.f, 1600.f / 48000.f, kControlRate, 0.01f);
 }
@@ -351,6 +357,8 @@ void Engine::process(const float *inL, const float *inR, float *outL, float *out
     readSources(n, inL, inR);
     readControls();
     snap_ = false;
+    if (testNanAtBlock_ >= 0 && testNanAtBlock_-- == 0)
+        control_.mix.dry_wet = std::numeric_limits<float>::quiet_NaN();   // test hook only (see the constructor)
     {
         const Dice dice(dice_);
         if (fx_)
@@ -360,14 +368,18 @@ void Engine::process(const float *inL, const float *inR, float *outL, float *out
     }
     now_ += n;
 
-    // A last line of defence, never reached with the input cleaned and clipped: silence, and a new start.
+    // A last line of defence, never reached with the input cleaned and clipped: silence, and a new start
+    // (in the effect, with an empty recording).
     if (!std::all_of(outL, outL + n, [](float x) { return std::isfinite(x); })
         || !std::all_of(outR, outR + n, [](float x) { return std::isfinite(x); })) {
         std::fill(outL, outL + n, 0.f);
         std::fill(outR, outR + n, 0.f);
         ++nonFiniteResets_;
+        if (!mayChange())
+            return;   // the recording is being saved: next block
+        heldFromSave_ = false;
         if (fx_)
-            fx_->quiet();
+            fx_->restart();
         else
             synth_->reset(false);
     }

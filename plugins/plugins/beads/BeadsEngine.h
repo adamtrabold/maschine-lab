@@ -166,6 +166,7 @@ private:
 
     uint32_t dice_;               // upstream's random generator, this instance's own state
     unsigned nonFiniteResets_ = 0;
+    long testNanAtBlock_ = -1;   // LAB_TEST_NAN_AT_BLOCK (tests only)
 
     // Saving. The audio thread raises changing_ before it touches what a save would read, then looks at
     // saving_; saveHeld() raises saving_, then looks at changing_. Whichever comes second sees the other.

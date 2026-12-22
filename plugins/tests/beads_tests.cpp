@@ -809,7 +809,20 @@ void safety(bool quick)
             }
         }
         blockSize = 256;
-        check(18, fine, text("%s: random settings, tempo, freezing and reloading, %d runs, %.0f s: nothing but numbers within +-1", effect ? "Beads FX" : "Beads", runs, quick ? 60. : 600.));
+        {
+            Instance p(effect);
+            const Audio out = p.play(2, [](int64_t i, int c) { return i == 24000 ? NAN : (i == 30000 ? INFINITY : music(i, c)); }, {{60, 0.1, 1.9}});
+            fine = fine && clean(out) && rms(out.l, 72000, 96000) > 0.001;
+        }
+        for (const char *at : {"3000", "0"}) {
+            setenv("LAB_TEST_NAN_AT_BLOCK", at, 1);
+            Instance p(effect);
+            unsetenv("LAB_TEST_NAN_AT_BLOCK");
+            p.set(DryWet, 0.6);
+            const Audio out = p.play(4, music, {{60, 0.1, 3.9}});
+            fine = fine && clean(out) && rms(out.l, 3 * 48000, 4 * 48000) > 0.001;
+        }
+        check(18, fine, text("%s: random settings, tempo, freezing and reloading, %d runs, %.0f s: nothing but numbers within +-1; NaN in the input, and one forced into the DSP, pass", effect ? "Beads FX" : "Beads", runs, quick ? 60. : 600.));
     }
     {
         // Every tick distance after a restored delay, on the first samples.
