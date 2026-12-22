@@ -435,7 +435,7 @@ on made-up drum loops; nobody has listened.
 
 **One idea makes them work: the spot is picked among the loud parts.** The recording's loudness is kept in 8 ms steps. When the strip or AutoFreeze
 holds, the parts within 9 dB of the loudest one count, and the control runs over those only, newest to oldest. The module's Position
-lands in silence about half the time on a drum loop; this never did (18 dB quieter than the loop at worst, 5 qualities, 3 modes).
+lands in silence about half the time on a drum loop; held live, this never did (18 dB quieter than the loop at worst, 5 qualities, 3 modes). On a saved 4 s sound the last bit of the strip can (`docs/BACKLOG.md`).
 
 | id | Knob | Values | Does |
 |---|---|---|---|

@@ -77,6 +77,8 @@ at edb3122 plus this round's fixes).
 
 - **Clowns FX, Loop: a click each time AutoFreeze or the strip catches** (0.09 on a steady 0.3 tone; the module's Freeze makes 0.15). Listen first; a short
   fade around the catch would hide it. (Clowns review 4, 2026-12-22)
+- **Clowns FX: the very end of the strip can be almost silent on a saved 4 s sound.** Granular, 4s Stereo, frozen at 4.6 s: -57 dB at 100 %, -21 at 97 %;
+  frozen 0.2 s earlier or later it's fine. Look at the oldest loudness bins (`Firmware::loudness()`). (Clowns review 4, 2026-12-22)
 - **Spectral's overlap can overflow** on extreme sound: `ClownsFirmware.cpp` `overlap()`, -2147483648 + -1, as in Mutable's `stft.cc`; that sample clips to the
   wrong side. (Clowns review 4, 2026-12-22)
 - **Clowns FX's Density text "100% random" doesn't fit its screen on a phone** (Clowns review 4). (2026-12-22)
