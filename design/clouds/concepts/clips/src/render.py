@@ -65,19 +65,29 @@ def clip1(density=.8):
     fb = np.interp(t, [0, 10, 13, 21, 21.15], [.25, .25, .95, .95, 0])
     y, w = fx(x, S, dict(density=density, freeze=(t >= 4.35) & (t < 9), feedback=fb)); return y, dict(wet=w, dry=x)
 
-def gaps(x, n):   # 1 once the input has been quiet for half a second (a quarter note at 120), 0 as soon as it's back
-    p = np.abs(x).max(1)[:n*48].reshape(n, 48).max(1); loud = 0.; quiet = 0; g = np.zeros(n); e = 0.
+def gaps(x, n):
+    # shut: the door closes the moment the input goes quiet and opens again with the next sound, so no silence is ever recorded
+    # held: 1 once the quiet has lasted one beat (0.5 s), which is when the cloud is heard; 0 as soon as sound is back
+    p = np.abs(x).max(1)[:n*48].reshape(n, 48).max(1); loud = e = 0.; quiet = 0; shut = np.zeros(n, bool); held = np.zeros(n)
     for i, v in enumerate(p):
-        e = max(v, e*np.exp(-1/20)); loud = max(e, loud*np.exp(-1/3000)); quiet = quiet+1 if e < .06*loud else 0; g[i] = quiet >= 500
-    return g
-def clip2():
-    S = 24.5; n = int(S*1000); t = np.arange(n)/1000
-    x = band(S, [(0, 14), (18, 20)]); g = gaps(x, n)
-    timed = (t >= 4) & (t < 12); gp = t >= 12
-    fz = np.where(timed, (t % 2) >= .5, np.where(gp, g > 0, False))
-    hold = (.5*MR+640-4096)/(32704-8192)          # Position 100 % while timed: the first instant of the caught beat
-    pos = np.where(timed, hold, 1.)
-    y, w = fx(x, S, dict(position=pos, freeze=fz), smooth(np.where(gp, g, 1.), 60, 15))
+        e = max(v, e*np.exp(-1/20)); loud = max(e, loud*np.exp(-1/3000)); quiet = quiet+1 if e < .06*loud else 0
+        shut[i] = quiet > 0 or loud == 0; held[i] = quiet >= 500
+    return shut, held
+def clip2(knob=0.):
+    # knob = Position. While AutoFreeze runs it goes across the caught beat: 0 its first instant, 1 its end.
+    S = 24.5; n = int(S*1000); t = np.arange(n)/1000; BEAT = .5; GRAIN, AVAIL = 4096, 32704-8192   # grain at Size 50 %, room left in the memory
+    x = band(S, [(0, 14), (18, 20)]); shut, g = gaps(x, n); timed = (t >= 4) & (t < 12); gp = t >= 12; e = t % 2
+    fz = np.where(timed, e >= BEAT, np.where(gp, shut, False))
+    back = lambda caught: ((1-knob)*caught*MR+640-GRAIN)/AVAIL            # start a grain 20 ms before a point `caught` s back
+    # listening: the last wash carries on for one grain (0.128 s), then the cloud goes live at the module's own 20 %
+    listen = np.where(e < .128, back(BEAT)+e*MR/AVAIL, .2)
+    rec = np.concatenate([[0], np.cumsum(~fz)[:-1]])/1000                 # recorded time only: the door's shut time doesn't count
+    line = np.zeros(n); cur = 0.                                          # recorded time at the beat line before the last sound
+    for i in range(n):
+        if i % 500 == 0 and not shut[i:i+500].all(): cur = rec[i]
+        line[i] = cur
+    pos = np.where(timed, np.where(fz, back(BEAT), listen), np.where(gp, back(rec-line), knob))
+    y, w = fx(x, S, dict(position=np.clip(pos, 0, 1), freeze=fz), smooth(np.where(gp, g, 1.), 60, 15))
     return y, dict(wet=w, dry=x, gap=g, freeze=fz)
 
 # ---------- the instrument ----------
@@ -85,7 +95,7 @@ def reson(S, strikes, freeze=0):   # strikes: (time, midi note)
     n = int(S*1000); t = np.arange(n)/1000; pit = np.zeros(n); tr = np.zeros(n)
     for a, m in strikes: pit[t >= a] = m-60; tr[(t >= a) & (t < a+.06)] = 1
     return module('para', 5, dict(position=.5, size=.43, pitch=pit, density=.85, texture=.45, dry_wet=0, spread=.75, feedback=0, reverb=.2, trigger=tr, gate=tr), None, S)
-fold = lambda m: m if m >= 48 else fold(m+12)     # "pads below C3 play the drone an octave or more up"
+fold = lambda m: m if m >= 45 else fold(m+12)     # "pads below A2 play the drone an octave or more up"
 def drone(S, plants, offs, folded=True):   # plants: (time, note); offs: times Feedback goes to 0. A living drone is let go for the 0.5 s of the new seed.
     n = int(S*1000); t = np.arange(n)/1000; fb = np.full(n, .9); T = np.arange(int(S*SR))/SR; x = np.zeros(len(T))
     ev = sorted([(a, 'on', m) for a, m in plants]+[(a, 'off', 0) for a in offs]); alive = False

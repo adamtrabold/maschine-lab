@@ -21,28 +21,26 @@ Settings: as on the sheet (Position 20, Size 50, Pitch 0, Density 80, Texture 60
 
 **The named risk, "Alive is easy to miss":** confirmed. It carried on for the full 7 s at Density 20 % and 80 %. At 35, 50 and 65 % it was silent within about 2 s. It also changes: its strongest note moved from 188 to 146 Hz.
 
-## 2. `2-fx-by-itself.mp3` (24.5 s)
+## 2. `2-fx-by-itself.mp3` (24.5 s, re-rendered 2026-12-21)
 
 | Second | What happens |
 |---|---|
-| 0 | **AutoFreeze Off.** Beat and chords, with the cloud about a second behind. |
+| 0 | **AutoFreeze Off.** Beat and chords, with the cloud close behind. |
 | 4 | **AutoFreeze 1 bar**, for four bars. Holds start at 4.5, 6.5, 8.5 and 10.5, and let go on each bar line. |
 | 12 | **AutoFreeze Gaps.** Playing: only the original. |
 | 14 | **The playing stops.** The cloud comes in at 14.4 and hangs. |
 | 18 | **The playing starts.** The cloud is cut. |
 | 20 | **The playing stops.** The cloud comes in at 20.4 and hangs to the end. |
 
-Settings: as on the sheet (Position 100, Size 50, Density 80, Feedback 25, Mix 60), Texture 60.
+Settings: as on the sheet (Position 0, Size 50, Density 80, Feedback 25, Mix 60), Texture 60.
 
-**Where it can't be rendered as the sheet says:**
-- **"On beat 1 you hear the live cloud" isn't what happens.** To hold the downbeat, the cloud has to read half a second back, and nothing was recorded during the last hold. So beat 1 plays the *previous* bar's caught beat again, then dips by about 15 to 20 dB before the new hold. At second 6 the chord changes from C to G, and the cloud still has C.
-- **With AutoFreeze Off, Position 100 % means the oldest sound in memory,** so the cloud runs about a second late. The sheet says "now it's sheet 1", but sheet 1 starts at 20 %.
+**What the re-render fixed**
+- **Beat 1 is live now.** The old wash runs on for an eighth of a second, then the cloud follows the playing about a quarter of a second behind. At second 6 the chord changes from C to G, and from 6.2 the cloud has G. The deepest dip in beat 1 is about 7 dB below the wash; it was 15 to 20.
+- **With AutoFreeze Off,** Position 0 % keeps the cloud close. It was about a second late at 100 %.
 
-**The named risk, "a wash, not a rhythm":** the level in beats 3 and 4 moved by 4 to 8 dB, against the sheet's "about 4". The kick is the strongest thing held in every bar. The four washes differ because the chords change each bar.
+**The named risk, "a wash, not a rhythm":** the level in beats 3 and 4 moved by 4 to 8 dB. The kick is the strongest thing held in every bar. The four washes differ because the chords change each bar.
 
-**Gaps, untested until now, works in this one example.** The hold is steady to about 3 dB, and about 9 dB quieter than the playing was, before Mix.
-
-**My choices, because the sheet doesn't say:** a gap counts after half a second of quiet (from the jam), and Position 100 % in Gaps reaches back as far as the memory goes, about 0.4 s before the silence began.
+**Gaps works in this one example.** It holds the last beat played. The hold is steady to about 2 dB, and about 10 dB quieter than the playing was, before Mix.
 
 ## 3. `3-pick-a-sound.mp3` (23 s)
 
@@ -59,7 +57,7 @@ Settings: as on the sheet, for each sound.
 
 - **Drone's pitch is right:** A3, E4 and C4 within 4 cents.
 - **Drone's low limit:** the low E2 plays an octave up, at 165 Hz, as the sheet says. Compare it with the same pad at 7.8.
-- **Why the limit is there:** asked for the real E2, the drone holds it for about 10 s, then drifts up more than half an octave. C2 and D2 were wrong within 2 to 4 s. G2 and above held for 30 s. So at this setting the measured floor is G2, lower than the sheet's C3.
+- **Why the limit is there:** asked for the real E2, the drone holds it for about 10 s, then drifts up more than half an octave. C2 and D2 were wrong within 2 to 4 s. G2 and above held for 30 s. So at this setting the measured floor is G2. At Density 80 % G2 failed and A2 held, so the sheets now say A2.
 - **Parasites' strikes are in tune, but the note itself is weak.** The strongest part of each strike is an overtone, one to three and a half octaves up.
 - **Handover from A3 to E4:** the level dips about 6 dB and is back in under a second. It never goes silent.
 - **Letting go:** full level for about 0.3 s, then down 20 dB by 0.5 s.
@@ -83,13 +81,13 @@ Settings: as on the sheet (Feedback 90, Size 50, Texture 50, Chord Major, Ring 8
 
 **Do the two sit together?** Each tap over the drone measured 2 to 6 dB louder than the drone in its first 0.2 s. Whether they clash is for your ears.
 
-**My choices:** the sheet gives no Density, Position or Reverb for the drone, so I used sheet 3's (20, 30, 20). At 50 % both sounds play at full level, already matched.
+The drone's Density, Position and Reverb are 20, 30 and 20, now on the sheet. At 50 % both sounds play at full level, already matched.
 
 ## True of all of them
 
-- **Level matching on 3 and 4:** the drone is turned down 22 dB, so that it matches a strike's first second. The sheets say about 20.
-- **Mix** is done outside the module, with an equal-power curve. The sheets don't name one.
-- **Not on the sheets, so my choice:** Reverb 0 and Grain Pan 50 % on the effect; Resonestor's stereo 75 %; the drone is started by a half-second plain tone at half of full scale.
+- **Level matching on 3 and 4:** the drone is turned down 22 dB, so that it matches a strike's first second. The sheets say about 20. Accepted; the shared output code may set its own blend levels.
+- **Mix** is done outside the module, with an equal-power curve. Accepted by the systems designer.
+- **Renderer's choices, accepted by the systems designer as starting points:** Reverb 0 and Grain Pan 50 % on the effect; Resonestor's stereo 75 %; the drone is started by a half-second plain tone at half of full scale.
 - The mp3s fade over the last 0.4 s. In clip 2 that cuts off a cloud that would have gone on.
 
 ## Making them again
