@@ -97,12 +97,12 @@ cd "$REPO/plugins"
 cmake --preset maschine-plus-zig && cmake --build out/maschine-plus
 ```
 The **Steinberg validator** runs on each plug-in as part of the build: `Result: 47 tests passed,
-0 tests failed` five times (Plaits, Rings, Rings FX, Beans, Beans FX). Lines like `getParamValueByString …
+0 tests failed` five times (Plates, Frings, Frings FX, Beans, Beans FX). Lines like `getParamValueByString …
 doesn't return the original` are *Info*, not failures. The build also compiles
 `core_layer_check`: every header of `core/dsp`, `core/params` and `core/engine` on its own without
 the VST3 SDK, so a VST3 include in those layers fails the build (STANDARDS §5).
 
-Output: `plugins/out/maschine-plus/VST3/Release/{Plaits,Rings,RingsFX,Beans,BeansFX}.vst3`, tools in
+Output: `plugins/out/maschine-plus/VST3/Release/{Plates,Frings,FringsFX,Beans,BeansFX}.vst3`, tools in
 `out/maschine-plus/bin/Release/` (`vst3render`, `mi_render`, `validator`), exported tables in
 `out/maschine-plus/params/*.json`.
 
@@ -126,7 +126,7 @@ cd "$REPO/plugins"
 (cd out/maschine-plus && ctest)        # 6/6 passed
 (cd out/page1 && ctest)                # 6/6 passed
 ```
-The six: `Plaits_param_tables`, `Rings_param_tables`, `Beans_param_tables` (exported tables vs the committed copies
+The six: `Plates_param_tables`, `Frings_param_tables`, `Beans_param_tables` (exported tables vs the committed copies
 in `tests/param_tables/`, and `tests/param_tables/page1/` for the page-1 build), `common_tests`,
 `mi_tests`, `beads_tests` (its quick version; about 12 s). If a table changes on purpose, copy the new JSON over the committed one in the same
 commit.
@@ -172,12 +172,14 @@ tests/bitidentity_refactor.sh out/maschine-plus /home/claude/baseline-3051426 ou
 Tables + moduleinfo 12/12, renders 620/620 (614 identical, 6 as listed below), states 18/18 (every saved state loads with identical
 values, re-saves the same bytes, renders identically), the new build's own `vst3render` 62/62.
 `JOBS=n` renders n cases at a time (default 2).
+The baseline, its case list and the listed exceptions say Plaits, Rings and RingsFX, the names until
+2026-12-21; the script maps them to today's bundles (`bundle`) and compares everything but the name.
 
 Since spec v1.7 (2026-12-21) the tables and saves have rows the baseline doesn't (Spread, Odd >
 Even). The harness accepts them only as rows appended after the baseline's, each at its default
 (`tests/appended_rows.py`), and lists every one (`… identical but for rows appended: 53=0.5`).
 Renders are compared byte for byte except those listed with their reason in
-`tests/bitidentity_expected.txt` (v1.7's level matching changes six Plaits cases and four saved
+`tests/bitidentity_expected.txt` (v1.7's level matching changes six Plates cases and four saved
 states with Out > Aux at 60 %, which the owner accepted: "Yes, louder is fine"; both harnesses read the list, and a listed render that comes out
 identical fails). Today it ends `RESULT: bit-identical to the baseline except as listed above: 36
 files with appended rows at their defaults, 10 renders differing as tests/bitidentity_expected.txt
@@ -254,7 +256,7 @@ cd "$REPO"
 python3 web/tools/fidelity.py          # "rendered 30 cases" and a table
 ```
 Renders 30 cases through the page's worklet code in Node (`web/tools/render_cases.js`) and through
-the plug-ins, and prints per-case differences: 48 kHz Plaits and several Rings / Rings FX cases
+the plug-ins, and prints per-case differences: 48 kHz Plates and several Frings / Frings FX cases
 exact, the rest more than 120 dB below the peak (wasm vs glibc maths in the resampler and LFOs).
 
 ### The architecture and principles pages (generated)
@@ -313,12 +315,12 @@ Also available: `render.js` (one case to a WAV), `shots.js` (deck and diagrams),
 ```sh
 cd "$REPO"
 plugins/tools/package.sh               # needs a clean §3 build
-git status --short dist                # only dist/plaits-rings-wip.tar.gz shows
+git status --short dist                # only dist/maschine-lab-plugins.tar.gz shows
 ```
 Copies every bundle in `plugins/out/maschine-plus/VST3/Release/` (no names in the script) into
 the repo's `dist/VST/`, so package from a **clean build**: a bundle left over there (an old or
 renamed plug-in) would be packaged too. It puts the
-licence texts inside each bundle, and writes `dist/plaits-rings-wip.tar.gz` (the file the owner
+licence texts inside each bundle, and writes `dist/maschine-lab-plugins.tar.gz` (the file the owner
 copies to the SD card). From an unchanged tree `dist/VST/` comes out identical to the committed
 one; only the `.tar.gz` bytes differ (gzip and file times). If you weren't repackaging on purpose,
 undo it with `git checkout dist/`.
@@ -364,7 +366,7 @@ In the sandbox, `github.io` can't be opened from the shell, so check the live pa
 
 [`INSTALL.md`](../INSTALL.md): OS 2.4, the one-time unlock, copying the `.vst3` folders to
 `Native Instruments/VST/` on the SD card, Custom VSTs on, RESCAN, LIST, and the ten-minute test.
-Plaits has loaded and played on the owner's Maschine+ (2026-12-21); the test list isn't done.
+What works on a Maschine+ so far: the status table in `README.md`.
 
 ## Everything in one go
 

@@ -33,7 +33,7 @@ constexpr uint32_t fourCharCode(char a, char b, char c, char d)
 
 struct PluginInfo
 {
-    const char *slug;          // a file-name-safe key, e.g. "rings-fx": names the exported table
+    const char *slug;          // a file-name-safe key, e.g. "frings-fx": names the exported table
     const char *name;          // what the host lists
     const char *vendor;
     const char *category;      // VST3 sub-categories, e.g. "Instrument|Synth" or "Fx|Modulation"

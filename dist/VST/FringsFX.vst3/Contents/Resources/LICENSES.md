@@ -30,9 +30,9 @@ Not used: upstream's desktop test drivers `plaits/test/plaits_test.cc` and `ring
 
 Owner decision (2026-12-18, verbatim): "lets name these rings and plaits direclty instead of these
 new names. mutable is open source and ill change before i actually put it on the maschine or
-publish it". So these private test builds are called "Plaits", "Rings", "Rings FX", "Beans" and "Beans FX" (vendor
-"WIP Lab"), which goes against the recommendation above; the names must change before the
-plug-ins are published. "Mutable Instruments" itself is not used.
+publish it". He has since named them (2026-12-21): **Plates** (from Plaits), **Frings** and **Frings FX** (from Rings),
+**Beans** and **Beans FX** (from Beads), vendor "WIP Lab". So neither the modules' names nor "Mutable
+Instruments" is used for a plug-in; both appear only as credit and to say what each one is based on.
 
 ## Notices that ship with the binaries
 

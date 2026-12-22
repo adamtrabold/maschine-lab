@@ -56,8 +56,18 @@ start=$(date +%s)
 status=0
 fail() { echo "FAIL: $*"; status=1; }
 
+# The baseline was made when the plug-ins were called Plaits, Rings and Rings FX, and its files, case
+# list and this script keep those names. bundle: the baseline's name -> today's bundle in a folder (a
+# build from before the rename has the old one).
+bundle() {   # folder, the baseline's name
+    if [ -d "$1/$2.vst3" ]; then echo "$2"; return; fi
+    case $2 in Plaits) echo Plates;; Rings) echo Frings;; RingsFX) echo FringsFX;; *) echo "$2";; esac
+}
+# oldnames: writes the old names over the new ones, only where a dump or moduleinfo.json names the class.
+oldnames() { sed -i -E "/^class |\"Name\":/{s/(['\"])Plates(['\"])/\1Plaits\2/; s/(['\"])Frings( ?FX)?(['\"])/\1Rings\2\3/;}" "$1"; }
+
 for d in "$B/VST3/Release" "$B1/VST3/Release"; do
-    for p in Plaits Rings RingsFX; do [ -d "$d/$p.vst3" ] || { echo "missing $d/$p.vst3"; exit 2; }; done
+    for p in Plaits Rings RingsFX; do [ -d "$d/$(bundle "$d" $p).vst3" ] || { echo "missing $d/$(bundle "$d" $p).vst3"; exit 2; }; done
 done
 if [ "$CAPTURE" = 1 ]; then
     [ -e "$C" ] && { echo "$C exists: refusing to overwrite a baseline corpus"; exit 2; }
@@ -176,9 +186,11 @@ reason() { grep -v '^#' "$EXPECTED_FILE" | awk -v id="$1" '$1 == id { $1 = ""; s
 for build in std page1; do
     V=$B/VST3/Release; [ $build = page1 ] && V=$B1/VST3/Release
     for p in Plaits Rings RingsFX; do
-        python3 -I "$OUT/paramdump.py" "$V/$p.vst3/Contents/x86_64-linux/$p.so" > "$OUT/params/$p-$build.txt" 2>&1 || fail "param dump $p ($build)"
-        cp "$V/$p.vst3/Contents/Resources/moduleinfo.json" "$OUT/params/$p-$build.moduleinfo.json" 2>/dev/null || fail "no moduleinfo.json: $p ($build)"
+        b=$(bundle "$V" $p)
+        python3 -I "$OUT/paramdump.py" "$V/$b.vst3/Contents/x86_64-linux/$b.so" > "$OUT/params/$p-$build.txt" 2>&1 || fail "param dump $p ($build)"
+        cp "$V/$b.vst3/Contents/Resources/moduleinfo.json" "$OUT/params/$p-$build.moduleinfo.json" 2>/dev/null || fail "no moduleinfo.json: $p ($build)"
         [ "$CAPTURE" = 1 ] && continue
+        [ "$b" = $p ] || { oldnames "$OUT/params/$p-$build.txt"; oldnames "$OUT/params/$p-$build.moduleinfo.json"; }
         for f in "$p-$build.txt" "$p-$build.moduleinfo.json"; do
             if cmp -s "$C/params/$f" "$OUT/params/$f"; then pt_same=$((pt_same + 1))
             elif [ "${f%.txt}" != "$f" ] && msg=$(python3 -I "$APPENDED" table "$C/params/$f" "$OUT/params/$f"); then
@@ -356,6 +368,7 @@ id=$1; build=$2; plugin=$3; shift 3
 envs=""
 while [ $# -gt 0 ]; do case $1 in env:*) envs="$envs ${1#env:}"; shift;; *) break;; esac; done
 eval "V=\$V_$build"
+[ -d "$V/$plugin.vst3" ] || case $plugin in Plaits) plugin=Plates;; Rings) plugin=Frings;; RingsFX) plugin=FringsFX;; esac   # as bundle()
 args=$(printf '%s\n' "$*" | sed "s|@IN@|$IN|g")
 # shellcheck disable=SC2086
 env $envs "$HOST" --plugin "$V/$plugin.vst3" $args --out "$DEST/$id.wav" >/dev/null 2>"$DEST/$id.err"
@@ -417,7 +430,7 @@ while read -r build plugin params; do
     notes="--notes 48:0:0.4:1,55:0.2:0.4:0.7,60:0.5:0.4:0.9"
     k=$plugin-$build
     # the save: same params, same save (the state format and every value are unchanged)
-    "$HOST" --rate 48000 --block 128 --seconds 0.1 $in --plugin "$V/$plugin.vst3" --params "$params" --state-out "$OUT/states/$k.state" --out "$OUT/states/x.wav" >/dev/null 2>&1 || fail "state save $k"
+    "$HOST" --rate 48000 --block 128 --seconds 0.1 $in --plugin "$V/$(bundle "$V" $plugin).vst3" --params "$params" --state-out "$OUT/states/$k.state" --out "$OUT/states/x.wav" >/dev/null 2>&1 || fail "state save $k"
     if [ "$CAPTURE" != 1 ]; then
         if cmp -s "$C/states/$k.state" "$OUT/states/$k.state"; then
             echo "$k: a new save with the same values = the baseline's save (bytes)"
@@ -452,7 +465,7 @@ for st in "$C"/states/*.state; do
     V=$B/VST3/Release; [ "$kind" = page1 ] && V=$B1/VST3/Release
     in=""; [ "$plugin" = RingsFX ] && in="--in $IN/bursts48000.wav"
     notes="--notes 48:0:0.4:1,55:0.2:0.4:0.7,60:0.5:0.4:0.9"
-    "$HOST" --rate 48000 --block 128 --seconds 1.5 $in --plugin "$V/$plugin.vst3" --preset "$st" $notes \
+    "$HOST" --rate 48000 --block 128 --seconds 1.5 $in --plugin "$V/$(bundle "$V" $plugin).vst3" --preset "$st" $notes \
         --state-out "$OUT/states/$k.resaved" --out "$OUT/states/$k.wav" --show-params > "$OUT/states/$k.show" 2>&1 || fail "load $k"
     # the plug-in path differs between builds; the shown values must not
     sed -i -e '1s|.*|(plug-in)|' -e "s|$OUT/states/||g" "$OUT/states/$k.show"

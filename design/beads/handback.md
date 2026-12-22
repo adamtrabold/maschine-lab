@@ -32,7 +32,7 @@ Maschine+. "Render" means the offline test host on this machine.
 | 21 | Two instances | **pass** | side by side, and on two threads at once |
 | 22 | Names and tables | **pass** | all 47 rows of both compared with the spec by script |
 | 23 | Validator, ctest, `plugin_checks.sh` | **pass** | 47/0 × 5, 6/6, in both builds |
-| 24 | Plaits, Rings, Rings FX unchanged | **pass** | their `.so` files are byte-identical to `dist/`. The bit-identity harness **wasn't run**: its baseline folder isn't on this machine |
+| 24 | Plates, Frings, Frings FX unchanged | **pass** | their `.so` files are byte-identical to `dist/`. The bit-identity harness **wasn't run**: its baseline folder isn't on this machine |
 | 25 | `third_party/` untouched | **pass** | `git status` clean in each checkout |
 
 Not run at all: the seven device tests, any listening, the web build.
@@ -61,7 +61,7 @@ All 32 grains are saved in full (3.8 KB) and go on from the moment Freeze caught
 
 - Beads' objects don't clear their own memory. The first build sounded different from one instance to the next; fixed, and
   checked with a heap full of old values.
-- CPU here: Beans FX up to 3.1% of a core at 44.1 kHz, Beans 3.6%, Rings FX 1.7%. The Atom is untested.
+- CPU here: Beans FX up to 3.1% of a core at 44.1 kHz, Beans 3.6%, Frings FX 1.7%. The Atom is untested.
 
 ## Next
 

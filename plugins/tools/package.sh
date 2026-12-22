@@ -29,5 +29,5 @@ for b in "$dist"/VST/*.vst3; do
     cp "$here/LICENSES.md" "$dist/THIRD-PARTY-LICENSES.txt" "$b/Contents/Resources/"
 done
 rm "$dist/THIRD-PARTY-LICENSES.txt"
-(cd "$dist" && tar -czf plaits-rings-wip.tar.gz VST)
+(cd "$dist" && tar -czf maschine-lab-plugins.tar.gz VST)
 ls -la "$dist" "$dist/VST"

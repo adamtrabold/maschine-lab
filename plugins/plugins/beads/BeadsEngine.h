@@ -150,7 +150,7 @@ private:
     lab::mi::LfoVoice lfos_[kNumJacks];
     lab::mi::WanderRandom random_;
     lab::mi::Follower follower_;
-    rings::OnsetDetector onsets_;   // the effect: hits run the ADSR when no note is held, as on Rings FX
+    rings::OnsetDetector onsets_;   // the effect: hits run the ADSR when no note is held, as on Frings FX
     lab::mi::SourceValues sources_;
     lab::mi::JackSettings jacks_[kNumJacks];
     float jackLp_[kNumJacks] = {};

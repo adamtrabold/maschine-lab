@@ -1,5 +1,5 @@
 {
-  "Name": "Plaits",
+  "Name": "FringsFX",
   "Version": "0.2.0",
   "Factory Info": {
     "Vendor": "WIP Lab",
@@ -13,15 +13,15 @@
   },
   "Classes": [
     {
-      "CID": "3E9A5C217B4D4F189C02A6E351D7B941",
+      "CID": "A4C81F372E6B4D958F13B7C06D29E5A2",
       "Category": "Audio Module Class",
-      "Name": "Plaits",
+      "Name": "Frings FX",
       "Vendor": "WIP Lab",
       "Version": "0.2.0",
       "SDKVersion": "VST 3.8.1",
       "Sub Categories": [
-        "Instrument",
-        "Synth",
+        "Fx",
+        "Modulation",
       ],
       "Class Flags": 0,
       "Cardinality": 2147483647,

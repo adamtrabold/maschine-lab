@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Build-time choices for Rings (Rings instrument) and Rings FX (Rings effect). The parameter
+// Build-time choices for Frings (Rings instrument) and Frings FX (Rings effect). The parameter
 // lists are in ResonatorParams.h (design/params-spec.md v1). What is here is either an owner
 // decision still pending (kept switchable here, in one place) or a builder choice the spec left
 // open; each is listed in NOTES.md.
@@ -13,12 +13,12 @@ namespace resonator {
 
 // Test-build names, owner decision 2026-12-18: the module names, to be changed before publishing
 // (NOTES.md, "Names"). The vendor name is lab::params::kVendor (params/PluginInfo.h).
-constexpr const char *kInstrumentName = "Rings";
-constexpr const char *kEffectName = "Rings FX";
+constexpr const char *kInstrumentName = "Frings";
+constexpr const char *kEffectName = "Frings FX";
 
 // OWNER DECISION PENDING (spec "Your calls" 2): the six Disastrous Peace (easter egg) models in
-// Rings's Model list. true = included (the spec's recommendation, built this way for now).
-// Rings FX never has them (they ignore the audio input).
+// Frings' Model list. true = included (the spec's recommendation, built this way for now).
+// Frings FX never has them (they ignore the audio input).
 constexpr bool kPeaceInInstrument = true;
 
 // Rings plays MIDI as if V/OCT were patched (spec): tonic = kTonicBase + Tune (whole semitones,
@@ -47,11 +47,11 @@ constexpr float kStrikeGain = 20.f;
 #endif
 constexpr int kChordStrumSpacingSamples = RESONATOR_CHORD_SPACING;
 
-// DC removal after the output (spec, Rings "Out"; applied to Rings FX's wet signal too):
+// DC removal after the output (spec, Rings "Out"; applied to Frings FX's wet signal too):
 // first-order high-pass at this corner, the same as Rings' own input DC blocker (part.cc, 10 Hz).
 constexpr float kDcBlockHz = 10.f;
 
-// Rings FX Mix: the dry signal is delayed by the effect's latency so dry and wet line up; the mix
+// Frings FX Mix: the dry signal is delayed by the effect's latency so dry and wet line up; the mix
 // value is smoothed with this time constant (builder choice).
 constexpr float kMixSmoothingSeconds = 0.01f;
 
@@ -61,12 +61,12 @@ constexpr float kMixSmoothingSeconds = 0.01f;
 constexpr bool kStripStepsChords = true;
 
 // Page-1 "Patch" fallback (spec v1.4; LAB_PAGE1_PATCH builds only): named setups that override one
-// jack (and, in Rings FX, the Strum mode). BUILDER CHOICE: the list and the amounts.
+// jack (and, in Frings FX, the Strum mode). BUILDER CHOICE: the list and the amounts.
 using PatchCable = lab::mi::PatchCable;   // engine/Controls.h; `jack` is this plug-in's Jack
 struct PatchPreset
 {
     const char *name;
-    int strum;          // -1: keep the Strum knob (Rings FX only)
+    int strum;          // -1: keep the Strum knob (Frings FX only)
     PatchCable cable;
 };
 // Jacks: 0 Structure, 1 Brightness, 2 Damping, 3 Position, 4 FM. Sources: 1 ADSR, 2 LFO, 3 Note,

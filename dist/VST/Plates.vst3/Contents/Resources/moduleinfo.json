@@ -1,5 +1,5 @@
 {
-  "Name": "Rings",
+  "Name": "Plates",
   "Version": "0.2.0",
   "Factory Info": {
     "Vendor": "WIP Lab",
@@ -13,9 +13,9 @@
   },
   "Classes": [
     {
-      "CID": "5B07D2E9C3414A6EB58F0D7219AE64C4",
+      "CID": "3E9A5C217B4D4F189C02A6E351D7B941",
       "Category": "Audio Module Class",
-      "Name": "Rings",
+      "Name": "Plates",
       "Vendor": "WIP Lab",
       "Version": "0.2.0",
       "SDKVersion": "VST 3.8.1",

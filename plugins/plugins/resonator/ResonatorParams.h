@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The parameter tables of Rings and Rings FX: design/params-spec.md v1.2, sections 2 and 3, rows in
+// The parameter tables of Frings and Frings FX: design/params-spec.md v1.2, sections 2 and 3, rows in
 // the spec's order (page 1, then page 2).
 // Row index = VST3 parameter ID = what saved projects refer to: append rows, never reorder.
 // Each row's `role` names the engine input it drives (ResonatorEngine.h). Model is a List row
@@ -53,7 +53,7 @@ inline const char *const *patchNames(bool effect)
 using P = lab::params::ParamSpec;
 namespace rows = lab::mi::rows;
 
-// The five jacks (spec v1.4), the same titles on both plug-ins; Rings FX's Src adds Follower.
+// The five jacks (spec v1.4), the same titles on both plug-ins; Frings FX's Src adds Follower.
 template <size_t SourceCount>
 constexpr auto jackRows(const char *const (&sources)[SourceCount])
 {
@@ -217,13 +217,13 @@ static_assert(lab::params::isValidDisplayOrder(std::span<const uint32_t>(kEffect
 // them at their defaults, which are the v1.3 sound; Rings' chord list is unchanged, so nothing to
 // remap).
 inline const lab::params::PluginInfo kInstrumentInfo = {
-    "rings", kInstrumentName, lab::params::kVendor, "Instrument|Synth", /*effect*/ false,
+    "frings", kInstrumentName, lab::params::kVendor, "Instrument|Synth", /*effect*/ false,
     {0x5B07D2E9, 0xC3414A6E, 0xB58F0D72, 0x19AE64C4},
     lab::params::fourCharCode('R', 'R', 'E', 'S'), /*stateVersion*/ 2,
     kInstrumentParams, std::span<const uint32_t>(kInstrumentDisplayOrder.data(), kNumInstrumentParams),
 };
 inline const lab::params::PluginInfo kEffectInfo = {
-    "rings-fx", kEffectName, lab::params::kVendor, "Fx|Modulation", /*effect*/ true,
+    "frings-fx", kEffectName, lab::params::kVendor, "Fx|Modulation", /*effect*/ true,
     {0xA4C81F37, 0x2E6B4D95, 0x8F13B7C0, 0x6D29E5A2},
     lab::params::fourCharCode('R', 'R', 'F', 'X'), /*stateVersion*/ 2,
     kEffectParams, std::span<const uint32_t>(kEffectDisplayOrder.data(), kNumEffectParams),

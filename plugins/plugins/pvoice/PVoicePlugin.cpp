@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Plaits (Plaits instrument) as a VST3 plug-in: what is Plaits' own on the VST3 side, namely how
+// Plates (Plaits instrument) as a VST3 plug-in: what is Plates' own on the VST3 side, namely how
 // its engine connects (rate adapter, note events with IDs), the display texts that depend on other
 // parameters, and the conversion of old saves. Buses, the process loop, parameters, state and
 // MIDI controllers come from lab::vst::NotePlugin (core/vst) and PluginInfo kInfo (PVoiceParams.h);

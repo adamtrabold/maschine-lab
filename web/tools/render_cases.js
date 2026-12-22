@@ -2,7 +2,7 @@
 // Renders each case through site/engine-worklet.js's Host (the code the page's AudioWorklet runs)
 // with site/mi.wasm, offline in Node, in 128-frame calls as the browser makes them. Used by
 // fidelity.py (web vs the native plug-ins). Case fields: pl, rate, seconds, roles {role: plain
-// value}, notes "pitch:start:len:vel,...", source, inputJson ([L[], R[]] for Rings FX input).
+// value}, notes "pitch:start:len:vel,...", source, inputJson ([L[], R[]] for Frings FX input).
 'use strict';
 const fs = require('fs'), path = require('path');
 const SITE = path.join(__dirname, '../../site');

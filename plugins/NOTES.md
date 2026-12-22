@@ -393,13 +393,22 @@ source and ill change before i actually put it on the maschine or publish it". M
 asks derivatives not to keep the module names; the owner knows and will rename before publishing.
 Vendor stays "WIP Lab"; class IDs stay unfrozen.
 
-| Was (spec v1–v1.2) | Now: display name | Bundle folder / CMake target | Where to change it |
-|---|---|---|---|
-| P-Voice | Plaits | `Plaits.vst3` / `Plaits` | `PVoiceConfig.h kName`; `plugins/pvoice/CMakeLists.txt` |
-| R-Res | Rings | `Rings.vst3` / `Rings` | `ResonatorConfig.h kInstrumentName`; `plugins/resonator/CMakeLists.txt` |
-| Beads | Beans | `Beans.vst3` / `Beans` | `BeadsConfig.h kInstrumentName`; `plugins/beads/CMakeLists.txt`; slug in `BeadsParams.h` |
-| Beads FX | Beans FX | `BeansFX.vst3` / `BeansFX` | `BeadsConfig.h kEffectName`; the same |
-| R-Res FX | Rings FX | `RingsFX.vst3` / `RingsFX` (no space in a folder name) | `ResonatorConfig.h kEffectName`; `plugins/resonator/CMakeLists.txt` |
+**Final names** (owner, 2026-12-21): "Great let’s change the name from beads to beans"; "Yes but plaits is plates
+clouds is clowns rings is frings". What each was called, and where the name lives:
+
+| First (spec v1–v1.2) | Until 2026-12-21 | Now: display name | Bundle / CMake target | Table slug | Where to change it |
+|---|---|---|---|---|---|
+| P-Voice | Plaits | **Plates** | `Plates.vst3` / `Plates` | `plates` | `PVoiceConfig.h kName`; `PVoiceParams.h` (slug); `plugins/pvoice/CMakeLists.txt` |
+| R-Res | Rings | **Frings** | `Frings.vst3` / `Frings` | `frings` | `ResonatorConfig.h kInstrumentName`; `ResonatorParams.h`; `plugins/resonator/CMakeLists.txt` |
+| R-Res FX | Rings FX | **Frings FX** | `FringsFX.vst3` / `FringsFX` | `frings-fx` | `ResonatorConfig.h kEffectName`; the same |
+| – | Beads | **Beans** | `Beans.vst3` / `Beans` | `beans` | `BeadsConfig.h kInstrumentName`; `BeadsParams.h`; `plugins/beads/CMakeLists.txt` |
+| – | Beads FX | **Beans FX** | `BeansFX.vst3` / `BeansFX` | `beans-fx` | `BeadsConfig.h kEffectName`; the same |
+
+Kept: class IDs, state magics (`PVOI`, `RRES`, `RRFX`, `BEAD`, `BDFX`), parameter IDs, and all folder, file and C++ names
+(`pvoice`, `resonator`, `beads`). The bit-identity baseline has the old names; the harness maps them. A slug also
+lives in `web/tools/make_param_tables.py`, `site/engine-worklet.js` and `site/index.html` (old `#rings` links
+still work). Clouds will be **Clowns**, built on its own branch. Sections of this file from before the rename
+use the old names.
 
 Control labels (owner, 2026-12-19, after asking what "wander" means: "maybe random mod?" … "yeah"):
 Wander → **Random Mod**, W Clock → **Rnd Clock**, W Div → **Rnd Div**, W Rate → **Rnd Rate**,
@@ -407,7 +416,7 @@ W Steps → **Rnd Steps** — the labels only (`PVoiceParams.h`, `ResonatorParam
 row order, the saved state and the code (`Wander.h`, `kRoleWander*`, `LAB_TEST_WANDER_SEED`) keep
 the old name, so nothing saved breaks. The spec still calls the feature "Wander".
 
-Also: `tools/package.sh` (bundle list, archive `plaits-rings-wip.tar.gz`), `tests/plugin_checks.sh`
+Also: `tools/package.sh` (bundle list, archive `maschine-lab-plugins.tar.gz`), `tests/plugin_checks.sh`
 (`PV=`/`RR=`/`FX=` and the name loops), `tests/chord_spacing_variant.sh`, INSTALL.md.
 Source files, folders and C++ namespaces keep their old names (`plugins/pvoice/PVoice*`,
 `plugins/resonator/Resonator*`, `namespace pvoice`/`resonator`), so the web build's file layout
