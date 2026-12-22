@@ -15,6 +15,19 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Clowns and Clowns FX: engine, plug-ins and playground (in progress, `clowns/build`)
+- **What:** the Clouds module as two plug-ins from one source (`plugins/plugins/clowns/`), with Oliverb and
+  Resonestor from the Parasites firmware in the same Mode list, and both on the playground
+  (`site/clowns.js`, `web/src/web_clowns.cpp`). Spec: `design/clowns/spec.md`; choices it left open:
+  `design/clowns/gaps.md`. Parasites is a new pinned third-party checkout. Shared code, additive:
+  `RateAdapter.h` and `Follower` take a rate, `rows::pitchAndNoteBase` a title.
+- **Owner:** 2026-12-21 (Clowns, what it is; where to try it; start mode).
+- **Proof:** validator 47/0 for all five, both builds; `tests/clowns_fidelity.py`: every mode and quality,
+  with notes and Freeze, equal to the unmodified firmwares sample for sample; `clowns_tests`; web equal to
+  the plug-ins sample for sample (48 cases, 32 kHz). Plaits, Rings and Rings FX: `.so` files byte-identical
+  after the shared changes; 601/601 web renders identical; page dump and panel stills unchanged except the
+  page's own headline.
+
 ## 2026-12-21 — Status table in the README, kept up to date by every agent (landed, `main`)
 - **What:** `README.md` "Status": one row per plug-in, five stages. New rule: whoever moves a plug-in a stage updates its row on `main` right away (`CLAUDE.md` 6, `docs/PROCESS.md` "Keeping records", `docs/STANDARDS.md` §8). Recorded: Plates, Frings and Frings FX work on the owner's Maschine+.
 - **Owner:** 2026-12-21 (status).

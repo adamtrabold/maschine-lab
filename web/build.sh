@@ -27,7 +27,7 @@ ZIG="python3 -m ziglang"
 want=0.17.1
 have=$($ZIG version 2>/dev/null) || { echo "build.sh: zig not found (pip install ziglang==$want)" >&2; exit 1; }
 [ "$have" = "$want" ] || { echo "build.sh: zig $have found, $want needed (other versions give a different mi.wasm)" >&2; exit 1; }
-[ -d "$MI/plaits" ] && [ -d "$SPX/libspeexdsp" ] || {
+[ -d "$MI/plaits" ] && [ -d "$SPX/libspeexdsp" ] && [ -d "$PARASITES/clouds" ] || {
     echo "build.sh: upstream code missing in plugins/third_party/ (run plugins/fetch_third_party.sh)" >&2; exit 1; }
 
 # site/param-tables.js: the plug-ins' parameter tables for the page and its worklet, from the
@@ -77,8 +77,26 @@ $ZIG $P $T "$@" -c "$WEB/src/web_pvoice.cpp" -o "$O/PVoiceEngine.o"   # = PVoice
 $ZIG $P $T "$@" -c "$WEB/gen/ResonatorEngine.cpp" -o "$O/ResonatorEngine.o"
 $ZIG $P $T "$@" -c "$WEB/src/web_glue.cpp" -o "$O/web_glue.o"
 
+# Clowns: upstream's Clouds and Parasites, each with the plug-in's ClownsFirmware.cpp, then the engine.
+CL="-std=c++17 -fno-exceptions -fno-rtti $T $CF"
+for fw in clouds parasites; do
+    case $fw in
+        clouds) root=$MI; first=$CLOUDS_SHIM; def="-DCLOWNS_PARASITES=0" ;;
+        *) root=$PARASITES; first=$PARASITES; def="-DCLOWNS_PARASITES=1 -Dclouds=clouds_parasites -Wno-narrowing" ;;
+    esac
+    for f in $CLOUDS_SOURCES; do
+        $ZIG c++ $CL $def "-I$ROOT/$first" "-I$ROOT/$MI" -c "$ROOT/$root/$f" -o "$O/c-$fw-$(echo "${f%.cc}" | sed 's|/|_|g').o" || touch "$O/FAILED" &
+    done
+    $ZIG c++ $CL $def "-I$ROOT/$first" "-I$ROOT/$MI" "-I$ROOT/$CLOWNS_ENGINE_DIR" -c "$ROOT/$CLOWNS_ENGINE_DIR/ClownsFirmware.cpp" \
+        -o "$O/c-$fw-firmware.o" || touch "$O/FAILED" &
+done
+wait
+[ ! -f "$O/FAILED" ] || { echo "build.sh: Clowns compile failed" >&2; exit 1; }
+$ZIG $P $T "$@" "-I$ROOT/$CLOWNS_ENGINE_DIR" -c "$ROOT/$CLOWNS_ENGINE_DIR/ClownsEngine.cpp" -o "$O/c-engine.o"
+$ZIG $P $T "$@" "-I$ROOT/$CLOWNS_ENGINE_DIR" -c "$WEB/src/web_clowns.cpp" -o "$O/c-glue.o"
+
 if [ "$PROF" = 1 ]; then strip=""; out=$WEB/out/mi-prof.wasm
 else strip="-s"; out=$ROOT/site/mi.wasm; fi
 $ZIG c++ $T -O2 -mexec-model=reactor -Wl,--gc-sections $strip -fno-exceptions \
-    "$O"/u-*.o "$O/resample.o" "$O/PVoiceEngine.o" "$O/ResonatorEngine.o" "$O/web_glue.o" -o "$out"
+    "$O"/u-*.o "$O/resample.o" "$O/PVoiceEngine.o" "$O/ResonatorEngine.o" "$O/web_glue.o" "$O"/c-*.o -o "$out"
 echo "built ${out#$ROOT/} ($(wc -c < "$out") bytes)"

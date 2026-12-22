@@ -18,6 +18,7 @@ RESONATOR_ENGINE_DIR=plugins/plugins/resonator
 # Upstream .cc files, relative to $MI. "plaits/dsp/" means every .cc under it.
 MI_SOURCES="
 stmlib/dsp/units.cc
+stmlib/dsp/atan.cc
 stmlib/utils/random.cc
 plaits/dsp/
 plaits/resources.cc
@@ -29,4 +30,19 @@ rings/dsp/string_synth_part.cc
 rings/resources.cc
 marbles/random/lag_processor.cc
 marbles/resources.cc
+"
+
+# Clowns: its engine folder, Mutable's Clouds (relative to $MI) and Parasites, whose files have the same
+# names and are compiled with their namespace renamed, as plugins/upstream/CMakeLists.txt does.
+CLOWNS_ENGINE_DIR=plugins/plugins/clowns
+CLOUDS_SHIM=plugins/upstream/shim          # the Stretch fix: found before $MI
+PARASITES=plugins/third_party/parasites
+CLOUDS_SOURCES="
+clouds/dsp/correlator.cc
+clouds/dsp/granular_processor.cc
+clouds/dsp/mu_law.cc
+clouds/dsp/pvoc/frame_transformation.cc
+clouds/dsp/pvoc/phase_vocoder.cc
+clouds/dsp/pvoc/stft.cc
+clouds/resources.cc
 "

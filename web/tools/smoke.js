@@ -24,7 +24,7 @@ const OUT=require('path').join(__dirname,'../out/shots/');require('fs').mkdirSyn
     await p.mouse.up();await p.waitForTimeout(800);
     console.log(tag,'stat:',await p.$eval('#dk-stat',e=>e.textContent));
     if(tag==='desk'){await p.keyboard.down('KeyZ');await p.keyboard.down('KeyC');await p.waitForTimeout(300);console.log('held keys lit',await p.$$eval('.pd.on',e=>e.length));await p.keyboard.up('KeyZ');await p.keyboard.up('KeyC');}
-    for(const pl of ['R','F']){await pad.scrollIntoViewIfNeeded();await p.click(`#nav button[data-pl="${pl}"]`);await p.waitForTimeout(300);await p.mouse.click(bb.x+bb.width/2,bb.y+10);await p.waitForTimeout(1200);console.log(tag,pl,'stat:',await p.$eval('#dk-stat',e=>e.textContent));}
+    for(const pl of ['R','F','C','G']){await pad.scrollIntoViewIfNeeded();await p.click(`#nav button[data-pl="${pl}"]`);await p.waitForTimeout(300);await p.mouse.click(bb.x+bb.width/2,bb.y+10);await p.waitForTimeout(1200);console.log(tag,pl,'stat:',await p.$eval('#dk-stat',e=>e.textContent));}
     console.log(tag,'f-live',await p.$eval('#f-live',e=>e.textContent));
     // the answer is remembered: a reload doesn't ask again
     await p.reload();await p.waitForTimeout(400);

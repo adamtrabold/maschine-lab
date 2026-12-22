@@ -43,7 +43,16 @@ at edb3122 plus this round's fixes).
    the panel is dead. Since **bef6830** the page logs a clear console error and the worklet says
    what it needs; whether the page should also *show* a message is a *design call*. (final B)
 
+- **The jacks diagram is empty until a knob moves** (Plaits, Rings, Rings FX): open the page, scroll to
+  "Jacks": nothing is drawn, because `setPlugin()` in `site/index.html` never calls `drawJacks()`.
+  Clowns draws it from its own file. Found 2026-12-21 while adding Clowns.
+
 ## Open tasks
+
+- **Clowns, still to do on `clowns/build`** before it lands: checks in `plugin_checks.sh` (state round trip
+  with a frozen sound, NaN and extreme knobs, perturbed heap, `tests/clowns_fidelity.py`), Clowns cases in
+  `web/tools/fidelity.py`, packaging, and `STRUCTURE.md`, `BUILDING.md`, `INSTALL.md`, `HANDOFF.md`,
+  `web/README.md`, and the architecture page with `DESCRIBES`.
 
 ### Fixed on `fix/code` (final review, 2026-12-21; merged into `fix/docs`)
 Move to "Done" once `fix/code` lands on `main`.

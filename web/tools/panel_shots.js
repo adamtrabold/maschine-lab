@@ -24,7 +24,7 @@ fs.mkdirSync(OUT, { recursive: true });
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(400);
     await p.screenshot({ path: path.join(OUT, `${tag}-top.png`) });
-    for (const pl of ['P', 'R', 'F']) for (const fb of [false, true]) for (const pg of [0, 1]) {
+    for (const pl of ['P', 'R', 'F', 'C', 'G']) for (const fb of [false, true]) for (const pg of [0, 1]) {
       await p.evaluate(([pl, fb, pg]) => { setPlugin(pl); if (FB !== fb) fbToggle(); goPage(pg); }, [pl, fb, pg]);
       await p.waitForTimeout(150);
       const panel = await p.$('#screens');
