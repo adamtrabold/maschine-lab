@@ -220,6 +220,15 @@ Move to "Done" once `fix/code` lands on `main`.
     (`marbles/random/lag_processor.cc`, `lut_raised_cosine`): every plug-in, Random LFO shape and Random
     Mod. Multiplied by 0, so silent. Reproduce: `tests/beads_sanitizers.sh quick` (the known report). Fix:
     keep the phase below 1 in `engine/Wander.h` and `LfoVoice`; the shared `.so` bytes change. (`beads/build`)
+88. **Beans: the "change of clock" save test can't fail.** `beads_tests` saves about 10 ms after the change is over, so it
+    passes on the old, broken code too. Save during the change. (Beans final review, plug-ins)
+89. **Beans: the torn-copy test misses a broken lock in 2 of 6 runs.** Check 14 finds torn copies, but not every time. (same)
+90. **Beans FX: Freeze set while the plug-in is stopped, then saved before any sound has run, saves no recording.** Unlikely
+    on the Maschine+, whose engine runs all the time. (same)
+91. **The page's header and footer are old:** "Spec v1.2 · 18 Dec · not on the unit yet" and v1.4. Plates, Frings and Frings
+    FX work on the unit. (Beans final review, web)
+92. **Safari pausing the page's sound** (a call, a locked phone): the button still says Sound on and needs two taps. Read in the
+    code, not reproduced. (same)
 73. **Tools need a clean build after a new header in `upstream/beads_shim/`**: ninja doesn't notice a header that
     now comes first on the include path. (`beads/build`)
 76. **Listen for a dropout when Quality changes** on Beans FX, at the smallest buffer: the change costs about 0.1 ms in one

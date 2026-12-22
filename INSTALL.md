@@ -4,7 +4,7 @@ Plates is a port of Mutable Instruments Plaits; Frings and Frings FX are ports o
 Instruments Rings (as an instrument, and processing your sound). Beans and Beans FX are ports of
 Mutable Instruments Beads, in the same way.
 
-These are test builds. Nothing here can damage your sounds or projects, but the one-time unlock
+These are test builds. Your sounds are safe (try Beans in an empty project first, section 6), but the one-time unlock
 in step 2 is NI's own warning-protected setting, so read its notice.
 
 You need: the Maschine+, its SD card, a computer with a card reader, and the file
@@ -117,6 +117,11 @@ should: every pad sends the same note there)? On page 6, set **Level Src = LFO**
 100 %**, **Level Shp = Square**, Mode **Gate** and hold a pad: does the volume chop in time?
 
 ## 6. Beans: ten more minutes
+
+**Use a new, empty project for these tests.** Beans saves its frozen sound inside the project, about 0.8 MB
+each, and nobody has tried saves that size in Maschine yet. Keep it away from projects you care about until
+tests 1 and 2 pass. To keep a sound, freeze it with the **Freeze** knob: if a clock is doing the freezing
+(**Frz Src** = Clock), the clock lets go a moment after the project opens and records over it, as the module does.
 
 **1. Does a frozen sound come back? (the important one, 3 min)** — Put **Beans FX** on a drum Sound, play for a
 few seconds, turn **Freeze** On (page 1) and **Dry/Wet** to 100 %. Save the project, close it, open it again:

@@ -15,6 +15,11 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-22 — Beans and Beans FX (landed, `main`; page published)
+- **What:** the two plug-ins, their page on the playground, and `dist/` with all five. README status updated; INSTALL §6 says to test in an empty project.
+- **Why:** the owner: "I want to just build the module for maschine"; "Playground on the website when it’s ready"; the page's stills: "Yes, publish it".
+- **Proof:** `docs/reviews/2026-12-21-beans-final-plugins.md` (Pass), `…-final-web.md` (blocked on two), `…-final-web-delta.md` (Pass). Not tested: a Maschine+, Safari, listening.
+
 ## 2026-12-21 — Final web review: fixes (branch `beans/web`)
 - **What:** `#frings` and `#frings-fx` open their own tabs again (the merge had dropped main's line; `smoke.js` now reloads every
   plug-in's address). On the generated pages and in `plugins/STRUCTURE.md`, statements that Beans made untrue: the
@@ -25,7 +30,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 - **Proof:** every statement on both pages re-read against the code; page checks as in `docs/BUILDING.md` §8. No code under
   `plugins/` changed; `mi.wasm` unchanged.
 
-## 2026-12-21 — Beans and Beans FX: review fixed, merged with `main`, renamed from Beads (landing, `beads/integrate`)
+## 2026-12-21 — Beans and Beans FX: review fixed, merged with `main`, renamed from Beads (landed, `main`)
 - **What:**
   - **Names:** the plug-ins are **Beans** and **Beans FX** (bundles, menu, tables, tests, docs). "Beads" stays where it means
     Mutable's module or its code, and in folder, file and C++ names (`plugins/NOTES.md` "Names"). Class IDs and state

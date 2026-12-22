@@ -23,12 +23,12 @@ The original modules are by Émilie Gillet / Mutable Instruments.
 | **Plates** | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Frings** | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Frings FX** | ✓ | ✓ | ✓ | ✓ | ✓ |
-| **Beans** | ✓ | ✓ | in progress | – | – |
-| **Beans FX** | ✓ | ✓ | in progress | – | – |
+| **Beans** | ✓ | ✓ | ✓ | to test | ✓ |
+| **Beans FX** | ✓ | ✓ | ✓ | to test | ✓ |
 | **Clowns** | in progress | in progress | – | – | – |
 | **Clowns FX** | in progress | in progress | – | – | – |
 
-Updated 2026-12-21. ✓ done · – not started. "Works on Maschine+" is ticked only when Adam says so;
+Updated 2026-12-22. ✓ done · – not started. "Works on Maschine+" is ticked only when Adam says so;
 the detailed device tests are in [`INSTALL.md`](INSTALL.md). Every agent keeps this table true as it
 works ([`docs/PROCESS.md`](docs/PROCESS.md), "Keeping records").
 
