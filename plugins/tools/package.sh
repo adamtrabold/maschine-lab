@@ -17,7 +17,7 @@ for b in "$@"; do
 done
 tp="$here/third_party"
 {
-    echo "== Mutable Instruments eurorack (Plaits, Rings) and stmlib: MIT, (c) Emilie Gillet"; echo
+    echo "== Mutable Instruments eurorack (Plaits, Rings, Beads) and stmlib: MIT, (c) Emilie Gillet"; echo
     cat "$tp/eurorack/stmlib/LICENSE"; echo
     sed -n '1,24p' "$tp/eurorack/plaits/dsp/voice.cc"; echo
     echo "== Steinberg VST3 SDK"; echo; cat "$tp/vst3sdk/LICENSE.txt"; echo

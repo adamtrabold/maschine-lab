@@ -929,7 +929,7 @@ void clocks(bool)
     const auto steady = [](int64_t, int) { return 0.4f; };
     fx.play(1, steady);
     fx.set(SeedSrc, kClock);
-    bool onBeat = true;
+    bool onBeat = true, stops = false;
     int grains = 0;
     for (const double from : {0.0, 2.25, 7.0, 0.75, 33.5}) {
         fx.playing = true;
@@ -942,10 +942,12 @@ void clocks(bool)
             onBeat = onBeat && std::fabs(beat - std::round(beat)) < 0.001;
             ++grains;
         }
-        fx.playing = false;
-        fx.play(0.37, steady);
+        if (stops = !stops; stops) {   // every other time: a jump while playing
+            fx.playing = false;
+            fx.play(0.37, steady);
+        }
     }
-    check(20, onBeat && grains >= 28, text("Even at 4, started at five places after stops: %d grains, %s", grains, onBeat ? "all on the beat" : "NOT all on the beat"));
+    check(20, onBeat && grains >= 28, text("Even at 4, started at five places, after stops and jumps: %d grains, %s", grains, onBeat ? "all on the beat" : "NOT all on the beat"));
 }
 
 void together(bool)

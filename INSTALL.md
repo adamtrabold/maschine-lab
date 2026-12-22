@@ -1,4 +1,4 @@
-# Installing Plaits, Rings and Rings FX on your Maschine+
+# Installing Plaits, Rings, Rings FX, Beads and Beads FX on your Maschine+
 
 These are test builds. Nothing here can damage your sounds or projects, but the one-time unlock
 in step 2 is NI's own warning-protected setting, so read its notice.
@@ -20,29 +20,31 @@ You need: the Maschine+, its SD card, a computer with a card reader, and the fil
 ## 3. Copy the plug-ins
 1. Unpack the archive on your computer. On a Mac, double-click it. On Windows, use 7-Zip (free)
    or open it with "Extract all" on Windows 11 (`.tar.gz` files may need opening twice). You get a
-   folder `VST` with three folders inside: `Plaits.vst3`, `Rings.vst3`, `RingsFX.vst3`.
+   folder `VST` with five folders inside: `Plaits.vst3`, `Rings.vst3`, `RingsFX.vst3`, `Beads.vst3`,
+   `BeadsFX.vst3`.
 2. Put the Maschine+ SD card in your computer. Open `Native Instruments`, then `VST` (create the
    `VST` folder if it isn't there).
-3. Copy the three `.vst3` folders into it, as they are. Don't open or rename anything inside them.
+3. Copy the five `.vst3` folders into it, as they are. Don't open or rename anything inside them.
 4. Eject the card properly and put it back in the Maschine+.
 
 ## 4. Switch them on
 1. **SETTINGS** → **SYSTEM** → **ADVANCED**. Select **Custom VSTs** with the 4-D encoder and switch
    it on (Button 5 or Knob 5).
 2. Press **RESCAN** (Button 6), wait for it to finish.
-3. Press **LIST** (Button 7). You should see the three plug-ins from **WIP Lab**. If one says it
+3. Press **LIST** (Button 7). You should see the five plug-ins from **WIP Lab**. If one says it
    couldn't be scanned, write down (or photograph) the reason — that's what I need.
 
 4. **Switch the Maschine+ off and on again.** On the owner's unit (2026-12-21) the plug-ins showed
    in LIST with no errors but only appeared in the plug-in menu after a full restart.
 5. To load one: select a Sound's **first** plug-in slot, press **SHIFT + BROWSER**, then
    **VST3 Instruments** → **WIP Lab** → **Plaits** (or **Rings**). Rings FX goes in a later slot of
-   a Sound that already makes sound: **VST3 Effects** → **WIP Lab** → **Rings FX**.
+   a Sound that already makes sound: **VST3 Effects** → **WIP Lab** → **Rings FX**. **Beads** loads like
+   Plaits, **Beads FX** like Rings FX.
 
 ## 5. Ten-minute test
 Please note the answer to each question (a phone photo of the screen is perfect).
 
-**A. Do they load? (1 min)** — LIST shows all three without an error? Load Plaits on a Sound and
+**A. Do they load? (1 min)** — LIST shows all five without an error? Load Plaits on a Sound and
 play a pad: do you hear it?
 
 **B. Page 2 (spec question 1, 1 min)** — On Plaits, the first knob page shows Engine, Harmonics,
@@ -99,6 +101,31 @@ shows (default C3). Also write down what Maschine+ calls MIDI note 60 (C3 or C4)
 it C4. Then switch the pads to **Pad** mode: do all pads play the same drum (they
 should: every pad sends the same note there)? On page 6, set **Level Src = LFO**, **Level Amt
 100 %**, **Level Shp = Square**, Mode **Gate** and hold a pad: does the volume chop in time?
+
+## 6. Beads: ten more minutes
+
+**1. Does a frozen sound come back? (the important one, 3 min)** — Put **Beads FX** on a drum Sound, play for a
+few seconds, turn **Freeze** On (page 1) and **Dry/Wet** to 100 %. Save the project, close it, open it again:
+is it still frozen, with the same sound and the same knobs? Then the same with **Size** all the way up
+(`Delay`), and once with **Quality** (page 2) on **Dirty Tape**.
+
+**2. Several at once (2 min)** — Four Sounds, each with its own frozen Beads FX. Save, close, open: do all four
+come back, each with its own sound? How long do saving and opening take, and how big is the project?
+(Each frozen one adds about 0.8 MB.) If that's fine, try eight.
+
+**3. Undo (1 min)** — With one frozen, change a few things and use undo. Any click, dropout or wait?
+
+**4. A held chord (1 min)** — **Beads** on a Sound, **Dry/Wet** 100 %, **Size** near the top. Tap three pads, turn
+**Freeze** On, save, close, open: is the chord still there?
+
+**5. CPU (1 min)** — Beads FX, **Density** and **Size** near the top; then Beads the same. Any crackles, at the
+smallest audio buffer? Then with a few of them.
+
+**6. Notes into the effect (1 min)** — Beads FX, page 3 **Seed Src** = Notes, page 2 **Seed Latch** Off, page 1
+**Density** at `Middle`: do pads start grains? Do they also play the Sound's own instrument?
+
+**7. In time (1 min)** — Beads FX, **Seed Src** = Clock, **Seed Latch** On, **Density** at `Even 100%`, and press
+PLAY: does it sit on the beat from bar 1?
 
 If anything crashes or misbehaves, note what you did just before. Everything goes back to normal by
 switching **Custom VSTs** off.

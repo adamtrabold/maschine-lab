@@ -4,7 +4,7 @@
 # 14, 15, 17). Builds them with the machine's own g++ into out/asan and out/tsan, then runs beads_tests.
 #   tests/beads_sanitizers.sh [quick]
 # One known report is let through: Marbles' LagProcessor, which every plug-in uses for the Random LFO,
-# reads one value past its curve when a phase rounds to 1.0, and multiplies it by 0 (docs/BACKLOG.md 60).
+# reads one value past its curve when a phase rounds to 1.0, and multiplies it by 0 (docs/BACKLOG.md 66).
 set -eu
 cd "$(dirname "$0")/.."
 quick=${1:-}

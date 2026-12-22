@@ -1,6 +1,6 @@
 # How the plug-ins are built
 
-This folder builds three VST3 plug-ins for Maschine+ — Plaits, Rings and Rings FX — from
+This folder builds five VST3 plug-ins for Maschine+ — Plaits, Rings, Rings FX, Beads and Beads FX — from
 Mutable Instruments' original code. The same structure is meant to carry the next plug-in. This
 page is the map: where things live, the rules that keep it tidy, and how to check a change.
 
@@ -23,7 +23,8 @@ plugins/
 │                 plug-in class (NotePlugin), the factory, linker settings
 ├── plugins/
 │   ├── pvoice/               Plaits
-│   └── resonator/            Rings and Rings FX (one source, built twice)
+│   ├── resonator/            Rings and Rings FX (one source, built twice)
+│   └── beads/                Beads and Beads FX (one source, built twice)
 ├── upstream/                 compiles Mutable's code (third_party/, never edited)
 ├── cmake/                    lab_add_plugin, lab_add_param_export (AddPlugin.cmake),
 │                             lab_target_warnings (LabWarnings.cmake), the VST3 SDK (Vst3Sdk.cmake),
@@ -88,6 +89,14 @@ about to copy a block from one plug-in folder into another, it belongs in `core/
 Don't build an abstraction nothing uses: a piece moves into `core/` when a second plug-in needs
 it, not before.
 
+`plugins/beads/` has four more, because its engine does more: `BeadsUpstream.h` (access to private members
+of the unmodified classes), `BeadsCore.*` (the module's two halves and what Freeze holds), `DelayGuard.h`
+(settings that crash upstream's delay mode) and `GateClock.h` (sample-exact clocks). Its engine is a library
+(`beads_engine`) that the tools and tests also link.
+
+An effect whose DSP changes its own sample rate uses `core/engine/MultiRateAdapter.h`: one
+`ProcessorAdapter` per rate, all made in `prepare()`, at one reported latency.
+
 ## The parameter table: the single source of truth
 
 Each plug-in's `*Params.h` holds one table: a list of rows, one per knob. A row says the knob's
@@ -145,6 +154,13 @@ Breaking these breaks people's projects.
 
 The state format itself is in `core/vst/State.h`: magic, version, then (ID, value) pairs. A
 newer plug-in reads an older state; unknown IDs are skipped and missing ones get defaults.
+
+**More than knobs in the state** (`core/vst/StateSection.h`): after the pairs a plug-in may write sections,
+each with a four-letter tag, its own version, its size and a checksum. A plug-in without sections writes and
+reads exactly what it did before. Beads FX saves its frozen recording this way (`BREC`), Beads its held
+chord (`BRHD`); tags and layouts are as permanent as the state magic. The audio thread takes no part: a
+load builds a new engine on the host's thread and hands it over with one pointer, and a save copies only
+while the engine keeps the held sound still (`BeadsPlugin.cpp`, `Engine::saveHeld`).
 
 ## How a block of sound gets made
 

@@ -15,6 +15,20 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Beads and Beads FX (branch `beads/build`, to be reviewed)
+- **What:** two plug-ins from one source, `plugins/plugins/beads/`: Beads (the module's synth mode) and Beads FX
+  (cloud and delay), 47 knobs each (48 in the page-1 build), from `design/beads/spec.md` v1. Shared code:
+  `core/engine/MultiRateAdapter.h` (24, 32 and 48 kHz DSP at one latency), `core/vst/StateSection.h` (data after
+  the knobs in a state), `ParamEffect::setNormalized`, and a rate argument on `ProcessorAdapter`. Upstream unmodified;
+  `upstream/beads_shim/` now also gives each instance its own random state.
+- **Why:** the owner: "I want to just build the module for maschine", "The frozen recording has to save. If I save
+  the project, close it, and open it up, it needs to be there with all the same settings and stuff".
+- **Proof:** `design/beads/handback.md` lists the spec's 25 checks one by one. In short: 20 renders identical to
+  upstream sample for sample; frozen recordings and held chords come back; no report from the address,
+  undefined-behaviour and thread checkers beyond BACKLOG 66; validator 47/0 × 5 in both builds, ctest 6/6,
+  `plugin_checks.sh` passes; Plaits, Rings and Rings FX `.so` files byte-identical to `dist/`.
+- **Open:** a fresh review; the device test; the web page and the architecture page (BACKLOG 64, 65).
+
 ## 2026-12-21 — Beads DSP spike (branch `beads/dsp-spike`, exploratory)
 - **What:** `mi_beads` in `plugins/upstream/CMakeLists.txt` (upstream unmodified, two small stand-ins in
   `upstream/beads_shim/`); `tools/beads_render` (reference renderer and CPU bench) and `beads_probe`

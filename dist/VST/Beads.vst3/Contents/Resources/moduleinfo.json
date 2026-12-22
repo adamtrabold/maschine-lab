@@ -1,0 +1,32 @@
+{
+  "Name": "Beads",
+  "Version": "0.1.0",
+  "Factory Info": {
+    "Vendor": "WIP Lab",
+    "URL": "",
+    "E-Mail": "",
+    "Flags": {
+      "Unicode": true,
+      "Classes Discardable": false,
+      "Component Non Discardable": false,
+    },
+  },
+  "Classes": [
+    {
+      "CID": "426B2F54944F95958D22B411BAE32B0B",
+      "Category": "Audio Module Class",
+      "Name": "Beads",
+      "Vendor": "WIP Lab",
+      "Version": "0.1.0",
+      "SDKVersion": "VST 3.8.1",
+      "Sub Categories": [
+        "Instrument",
+        "Synth",
+      ],
+      "Class Flags": 0,
+      "Cardinality": 2147483647,
+      "Snapshots": [
+      ],
+    },
+  ],
+}

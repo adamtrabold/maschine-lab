@@ -1,0 +1,32 @@
+{
+  "Name": "BeadsFX",
+  "Version": "0.1.0",
+  "Factory Info": {
+    "Vendor": "WIP Lab",
+    "URL": "",
+    "E-Mail": "",
+    "Flags": {
+      "Unicode": true,
+      "Classes Discardable": false,
+      "Component Non Discardable": false,
+    },
+  },
+  "Classes": [
+    {
+      "CID": "1BCB813E90CD033C7755A561A3821892",
+      "Category": "Audio Module Class",
+      "Name": "Beads FX",
+      "Vendor": "WIP Lab",
+      "Version": "0.1.0",
+      "SDKVersion": "VST 3.8.1",
+      "Sub Categories": [
+        "Fx",
+        "Delay",
+      ],
+      "Class Flags": 0,
+      "Cardinality": 2147483647,
+      "Snapshots": [
+      ],
+    },
+  ],
+}

@@ -34,9 +34,9 @@ All three are upstream's own; our engine shim can avoid them without editing it.
 
 | Fault | When | Guard, and what was checked |
 |---|---|---|
-| **Crash: division by zero** (`dsp/delay_controller.cc:275-277`) | Delay mode, frozen, Density near either end, and a very short clock interval. The clock counts from the moment delay mode *starts* (`dsp/delay_clock.cc:59-69`), so a first tick a few samples later reads as a tiny interval at **any tempo**. Reproduced at 120 BPM with the first tick within about 0.3 ms. Very fast ticks do it too. ARM chips return 0 here; a PC stops the program. | Hold back ticks for the first 32 samples of delay mode, and keep ticks 32 samples apart. Measured on the clock alone: the smallest interval was then 33. Not yet run through the whole engine. |
-| **Crash: reading outside the recording** (`dsp/delay_controller.cc:277-291`, `dsp/delay_controller.h:107`) | Delay mode, frozen, Seed latched, no clock, Density about 0.775 (likely its mirror near 0.225), density CV at −5 V. The loop comes out longer than the recording. Depends on where the write position is. | Limit density CV to −4.8 V in this case. No crash in 16 runs around both spots. |
-| **Reading past the wave table** (`dsp/wavetable_grain.h:157-160`; same pattern in `dsp/wavetable_voice.h:118-119`) | Synth, last bank, Time at exactly 1.0 (a CV or full randomness gets there; the knob doesn't). The value is multiplied by 0, so it's silent. | Keep Time and its amount at or below 0.9999. Clean with the Time knob at that value. |
+| **Crash: division by zero** (`dsp/delay_controller.cc:275-277`) | Delay mode, frozen, Density near either end, and a very short clock interval. The clock counts from the moment delay mode *starts* (`dsp/delay_clock.cc:59-69`), so a first tick a few samples later reads as a tiny interval at **any tempo**. Reproduced at 120 BPM with the first tick within about 0.3 ms. Very fast ticks do it too. ARM chips return 0 here; a PC stops the program. | Drop ticks in the first 32 samples of delay mode, and any less than 32 samples after the last. Restart that count when the recording is wiped, and clear the density CV's leftover when a clock takes over. Whole engine: 63 of 300 varied runs crashed unguarded, 0 guarded. |
+| **Crash: reading outside the recording** (`dsp/delay_controller.cc:277-291`, `dsp/delay_controller.h:107`) | Delay mode, frozen, Seed latched, no clock, Density about 0.775 (likely its mirror near 0.225), density CV at −5 V. The loop comes out longer than the recording. Depends on where the write position is. | **Corrected:** limiting the CV to −4.8 V isn't enough (22 of 150 varied runs still crashed, as many as unguarded): the fault covers most negative CVs at Density 72–78 %. Instead the plug-in works out the loop length itself, stops at the whole recording, and asks for it with the knob alone. 44 of 300 unguarded, 0 guarded. |
+| **Reading past the wave table** (`dsp/wavetable_grain.h:157-160`; same pattern in `dsp/wavetable_voice.h:118-119`) | Synth, last bank, Time at exactly 1.0 (a CV or full randomness gets there; the knob doesn't). The value is multiplied by 0, so it's silent. | Keep Time and its amount at or below 0.9999, and cap the sum when a jack could reach 1. |
 
 Otherwise the address and undefined-behaviour checks were clean over 37 cases. Filling the objects with
 junk before start-up changed nothing, so no uninitialised values reach the sound in those cases.
@@ -237,5 +237,11 @@ In `plugins/tools/beads_render/`:
 - `beads_render`: WAV in, WAV out, fed as the firmware does (pot curves, CV scales, 4,000 control blocks a second, SEED delay, input gain, output clip). Every setting is an option;
   `--bench` times it. Knob-turning tricks (locking and catching up) and jack detection aren't simulated: you say what's patched.
 - `beads_probe`: prints the checks behind the numbers above.
+
+- `beads_guards`: the delay-mode crashes through the whole engine, without and with the guard.
+
+**Since the build (`plugins/plugins/beads/`) [M]:** every object must start from zeroed memory (upstream's empty constructors leave it as it is; without that, renders differed between instances). The synth's held
+grains can be saved and restored: the chord came back within 1.5e-6. A state with a recording is 785,064 bytes; zip would make it 191–715 KB, best on Dirty Tape, worst on Digital.
+At Dry/Wet 0 %, **Dirty Tape** is −3.4 dB for a −6 dBFS sine, not −2.5: its input stage soft-clips, which question 6 left out.
 
 **Not verified:** anything on the Maschine+; sound against a real module; a listening check (nobody has listened to the renders); the web build.

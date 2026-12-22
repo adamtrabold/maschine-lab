@@ -132,14 +132,8 @@ Move to "Done" once `fix/code` lands on `main`.
     the owner's skill (design-buds) and keeps only this project's specifics, as `docs/PROCESS.md`
     does (same LOG entry). (fix/docs round)
 
-62. **Beads: guard three upstream faults in the future engine shim** (`design/beads/tech.md`, "Faults to
-    guard"). Two crash the host (a clock tick right after delay mode starts, or very fast ticks, while
-    frozen; density CV fully down at one knob spot while frozen); one reads past the wave table.
-    Reproduce the first: `beads_render granular --size 1 --density 0 --seconds 3 --freeze 1:3
-    --seed-at 1.498,1.998 --out x.wav`. (beads spike)
-63. **Site pages don't cover the Beads spike.** `plugins/` changed (a library and two tools), so
-    `web/tools/site_pages/gen.py` will refuse to run until the pages and `DESCRIBES` are updated; do it
-    when Beads becomes a plug-in or the spike lands. (beads spike)
+62. ~~**Beads: guard three upstream faults in the future engine shim**~~ fixed on `beads/build` (`plugins/plugins/beads/DelayGuard.h`, `BeadsCore.cpp`).
+63. ~~**Site pages don't cover the Beads spike.**~~ now item 65.
 
 ### Owner / design decisions waiting (flag, don't decide)
 59. ~~**Should the published site include `site/NOTES.md`?**~~ closed 2026-12-21: the owner
@@ -170,6 +164,19 @@ Move to "Done" once `fix/code` lands on `main`.
 36. **Builder choices the spec left open** (12 items in `plugins/NOTES.md` "Builder choices"):
     confirm or change. (p)
 
+### Beads (`beads/build`, 2026-12-21)
+64. **Beads on the web playground.** STRUCTURE "Adding a plug-in" step 9. Not started: the owner asked for the
+    Maschine plug-ins first. `site/param-tables.js` doesn't have their tables yet. (coordinator)
+65. **Architecture page: Beads, `MultiRateAdapter`, `StateSection`** aren't on `site/architecture.html`, and
+    `DESCRIBES` in `gen.py` is behind; the generator refuses to run until both are done. Open, as
+    STANDARDS §6 allows. (`beads/build`)
+66. **Marbles' LagProcessor reads one value past its curve** when a phase rounds to 1.0
+    (`marbles/random/lag_processor.cc`, `lut_raised_cosine`): every plug-in, Random LFO shape and Random
+    Mod. Multiplied by 0, so silent. Reproduce: `tests/beads_sanitizers.sh quick` (the known report). Fix:
+    keep the phase below 1 in `engine/Wander.h` and `LfoVoice`; the shared `.so` bytes change. (`beads/build`)
+67. **Tools need a clean build after a new header in `upstream/beads_shim/`**: ninja doesn't notice a header that
+    now comes first on the include path. (`beads/build`)
+
 ## Next up
 
 61. **Knob reset to default (parked, owner "Not now", 2026-12-21).** Maschine+ has no stock reset
@@ -186,6 +193,8 @@ Move to "Done" once `fix/code` lands on `main`.
 58. **Mark the VST3 SDK headers as system headers** (`SYSTEM` include directories), so the build
     stops printing the SDK's pre-existing `-Wpragma-pack` warnings around our own. Why: our
     warnings get lost in that noise. (final code re-review)
+37a. **Beads device test** (`INSTALL.md` "Beads"): above all, save, close and reopen with a frozen Beads FX;
+    a state is 785 KB. (design/beads/spec.md)
 37. **Device test** (`INSTALL.md`; HANDOFF Job 2): page 2+ visible?, per-note pressure, MIDI into
     an insert effect, label redraw, tempo/song position, CPU on the Atom, transport cutting Rings
     tails, Pitch Hold by ear, pad 1's note number, note-name octave (R3 finding 5), whether the
