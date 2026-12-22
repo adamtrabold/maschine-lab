@@ -23,8 +23,7 @@ both() {
     name=$1; po=$2; pn=$3; shift 3
     rm -f "$T/a.wav" "$T/b.wav"
     "$OLD/vst3render" --plugin "$OLD/$name.vst3" "$@" --params "$po" --out "$T/a.wav" >/dev/null 2>"$T/err" || { cat "$T/err"; status=1; }
-    case $name in Plaits) new=Plates;; Rings) new=Frings;; RingsFX) new=FringsFX;; esac   # v1.3 had the old names
-    "$R" --plugin "$V/$new.vst3" "$@" --params "$pn" --out "$T/b.wav" >/dev/null 2>"$T/err" || { cat "$T/err"; status=1; }
+    "$R" --plugin "$V/$name.vst3" "$@" --params "$pn" --out "$T/b.wav" >/dev/null 2>"$T/err" || { cat "$T/err"; status=1; }
     [ -s "$T/a.wav" ] && [ -s "$T/b.wav" ] || { echo "RENDER FAILED: $name $*"; status=1; diff=$((diff + 1)); return; }
     if cmp -s "$T/a.wav" "$T/b.wav"; then same=$((same + 1))
     elif [ "${EXPECT:-0}" = 1 ]; then bydesign=$((bydesign + 1))
@@ -84,7 +83,7 @@ for e in 6 7 14; do
         rm -f "$T/a.wav" "$T/b.wav"
         "$OLD/vst3render" --plugin "$OLD/Plaits.vst3" --rate 44100 --block 128 --seconds 1.2 --params "0=$(n $e/23),1=$h" \
             --notes "48:0:0.8:1" --state-out "$T/old.state" --out "$T/a.wav" >/dev/null 2>&1
-        "$R" --plugin "$V/Plates.vst3" --rate 44100 --block 128 --seconds 1.2 --preset "$T/old.state" \
+        "$R" --plugin "$V/Plaits.vst3" --rate 44100 --block 128 --seconds 1.2 --preset "$T/old.state" \
             --notes "48:0:0.8:1" --out "$T/b.wav" >/dev/null 2>&1
         if [ -s "$T/a.wav" ] && cmp -s "$T/a.wav" "$T/b.wav"; then cs=$((cs + 1)); else cd_=$((cd_ + 1)); echo "DIFFERS: chord engine $e old chord $k"; status=1; fi
     done

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The parameter table of Plates: design/params-spec.md v1.5, section 1.
+// The parameter table of Plaits: design/params-spec.md v1.5, section 1.
 // IDs 0-21 are the v1.3 knobs, unchanged; 22-52 are new in v1.4 (49-52: the Level jack); then Spread (v1.7): 53.
 // In LAB_PAGE1_PATCH builds the page-1 fallback's Patch keeps 53 and Spread is 54: no ID moves in either build
 // (spec v1.7, "Outputs"; the page-1 build never shipped, so the two builds' 53 differing hurts no saved project). The knob pages follow kDisplayOrder (spec page order), not the IDs.
@@ -139,7 +139,7 @@ static_assert(kNumParams <= lab::params::kMaxParams);
 // pending); freeze before the first shared release.
 // State version: 1 = spec v1.1-v1.3 (11 chords); 2 = spec v1.4 (17 chords, jacks, ADSR).
 inline const lab::params::PluginInfo kInfo = {
-    "plates", kName, lab::params::kVendor, "Instrument|Synth", /*effect*/ false,
+    "plaits", kName, lab::params::kVendor, "Instrument|Synth", /*effect*/ false,
     {0x3E9A5C21, 0x7B4D4F18, 0x9C02A6E3, 0x51D7B941},
     lab::params::fourCharCode('P', 'V', 'O', 'I'), /*stateVersion*/ 2,
     kParams, kDisplayOrder,

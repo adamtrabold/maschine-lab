@@ -3,7 +3,7 @@
 // The last stage of an effect: its wet output mixed with its dry input, the dry delayed by the
 // effect's latency so the two line up, with the Mix value smoothed (one-pole, per sample). Plus the
 // clean-up of a host's input before it reaches the effect. Plain C++, shared by the VST3 plug-ins
-// and the web build. Moved here from the Frings FX plug-in class (2026-12-21), unchanged, plus one
+// and the web build. Moved here from the Rings FX plug-in class (2026-12-21), unchanged, plus one
 // guard: process() before prepare() leaves the wet signal as it is (no delay to read yet).
 
 #pragma once
