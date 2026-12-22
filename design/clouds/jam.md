@@ -219,3 +219,105 @@ A knob's text can always be right while you turn it. Whether it also updates whe
 9. How does the freeze reverb behave with the door opening every beat?
 
 NEXT: design director — there are now two spines to choose between (the clock shuts the door, or the player does) and two meanings for pads (when, or pitch). That's a steering call, and the systems designer should structure whichever survives.
+
+
+## Design director — turn 3
+
+Steering, not scoring. Nothing here is a final choice.
+
+### What I'm steering by (his words, `design/owner.md`)
+
+| He said | So here |
+|---|---|
+| "each input should have its own lfo"; "these modules are patchable into any modifier" | He thinks in cables. A new behaviour should be a patch first, a feature second. |
+| "just do it like the actual module does whatever that is" | Ties go to the module. |
+| "i just want to know what the word means" | Plain names. Our metaphors stay in this file. |
+| "Make the a b decision a knob choice" | Real either/ors become a setting with a good default. |
+| "i dont want it predictable" | Unruly is welcome where he turned it up himself. |
+| "oh i like 3 with a control for how pitch could be fixed or the key" | He has already met "pads mean pitch or something else", and solved it. |
+| "Does it come with a sound source?" / "It doesn't self oscillate?" | He may want Clouds to make sound itself. That's my inference, not a decision. |
+
+### The draw
+
+Python's `secrets`, lists written first: strategy 9 of 12, **"Remove specifics and convert to ambiguities"** (turn 1 drew it too); field 14 of 16, **letterpress**; second field 15 of 16, **beekeeping**; twist 3 of 8, **the first ten seconds decide**.
+
+- *Letterpress* gave me a catch that prints fainter each time until it's re-inked. Thrown away: it's a sampler with a gimmick, and Clouds doesn't do it.
+- *Beekeeping* gave me direction 11.
+- *Ten seconds* gave me a test for every concept, below.
+
+### Who shuts the door? The player. Everyone else is a cable.
+
+Freeze is a button **and a gate input** on the module (`drivers/gate_input.h:45`). So give it a jack, like every other input he patches:
+
+- **Freeze**, on page 1: Off / On. The hand, and the default.
+- **Freeze jack**, later page, using the four knobs he knows: Src, Amt, Shape, Rate.
+  - Src LFO, Square, synced = **Tide**.
+  - Src Follower (Rings FX has it) = **Hit**. Amt negative = **Answer**.
+  - Shape S&H = a door nobody can predict. Nobody proposed that one, and it came free.
+
+That's "convert to ambiguities" applied for real: three features become one input. Two things may break it. A square LFO is open half the time, so "open one, held three" needs a way to set the share. And a follower falling over 150 ms may shut the door late, on silence. If the jack can't do Answer well, Answer earns its own setting. It's the best surprise on the table; don't lose it to tidiness.
+
+### What do pads mean? Pitch and a trigger. "When" is a patch.
+
+- **Default: pitch plus trigger,** as in the rack and in Plaits and Rings.
+- **When:** Position Src = Note, Pitch = Fixed. That's his own kick, snare, hi-hat trick from 2026-12-18, aimed at the memory. The Amt knob sets how far back pad 16 reaches.
+- Keep the **contact sheet as the browser's picture** of that patch. It's the clearest drawing in the jam.
+- All of it depends on MIDI reaching an effect. Page 1 has to be good with no pads.
+
+### New direction
+
+**11. Alive** (beekeeping: you don't play bees, you feed them and they carry on). Feedback is how Clouds makes its own sound, so treat it as a main control and not as seasoning.
+- **Two ways to make sound last, and they're opposites.** Freeze: the memory stands still. Feedback: it keeps being rewritten by itself. The module makes them exclusive, because freezing fades feedback out over about 2 s. A player should feel that as *kept* against *alive*.
+- **They chain.** Feed it, let it grow, freeze what it became, open it again. That's a performance on two controls.
+- **It may answer the sound-source question with the real module.** Measured: after a 0.1 s quiet burst it sustains from Feedback 0.6 in Granular, 0.6–0.7 in Spectral and 0.9 in Loop. Stretch never did at the settings tested.
+- **The spark.** Exact digital silence never starts it. Faint hiss, like a real input's, starts Granular and Spectral but not Loop. A short burst on a pad hit starts all three. Hiss is closer to the module; the burst is something we'd be adding, and we'd say so.
+- **Risks.** It settles at −13 to −3 dBFS, which is loud, and it doesn't stop by itself. Nobody has listened to it. Whether it follows pitch is unmeasured: it may be a drone you steer, not notes you play.
+
+### Cut, folded, kept
+
+| Idea | Call | Why |
+|---|---|---|
+| 0 Unfolded | **Promoted from yardstick to base** | With his jacks on it, it's no longer the obvious answer. It's what he asked for. |
+| 1 Tide | Folded into the Freeze jack | A patch, not a feature |
+| 2 Well, and Contact sheet | Mechanism cut, picture kept | The Position jack does it. "Reopens on the next bar" is a hidden rule. |
+| 3 Choir | Parked | Needs MIDI, works in one mode, and the module has one pitch. Comes back if `mods.md` shows players love it. |
+| 4 Shelf | Cut to one question | What does a saved project do with Freeze on? Four slots wait for feasibility. |
+| 5 / 9 Far and Develop | **Cut** | One knob secretly moving four others. The movement is an LFO on a jack. |
+| 6 Its own rain | **Cut** | A second engine. Alive gets there with Clouds itself. |
+| 7 Answer | **Kept** | The best surprise, and it needs no MIDI |
+| 8 Reach | **Cut** | It takes Position away while sound is live. Strip adds to Position by default, as on Rings. |
+| 10 Test strip | Already exists | A browser demo |
+| Keep / Back | Parked | Good, but it's a second memory. After feasibility. |
+
+**Names.** On the device: **Freeze**, not Hold (Rings FX already has Pitch Hold, which means something else). **Feedback**, not Alive. **Grain Pan**, not Scatter: it says what it does. Density and Texture keep their names, and the value carries the mode's meaning. I back that fully.
+
+### Push harder
+
+- **Ten seconds.** Load it on a drum loop and touch nothing: is it already a cloud? Turn one knob: is it obviously a different one? That's the test for the defaults, and it rules out Density at 50 %.
+- **Freeze must never catch nothing.** `Waiting` is right, and it needs a rule for quiet input.
+- **In the browser, show kept against alive.** A still strip is solved. What does a strip look like when it's feeding on itself, with nothing coming in at the door?
+
+### Concepts I'd like to see, different in kind
+
+- **A. Clouds, patchable.** The module, with a jack on every input including Freeze and Trig. The knobs are the interface.
+- **B. Clouds, alive.** Feedback, Freeze and the spark come first; page 1 is built around kept and alive. Works as an effect, and could be an instrument.
+- **C. Clouds, answering.** It listens to the player and speaks in the gaps. The least like the module and the most like a bandmate.
+
+A and B may merge. Don't merge them early.
+
+### Pass 2 must resolve
+
+1. **Page 1, all eight,** if it's the only page that works. Which jack setups go on the fallback Patch knob?
+2. **How many jacks?** Position, Size, Pitch, Density, Texture, Blend, Freeze and Trig make 32 knobs on 4 pages. Which earn it? Blend's one input serves four settings: which does ours reach?
+3. **Freeze as a jack:** the threshold, the open share, and whether Answer survives a follower.
+4. **How Alive starts and stops.** Hiss, burst or both? What ends it, and is the level safe on headphones?
+5. **Does Alive follow pitch?** Measure it, then render short clips. This decides whether an instrument is honest.
+6. **What wipes the memory** (quality, and moves into or out of Spectral), and how the player is protected from it.
+7. **Freeze in a reopened project:** the sound back, or `Waiting`?
+8. **`mods.md` and `feasibility.md`:** which mod ideas change A, B or C, and what the processor rules out.
+
+### For the owner, not yet
+
+One foundation question is his alone: **should Clouds also come as an instrument, played from the pads with nothing feeding it?** It should go to him with a clip of the self-oscillation attached, so he answers by ear. It doesn't block pass 2, since B works as an effect either way.
+
+NEXT: product designer (systems focus) — the Freeze jack and the page-1 eight decide whether A and B are two concepts or one, and that's structure. Read `mods.md` and `feasibility.md` first if they've landed.
