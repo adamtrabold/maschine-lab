@@ -27,7 +27,12 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   the plug-ins sample for sample (48 cases, 32 kHz). Plaits, Rings and Rings FX: `.so` files byte-identical
   after the shared changes; 601/601 web renders identical; page dump and panel stills unchanged except the
   page's own headline, its links and credits.
-- **Open:** `docs/BACKLOG.md`: drones over full scale, Freeze after a wipe, the architecture page.
+- **Checks and package (`clowns/finish`):** `plugin_checks.sh` sections 0 and 21: perturbed heap, valgrind, notes, a
+  frozen sound through save and load (16 mode and quality cases, 6 damaged files), jacks, drones, latency,
+  384 knob corners, random knobs, NaN and inf input. All passed; validator 47/0 × 10, ctest 6/6 × 2. `dist/`
+  from a clean build; the Plaits, Rings and Rings FX binaries in it are unchanged.
+- **Open:** `docs/BACKLOG.md`: drones over full scale, Freeze after a wipe, a step after some mode changes, the
+  architecture page.
 
 ## 2026-12-21 — Status table in the README, kept up to date by every agent (landed, `main`)
 - **What:** `README.md` "Status": one row per plug-in, five stages. New rule: whoever moves a plug-in a stage updates its row on `main` right away (`CLAUDE.md` 6, `docs/PROCESS.md` "Keeping records", `docs/STANDARDS.md` §8). Recorded: Plates, Frings and Frings FX work on the owner's Maschine+.
