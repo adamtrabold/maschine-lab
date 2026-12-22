@@ -1,5 +1,5 @@
 Third-party code in mi.wasm (this page's sound engine)
-Built 2026-12-18 with zig 0.17.1 (clang, wasi-libc). No VST3 or NI SDK code is in mi.wasm.
+Built with zig 0.17.1 (clang, wasi-libc). No VST3 or NI SDK code is in mi.wasm.
 
 == Mutable Instruments eurorack (Plaits, Rings, Clouds) and stmlib: MIT, (c) Emilie Gillet
 

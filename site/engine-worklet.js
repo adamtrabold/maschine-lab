@@ -15,8 +15,9 @@
 //   {t:'on'|'off'|'press', pl, pitch, id, vel|p, frame?}   notes; frame = absolute sample (tests), else now
 //   {t:'transport', playing, bpm}
 //   {t:'reset', pl}
+//   {t:'resume'}                                  the sound was off and is on again
 //   {t:'ping', n}                                 answered with {t:'pong', n} (all earlier messages are applied)
-// Messages out: {t:'ready'} · {t:'voice', id, voice} · {t:'strum', pl, voice, poly, src} · {t:'stats', load, peak, midi} · {t:'held', on} (Clowns)
+// Messages out: {t:'ready'} · {t:'voice', id, voice} · {t:'strum', pl, voice, poly, src} · {t:'stats', load, peak, midi, trim} · {t:'held', on} (Clowns)
 "use strict";
 
 // The plug-ins' parameter tables (param-tables.js, generated from the plug-ins' exported tables).
@@ -260,12 +261,52 @@ class Drums {
   }
 }
 
+// What the page does to Clowns and Clowns FX on the way to the speakers, and only to them: the module's
+// drones are 19 dB louder than its notes, and go past full scale at the browser's rate. The engine and the
+// plug-ins aren't touched. Exactly the engine's samples while the sound stays below all three limits:
+//   - a sustained level above HOLD (300 ms average) is turned down to it;
+//   - a quick rise is held at RUSH (30 ms average) until the first one has caught up;
+//   - a peak above KNEE is rounded off, and never reaches full scale.
+// Coming back to a sound that was still running fades it in.
+const HOLD = -14, RUSH = -12, KNEE = .7, ROOM = .25, FADE_SECONDS = 1.5, RUNNING = -40;   // dBFS RMS, except KNEE and ROOM
+class PageLevel {
+  constructor(rate) {
+    this.rate = rate; this.slow = 0; this.quick = 0; this.gain = 1; this.fade = 1;
+    this.hold = 10 ** (HOLD / 10); this.rush = 10 ** (RUSH / 10);
+  }
+  resume() { if (this.slow > 10 ** (RUNNING / 10)) this.fade = 0; }
+  /// In place. Returns the smallest gain used (without the fade).
+  process(L, R) {
+    let least = 1;
+    for (let at = 0; at < L.length; at += 32) {
+      const n = Math.min(32, L.length - at), dt = n / this.rate;
+      let sum = 0;
+      for (let i = at; i < at + n; i++) sum += (L[i] * L[i] + R[i] * R[i]) / 2;
+      const ms = sum / n;
+      this.slow += (1 - Math.exp(-dt / (ms > this.slow ? .3 : 1))) * (ms - this.slow);
+      this.quick += (1 - Math.exp(-dt / .03)) * (ms - this.quick);
+      const to = Math.min(1, Math.sqrt(this.hold / (this.slow + 1e-20)), Math.sqrt(this.rush / (this.quick + 1e-20)));
+      const step = (to - this.gain) / n, rise = this.fade < 1 ? 1 / (FADE_SECONDS * this.rate) : 0;
+      for (let i = at; i < at + n; i++) {
+        this.gain += step; this.fade = Math.min(1, this.fade + rise);
+        const g = this.gain * this.fade * this.fade;
+        L[i] = this.round(L[i] * g); if (R !== L) R[i] = this.round(R[i] * g);
+      }
+      this.gain = to;
+      if (to < least) least = to;
+    }
+    return least;
+  }
+  round(x) { const a = Math.abs(x); return a <= KNEE ? x : Math.sign(x) * (KNEE + ROOM * Math.tanh((a - KNEE) / ROOM)); }
+}
+
 if (typeof registerProcessor === 'function') {
   class MiProcessor extends AudioWorkletProcessor {
     constructor() {
       super();
       this.host = null; this.pending = [];
       this.busy = 0; this.span = 0; this.peak = 0; this.lastStats = 0;
+      this.level = { C: new PageLevel(sampleRate), G: new PageLevel(sampleRate) }; this.playing = null; this.trim = 1;
       this.clock = (typeof performance !== 'undefined' && performance.now) ? () => performance.now() : () => Date.now();
       this.port.onmessage = (ev) => {
         const m = ev.data;
@@ -275,6 +316,7 @@ if (typeof registerProcessor === 'function') {
           return;
         }
         if (m.t === 'ping') { this.port.postMessage({ t: 'pong', n: m.n }); return; }
+        if (m.t === 'resume') { this.playing = null; return; }   // sound switched on again
         if (this.host) this.host.message(m); else this.pending.push(m);
       };
     }
@@ -285,12 +327,19 @@ if (typeof registerProcessor === 'function') {
       const L = out[0], R = out[1] || out[0];
       try { this.host.process(L, R, L.length, inputs[0]); }
       catch (e) { this.port.postMessage({ t: 'error', msg: String(e && e.message || e) }); this.host = null; return true; }
+      const level = this.level[this.host.active];
+      if (level) {
+        if (this.playing !== this.host.active) level.resume();
+        this.trim = Math.min(this.trim, level.process(L, R));
+      }
+      this.playing = this.host.active;
       for (let i = 0; i < L.length; i++) { const a = Math.max(Math.abs(L[i]), Math.abs(R[i])); if (a > this.peak) this.peak = a; }
       this.busy += this.clock() - t0; this.span += L.length / sampleRate * 1000;
       for (const m of this.host.out) this.port.postMessage(m);
       this.host.out.length = 0;
       if (this.span >= 250) {
-        this.port.postMessage({ t: 'stats', load: this.busy / this.span, peak: this.peak, frame: this.host.frame, ppq: this.host.transport.ppq });
+        this.port.postMessage({ t: 'stats', load: this.busy / this.span, peak: this.peak, frame: this.host.frame, ppq: this.host.transport.ppq, trim: this.trim });
+        this.trim = 1;
         this.busy = this.span = this.peak = 0;
       }
       return true;
@@ -298,4 +347,4 @@ if (typeof registerProcessor === 'function') {
   }
   registerProcessor('mi-engines', MiProcessor);
 }
-if (typeof module !== 'undefined') module.exports = { Host };
+if (typeof module !== 'undefined') module.exports = { Host, PageLevel };

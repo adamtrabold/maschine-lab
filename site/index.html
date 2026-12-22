@@ -418,7 +418,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
             <div class="dk-keys" id="dk-keys">Keys · pads: <b>Z X C V</b> (bottom) <b>A S D F</b> <b>Q W E R</b> <b>1 2 3 4</b> (top) · <b>Shift</b> accent · hold <b>G</b> pressure · <b>&minus; =</b> octave · <b>[ ]</b> page · <b>Space</b> clock on/off</div>
           </div>
         </div>
-        <div class="dk-jump">Diagrams below follow what you play: <a class="u" href="#play">wiring</a> · <a class="u" href="#how" id="dk-jhow">modes</a> · <a class="u" href="#wander">random mod</a></div>
+        <div class="dk-jump">Diagrams below follow what you play: <a class="u" href="#play">wiring</a> · <a class="u" href="#how" id="dk-jhow">modes</a> <span class="wlink"> · <a class="u" href="#wander">random mod</a></span></div>
       </div>
       <div class="pagebar">
         <div class="seg" id="pages" role="tablist" aria-label="Knob page"></div>
@@ -573,7 +573,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <div class="lh"><b>Src · Amt · Shape · Rate</b><span class="ink2" id="j-code">Plates pages 4–6</span></div>
       <div class="lf">One source per input, like one cable per jack</div>
       <div class="slip top"><b>Env / Off</b>unpatched · exactly the module</div>
-      <div class="slip"><b>Takeover</b>Plates Timbre, Morph, FM: a cable stops that Env knob</div>
+      <div class="slip" id="j-take"><b>Takeover</b>Plates Timbre, Morph, FM: a cable stops that Env knob</div>
       <div class="slip"><b>LFO</b>each jack its own · Phase Free or Note</div>
       <div class="slip"><b>Note</b>each pad its own value · a kit from one Plates</div>
       <p class="oneline" id="j-line"></p>
@@ -633,8 +633,8 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <div class="ulist">
         <div class="uitem" id="u1"><span class="num">?1</span><div><h3>Does Maschine+ show page 2 for a plug-in like this?</h3><div class="ifno"><b>If not:</b> a <b>Patch</b> knob takes slot 8 of page 1 and picks a named patching setup. Everything else still plays. <a class="u" href="#knobs" data-fb="1">See it</a></div></div></div>
         <div class="uitem" id="u2"><span class="num">?2</span><div><h3>Do the pads send pressure per note, or one value for all?</h3><div class="ifno"><b>Either works:</b> per note moves that voice; one value moves all voices.</div></div></div>
-        <div class="uitem" id="u3"><span class="num">?3</span><div><h3>Does an insert effect get MIDI notes?</h3><div class="ifno"><b>If not:</b> Frings FX strums from hits in the audio, pitch from the Note knob.</div></div></div>
-        <div class="uitem" id="u4"><span class="num">?4</span><div><h3>Does the screen redraw a value when another knob changes it?</h3><div class="ifno"><b>If not:</b> Harmonics and Structure show a % instead of the patch or chord name. <a class="u" href="#knobs" data-noredraw="1">See it</a></div></div></div>
+        <div class="uitem" id="u3"><span class="num">?3</span><div><h3>Does an insert effect get MIDI notes?</h3><div class="ifno"><b>If not:</b> Frings FX strums from hits in the audio, pitch from the Note knob. Clowns FX plays on without notes.</div></div></div>
+        <div class="uitem" id="u4"><span class="num">?4</span><div><h3>Does the screen redraw a value when another knob changes it?</h3><div class="ifno"><b>If not:</b> Harmonics, Structure and Clowns’ Size show a % instead of the patch or chord name. <a class="u" href="#knobs" data-noredraw="1">See it</a></div></div></div>
         <div class="uitem" id="u5"><span class="num">?5</span><div><h3>Does Maschine+ send tempo and song position, also when stopped?</h3><div class="ifno"><b>Tempo only:</b> runs at tempo, no bar lock. <b>Nothing:</b> assumes 120 BPM.</div></div></div>
       </div>
       <h2 class="sec" style="margin-top:28px">Gaps found while drawing this · not in the spec</h2>
@@ -1445,7 +1445,7 @@ function drawWander(){
 }
 const WCTL=['wamt','wclk','wdiv','wrate','wsteps'];
 function buildWctl(){
-  $('#wander').hidden=!hasWander();document.querySelectorAll('a[href="#wander"]').forEach(a=>a.hidden=!hasWander());
+  $('#wander').hidden=!hasWander();document.querySelectorAll('nav a[href="#wander"],.wlink').forEach(a=>a.hidden=!hasWander());
   if(!hasWander())return;
   const box=$('#wctl');box.innerHTML='';
   WCTL.forEach(id=>{const p=prm(id);
@@ -1664,7 +1664,7 @@ function sndAsk(){
 async function soundOn(){
   const btn=$('#dk-snd');
   if(AUD.node){ // toggle
-    if(AUD.on){await AUD.ctx.suspend();AUD.on=false}else{await AUD.ctx.resume();AUD.on=true}
+    if(AUD.on){await AUD.ctx.suspend();AUD.on=false}else{post({t:'resume'});await AUD.ctx.resume();AUD.on=true}
     btn.classList.toggle('on',AUD.on);btn.setAttribute('aria-checked',AUD.on);btn.querySelector('span').textContent=AUD.on?'Sound on':'Sound off';sndPref(AUD.on?'on':'off');updStat();return;
   }
   const AC=window.AudioContext||window.webkitAudioContext;
@@ -1688,7 +1688,7 @@ async function soundOn(){
 function onEngine(m){
   if(m.t==='ready'){AUD.ready=true;updStat()}
   else if(m.t==='error'){AUD.err='Engine stopped: '+m.msg;updStat()}
-  else if(m.t==='stats'){AUD.load=m.load;AUD.peak=m.peak;updStat()}
+  else if(m.t==='stats'){AUD.load=m.load;AUD.peak=m.peak;AUD.trim=m.trim;updStat()}
   else if(m.t==='held')clownsHeld(m.on);
   else if(m.t==='voice'){const e=VEV.find(o=>o.on&&o.id===m.id);if(e&&m.voice>=0){e.v=m.voice;if(CUR==='P')drawVroll()}}
   else if(m.t==='strum'){
@@ -1708,7 +1708,7 @@ function updStat(){
   if(!AUD.on){s.textContent='Sound off (paused)';return}
   const pk=AUD.peak>1e-6?(20*Math.log10(AUD.peak)).toFixed(0)+' dB':'silent';
   const cap=CUR==='P'&&VCOUNT[STATE.P.voices]>VOICECAP?` · <b>phone cap: playing ${VOICECAP} voices</b> <a class="u" href="#" id="dk-lift">lift</a>`:'';
-  s.innerHTML=`<b>Sound on</b> · ${(AUD.rate/1000).toFixed(1)} kHz · engine load <b>${AUD.load<.1?(AUD.load*100).toFixed(1):Math.round(AUD.load*100)}%</b> of the audio thread · peak ${pk}`+(AUD.midiNames.length?` · MIDI: ${AUD.midiNames.join(', ')}`:'')+cap;
+  s.innerHTML=`<b>Sound on</b> · ${(AUD.rate/1000).toFixed(1)} kHz · engine load <b>${AUD.load<.1?(AUD.load*100).toFixed(1):Math.round(AUD.load*100)}%</b> of the audio thread · peak ${pk}`+(AUD.trim<.94?` · <b>loud: this page turns it down ${Math.round(-20*Math.log10(AUD.trim))} dB</b>`:'')+(AUD.midiNames.length?` · MIDI: ${AUD.midiNames.join(', ')}`:'')+cap;
   const l=$('#dk-lift');if(l)l.onclick=e=>{e.preventDefault();VOICECAP=8;pushRoles('P');updStat()};
 }
 
@@ -1960,7 +1960,7 @@ function drawJacks(){
       txt(svg,x1-6,y1-(RH-8)/2-3,lab,{size:10.5,anchor:'end'})}
   });
   const take=PL[CUR].jackLine?PL[CUR].jackLine:CUR==='P'?'Timbre, Morph and FM: a cable takes over from that Env knob (voice.cc). Level: a tremolo that only moves a sounding note.':'Each jack adds to its knob, as cv_scaler.cc.';
-  $('#j-line').textContent=take;$('#j-code').textContent=PL[CUR].code+' '+(PL[CUR].jackPages||'pages 4–6');
+  $('#j-line').textContent=take;$('#j-take').hidden=$('#kit-load').parentNode.hidden=!!PL[CUR].jacks;$('#j-code').textContent=PL[CUR].code+' '+(PL[CUR].jackPages||'pages 4–6');
   drawPads();
 }
 const KIT=['Kick','Snare','Hi-Hat'];

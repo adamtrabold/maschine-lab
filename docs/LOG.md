@@ -15,6 +15,21 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Clowns: review 1's fixes, on top of the rename (landing, `clowns/finish`)
+- **What:** `main` merged (Plates, Frings, Frings FX, new class IDs). Then the fixes of review 1
+  (`docs/reviews/2026-12-21-clowns-1.md`), page and docs only; the engine and the plug-ins are unchanged:
+  - **Loudness on the page** (`PageLevel`): a Clowns drone could clip hard and come back at full level.
+  - **Oliverb** no longer promises a drone in Clowns: it is silent with nothing coming in.
+  - The spec says what is built (5 ms fades) and measured (Oliverb). Upstream findings and two questions for the
+    owner are in `docs/BACKLOG.md`. New checks: `web/tools/clowns_{fidelity,level,loudness}`.
+  - The architecture and principles pages cover Clowns.
+- **Why:** the reviewer blocked the playground on these.
+- **Proof, loudness at the speakers** (Chromium, dBFS RMS, before → after; a default Clowns note is -22.7).
+  Feedback 100 %, Density 20 %: Granular -3.6 → -14.1 (samples over full scale: 22,962 → 0), Stretch -10.8 → -14.7,
+  Loop -10.5 → -14.8, Spectral -5.0 → -14.5, Oliverb silent both times. Resonestor, 8 notes: -23.6 → -23.7. Coming
+  back to a drone: -6 dBFS at once → -63, then up over 1.5 s. Clowns FX: loudest case -4.4 (387 over) → -14.5 (0).
+- **Proof, nothing else moved:** @@
+
 ## 2026-12-21 — Clowns and Clowns FX: engine, plug-ins and playground (landing, `clowns/build`)
 - **What:** the Clouds module as two plug-ins from one source (`plugins/plugins/clowns/`), with Oliverb and
   Resonestor from the Parasites firmware in the same Mode list, and both on the playground

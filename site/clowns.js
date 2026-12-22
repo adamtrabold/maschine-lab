@@ -43,7 +43,7 @@
 
   // What each knob does, by mode (design/clowns/spec.md section 2).
   const DOES={
-    pos:['how far back the grains start','how far back it plays','delay time · frozen: where the loop starts','which stored spectrum it writes and plays','gap before the reverb · with a clock at Trig: steps of it','the burst: longer and darker left, shorter and brighter right · silent at 0 and 100%'],
+    pos:['how far back the grains start','how far back it plays','delay time · frozen: where the loop starts','which stored spectrum it writes and plays','gap before the reverb · with a clock at Trig: steps of it','the burst: longer and darker left, shorter and brighter right · silent at 0 and 100% if nothing comes in'],
     size:['grain length','window length','pitch shifter’s window · frozen: loop length','bends the spectrum · 50% = straight','room size','the chord'],
     ptch:['pitch of the grains','pitch, same speed','pitch shifter · frozen: speed and pitch','shifts the spectrum','shifts the tail on every pass','root · 0 st = C4'],
     dens:['more grains to either side: even left, random right · none in the middle','smearing','smearing','how fast the spectra refresh','length of the tail · above about 77% it feeds itself','how long the strings ring · above about 95% they never stop'],
@@ -108,7 +108,7 @@
       {id:'strip',t:'Touch strip',r:'a source for the jacks',sl:['strip',0,127]},
       {id:'auto',t:'Automation',r:'rack: hand-turned CV',v:'any knob'}
     ],outs:[
-      ...(fx?[{id:'o_rec',t:'The recording',v:held?'held':'always recording'}]:[]),
+      ...(fx?[{id:'o_rec',t:st.mode<OLI?'The recording':mode(),v:held?'held':st.mode<OLI?'always recording':'works on it as it arrives'}]:[]),
       {id:'o_trig',t:'Trig',v:mode()+': '+DOES.trig[st.mode]},
       {id:'o_pitch',t:'V/Oct',v:(st.pitch?PITCHFMT(st.pitch)+' (fixed)':midiName(PLAY.note))+' '+(v>=0?'+':MINUS)+Math.abs(v).toFixed(1)+' st'},
       {id:'o_vel',t:'Velocity goes to',v:src(6),faint:!on(6)},
@@ -120,7 +120,8 @@
   }
   function engline(){
     const st=S(),m=st.mode;
-    const quiet=CUR==='C'&&m!==RES?' Nothing comes in here: turn Feedback up for a drone'+(m===GRAN?', with Density near 20%':'')+'.':'';
+    const quiet=CUR==='G'||m===RES?'':m===OLI?' It needs sound coming in, so it is silent here: use it in Clowns FX.'
+      :' Nothing comes in here. For a drone, turn Feedback to 100% and Density to 20%: it builds for 5 to 20 s, then gets loud.';
     return `<b>${mode()}</b> · A note: ${DOES.trig[m]}.${quiet} <b>${held?'Held.':st.frz?'Not held: a change emptied the memory. Turn Freeze Off and On again.':''}</b>`;
   }
   // "How it plays": what every knob does in the chosen mode, and Freeze as a switch.
@@ -135,7 +136,7 @@
       <div class="slip"><b>Note off</b>the sound carries on: the module has no VCA</div>
       <div class="slip"><b>Freeze</b>holds what is in the memory</div>
       <div class="slip"><b>Memory</b>1 to 8 s, by Quality</div>
-      <p class="oneline">${CUR==='C'?'No sound comes in, so play Resonestor, or turn Feedback up for a drone.':'Whatever comes in is recorded all the time. The mode plays it back.'}</p>
+      <p class="oneline">${CUR==='C'?'No sound comes in, so play Resonestor, or turn Feedback up for a drone in the first four modes. Oliverb has nothing to work on here.':'The first four modes record what comes in and play it back. Oliverb and Resonestor work on it as it arrives.'}</p>
     </div><div class="work">
       <div class="figrow"><div class="seg" id="x-sel"><span class="k">Mode</span></div><span style="flex:1"></span>
         <label class="swrow" id="x-frz"><span class="sw${st.frz?' on':''}" role="switch" aria-checked="${!!st.frz}" aria-label="Freeze" tabindex="0"></span><span>Freeze</span></label></div>
@@ -154,6 +155,6 @@
   const common={tight:true,wires,engline,how,noteLabel,jacks:jacksView,howName:'modes',jackPages:'pages 3–7',
     jackLine:'Blend, Position, Size, Density, Texture and V/Oct add to their knob. Freeze and Trig are gates.'};
   PL.C={roledef:{16:0},code:'Clowns',kind:'instrument · the Clouds module',line:'The whole Clouds panel, with a knob for each of the four Blend settings.',...common};
-  PL.G={code:'Clowns FX',kind:'effect · the Clouds module',fx:true,srcNote,line:'Records what comes in, and plays it back in pieces.',...common};
+  PL.G={code:'Clowns FX',kind:'effect · the Clouds module',fx:true,srcNote,line:'Records what comes in and plays it back in pieces, or rings and echoes with it.',...common};
   PL.C.params=clKnobs('C');PL.G.params=clKnobs('G');
 });

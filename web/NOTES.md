@@ -436,3 +436,8 @@ never committed (it lived only in the old sandbox), so `fidelity.py` can't run f
 - 48 cases (both plug-ins, 6 modes, 4 qualities, notes, Freeze at 1.5 s) at 32 kHz with a fixed seed: equal to
   the plug-ins sample for sample. 2 to 7 % of real time each in Node. `mi.wasm` 573 KB (was 343 KB).
 - The 601 Plates, Frings and Frings FX renders are identical to the build before Clowns.
+- **Loudness is handled in the page, not the engine:** `PageLevel` in `site/engine-worklet.js`, after `Host.process`,
+  for Clowns and Clowns FX only. Two gains with one-pole meters: a slow one holds a sustained sound at -14 dBFS RMS,
+  a quick one stops a swell at -12; then a soft knee from 0.7 up, never above 0.95. Below those it changes nothing,
+  bit for bit. `Host` is untouched, so the web still equals the plug-ins.
+- Going back to a Clowns that was still sounding fades in over 1.5 s (`{t:'resume'}`).

@@ -50,8 +50,8 @@ at edb3122 plus this round's fixes).
 - **Clowns drones can go over full scale.** Granular, Density 20 %, Feedback 100 %: the engine peaks at
   -1.2 dBFS at its own 32 kHz, but +5.0 dBFS after conversion to 44.1 kHz (+4.9 at 48). Render:
   `vst3render --rate 44100 --seconds 12 --plugin Clowns.vst3 --params "0=0,4=0.2,7=1" --out x.wav`. The
-  clipped wave swings past its samples between them. Whether to trim, clip or leave it to the user is a
-  *design call*. (2026-12-21)
+  clipped wave swings past its samples between them. The web page turns it down (`PageLevel`); on the Maschine+
+  it is as the module. Whether to change that is a *design call* for the owner. (2026-12-21; review 1)
 - **Clowns: a step can still follow a mode change, after the fade.** Clowns FX with a steady 110 Hz tone (level 0.3):
   - the first change into Loop after a start or a wipe steps by up to 0.15, about 20 ms after the change. Loop
     starts from no delay and slides to Position (`looping_sample_player.h`), as on the module. Later changes: 0.03.
@@ -67,6 +67,14 @@ at edb3122 plus this round's fixes).
   `clouds/dsp/window.h`, and their merge (d1d8839) lost both. We wrap the header
   (`plugins/upstream/shim/`), so Clowns is fine. *Owner's call*: whether to report it to Mutable.
 
+- **Upstream: three tables are read one value past their end** (AddressSanitizer): `clouds/dsp/grain.h:101`
+  (`lut_window`), Parasites `random_oscillator.h:69` (`lut_raised_cos`), `marbles/random/lag_processor.cc:79`
+  (`lut_raised_cosine`; also in Plates and Frings). 4 bytes, read only, and multiplied by 0 at that point, so
+  no audible effect is expected and none showed. Upstream code: not edited. (Clowns review 1, 2026-12-21)
+- **Stretch may splice differently from the hardware.** `clouds/dsp/correlator.cc:60` shifts by 32, which C++ leaves
+  undefined: 0 on the module's ARM chip, unshifted on x86 and WebAssembly. About 1 in 32 splice candidates. From
+  reading, not measured on ARM; `clowns_fidelity.py` can't see it. (Clowns review 1, 2026-12-21)
+
 ## Open tasks
 
 - **The architecture and principles pages don't cover Clowns** (`site/architecture.html`,
@@ -74,9 +82,8 @@ at edb3122 plus this round's fixes).
   refuses to run). Left for one pass after the rename and Beans land, because all three change the code
   map. To add: `plugins/clowns/`, the shim and Parasites in the build map, `site/clowns.js`,
   `web/src/web_clowns.cpp`, the recording after the knobs in the saved state.
-- **Clowns has no cases in `web/tools/fidelity.py`.** The page's worklet can't be given a fixed random seed
-  there, and Clowns' input noise is random. Checked once by hand with a seeded wrapper (48 cases, 32 kHz,
-  identical); make that a script.
+- **Owner: should Clowns offer Oliverb at all?** It is a reverb, so with nothing coming in it is silent
+  (spec section 3). The page says so; the Maschine+ can't. *Design call.* (review 1, 2026-12-21)
 
 ### Fixed on `fix/code` (final review, 2026-12-21; merged into `fix/docs`)
 Move to "Done" once `fix/code` lands on `main`.
@@ -104,7 +111,9 @@ Move to "Done" once `fix/code` lands on `main`.
 ### Engineering
 4. **The baseline lives outside the repo** (`/home/claude/baseline-3051426`, 1.2 GB). A new
    sandbox must rebuild 3051426 and recapture it (`docs/BUILDING.md` §7, about 5 minutes). Why:
-   the refactor gate depends on it; a durable home would save the recapture. (docs)
+   the refactor gate depends on it; a durable home would save the recapture. (docs) **Gone from the
+   sandbox** since at least 2026-12-21: recapture it before the next refactor. Clowns was compared with
+   `main`'s own build instead. (Clowns review 1)
 5. **Sandbox repo is shallow** (history starts at 3051426). A clone of `/home/claude/maschine-lab`
    works and has 3051426; a clone of a **worktree folder** (`/home/claude/wt/<name>`) may print
    `error: Could not read …` / `fatal: Failed to traverse parents …` (`docs/BUILDING.md` §2 and

@@ -91,3 +91,5 @@ the notes. Linked from the footer of `index.html` (one edit there, nothing else 
   change lets go while the knob still says On.
 - Checks: 390 and 1440 px, no console errors. Panel stills of the other three plug-ins byte-identical, page dump
   the same but for the headline, links and credits. Impeccable on `index.html`: 21, as before.
+- The status line says "loud: this page turns it down N dB" while the page holds Clowns' level (`web/NOTES.md`).
+  The plug-ins don't do this.

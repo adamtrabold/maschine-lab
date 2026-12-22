@@ -84,6 +84,9 @@ output under `web/out/` and stopping the server, is `docs/BUILDING.md` §8).
 | `node web/tools/bitidentity_web.js site/mi.wasm <baseline> --worklet site/engine-worklet.js` | the refactor guard: 601 renders byte for byte against a baseline build (the sandbox keeps the one of commit 3051426 at `/home/claude/baseline-3051426`; to make it, `docs/BUILDING.md` "Capturing a baseline (CAPTURE=1)") |
 | `node web/tools/page_dump.js [url] > web/out/after.txt` | everything the knob panel shows, as text (every knob, position, engine/model context, page layout, the role values sent). Dump before and after a page change and `diff` |
 | `node web/tools/panel_shots.js <dir> [url]` | stills of the knob panel, every plug-in, pages 1–2, fallback off/on, 1440×900 and 390×844 (DPR 2) |
+| `python3 web/tools/clowns_fidelity.py` | the same for Clowns and Clowns FX: 48 cases, with the random seed fixed on both sides, equal sample for sample |
+| `node web/tools/clowns_level.js` | `PageLevel`, what the page does to Clowns' loudness: quiet sound untouched, no overs, a drone held at -14 dBFS, a fade on coming back. Offline |
+| `node web/tools/clowns_loudness.js [url]` | how loud Clowns and Clowns FX are at the speakers, every mode, in Chromium (3.5 minutes) |
 | `node web/tools/probe.js`, `node web/tools/samples_test.js <folder>` | worklet messages for one note; the Samples source with a folder of WAVs |
 
 ## Adding a plug-in

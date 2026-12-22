@@ -249,6 +249,13 @@ Renders 34 cases through the page's worklet code in Node (`web/tools/render_case
 the plug-ins, and prints per-case differences: 48 kHz Plates and several Frings / Frings FX cases
 exact, the rest more than 120 dB below the peak (wasm vs glibc maths in the resampler and LFOs).
 
+Clowns and Clowns FX have their own, because their input noise is random (it fixes the seed on both sides):
+```sh
+python3 web/tools/clowns_fidelity.py   # "48 of 48 identical"
+node web/tools/clowns_level.js         # the page's level control: all "ok"
+```
+`node web/tools/clowns_loudness.js [url]` measures what reaches the speakers in every mode, in Chromium.
+
 ### The architecture and principles pages (generated)
 
 `site/architecture.html` and `site/principles.html` are generated from the repo; edit them through
@@ -286,8 +293,8 @@ npx -y impeccable@$IMP detect --json site/index.html > $OUT/impeccable.json
 python3 -c "import json,sys; print(len(json.load(open(sys.argv[1]))), 'findings')" $OUT/impeccable.json
 kill $SERVER
 ```
-`page_dump.js` writes everything the knob panel shows as text (9,072 lines today);
-`panel_shots.js` makes 26 stills (every plug-in, pages 1–2, fallback off/on, 1440 and 390 px);
+`page_dump.js` writes everything the knob panel shows as text (12,523 lines today);
+`panel_shots.js` makes 42 stills (every plug-in, pages 1–2, fallback off/on, 1440 and 390 px);
 `smoke.js` loads the page at phone and desktop width, plays pads and prints `errors: none` (its
 own screenshots go to `web/out/shots/`, shared by everyone using that worktree). The Impeccable
 detector's version comes from `.claude/skills/impeccable/VENDOR.txt` ([`STANDARDS.md`](STANDARDS.md)

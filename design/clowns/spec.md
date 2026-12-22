@@ -304,8 +304,11 @@ Position, Size and Texture 50 %, Pitch 0, Reverb 0, 60 s runs; seconds until wit
 - **At the default Density, 70 %, Granular doesn't drone** (-73 dBFS after 60 s at Feedback 100 %): too few
   grains. Use about 20 %. An earlier test also got a drone at 85 % (`feasibility.md`).
 - With Feedback at 0 the noise comes out at -92 dBFS or lower.
-- **Not measured:** a real Clouds' noise. -84 is our choice, not a hardware figure. Also not
-  measured: Oliverb and Resonestor with this noise, and any other settings.
+- **Oliverb never starts from this noise:** 20 runs of 40 to 60 s (Density 70 to 100 %, Feedback 100 %, Texture,
+  Size, Pitch, Reverb, Position and Dry/Wet varied) all stay below -100 dBFS. Its Feedback is the speed of the
+  movement, not a feedback. (review 1, 2026-12-21)
+- **Not measured:** a real Clouds' noise. -84 is our choice, not a hardware figure. Resonestor was only measured
+  at Density 100 % with notes held (-24 dBFS).
 - Playing a drone 7 semitones up stops it in Stretch and Loop and slows it in Granular (measured,
   `feasibility.md`). The module's behaviour; kept.
 
@@ -425,9 +428,10 @@ As Frings: if only page 1 shows and Macros can't reach the rest, one knob, **Pat
 | A frozen Oliverb or Resonestor sound isn't saved | the firmware saves only the recording, and loads it into Granular or Spectral. The project opens unfrozen |
 | Resonestor plays an octave low in both lo-fi qualities, and Oliverb's times double | they run at half the rate with the same lengths (P:`gp:336-343`). Read, not measured |
 | Dry sound is 9 dB quieter and loses the top above about 14 kHz | it goes through the module's mix and 32 kHz (measured). No make-up gain |
-| Clicks at mode and quality changes, sound back after up to 1.6 s | measured. No fade added |
+| Mode and quality changes: sound back after up to 1.6 s | measured. The module clicks here; the plug-ins fade 5 ms out and 5 ms in (`kChangeFadeBlocks`, `gaps.md` 1). A smaller step can still follow from the new mode itself (`docs/BACKLOG.md`) |
 | Spectral is 160 ms late, 320 ms in lo-fi | how the mode works |
-| Drones are loud, up to about -3 dBFS | measured. The user turns them down |
+| Drones are loud, up to about -3 dBFS, and can pass full scale after conversion to the host's rate | measured. The plug-ins leave the level as the module has it. The web page alone turns it down (`PageLevel` in `site/engine-worklet.js`) and says so |
+| Oliverb is silent in Clowns | it is a reverb and nothing comes in (section 3). It works in Clowns FX |
 | 5 ms from key to Trig | section 3. Setting the constant to 0 should sound the same, 5 ms sooner |
 
 **Parasites features left out:** its changes to Mutable's four modes (reverse, clocked divisions in
@@ -438,7 +442,7 @@ four "behaving as the firmware does".
 
 1. Whether -84 dBFS feels like the module: nobody has measured a real one or listened.
 2. The Size jack's range and the gate threshold: in the circuit, which wasn't read.
-3. Resonestor and Oliverb with the noise running, above all with Density near the top.
+3. Resonestor with the noise running, at settings other than the ones tried.
 4. Whether the longer texts ("70% random") fit the display.
 
 ## Later, on top
