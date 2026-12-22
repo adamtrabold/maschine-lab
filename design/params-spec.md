@@ -58,8 +58,9 @@ chords ("yes"), and Plates gets a Level jack for tremolo ("sure").
   - **Plates:** Mode is now **Play Mode**, Pitch is **Key/Fixed**. Out > Aux moves next to Spread on the last page;
     Glide takes its place on page 2 and Random Mod's amount takes Glide's on page 3. The jacks follow page 1:
     Model, Harmonics, Timbre, Morph, then FM, Level.
-  - **Frings:** Pitch is now **Key/Fixed**. Tune and Bend move up to page 1; Velocity and Pressure lead page 2.
-    Page 3 starts with the envelope.
+  - **Frings:** Pitch is now **Key/Fixed**. Page 3 starts with the envelope. Velocity and Pressure stay on page 1: Rings has
+    six main knobs, and Tune doesn't transpose (it moves the reference string, as on the module; on Modal it does
+    nothing). You: "I want it to work like the module so don’t change the functionality change the layout".
   - **Frings FX:** Input is now **Input Gain** and leads page 2, Polyphony takes its place on page 1, Mix is now
     **Dry/Wet**. Page 3 starts with the envelope.
 - **v1.8 (2026-12-21):** names. You said "Change names of. plaits to plates, and rings to
@@ -415,9 +416,9 @@ Modal · Kick · Snare · Hi-Hat
 ## 2. Frings (instrument)
 
 **Page 1:** 1 Model · 2 Structure · 3 Brightness · 4 Damping ·
-5 Position · 6 Polyphony · 7 Tune · 8 Bend
+5 Position · 6 Polyphony · 7 Velocity · 8 Pressure
 
-**Page 2:** 9 Velocity · 10 Pressure · 11 Vel Target · 12 Random Mod ·
+**Page 2:** 9 Vel Target · 10 Tune · 11 Bend · 12 Random Mod ·
 13 Rnd Clock · 14 Rnd Div · 15 Rnd Rate · 16 Rnd Steps
 
 **Page 3:** Env Attack · Env Decay · Env Sus · Env Rel · Clip
@@ -639,7 +640,7 @@ go over.
    45–46, Frings FX 46–47), so no id moves in either build. That build has never shipped; a
    project saved in one build and opened in the other would read those ids differently.
    - Plates: Morph Env
-   - Frings: Bend
+   - Frings: Pressure
    - FX: Polyphony (Dry/Wet moves to slot 7)
 
    What it replaced moves to the front of page 2. Patch picks a named

@@ -73,9 +73,9 @@ at edb3122 plus this round's fixes).
 
 - **Clowns plays an octave low in both lo-fi qualities** (key 60 plays 48.0): the module runs at half the rate with the same string
   lengths. Kept as the module; a pad that plays the wrong octave is odd in an instrument. *Design call.* (2026-12-22)
-- **Frings' Tune doesn't tune.** The notes you play keep their pitch at any Tune (measured on 8 models: A3 stays 220 Hz); it only moves the reference
-  string, as the module does with V/OCT patched. On Modal, the default, it does nothing at all. Plates' Tune does transpose, so one name means two
-  things (STANDARDS 4, rule 7), and since spec v1.9 it's on page 1. *Owner's call:* make it transpose, or give the page-1 spot back. (2026-12-22)
+- **Frings' Tune and Plates' Tune are two different things with one name** (STANDARDS 4, rule 7). Plates' transposes; Frings' only moves the reference
+  string, as the module does with V/OCT patched, and does nothing on Modal. How it works stays (owner, 2026-12-22: "I want it to work like the
+  module"); whether to rename it is a *design call*. (2026-12-22)
 - **Two Plates sounds die in Drone** (STANDARDS 3b): 5 of the 32 patches of 6-Op FM 2 (17, 26, 27, 28, 32; the default Harmonics lands on 17), and
   Speech with Morph at 100 %. As the module. *Design call.* (2026-12-22)
 - **Check Beans against STANDARDS 3b** (no setting that does nothing, owner 2026-12-22): every mode and knob, measured as Clowns' were. Plates, Frings and

@@ -19,16 +19,18 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 - **What:** knob order (`displayOrder`) and five names; the pages are in `design/params-spec.md` v1.9.
   - **Plates:** Out > Aux next to Spread on the last page, Glide on page 2, Random Mod's amount on page 3; jacks in page 1's
     order (Model, Harmonics, Timbre, Morph, FM, Level). Mode → Play Mode, Pitch → Key/Fixed.
-  - **Frings:** Tune and Bend on page 1, Velocity and Pressure on page 2, the envelope first on page 3. Pitch → Key/Fixed.
+  - **Frings:** the envelope first on page 3. Pitch → Key/Fixed. Pages 1 and 2 stay as they were: the mockup had Tune and Bend on
+    page 1, but Tune doesn't change the pitch and does nothing on Modal, so Velocity and Pressure stay there.
   - **Frings FX:** Polyphony on page 1, Input Gain (was Input) on page 2, Dry/Wet (was Mix), the envelope first on page 3.
-  - Page-1 fallback: Patch now displaces Bend on Frings and Polyphony on Frings FX.
+  - Page-1 fallback: Patch now displaces Polyphony on Frings FX.
   - **STANDARDS 3b (no setting that does nothing):** every engine and model in every mode, and every knob in each, measured on all three.
     Each knob does something in some setting. The page now dims the ones that are off: Decay and LPG Colour (Drone, and engines with their own
     envelope), Out > Aux on 6-Op FM, Frings' Tune on Modal, Frings FX's Strum and Strum Rate at Polyphony 1. Open: Frings' Tune, two sounds in Drone (BACKLOG).
   - The page's own wording follows. `plugins/tests/renamed.py` maps the baseline's five titles and its knob order (read
     from the committed tables), so the bit-identity harness still works; a build with another order fails it.
 - **Why:** the owner: "There are new standards for a few things in the maschine lab repo. Make sure plates and frings follow
-  them"; shown mockups of every page: "Proposed is great".
+  them"; shown mockups of every page: "Proposed is great"; then, on Frings' Tune: "I want it to work like the module so don’t change the
+  functionality change the layout".
 - **Proof:** tables differ from 73dcf1e's only in page, slot and those titles. 360 random-setting renders (120 each, fixed
   seed), old against new: all identical, and so are the saves; each old save loads, re-saves the same bytes and sounds the same. Both
   bit-identity harnesses pass (native and web); run on the old build, the native one fails, as it should. Beans' and Clowns'

@@ -181,7 +181,7 @@ static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kEffectParams)>> ==
 
 // Knob pages, 8 per page, by the knob-order rules (docs/STANDARDS.md §4; spec v1.9). Row = ID never changes;
 // only this order does. `first` lists pages 1 to 3; the rest (the jacks, then the outputs) follows in ID order.
-// With the page-1 fallback, Patch takes slot 8 and the knob in slot 8 (Frings: Bend) or, to keep Dry/Wet
+// With the page-1 fallback, Patch takes slot 8 and the knob in slot 8 (Frings: Pressure) or, to keep Dry/Wet
 // on page 1, slot 7 (Frings FX: Polyphony) moves to the front of page 2.
 constexpr auto makeDisplayOrder(const uint32_t (&first)[24], int count, int displacedSlot, int patch)
 {
@@ -201,8 +201,8 @@ constexpr auto makeDisplayOrder(const uint32_t (&first)[24], int count, int disp
     return order;
 }
 inline constexpr uint32_t kInstrumentPages[24] = {
-    kInModel, kInStructure, kInBrightness, kInDamping, kInPosition, kInPolyphony, kInTune, kInBend,
-    kInVelocity, kInPressure, kInVelTarget, kInWander, kInWanderClock, kInWanderDiv, kInWanderRate, kInWanderSteps,
+    kInModel, kInStructure, kInBrightness, kInDamping, kInPosition, kInPolyphony, kInVelocity, kInPressure,
+    kInVelTarget, kInTune, kInBend, kInWander, kInWanderClock, kInWanderDiv, kInWanderRate, kInWanderSteps,
     kInEnvAttack, kInEnvDecay, kInEnvSustain, kInEnvRelease, kInClip, kInPitch, kInNoteBase, kInLfoPhase,
 };
 inline constexpr uint32_t kEffectPages[24] = {

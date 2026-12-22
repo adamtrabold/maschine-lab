@@ -75,7 +75,7 @@ built to best practices…"; written into every refactor brief).
 For every agent who designs or builds a plug-in (owner, 2026-12-22: "What rules can we write about knob order so
 all of our plugins follow a similar ux pattern" → "Yes, for new plug-ins"). Plates, Frings and Frings FX
 follow it too since spec v1.9 (owner, 2026-12-22: "Make sure plates and frings follow them", then "Proposed is great" to
-mockups of every page). Clowns isn't changed; where it differs is BACKLOG 93. If a module doesn't fit a rule, ask the owner.
+mockups of every page), except that Frings keeps Velocity and Pressure on page 1, as Rings has only six main knobs. Clowns isn't changed; where it differs is BACKLOG 93. If a module doesn't fit a rule, ask the owner.
 
 1. **Knob 1 is what kind of sound it is:** Engine, Model, Mode, Bank. If the module has nothing like that, the knob
    that shares its place on the module (Beans FX: Feedback).

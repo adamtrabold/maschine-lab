@@ -112,6 +112,7 @@
 - 2026-12-22 (Plates and Frings, the new standards): "There are new standards for a few things in the maschine lab repo. Make sure plates and frings follow them" → the knob-order rules now cover Plates, Frings and Frings FX too
 - 2026-12-22 (while deciding): "Don’t just do shit I had a question that affects my answers" → when he answers a question with a question, answer it and wait; "I can’t think about this in the abstract give me an image with a mockup of each page" → today and proposed images of every page
 - 2026-12-22 (shown those images): "Proposed is great" → Out > Aux next to Spread on the last page; Tune and Bend on Frings' page 1, Velocity and Pressure on page 2; Pitch → Key/Fixed; Plates' Mode → Play Mode (spec v1.9)
+- 2026-12-22 (Frings, told that Tune doesn't change the pitch and does nothing on Modal; make it transpose, or put Velocity and Pressure back on page 1?): "I want it to work like the module so don’t change the functionality change the layout" → Velocity and Pressure back on page 1, Tune and Bend on page 2; Tune works as before
 - 2026-12-22 (playground sound): "I’m tired of the sound button just remove it and have sound always on"
 - 2026-12-22 (playground): "I don’t need the status line. I do need a link to the repo somewhere."
 - 2026-12-22 (playground header): "Remove everything but the code on GitHub link in the copy underneath the site title"
