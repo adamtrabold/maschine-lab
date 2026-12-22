@@ -24,6 +24,7 @@
 #include "ResonatorConfig.h"
 #include "engine/Modulation.h"
 #include "engine/Wander.h"
+#include "engine/OutputPair.h"
 
 #include <cmath>
 #include <cstdint>
@@ -67,6 +68,8 @@ enum Role : int32_t {
     kRoleJackLast = kRoleJackFirst + 5 * 4 - 1,
     kRolePatch,       // page-1 fallback (LAB_PAGE1_PATCH builds only)
     kRolePitchHold,   // effect: 0 Off, 1 On (owner, Review 3 finding 2): MIDI pitch stays after release
+    kRoleOddEven,     // 0..1 (spec v1.6): 0 ODD only .. 1 EVEN only; engine/OutputPair.h
+    kRoleSpread,      // -1..1 (spec v1.6): ODD toward the left, EVEN toward the right
     kNumRoles
 };
 
@@ -114,6 +117,8 @@ constexpr float kRoleDefaults[kNumRoles] = {
     0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,
     0.f,    // Patch: Unpatched
     1.f,    // Pitch Hold: On (Rings FX)
+    0.5f,   // Odd > Even 50 % with
+    1.f,    // Spread +100 %: ODD left, EVEN right, as before v1.6
 };
 static_assert(sizeof(kRoleDefaults) / sizeof(kRoleDefaults[0]) == kNumRoles);
 
@@ -152,7 +157,7 @@ public:
     void polyPressure(int pitch, float pressure);
 
     /// One block of kBlock samples at 48 kHz. `inLeft`/`inRight` only for the effect. Output is
-    /// the resonator only (wet), after DC removal.
+    /// the resonator only (wet), after DC removal, then Odd > Even and Spread (OutputPair.h).
     void process(const float *inLeft, const float *inRight, float *outLeft, float *outRight);
     unsigned nonFiniteResets() const { return nonFiniteResets_; }
 
@@ -188,6 +193,7 @@ private:
     int samplesSinceStrum_ = 1 << 20;
     float inLevel_ = 0.f;     // rings.cc noise-gate follower (effect)
     float dcX_[2] = {}, dcY_[2] = {};
+    lab::mi::EvenPolarity evenPolarity_;   // spec v1.6: EVEN's sign where it is blended with ODD
     lab::mi::WanderClock wanderClock_;
     lab::mi::WanderNotePhase wanderNote_;
     lab::mi::WanderRandom wanderRandom_;

@@ -2,6 +2,8 @@
 
 #include "PVoiceEngine.h"
 
+#include "engine/OutputPair.h"
+
 #include "plaits/dsp/dsp.h"
 #include "plaits/dsp/voice.h"
 #include "stmlib/utils/buffer_allocator.h"
@@ -37,6 +39,7 @@ float smoothingCoefficient(int role)
     case kRoleDecay:       // hidden parameters take the smoothed value of the MORPH/TIMBRE pots
     case kRoleColour:
     case kRoleOutAux:      // not a pot on the module; smoothed like one so a sweep doesn't zipper
+    case kRoleSpread:
         return 0.01f;
     default: return 1.f;
     }
@@ -255,6 +258,12 @@ void Engine::render(float *left, float *right)
     const float velocityAmount = targets_[kRoleVelocity];
     const float pressureAmount = targets_[kRolePressure];
     const float outAux = std::clamp(smoothed_[kRoleOutAux], 0.f, 1.f);
+    // Spread (spec v1.6, engine/OutputPair.h): at exactly 0 the code below is the pre-v1.6 code,
+    // so a project without Spread sounds bit for bit as before.
+    const bool spread = smoothed_[kRoleSpread] != 0.f;
+    const lab::mi::PairGains gains = lab::mi::pairGains(outAux, smoothed_[kRoleSpread]);
+    if (spread)
+        std::fill(right, right + kBlock, 0.f);
     const float fadeStep = 1.f / (kDroneFadeSeconds * 48000.f);
     // Wander: nothing at all at 0 % (bit-identical to no Wander).
     const float wander = targets_[kRoleWander] * targets_[kRoleWander];
@@ -485,6 +494,18 @@ void Engine::render(float *left, float *right)
                     v.vca = std::max(vcaTarget, v.vca - fadeStep);
                 x *= v.vca;
             }
+            if (spread) {
+                // The same voice, OUT and AUX each to their own side (|l|, |r| < 1 as |x| is).
+                const float vca = mode == kModeDrone ? v.vca : 1.f;
+                const float o = -static_cast<float>(v.frames[s].out) / 32768.f * vca;
+                const float a = -static_cast<float>(v.frames[s].aux) / 32768.f * vca;
+                const float l = gains.aLeft * o + gains.bLeft * a;
+                const float r = gains.aRight * o + gains.bRight * a;
+                peak = std::max(peak, std::max(std::fabs(l), std::fabs(r)));
+                left[s] += l * kVoiceGain;
+                right[s] += r * kVoiceGain;
+                continue;
+            }
             peak = std::max(peak, std::fabs(x));
             left[s] += x * kVoiceGain;
         }
@@ -494,7 +515,8 @@ void Engine::render(float *left, float *right)
             allocator_.setIdle(i);
         }
     }
-    std::copy(left, left + kBlock, right);
+    if (!spread)
+        std::copy(left, left + kBlock, right);
 }
 
 } // namespace pvoice
