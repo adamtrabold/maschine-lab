@@ -1,8 +1,8 @@
 --- plugins/plugins/resonator/ResonatorEngine.h
 +++ gen/ResonatorEngine.h
-@@ -154,6 +154,12 @@
+@@ -159,6 +159,12 @@
      /// One block of kBlock samples at 48 kHz. `inLeft`/`inRight` only for the effect. Output is
-     /// the resonator only (wet), after DC removal.
+     /// the resonator only (wet), after DC removal, then Odd > Even and Spread (OutputPair.h).
      void process(const float *inLeft, const float *inRight, float *outLeft, float *outRight);
 +
 +    // WEB: read-only, for the page's diagrams.
@@ -13,7 +13,7 @@
      unsigned nonFiniteResets() const { return nonFiniteResets_; }
  
  private:
-@@ -192,6 +198,8 @@
+@@ -198,6 +204,8 @@
      lab::mi::WanderNotePhase wanderNote_;
      lab::mi::WanderRandom wanderRandom_;
      lab::mi::WanderStream wanderPosition_, wanderBrightness_;
@@ -36,7 +36,7 @@
  #include "ResonatorEngine.h"
  
  #include "rings/dsp/dsp.h"
-@@ -388,6 +394,9 @@
+@@ -393,6 +399,9 @@
      // comes too soon, the block is cut into 1-sample calls until 8 control steps have passed
      // (8 samples, 0.17 ms), then the strum. A chord's notes start 9 samples (0.19 ms) apart. A
      // single note, or notes 4 ms or more apart, take the firmware's own 24-sample cadence.
@@ -46,7 +46,7 @@
      float out[kBlock], aux[kBlock];
      int pos = 0;
      while (pos < kBlock) {
-@@ -430,6 +439,8 @@
+@@ -435,6 +444,8 @@
          callsSinceStrum_ = strum ? 0 : std::min(callsSinceStrum_ + 1, kSettleCalls);
          samplesSinceStrum_ = strum ? size : std::min(samplesSinceStrum_ + size, 1 << 20);
          pos += size;
@@ -55,7 +55,7 @@
      }
  
      // Recovery guard (REVIEW4 B1): if the DSP produced a non-finite sample in this 24-sample block,
-@@ -468,3 +479,6 @@
+@@ -493,3 +504,6 @@
  }
  
  } // namespace resonator

@@ -18,7 +18,7 @@ plugins/
 │   ├── params/   lab::params · lab::params: the parameter table format, PluginInfo, the JSON export
 │   ├── engine/   lab::engine · lab::mi: what the engines share: 48 kHz rate adapters, voice
 │   │             allocator, modulation (ADSR, LFO, Random Mod), knob smoothing, dry/wet mix,
-│   │             and the shared parameter rows (SharedRows.h)
+│   │             two-output gains (OutputPair.h) and the shared parameter rows (SharedRows.h)
 │   └── vst/      lab::vst · lab::vst: the VST3 side: parameters and state, MIDI controllers, the
 │                 plug-in class (NotePlugin), the factory, linker settings
 ├── plugins/
@@ -131,7 +131,9 @@ A saved project stores parameter IDs and values; the host finds the plug-in by i
 Breaking these breaks people's projects.
 
 - **Parameter IDs:** a row's position in the table is its ID. Add rows at the end; never
-  reorder or remove one. The knob order on the device is separate (`displayOrder`), so knobs can
+  reorder or remove one. The page-1 fallback build's Patch row keeps the ID it was given; rows
+  added later come after it there, so their IDs in that build are one higher (spec v1.7;
+  `web/tools/make_param_tables.py` maps that build's layout for the page). The knob order on the device is separate (`displayOrder`), so knobs can
   move between pages without touching IDs.
 - **Class IDs** (`PluginInfo::classId`) and the **state magic** (`PVOI`, `RRES`, `RRFX`).
 - **The meaning of a stored value.** If a range or a list changes meaning, raise
@@ -158,6 +160,52 @@ The engine runs at the module's own 48 kHz in the module's own block size (Plait
 Rings 24); `core/engine/RateAdapter.h` converts to the host's rate. The sound itself is
 Mutable's code, unchanged.
 
+## Patterns
+
+### Two different outputs
+
+The owner, 2026-12-21: "Log this in architecture and patterns — when there are two separate outs
+that are different than standard stereo out it should work like this". A module whose two
+outputs are different sounds, not a stereo pair (Plaits OUT / AUX, Rings ODD / EVEN), gets:
+
+- an **"A > B" knob**, 0–100 %, named for the module's own outputs (`Out > Aux`, `Odd > Even`):
+  0 % = A only, 100 % = B only, in between both, weighted;
+- **Spread**, −100 % to +100 %: + puts A toward the left and B toward the right, 0 % = the blend
+  in both channels, − swaps the sides;
+- both on the **last page**, appended to the table (`rows::outputBalance`, `rows::spread` in
+  `core/engine/SharedRows.h`), with **defaults that reproduce the module's usual sound** (Plaits:
+  Out > Aux 0 %, Spread 0 %; Rings: 50 % with +100 %, ODD left and EVEN right);
+- **automatic level matching** wherever a blend comes out quieter than the two outputs heard
+  separately (owner: "Yes do it for any settings  that get quieter").
+
+All of it is `core/engine/OutputPair.h`, shared by the plug-ins and the web build; an engine feeds
+it A and B at 48 kHz (`OutputPair::process`). With `a` = A > B, `s` = Spread, `q = min(a, 1 − a)`:
+
+```
+left  = (1 − a)·A + a·B + s·q·(A − B)
+right = (1 − a)·A + a·B − s·q·(A − B)
+```
+
+Each channel's two gains `gA`, `gB` are ≥ 0 and add up to 1; at `a` = 0 or 1, `q` = 0 and Spread
+does nothing; at `a` = 50 %, Spread ±100 % is A and B on their own sides exactly.
+
+**Level matching.** Heard separately, a channel's two outputs carry `ref = gA·PA + gB·PB` (their
+powers); the blend carries `ref − gA·gB·E[(A − B)²]`, so it can only lose level, as much as A and
+B cancel. The channel is boosted by `sqrt(ref / blend)`, from one-pole power averages (100 ms); the boost
+rises over 100 ms, falls over 20 ms, moves over 10 ms for the first 100 ms of sound after a reset,
+never goes below 1 (only lost level comes back) or above +12 dB, and holds through silence. There
+is **no peak cap** (owner, 2026-12-21: "Wait maybe clipping is fine and the user should just turn
+it fown"; "Yes, remove the cap"): a matched blend can peak above the louder output, and overs are
+the user's to turn down (an engine with a clip switch applies it after the matching). A channel
+with `gA·gB = 0` gets exactly 1, no follower in its path.
+
+**Keep the defaults bit-identical** by running the old code (or passing the outputs through) while
+the smoothed values are exactly the defaults; anything else, including a saved blend, changes
+sound, so list the cases it changes in `tests/bitidentity_expected.txt`. Smooth both knobs like
+the module's pots. Blend the outputs as they come out of the module (Rings: ODD + EVEN; measured,
+inverting EVEN removed more of the sound on some models than it saved on others). Spec:
+`design/params-spec.md`, "Outputs".
+
 ## Adding a plug-in
 
 A new plug-in touches the native side, the packaging and the web playground. Steps 1–7 give a
@@ -175,6 +223,7 @@ built, tested plug-in; 8 ships it; 9–10 put it on the page.
    `lab_target_warnings(<target>)` (`cmake/LabWarnings.cmake`).
 3. Write the engine shim: a `Role` enum, `setRole`, `reset`, note functions, `render`/`process`
    at 48 kHz. Use `engine/Controls.h` for smoothing and jacks, `engine/Modulation.h` for sources.
+   If the module has two different outputs, follow "Two different outputs" above.
 4. Write the table and `PluginInfo` in `*Params.h`. Make **new random class IDs** and a new
    four-letter state magic; never reuse another plug-in's. The vendor name is
    `lab::params::kVendor` (`core/params/PluginInfo.h`), one for all plug-ins. Copy the
@@ -204,26 +253,6 @@ built, tested plug-in; 8 ships it; 9–10 put it on the page.
    explanations. Run `web/build.sh`, then the page checks (`docs/BUILDING.md` §8).
 10. Update `site/architecture.html` through its generator and bump `DESCRIBES`
     (`web/tools/site_pages/`), and add the `docs/LOG.md` entry.
-
-## Patterns
-
-### Two different outputs
-
-The owner, 2026-12-21: "Log this in architecture and patterns — when there are two separate outs
-that are different than standard stereo out it should work like this". A module whose two outputs
-are different sounds, not a stereo pair (Plaits OUT / AUX, Rings ODD / EVEN), gets:
-
-- an **"A > B" knob**, 0–100 %, named for the module's own outputs (`Out > Aux`, `Odd > Even`):
-  0 % = A only, 100 % = B only, in between both, weighted;
-- **Spread**, −100 % to +100 %: + puts A toward the left and B toward the right, 0 % = the blend in
-  both channels, − swaps the sides;
-- both on the **last page**, appended to the table, with **defaults that reproduce the module's
-  usual sound**;
-- **automatic level matching** wherever a blend comes out quieter than the two outputs heard
-  separately (owner: "Yes do it for any settings  that get quieter"), never above the louder output.
-
-The shared code (`core/engine/OutputPair.h`) and the gain law land with the outputs change
-(branch `feat/outputs`, in review); this section is updated with them when it lands.
 
 ## Checking a change
 
@@ -287,6 +316,8 @@ See `web/README.md`, "The knob tables".
   together. When you set a new rule or convention while working, add it here in the same commit.
 - A refactor changes no sound, no display text, no ID, no saved state: prove it with
   `tests/bitidentity_refactor.sh` (all sections 100 %, default and page-1 builds) before it lands.
+  A spec change that appends rows passes it with those rows listed as appended at their defaults
+  (`tests/appended_rows.py`); its renders, old saves' included, must still be byte-identical.
   Anything that would change what the owner hears or sees is a design decision: ask, don't do it.
 - Small commits, each of which builds and passes the checks, so a regression is easy to find.
 - Never edit `third_party/`. Files from NI's examples keep their copyright and get a dated

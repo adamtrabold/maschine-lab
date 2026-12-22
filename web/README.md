@@ -63,7 +63,9 @@ code (no waiting), the AudioWorklet can load it the same way (`addModule`), and 
 plug-ins, copy the new `out/<preset>/params/*.json` over `plugins/tests/param_tables/` (and
 `page1/`), then `web/build.sh`. The page follows. Adding a knob also needs its key in `ROWKEY` and
 its explanation in the page's knob list; the page stops with a console error if a row has no knob
-or a knob no row.
+or a knob no row. The page's rows are the default build's, in ID order, with the page-1 build's Patch
+last (`ROWKEY` ends with `'patch'`); since spec v1.7 Patch has a lower ID than the newest rows in
+the page-1 build, and `make_param_tables.py` maps that build's layout onto the page's rows.
 
 ## Test it
 

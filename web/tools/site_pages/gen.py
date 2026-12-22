@@ -16,7 +16,7 @@ from svg import chain, legend, Svg, WARN, E, draw, arrow_between
 import incmap
 from css import page_css
 
-DESCRIBES = '18828a2'   # update together with the pages when the code they describe changes
+DESCRIBES = '2415b45'   # update together with the pages when the code they describe changes
 CODE_PATHS = ['plugins', 'web', 'site/index.html', 'site/engine-worklet.js', 'site/param-tables.js', 'site/mi.wasm',
               ':(exclude)web/tools/site_pages', ':(exclude,glob)**/*.md']   # notes and docs don't count as code
 
@@ -84,8 +84,8 @@ plaits_flow = [
                  ref=f"{R(PV+'PVoiceEngine.cpp','lab::mi::SourceValues sources;')} · {R(PV+'PVoiceEngine.cpp','v.wanderTimbre.process')}")]),
     dict(k='up', a='Patch + Modulations', t=['plaits::Voice::Render'], s=['×8 voices · Mutable’s code, as is'],
          ref=R(PV+'PVoiceEngine.cpp', 'v.voice.Render')),
-    dict(a='16-bit frames', t=['Output stage (in the shim)'], s=['un-invert, Out > Aux, Drone fade,', '×1/8 per voice, sum, L = R'],
-         ref=f"{R(PV+'PVoiceEngine.cpp','outAux) * static_cast')} · {R(PV+'PVoiceEngine.cpp','x *= v.vca')} · {R(PV+'PVoiceEngine.cpp','left[s] += x * kVoiceGain')} · {R(PV+'PVoiceEngine.cpp','std::copy(left, left + kBlock, right)')}"),
+    dict(a='16-bit frames', t=['Output stage (in the shim)'], s=['un-invert, Drone fade, ×1/8 per voice;', 'one output: L = R, else OutputPair'],
+         ref=f"{R(PV+'PVoiceEngine.cpp','outAux) * static_cast')} · {R(PV+'PVoiceEngine.cpp','x *= v.vca')} · {R(PV+'PVoiceEngine.cpp','left[s] += x * kVoiceGain')} · {R(PV+'PVoiceEngine.cpp','std::copy(left, left + kBlock, right)')} · {R(PV+'PVoiceEngine.cpp','outputPair_.process(sumOut')}"),
     dict(k='up', a='48 kHz', t=['SpeexDSP resampler'], s=['48 kHz → host rate (bypassed at 48)'],
          ref=f"{R(EN+'RateAdapter.h','bypass_ = std::fabs(hostRate - kDspRate)')} · {R(EN+'RateAdapter.h','speex_resampler_process_float')}"),
     dict(k='ext', a='stereo out', t=['Host'], s=[]),
@@ -115,8 +115,8 @@ rings_flow = [
                  ref=f"{R(RS+'ResonatorEngine.cpp','lab::mi::smoothRoles(')} · {R(RS+'ResonatorEngine.cpp','jackLfos_[j].process')} · {R(RS+'ResonatorEngine.cpp','wanderPosition_.process')}"),
             dict(k='up', t=['3 · rings::Part / StringSynthPart'], s=['the 6 models / the 6 Peace models'],
                  ref=f"{R(RS+'ResonatorEngine.cpp','p.part.Process')} · {R(RS+'ResonatorEngine.cpp','p.synth.Process')}")]),
-    dict(a='OUT, AUX', t=['NaN guard → Clip → DC filter'], s=['non-finite block: silence + reset', 'Clip ±1 (knob), then 10 Hz high-pass'],
-         ref=f"{R(RS+'ResonatorEngine.cpp','if (!finite)')} · {R(RS+'ResonatorEngine.cpp','const bool clip')} · {R(RS+'ResonatorEngine.cpp','dcY_[0] = l')}"),
+    dict(a='ODD, EVEN', t=['NaN guard → Clip → DC → outputs'], s=['non-finite block: silence + reset; Clip ±1,', '10 Hz high-pass; then OutputPair'],
+         ref=f"{R(RS+'ResonatorEngine.cpp','if (!finite)')} · {R(RS+'ResonatorEngine.cpp','const bool clip')} · {R(RS+'ResonatorEngine.cpp','dcY_[0] = l')} · {R(RS+'ResonatorEngine.cpp','outputPair_.process(odd, even')}"),
     dict(split=[
         ('Rings', [dict(k='up', t=['Speex 48 kHz →', 'host rate'], s=[], ref=R(EN+'RateAdapter.h', 'class GeneratorAdapter'))]),
         ('Rings FX', [dict(k='up', t=['Speex → host rate'], s=['latency reported'],
@@ -361,15 +361,15 @@ F = lambda p, owns, origin: (p, owns, origin)
 files = [
     ('Plaits · plugins/plugins/pvoice/', [
         F('PVoicePlugin.cpp', 'connects the engine to NotePlugin; display texts; migrateState; factory', 'ours'),
-        F('PVoiceParams.h', 'the table (53 rows, 54 with Patch), PluginInfo kInfo, knob pages', 'ours'),
+        F('PVoiceParams.h', 'the table (54 rows, 55 with Patch), PluginInfo kInfo, knob pages', 'ours'),
         F('PVoiceEngine.h / .cpp', 'roles, voices, jacks, Random Mod, LPG modes, output stage', 'ours'),
         F('PVoiceConfig.h', 'max voices, gain, ping pulse, Patch setups', 'ours'),
         F('ExportParams.cpp', 'writes the table as JSON', 'ours'),
         F('CMakeLists.txt', 'Plaits target, PVOICE_MAX_VOICES, the export', 'ours')]),
     ('Rings, Rings FX · plugins/plugins/resonator/', [
         F('ResonatorPlugin.cpp', 'both plug-in classes (RESONATOR_EFFECT): adapters, FX input, Mix', 'ours'),
-        F('ResonatorParams.h', 'two tables: Rings 44 rows, FX 45 (+1 with Patch), two PluginInfos', 'ours'),
-        F('ResonatorEngine.h / .cpp', 'one Part, strum queue, FX input stage, Clip, DC, NaN guard', 'ours'),
+        F('ResonatorParams.h', 'two tables: Rings 46 rows, FX 47 (+1 with Patch), two PluginInfos', 'ours'),
+        F('ResonatorEngine.h / .cpp', 'one Part, strum queue, FX input stage, Clip, DC, NaN guard, Odd > Even and Spread', 'ours'),
         F('ResonatorConfig.h', 'tonic base, strike gain, chord spacing, Patch setups', 'ours'),
         F('ExportParams.cpp', 'writes both tables as JSON', 'ours'),
         F('CMakeLists.txt', 'Rings and RingsFX from the same sources, the export', 'ours')]),
@@ -386,7 +386,8 @@ files = [
         F('Transport.h', 'host transport, read from a ProcessContext-like struct', 'ours'),
         F('RateAdapter.h · VoiceAllocator.h', '48 kHz ↔ host rate and blocks; note → voice', 'ours'),
         F('DryWetMix.h', 'Mix with the dry delayed (does nothing before prepare); copyFiniteOrZero', 'ours'),
-        F('SharedRows.h', 'rows every plug-in shares: Random Mod, envelope, jacks, Pitch, Bend, LFO Phase', 'ours'),
+        F('OutputPair.h', 'two different outputs → left, right: the A > B and Spread gain law, automatic level matching', 'ours'),
+        F('SharedRows.h', 'rows every plug-in shares: Random Mod, envelope, jacks, Pitch, Bend, LFO Phase, A > B, Spread', 'ours'),
         F('FormatNames.h', 'the export names of the text formatters (rate, pitch, note)', 'ours')]),
     ('core/params · lab::params (no VST3)', [
         F('ParamTable.h / .cpp', 'row format (ASCII texts), scales, displays, parsing, concat', 'NI, modified'),
@@ -407,7 +408,9 @@ files = [
         F('tests/mi_tests.cpp', 'core/engine and core/params, built without VST3', 'ours'),
         F('tests/param_tables/ (+ page1/)', 'committed exported tables, checked by ctest', 'generated, committed'),
         F('tests/plugin_checks.sh', 'end-to-end checks on the built bundles (args: build dir, page-1 build dir)', 'ours'),
-        F('tests/bitidentity_refactor.sh', 'the refactor gate, native side', 'ours'),
+        F('tests/bitidentity_refactor.sh · appended_rows.py', 'the refactor gate, native side; rows a spec appends pass only at their defaults', 'ours'),
+        F('tests/outputs_check.py', 'A > B and Spread away from their defaults: corners, mirror, peaks, level matching, clicks', 'ours'),
+        F('tests/bitidentity_expected.txt', 'renders the owner’s changes may move, each with its reason (read by both harnesses)', 'ours'),
         F('tests/bitidentity_v14.sh · chord_spacing_variant.sh', 'v1.3 = v1.4 sound; the 3 ms chord build', 'ours'),
         F('tools/vst3render', 'offline host: render, state, transport', 'NI, modified'),
         F('tools/mi_render', 'the unmodified DSP fed like the firmware', 'ours'),
@@ -416,7 +419,7 @@ files = [
         F('build.sh · sources.sh', 'the wasm build, from the repo; what it compiles', 'ours'),
         F('src/web_glue.cpp · web_pvoice.cpp', 'C ABI for the worklet; Plaits + a denormal flush', 'ours'),
         F('gen/ResonatorEngine.* · .diff', 'generated copy of the Rings shim with web additions', 'ours, generated'),
-        F('tools/make_gen.py · make_param_tables.py', 'the two generators build.sh runs (the second checks page-1 adds exactly Patch)', 'ours'),
+        F('tools/make_gen.py · make_param_tables.py', 'the two generators build.sh runs (the second checks page-1 adds exactly Patch, and maps its IDs)', 'ours'),
         F('tools/site_pages/', 'generates this page and the principles page, with the anchor checks', 'ours'),
         F('tools/*.js · *.py', 'bit-identity, fidelity, page dump, panel stills, smoke', 'ours')]),
     ('Site · site/', [
@@ -475,7 +478,7 @@ done = [
     f'<b>What a plug-in is, as data.</b> <span>PluginInfo holds names, class ID, state magic/version, table and knob order; NotePlugin and the export read it. One vendor name, lab::params::kVendor. {C(R(PA+"PluginInfo.h","struct PluginInfo"))} · {C(R(PA+"PluginInfo.h","inline constexpr const char *kVendor"))}</span>',
     f'<b>A wrong knob order fails.</b> <span>isValidDisplayOrder: every ID exactly once; a static_assert in each *Params.h, and the export and ParamEffect refuse one too. {C(R(PA+"PluginInfo.h","constexpr bool isValidDisplayOrder("))} · {C(R(PV+"PVoiceParams.h","static_assert(lab::params::isValidDisplayOrder("))} · {C(R(VS+"ParamEffect.cpp","if (!isValidDisplayOrder(displayOrder_"))}</span>',
     f'<b>Mix and input clean-up shared.</b> <span>DryWetMix.h is used by Rings FX and by the web glue instead of a copy; it does nothing before prepare(). {C(R(RS+"ResonatorPlugin.cpp","mix_.process("))} · {C(R(WB+"src/web_glue.cpp","lab::mi::DryWetMix mix;"))} · {C(R(EN+"DryWetMix.h","Before prepare() there is no delay to read"))}</span>',
-    f'<b>One table for plug-ins and page.</b> <span>Tables are exported as JSON, checked by ctest, and turned into site/param-tables.js for the page and worklet; the page-1 tables must add exactly Patch. {C(R("plugins/cmake/AddPlugin.cmake","function(lab_add_param_export name)"))} · {C(R("site/index.html","const TABLE={P:LAB_PARAM_TABLES.plaits"))} · {C(R(WB+"tools/make_param_tables.py","extra[0][\'title\'] != \'Patch\'"))}</span>',
+    f'<b>One table for plug-ins and page.</b> <span>Tables are exported as JSON, checked by ctest, and turned into site/param-tables.js for the page and worklet; the page-1 tables must add exactly Patch (its IDs are mapped onto the page’s rows). {C(R("plugins/cmake/AddPlugin.cmake","function(lab_add_param_export name)"))} · {C(R("site/index.html","const TABLE={P:LAB_PARAM_TABLES.plaits"))} · {C(R(WB+"tools/make_param_tables.py","patch = [i for i, r in enumerate(p1_rows)"))}</span>',
     f'<b>Layers without VST3, enforced.</b> <span>core_layer_check compiles every dsp, params and engine header alone without the SDK; the links between layers are declared. {C(R("plugins/core/CMakeLists.txt","add_library(core_layer_check OBJECT"))} · {C(R("plugins/core/CMakeLists.txt","target_link_libraries(lab_engine INTERFACE lab_params"))} · {C(R("plugins/core/CMakeLists.txt","target_link_libraries(lab_vst PUBLIC"))}</span>',
     f'<b>Warnings everywhere.</b> <span>-Wall -Wextra on every target of ours from one helper. {C(R("plugins/cmake/LabWarnings.cmake","function(lab_target_warnings)"))} · {C(R("plugins/core/CMakeLists.txt","lab_target_warnings(lab_vst)"))}</span>',
     f'<b>Web build from the repo.</b> <span>No snapshot and no paths outside the repo: build.sh reads plugins/ through sources.sh and writes site/ directly. {C(R(WB+"build.sh","ROOT=$(cd"))} · {C(R(WB+"sources.sh","ENGINE_INCLUDE_DIRS="))}</span>',
@@ -492,7 +495,7 @@ still_open = [
     f'<b>Engine namespace still lab::mi</b> <span>in core/engine; rename together with make_gen.py’s anchors, which are brittle too. {C(R(EN+"Controls.h","namespace lab::mi {"))} · {C(R(BL,"**Rename the engine namespace"))} · {C(R(BL,"anchors on three lines of `ResonatorEngine.cpp`"))}</span>',
     f'<b>Test hooks read from the environment inside engines</b> <span>(LAB_TEST_NAN_AT_BLOCK, LAB_TEST_WANDER_SEED). {C(R(RS+"ResonatorEngine.cpp","LAB_TEST_NAN_AT_BLOCK"))} · {C(R(BL,"**Engines read test hooks from the environment**"))}</span>',
     f'<b>Unused shared DSP headers:</b> <span>OnePole.h and Smoother.h in core/dsp are included by nothing. {C(R(BL,"**Unused shared DSP headers**"))}</span>',
-    f'<b>A 64-row cap.</b> <span>Plaits uses 54 with Patch. {C(R(PA+"ParamTable.h","constexpr size_t kMaxParams = 64;"))} · {C(R(BL,"is 64** (`core/params/ParamTable.h`)"))}</span>',
+    f'<b>A 64-row cap.</b> <span>Plaits uses 55 with Patch. {C(R(PA+"ParamTable.h","constexpr size_t kMaxParams = 64;"))} · {C(R(BL,"is 64** (`core/params/ParamTable.h`)"))}</span>',
     f'<b>Bugs on the page:</b> <span>3 px of sideways scroll on phones; fallback on, page 1, the note says “Random Mod swapped in” but the slot shows Patch (wording: a design call). {C(R(BL,"**Page scrolls sideways on phones by 3 px.**"))} · {C(R(BL,"**Page-1 fallback note says the wrong thing.**"))}</span>',
     f'<b>Waiting for the owner or the device:</b> <span>no bypass on Rings FX (parked); stmlib’s shared static Random (upstream); build once with NI’s SDK. The full list: docs/BACKLOG.md. {C(R(BL,"**Rings FX has no bypass parameter**"))} · {C(R(BL,"**stmlib `Random` is one static shared by all instances**"))}</span>',
 ]
@@ -532,7 +535,7 @@ layers_fig = [
          ref=R('plugins/STRUCTURE.md', '| `*Config.h` |')),
     dict(a='uses', tag='core/', t=[], s=[], k='grp',
          c=[dict(t=['core/vst'], s=['the VST3 side: NotePlugin, parameters, state']),
-            dict(t=['core/engine'], s=['48 kHz adapters, modulation, smoothing, Mix,', 'shared rows · no VST3']),
+            dict(t=['core/engine'], s=['48 kHz adapters, modulation, smoothing, Mix,', 'two outputs, shared rows · no VST3']),
             dict(t=['core/params'], s=['the table format, PluginInfo, JSON export', 'no VST3'])],
          ref=R('plugins/STRUCTURE.md', '### Layers: who may use whom')),
     dict(k='up', a='uses', t=['Upstream, never edited'], s=['Mutable’s DSP, SpeexDSP, the VST3 SDK']),
@@ -549,6 +552,9 @@ add_steps = [
     ('Ship it', 'tools/package.sh, from a clean build, puts every bundle in dist/; INSTALL.md says how it goes on the Maschine+.'),
     ('Put it on the page', 'its slug for the tables, its engine in web/sources.sh, its functions in web_glue.cpp, its entries in the worklet and index.html; web/build.sh, then the page checks.'),
     ('Record it', 'update this page’s generator and DESCRIBES, and add the docs/LOG.md entry.'),
+]
+patterns = [
+    ('Two different outputs', 'a module whose two outputs are different sounds, not a stereo pair (Plaits OUT / AUX, Rings ODD / EVEN), gets an “A > B” knob, 0–100 %, named for its own outputs, and Spread, −100 % to +100 % (negative swaps left and right), both on the last page, with defaults that sound like the module; a blend that comes out quieter is level-matched, with no peak cap (overs are the user’s to turn down). One gain law for all: core/engine/OutputPair.h. Owner, 2026-12-21.'),
 ]
 rules_never = [
     ('Parameter IDs', 'a row’s position is its ID: add at the end, never reorder or remove.'),
@@ -578,7 +584,7 @@ def rulelist(rs):
     return gaps([f'<b>{E(a)}</b> <span>· {E(b)}</span>' for a, b in rs])
 pr_ev = [
     ('Layout and layers', R('plugins/STRUCTURE.md', '## The layout')), ('Five files per folder', R('plugins/STRUCTURE.md', '**In a plug-in folder:**')),
-    ('Adding a plug-in, end to end', R('plugins/STRUCTURE.md', '## Adding a plug-in')), ('What never changes', R('plugins/STRUCTURE.md', '## What never changes')),
+    ('Adding a plug-in, end to end', R('plugins/STRUCTURE.md', '## Adding a plug-in')), ('Pattern: two different outputs', R('plugins/STRUCTURE.md', '### Two different outputs')), ('What never changes', R('plugins/STRUCTURE.md', '## What never changes')),
     ('Standards: code', R('docs/STANDARDS.md', '## 5. Code')), ('Standards: web and site', R('docs/STANDARDS.md', '## 6. The web build and the site')),
     ('Standards: records', R('docs/STANDARDS.md', '## 8. Commits, records, landing')),
     ('Process: team process is the skill’s', R('docs/PROCESS.md', 'currently **design-buds**')), ('Process: owner decisions', R('docs/PROCESS.md', '### Owner decisions')),
@@ -591,7 +597,7 @@ pr_ev = [
 page('principles.body.html', ROOT / 'site/principles.html', {
     'LAYERS': chain('lf', 'Layers: a plug-in folder uses core, core uses upstream', layers_fig),
     'ADD': gaps([f'<b>{i + 1} · {E(a)}</b> <span>· {E(b)}</span>' for i, (a, b) in enumerate(add_steps)]),
-    'NEVER': rulelist(rules_never), 'CODE': rulelist(rules_code), 'PROCESS': rulelist(rules_process),
+    'NEVER': rulelist(rules_never), 'CODE': rulelist(rules_code), 'PATTERNS': rulelist(patterns), 'PROCESS': rulelist(rules_process),
     'EV': ev(pr_ev),
 })
 # The anchor check, after every page is built and before anything is written.
