@@ -15,6 +15,10 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-22 — Standard: knob order for new plug-ins (landed, `main`)
+- **What:** seven rules in `docs/STANDARDS.md` §4 "Knob order", pointed to from `STRUCTURE` "Adding a plug-in". Docs only; existing plug-ins unchanged (BACKLOG 93 lists where they differ).
+- **Owner:** 2026-12-22 (knob-order rules).
+
 ## 2026-12-22 — Beans and Beans FX: knob order like the other plug-ins (landed, `main`; site published)
 - **What:** only `displayOrder` (`BeadsParams.h`). Bank is knob 1 on Beans, Feedback on Beans FX; page 1 matches Clowns FX knob for knob; page 2 has each Amt under its knob; page 3 starts with the envelope; Assign To follows the Assign jack. `design/beads/spec.md` v1.3 has the pages. `dist/` repackaged.
 - **Why:** the owner: "Make sure knob order follows patterns from other plugins and is logical."

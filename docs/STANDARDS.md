@@ -59,6 +59,26 @@ built to best practices…"; written into every refactor brief).
 | A spec change that **appends rows** passes the bit-identity harness only if they are its sole difference in tables and saves, each at its default (`plugins/tests/appended_rows.py`, run by `bitidentity_refactor.sh`); every render, an old save's included, must still be byte-identical, except renders the owner's own change moves, each listed with its reason in `plugins/tests/bitidentity_expected.txt` (a listed one that comes out identical fails). | guard rails; spec v1.7 (LOG 2026-12-21, "Outputs"); `owner` 2026-12-21: "Yes do it for any settings  that get quieter" |
 | A **refactor changes nothing you can hear or see**: every render byte-identical to the 3051426 baseline, native and web (`tests/bitidentity_refactor.sh`, `web/tools/bitidentity_web.js`, all sections 100 %). The baseline was captured under the names before the rename: `plugins/tests/renamed.py` maps its names, case IDs, class IDs and each saved state's tag (bytes 0–3) to the current ones and nothing else. Differences and changes meant to change the sound: `HR` QA-1. | guard rails; `STRUCTURE`; `HR` QA-1 |
 
+### Knob order (new plug-ins)
+
+For every agent who designs or builds a plug-in (owner, 2026-12-22: "What rules can we write about knob order so
+all of our plugins follow a similar ux pattern" → "Yes, for new plug-ins"). Existing plug-ins aren't changed; where
+they differ is BACKLOG 93. If a module doesn't fit a rule, ask the owner.
+
+1. **Knob 1 is what kind of sound it is:** Engine, Model, Mode, Bank. If the module has nothing like that, the knob
+   that shares its place on the module (Beans FX: Feedback).
+2. **Then the module's main knobs, in one shared order:** where in the sound, size, pitch, density, texture or shape.
+   A module without these keeps its own panel order.
+3. **Freeze is knob 7 and Dry/Wet is knob 8,** when they are on page 1.
+4. **Page 2 is the rest of the sound:** quality, reverb, input level, velocity, tuning. Amounts that are knobs on the
+   module's own panel go here too, each under its own knob on page 1 (Beans).
+5. **Page 3 starts with the envelope:** Attack, Decay, Sustain, Release on knobs 1–4.
+6. **Patching starts on page 4:** source, amount, shape, rate, always in that order, two inputs to a page, the inputs
+   in page 1's order.
+7. **The same thing gets the same name in every plug-in, and two different things never share one.**
+
+A > B and Spread stay at the end of the last page ("Two different outputs", above).
+
 ## 5. Code
 
 How the code is put together (layers, what goes in `core/`, a plug-in's files, naming, includes,

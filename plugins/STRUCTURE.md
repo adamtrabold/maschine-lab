@@ -262,7 +262,8 @@ built, tested plug-in; 8 ships it; 9 puts it on the page; 10–11 are the record
 3. Write the engine shim: a `Role` enum, `setRole`, `reset`, note functions, `render`/`process`
    at the module's own rate (48 kHz for most). Use `engine/Controls.h` for smoothing and jacks, `engine/Modulation.h` for sources.
    If the module has two different outputs, follow "Two different outputs" above.
-4. Write the table and `PluginInfo` in `*Params.h`. Make **new random class IDs** and a new
+4. Write the table and `PluginInfo` in `*Params.h`. Knob order and names follow `docs/STANDARDS.md` §4
+   "Knob order". Make **new random class IDs** and a new
    four-letter state magic; never reuse another plug-in's. The vendor name is
    `lab::params::kVendor` (`core/params/PluginInfo.h`), one for all plug-ins. Copy the
    `static_assert`s at the end of the template's `*Params.h`: the knob order (`kDisplayOrder`) must

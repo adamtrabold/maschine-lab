@@ -297,6 +297,11 @@ Move to "Done" once `fix/code` lands on `main`.
 84. *Design calls:* newest sound at the diagram's **left** (as Time reads; `design/beads/concepts/shared.md` says right,
     `jam.md` turn 2 left); whether Freeze also belongs by the pads. Coordinator,
     2026-12-21: keep both as built while the owner looks at the stills. (`beans/web`)
+93. **Where the older plug-ins differ from the knob-order rules** (`STANDARDS` §4 "Knob order"). The owner chose the rules
+    for new plug-ins only, so nothing here changes unless he asks. **Frings, Frings FX:** Clip (and Strum) come before
+    the envelope on page 3. **Plates:** patches Timbre and Morph before Harmonics. **Clowns:** patching starts on page 3,
+    with Blend. **Names:** Mix / Dry/Wet; Input / In Gain / Input Gain; Spread means something else in Clowns. The order
+    is `displayOrder` only, safe for saves. (owner, 2026-12-22)
 
 ## Next up
 
