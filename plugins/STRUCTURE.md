@@ -16,7 +16,7 @@ plugins/
 │   ├── dsp/      lab::dsp · lab::dsp: small signal-processing blocks from NI's SDK examples
 │   │             (the plug-ins use Denormals.h; common_tests covers the rest)
 │   ├── params/   lab::params · lab::params: the parameter table format, PluginInfo, the JSON export
-│   ├── engine/   lab::engine · lab::mi: what the engines share: 48 kHz rate adapters, voice
+│   ├── engine/   lab::engine · lab::mi: what the engines share: rate adapters, voice
 │   │             allocator, modulation (ADSR, LFO, Random Mod), knob smoothing, dry/wet mix,
 │   │             two-output gains (OutputPair.h) and the shared parameter rows (SharedRows.h)
 │   └── vst/      lab::vst · lab::vst: the VST3 side: parameters and state, MIDI controllers, the
@@ -63,7 +63,7 @@ plugins/
   `lab::mi` (the web build refers to it); rename only together with the web side.
 - **Files:** one main class or topic per header, `UpperCamelCase.h` (`NotePlugin.h`,
   `DryWetMix.h`). A plug-in's files start with its folder's short name (`PVoice*`, `Resonator*`)
-  and follow the five-file pattern below.
+  and follow the five-part pattern below.
 - **Code:** types `UpperCamelCase`, functions and variables `lowerCamelCase`, members end in `_`,
   constants and enum values `kName`. Engine inputs are `kRole...`, table IDs `kParam...` (or
   `kIn...` / `kFx...` where one folder has two tables), jacks `kJack...`.
@@ -76,7 +76,8 @@ plugins/
 **In `core/`:** anything a second plug-in would otherwise copy. The test is simple: if you are
 about to copy a block from one plug-in folder into another, it belongs in `core/` instead.
 
-**In a plug-in folder:** only what is that plug-in's own. Each folder has the same five files:
+**In a plug-in folder:** only what is that plug-in's own. Each folder has the same five parts (`beads/` has more files
+besides, below):
 
 | File | What it holds | Example (Plates) |
 |---|---|---|
@@ -84,7 +85,7 @@ about to copy a block from one plug-in folder into another, it belongs in `core/
 | `*Engine.h/.cpp` | the shim: how this module is fed (its CVs, its output stage, its smoothing table). No VST3. | `PVoiceEngine` around `plaits::Voice` |
 | `*Params.h` | **the table** (one row per knob) and the `PluginInfo` (names, class ID, state magic/version, knob order) | `kParams`, `kInfo` |
 | `*Plugin.cpp` | connects the engine to `NotePlugin` (about 7 short functions), plus display texts that depend on other knobs and conversions of old saves | `formatDynamic`, `migrateState` |
-| `ExportParams.cpp` | five lines: writes the table as JSON | |
+| `ExportParams.cpp` | a few lines: writes the table as JSON | |
 
 Don't build an abstraction nothing uses: a piece moves into `core/` when a second plug-in needs
 it, not before.
@@ -122,12 +123,12 @@ the knob pages on the device, and — through the JSON export — the web page a
 
 ### The exported tables (for the web page)
 
-Every build writes `out/<preset>/params/<slug>.json` (`plates`, `frings`, `frings-fx`). Each file
-has the plug-in's identity (`name`, `classId`, `stateMagic`, `stateVersion`), `displayOrder`,
+Every build writes `out/<preset>/params/<slug>.json` (`plates`, `frings`, `frings-fx`, `beans`,
+`beans-fx`). Each file has the plug-in's identity (`name`, `classId`, `stateMagic`, `stateVersion`), `displayOrder`,
 and one entry per parameter: `id`, `page` and `slot` on the device, `title`, `units`, `scale`,
 `display`, `min`, `max`, `default`, `defaultNormalized`, `stepCount`, `role` (the engine input
 number the web glue sets), the display `texts` of every step of a stepped knob, `stableIds` of a
-list, and `formatter` (`rate`, `pitch`, `note`) where the text comes from a function. Texts that
+list, and `formatter` (`rate`, `pitch`, `note`, or a plug-in's own, as Beans' `density`) where the text comes from a function. Texts that
 depend on other knobs (a DX7 patch name, a chord name) are not in the file.
 
 The committed copies in `tests/param_tables/` (and `page1/` for the page-1 build) are checked by
@@ -174,8 +175,8 @@ while the engine keeps the held sound still (`BeadsPlugin.cpp`, `Engine::saveHel
 2. pass pitch bend, mod wheel, pressure and the host's tempo/transport (`startBlock`);
 3. render up to each MIDI event, then apply it (`render`, `noteOn`, `noteOff`, `polyPressure`).
 
-The engine runs at the module's own 48 kHz in the module's own block size (Plaits 12 samples,
-Rings 24); `core/engine/RateAdapter.h` converts to the host's rate. The sound itself is
+The engine runs at the module's own rate in the module's own block size (48 kHz: Plaits 12 samples,
+Rings 24, Beans 12; Beans FX 24, 32 or 48 kHz by Quality, in 6, 8 or 12); `core/engine/RateAdapter.h` converts to the host's rate. The sound itself is
 Mutable's code, unchanged.
 
 ## Patterns
@@ -240,7 +241,7 @@ built, tested plug-in; 8 ships it; 9 puts it on the page; 10–11 are the record
    (`-Wall -Wextra`); any other new target of ours (a tool, a test) calls
    `lab_target_warnings(<target>)` (`cmake/LabWarnings.cmake`).
 3. Write the engine shim: a `Role` enum, `setRole`, `reset`, note functions, `render`/`process`
-   at 48 kHz. Use `engine/Controls.h` for smoothing and jacks, `engine/Modulation.h` for sources.
+   at the module's own rate (48 kHz for most). Use `engine/Controls.h` for smoothing and jacks, `engine/Modulation.h` for sources.
    If the module has two different outputs, follow "Two different outputs" above.
 4. Write the table and `PluginInfo` in `*Params.h`. Make **new random class IDs** and a new
    four-letter state magic; never reuse another plug-in's. The vendor name is
@@ -266,7 +267,7 @@ built, tested plug-in; 8 ships it; 9 puts it on the page; 10–11 are the record
    plug-in"): add the slug to `SLUGS` in `web/tools/make_param_tables.py`; the engine folder to
    `ENGINE_INCLUDE_DIRS` and any new upstream sources to `MI_SOURCES` in `web/sources.sh`; the
    engine's functions (`<x>_new`, `_set`, `_note_on`, … like `pv_*` / `rr_*`) in
-   `web/src/web_glue.cpp`; `SLUG` and `NO_KNOB` entries in `site/engine-worklet.js`; and in
+   `web/src/web_glue.cpp` (Beans: `web/src/web_beads.cpp`); `SLUG` and `NO_KNOB` entries in `site/engine-worklet.js`; and in
    `site/index.html`, the `TABLE`, `PL`, `ROWKEY` and `ROLEDEF` entries plus the knob
    explanations. Run `web/build.sh`, then the page checks (`docs/BUILDING.md` §8).
 10. Give the plug-in its rows in both `README.md` tables when its design starts, and keep them true
@@ -310,7 +311,7 @@ as `docs/BUILDING.md` "Capturing a baseline (CAPTURE=1)" says. `docs/BUILDING.md
 checked version of these steps (identity, working folders, page checks, packaging).
 
 **Bit-identity** is how a refactor proves it changed nothing you can hear or see: the harness
-renders 620 cases (all three plug-ins, 44.1/48/96 kHz, instrument and FX, page-1 build) with the
+renders 620 cases (Plates, Frings and Frings FX, 44.1/48/96 kHz, instrument and FX, page-1 build) with the
 new build and compares every output file byte for byte with renders of the reference build
 (commit 3051426), plus parameter tables, class IDs, display texts and saved states. A refactor
 lands only with `RESULT: bit-identical to the baseline`. A change that is *meant* to change the
@@ -320,7 +321,7 @@ sound is a design decision for the owner, never part of a refactor.
 
 The web build (`web/build.sh`) compiles the same engine code to `mi.wasm`; `web/sources.sh`
 lists the folders it reads from `plugins/`. Since this layout, those are
-`plugins/plugins/resonator plugins/plugins/pvoice plugins/core`. The web glue
+`plugins/plugins/resonator`, `plugins/plugins/pvoice`, `plugins/plugins/beads` and `plugins/core`. The web glue
 uses `core/engine` pieces directly (`DryWetMix.h`, `Transport.h`, `RateAdapter.h`) rather than
 copies.
 

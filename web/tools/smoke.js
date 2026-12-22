@@ -30,6 +30,9 @@ const OUT=require('path').join(__dirname,'../out/shots/');require('fs').mkdirSyn
     const line=()=>p.evaluate(()=>document.querySelector('#string path').getAttribute('d'));const moving=await line();await p.waitForTimeout(400);const moved=moving!==await line();
     await p.click('#g-frz');await p.waitForTimeout(400);const held=await line();await p.waitForTimeout(400);console.log(tag,'BX line moves',moved,'stops when frozen',held===await line(),'·',await p.$eval('#g-log',e=>e.textContent));
     console.log(tag,'f-live',await p.$eval('#f-live',e=>e.textContent));
+    // every plug-in reopens on its own tab after a reload; older addresses still work
+    for(const pl of await p.$$eval('#nav [data-pl]',e=>e.map(b=>b.dataset.pl))){await p.click(`#nav button[data-pl="${pl}"]`);await p.reload();await p.waitForTimeout(200);const on=await p.$eval('#nav button.on',b=>b.dataset.pl);if(on!==pl)errs.push(`${tag}: ${pl} reopens as ${on}`);else console.log(tag,'reopens',pl,await p.evaluate(()=>location.hash))}
+    for(const [h,pl] of [['#r-res','R'],['#rings','R'],['#r-res-fx','F'],['#rings-fx','F']]){await p.goto('about:blank');await p.goto(URL+h);const on=await p.$eval('#nav button.on',b=>b.dataset.pl);if(on!==pl)errs.push(`${tag}: ${h} opens ${on}`)}
     // the answer is remembered: a reload doesn't ask again
     await p.reload();await p.waitForTimeout(400);
     console.log(tag,'asks again after reload',await p.evaluate(()=>document.querySelector('#snd-ask').open),'remembered',await p.evaluate(()=>localStorage.getItem('ml-sound')));

@@ -47,13 +47,14 @@
     </div>
     <div class="work">
       <div class="fig">{{LAYERS}}</div>
-      <div class="mini-h">Each plug-in folder has the same five files</div>
+      <div class="mini-h">Each plug-in folder has the same five parts</div>
       <ul class="gaps">
         <li><b>*Config.h</b> <span>· build-time choices and owner decisions, each in one place</span></li>
         <li><b>*Engine.h / .cpp</b> <span>· the shim: how this module is fed. No VST3</span></li>
         <li><b>*Params.h</b> <span>· the table and the PluginInfo (names, class ID, state format, knob order)</span></li>
-        <li><b>*Plugin.cpp</b> <span>· connects the engine to NotePlugin, plus texts that depend on other knobs and old-save conversion</span></li>
-        <li><b>ExportParams.cpp</b> <span>· five lines: writes the table as JSON</span></li>
+        <li><b>*Plugin.cpp</b> <span>· connects the engine to NotePlugin, plus, where a plug-in has them, texts that depend on other knobs and old-save conversion</span></li>
+        <li><b>ExportParams.cpp</b> <span>· a few lines: writes the table as JSON</span></li>
+        <li><b>More, if the engine needs it</b> <span>· Beans has BeadsCore, BeadsUpstream, DelayGuard and GateClock besides</span></li>
       </ul>
     </div>
   </div>
@@ -64,7 +65,7 @@
     <div class="label">
       <h2 class="sec">2 · Add a plug-in</h2>
       <div class="lh"><b>Ten steps, plug-in to page</b></div>
-      <div class="lf">Steps 1–7 give a built, tested plug-in, 8 ships it, 9–10 put it on the page and in the records. The same structure is meant to carry the next plug-in; none is planned yet.</div>
+      <div class="lf">Steps 1–7 give a built, tested plug-in, 8 ships it, 9–10 put it on the page and in the records. The same structure is meant to carry the next plug-in; Clowns, from Mutable’s Clouds, is in progress.</div>
       <div class="slip"><b>Full</b><a class="u" href="https://github.com/adamtrabold/maschine-lab/blob/main/plugins/STRUCTURE.md#adding-a-plug-in">STRUCTURE.md, “Adding a plug-in”</a></div>
     </div>
     <div class="work">

@@ -15,6 +15,16 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Final web review: fixes (branch `beans/web`)
+- **What:** `#frings` and `#frings-fx` open their own tabs again (the merge had dropped main's line; `smoke.js` now reloads every
+  plug-in's address). On the generated pages and in `plugins/STRUCTURE.md`, statements that Beans made untrue: the
+  DSP's rate, five files per folder, the block sizes, who uses which shared code, the tests and tools list, the state's
+  section, "none is planned yet". Beans' texts on the page take every knob name from its exported table (Key/Fixed in the
+  Jacks caption).
+- **Why:** `docs/reviews/2026-12-21-beans-final-web.md`, blockers B1 and B2, finding 1.
+- **Proof:** every statement on both pages re-read against the code; page checks as in `docs/BUILDING.md` §8. No code under
+  `plugins/` changed; `mi.wasm` unchanged.
+
 ## 2026-12-21 — Beans and Beans FX: review fixed, merged with `main`, renamed from Beads (landing, `beads/integrate`)
 - **What:**
   - **Names:** the plug-ins are **Beans** and **Beans FX** (bundles, menu, tables, tests, docs). "Beads" stays where it means

@@ -43,8 +43,8 @@
       <h2 class="sec">1 · Signal and control</h2>
       <div class="lh"><b>One block of sound</b><span class="ink2">host → NotePlugin → shim → DSP → host</span></div>
       <div class="lf">One VST3 class, NotePlugin, runs the block for every plug-in. Each plug-in wraps Mutable’s code in a “shim” that feeds it the way the module’s firmware does, with MIDI in place of CV.</div>
-      <div class="slip top"><b>48 kHz</b>the DSP always runs at 48 kHz; a resampler meets the host’s rate</div>
-      <div class="slip"><b>Blocks</b>Plaits 12 samples, Rings 24, as on the modules</div>
+      <div class="slip top"><b>Rate</b>the DSP runs at the module’s own rate: 48 kHz, or 24, 32 or 48 in Beans FX by Quality; a resampler meets the host’s rate</div>
+      <div class="slip"><b>Blocks</b>Plaits 12 samples, Rings 24, Beads 4,000 blocks a second (6, 8 or 12 samples), as on the modules</div>
       <div class="slip"><b>Knobs</b>read once per host block, smoothed once per DSP block</div>
       <div class="slip"><b>Hover</b>a box to see the file and line it comes from</div>
     </div>
@@ -90,7 +90,7 @@
     <div class="label">
       <h2 class="sec">3 · Build and test</h2>
       <div class="lh"><b>Two builds</b><span class="ink2">CMake for the plug-ins, shell for the page</span></div>
-      <div class="lf">Both run from a fresh clone, stop unless zig is exactly 0.17.1, and compile the same upstream files with the same optimisation and math flags (-O2, no fast-math, -DTEST), except SSE in the native resampler. The web build also turns off exceptions and RTTI and sets JON_CHORDS on every upstream file; native sets it on mi_plaits only. A second preset, maschine-plus, uses NI’s SDK instead of zig.</div>
+      <div class="lf">Both run from a fresh clone, stop unless zig is exactly 0.17.1, and compile the same upstream files with the same optimisation and math flags (-O2, no fast-math, -DTEST), except SSE in the native resampler. The web build also turns off exceptions and RTTI and sets JON_CHORDS on every upstream file; native sets it on mi_plaits only. The web build gives Beads’ random generator its own name, because all the engines share one file there. A second preset, maschine-plus, uses NI’s SDK instead of zig.</div>
       <div class="slip top"><b>Page 1</b>-DLAB_PAGE1_PATCH=ON adds a Patch knob in slot 8 of all five, and checks the page1/ tables</div>
       <div class="slip"><b>Voices</b>-DPVOICE_MAX_VOICES=n caps Plates (default 8)</div>
       <div class="slip"><b>Spacing</b>-DRESONATOR_CHORD_SPACING=144: 3 ms between chord strums</div>
@@ -141,7 +141,7 @@
     <div class="label">
       <h2 class="sec">6 · Modularity</h2>
       <div class="lh"><b>What was done, what’s still open</b></div>
-      <div class="lf">The shared core was built from Plates, Frings, Frings FX and the web playground, before the device test (owner, 2026-12-21). Nothing you can hear or see changed.</div>
+      <div class="lf">The shared core was built from Plates, Frings, Frings FX and the web playground, before the device test (owner, 2026-12-21). Nothing you could hear or see changed. Beans and Beans FX were built on it afterwards.</div>
       <div class="slip top"><b>Snapshot</b>this page describes the code at {{COMMIT}}</div>
       <div class="slip"><b>Guard</b>bit-identical renders, IDs and state never move, fresh review</div>
     </div>
