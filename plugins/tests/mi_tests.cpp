@@ -4,6 +4,7 @@
 // core/params/ParamTable.h. Plain asserts, no framework (as NI's common_tests.cpp).
 
 #include "engine/RateAdapter.h"
+#include "engine/MultiRateAdapter.h"
 #include "engine/VoiceAllocator.h"
 #include "engine/Modulation.h"
 #include "engine/Wander.h"
@@ -175,6 +176,38 @@ void testProcessorLatency(double hostRate)
 }
 
 // --- VoiceAllocator --------------------------------------------------------------------------
+
+// --- MultiRateAdapter ------------------------------------------------------------------------
+
+// Whichever rate runs, and after every change of rate, the delay is the one number reported.
+void testMultiRateLatency(double hostRate)
+{
+    lab::mi::MultiRateAdapter<lab::mi::ProcessorAdapter<6, 24000>, lab::mi::ProcessorAdapter<8, 32000>, lab::mi::ProcessorAdapter<12, 48000>> p;
+    constexpr int blocks[3] = {6, 8, 12};
+    p.prepare(hostRate);
+    std::mt19937 rng(5);
+    for (const size_t mode : {2u, 0u, 1u, 0u, 2u, 1u}) {
+        p.select(mode);
+        const int total = static_cast<int>(hostRate / 4), impulseAt = 3000;
+        std::vector<float> in(total, 0.f), outL(total, 0.f), outR(total, 0.f);
+        in[impulseAt] = 1.f;
+        for (int pos = 0; pos < total;) {
+            const int frames = std::min(total - pos, 1 + static_cast<int>(rng() % 1100));
+            p.process(in.data() + pos, in.data() + pos, outL.data() + pos, outR.data() + pos, frames,
+                      [&](const float *il, const float *ir, float *ol, float *orr) {
+                          std::copy(il, il + blocks[mode], ol);
+                          std::copy(ir, ir + blocks[mode], orr);
+                      });
+            pos += frames;
+        }
+        const auto loudest = std::max_element(outL.begin(), outL.end(), [](float a, float b) { return std::fabs(a) < std::fabs(b); });
+        const int measured = static_cast<int>(loudest - outL.begin()) - impulseAt;
+        std::printf("multi-rate %.0f Hz, rate %zu: reported latency %d, measured %d\n", hostRate, mode, p.latencySamples(), measured);
+        CHECK(std::abs(measured - p.latencySamples()) <= 1);
+        CHECK(outL == outR);
+    }
+    CHECK(p.underruns() == 0);
+}
 
 void testAllocatorPoly()
 {
@@ -613,6 +646,8 @@ int main()
     testGeneratorResampled(96000.0);
     for (double rate : {48000.0, 44100.0, 88200.0, 96000.0, 32000.0})
         testProcessorLatency(rate);
+    for (double rate : {48000.0, 44100.0, 88200.0, 96000.0, 32000.0})
+        testMultiRateLatency(rate);
     testAllocatorPoly();
     testAllocatorMono();
     testParamTable();

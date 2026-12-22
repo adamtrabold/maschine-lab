@@ -172,20 +172,23 @@ private:
 };
 
 /// For effects. `Process` is callable as process(const float *inL, const float *inR, float *outL,
-/// float *outR) on exactly kBlock samples at 48 kHz.
-template <int kBlock>
+/// float *outR) on exactly kBlock samples at the DSP's rate: 48 kHz, unless the second argument says
+/// otherwise (Beads' lower qualities; MultiRateAdapter.h). Names like in48 are from the usual case.
+template <int kBlock, int kRateHz = 48000>
 class ProcessorAdapter
 {
+    static constexpr double kRate = kRateHz;
+
 public:
     void prepare(double hostRate)
     {
         hostRate_ = hostRate;
-        bypass_ = std::fabs(hostRate - kDspRate) < 0.5;
+        bypass_ = std::fabs(hostRate - kRate) < 0.5;
         if (!bypass_) {
-            up_.init(hostRate, kDspRate);
-            down_.init(kDspRate, hostRate);
+            up_.init(hostRate, kRate);
+            down_.init(kRate, hostRate);
         }
-        const size_t chunk48 = static_cast<size_t>(std::ceil(kMaxChunk * kDspRate / std::min(hostRate, kDspRate))) + 16;
+        const size_t chunk48 = static_cast<size_t>(std::ceil(kMaxChunk * kRate / std::min(hostRate, kRate))) + 16;
         const size_t capacity = chunk48 + 4 * kBlock + kPrefillMargin;
         for (auto *v : {&inL_, &inR_, &outL_, &outR_})
             v->assign(capacity, 0.f);
@@ -214,7 +217,7 @@ public:
         if (bypass_)
             return kBlock;
         const double in48 = up_.outputLatency() + prefill();
-        return static_cast<int>(std::lround(in48 * hostRate_ / kDspRate)) + down_.outputLatency();
+        return static_cast<int>(std::lround(in48 * hostRate_ / kRate)) + down_.outputLatency();
     }
 
     template <typename Process>
@@ -294,7 +297,7 @@ public:
     int underruns() const { return underruns_; }
 
 private:
-    double hostRate_ = kDspRate;
+    double hostRate_ = kRate;
     bool bypass_ = true;
     StereoResampler up_, down_;
     std::vector<float> inL_, inR_, outL_, outR_;
