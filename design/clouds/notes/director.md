@@ -76,3 +76,43 @@ Keep Resonestor's own knob, named Stereo, not Spread: its negative side alternat
 
 ## Next
 Visual designer draws 2 and 4 first. Then I steer, then score all four in one pass.
+
+---
+
+# Round 1 scores (concept phase, first scoring)
+
+Looked at `concepts/sheet.html` at 390 and 1440 px, the four concept files, the clip measurements. **I haven't listened to any clip.** Scores are on the idea. The owner sees all four this round.
+
+| Concept | Score | Why not 9 |
+|---|---|---|
+| 1. FX, by hand | **8** | The best part, carrying on alone, is easy to miss and 13 dB too loud. Freezing in time sits behind a cable on page 4. |
+| 2. FX, by itself | **6** | A setting, not a concept. Repeats if the loop does, stops alive, costs Texture. Can't reach 9 as its own choice. |
+| 3. Pick a sound | **6** | Six knob names stop being true when Sound turns. No playing over the drone. |
+| 4. Both at once | **8** | Long melody notes move the drone. No low drone. Whether the sounds sit together is unknown. |
+
+Picks: **1** for the effect, **4** for the instrument. 2 and 4 began as my ideas; 2 went down, 4 held up mostly because of the designers' tap-and-hold fix.
+
+## Likely owner objections
+1. "Why is it so loud?" / "I couldn't find the carrying on."
+2. "It does the same thing every bar."
+3. "What does this knob do now?"
+4. "I didn't tell the drone to move." / "Why won't it go low?" The low limit applies to 3 as well.
+
+## Fixes
+- **1:** level Alive in our code; AutoFreeze on page 2; Bar Freeze and Gaps in the one-page Patch list; browser phrase that stops.
+- **3:** true knob names per sound if the host can rename them; stronger fundamental; job 7 is only half covered, because pads do nothing to a frozen drone.
+- **4:** Hold Time at 1/2; grain names; optional stop with the song. Check that the strike still rings when the drone rises a second later.
+
+## Rulings
+- **Hold Time starts at 1/2 note:** yes. Fewer accidents, not none: a D held longer than a second at 120 BPM still moves the drone. Needs a new clip.
+- **Grain Size and GrainShape in 4:** yes, in 4 only. The effect keeps the module's Size and Texture.
+- **Fold 2 into 1 as a page-2 setting:** yes, my recommendation. He still sees 2 as a choice; a one-page device or his ear can overturn it.
+- **Drop pitch control of a frozen drone in 3:** yes. Two of four notes missed.
+
+## If he picks 4
+- `jobs.md` flows 5 to 7 need rewriting: they describe the Sound switch and Latch.
+- `Drone>Para` on page 1, not the last page, needs his yes (his two-output rule).
+- Parasites' own stereo knob: still his call for 3. In 4, decide whether it stays beside Spread.
+
+## Next
+His reaction and his ear. Then round 2 on what he picks.
