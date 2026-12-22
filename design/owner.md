@@ -68,3 +68,4 @@
 - 2026-12-21 (Clouds, a pad-played version as well as the effect? with Resonestor / with the feedback drone / just the effect): "Yes but I want both parasites and drone iptions" → Clouds is an effect plus an instrument played from the pads; the instrument offers both the Parasites sound (Resonestor) and the feedback drone
 - 2026-12-21 (questions, again): "Why are you not asking with buttons" → house rule TALK-1 stands: every question to him uses buttons
 - 2026-12-21 (Clouds jobs): shown the 12-job short list in `design/clouds/jobs.md` and asked if anything is wrong or missing → "Looks right"
+- 2026-12-21 (Clouds, round 1: which effect to take further?): "Before I decide research how other maschine instruments handle granular synthesis — I think it has one?" → no choice made yet; research first
