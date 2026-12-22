@@ -116,3 +116,42 @@ Picks: **1** for the effect, **4** for the instrument. 2 and 4 began as my ideas
 
 ## Next
 His reaction and his ear. Then round 2 on what he picks.
+
+---
+
+# Round 2 scores: Clowns FX, concept 5 (effects 1 and 2 combined)
+
+Looked at `concepts/sheet-2.html` at 390 and 1440 px. **No clip heard.** Names are final: Clowns and Clowns FX. Instrument (3 or 4) still undecided and not in this round.
+
+| | Score | Why |
+|---|---|---|
+| **Combined effect** | **8** | One rule holds it together. Not 9 because the sheet asks him the wrong question and some pictures need decoding. |
+| **A. Find the spot** | **8** | Holds and picks the moment in one move (the Position knob can move it too, but not hold it). Live end too small; easy to forget it's holding. |
+| **B. Touch to hold** | **6** | A held pad already does it. Costs pitch bend. |
+| **C. How long** | **4** | Repeats AutoFreeze. |
+
+Pick: **A**, with B as another value on the Strip knob. C out.
+
+## Rulings on the visual designer's pushback
+- Bigger live end on A: **yes, a fifth.**
+- Both halves hold on B: **yes,** with only the resting middle live.
+- C repeats AutoFreeze: **agreed, cut it.** He still sees it this round.
+- How Long to Timing: **yes,** if C survives, on the sheet as well as the knob.
+
+## Sheet: fix before he sees it
+1. **Wrong question.** The Strip knob can hold several ways, so "Pick one" forces a choice he doesn't have to make. He likes "all of these" and has asked for a/b choices as a knob before. Ask: "Which should the strip start on?"
+2. **Panel 4 contradicts B and C.** "Your finger picks the spot" is only true of A. Say "Use the strip. Three ways, below."
+3. **Finger pictures go up and down; the strip goes left and right.** Label the lane's edges (left end, right end), or draw the finger on small strips.
+4. **"The spot" is never explained.** One line under What Freeze does: Position picks which moment you hear.
+5. **"All of them" isn't true of the page.** Gaps and Feedback carrying on alone are missing. One line each.
+6. **C's picture and clip disagree:** picture goes 1 bar to 1/2, clip starts at 1/2.
+7. **Missing set-up:** A needs the strip in Mod, B in Pitch.
+8. **AutoFreeze is on page 2,** and page 2 is listed as unknown, yet the page says AutoFreeze still works. Say how, or soften it.
+
+## Likely owner objections
+- "Why can't I have all three?"
+- "Why is it still holding?" (A)
+- "Will the strip even work?"
+
+## Next
+Fix the sheet, check it cold with someone who hasn't read the jam, then show him. Before building the strip: the Rings FX test in concept 5.
