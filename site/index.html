@@ -244,6 +244,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 .wcell:first-child{border-left:0}
 .wcell .nm{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;line-height:1.3}
 .wcell .vl{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;line-height:1.35;font-variant-numeric:tabular-nums}
+.wcell .vl.wide{margin-right:-6px}.wcell .vl.long{font-size:11px;line-height:19px;letter-spacing:-.03em}
 .wcell.sel{background:#34332F}
 .wcell.dim .vl{opacity:.45}
 .wcell.empty{cursor:default}.wcell.empty .nm{color:#6E6C66;font-weight:500}
@@ -415,7 +416,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
             <div class="dk-keys" id="dk-keys">Keys · pads: <b>Z X C V</b> (bottom) <b>A S D F</b> <b>Q W E R</b> <b>1 2 3 4</b> (top) · <b>Shift</b> accent · hold <b>G</b> pressure · <b>&minus; =</b> octave · <b>[ ]</b> page · <b>Space</b> clock on/off</div>
           </div>
         </div>
-        <div class="dk-jump">Diagrams below follow what you play: <a class="u" href="#play">wiring</a> · <a class="u" href="#how" id="dk-jhow">modes</a> · <a class="u" href="#wander">random mod</a></div>
+        <div class="dk-jump">Diagrams below follow what you play: <a class="u" href="#play">wiring</a> · <a class="u" href="#how" id="dk-jhow">modes</a><span id="dk-jsep"> · </span><a class="u" href="#wander">random mod</a></div>
       </div>
       <div class="pagebar">
         <div class="seg" id="pages" role="tablist" aria-label="Knob page"></div>
@@ -1075,11 +1076,13 @@ function buildScreens(){
     :(FB?`<b>Not on the unit</b> in this case: reachable only by automation <a class="q" href="#u1">?1</a>`:`May not show on the unit <a class="q" href="#u1">?1</a> · nothing here is essential`);
   updScreens();
 }
+// Beans: a value too wide for its cell on a phone ("Random 60%") gets smaller instead of cut off.
+function fitText(e){e.classList.add('wide');e.classList.remove('long');if(e.scrollWidth>e.clientWidth)e.classList.add('long')}
 function goPage(i){const pages=pagesFor(CUR);PAGE=Math.max(0,Math.min(pages.length-1,i));if(!pages[PAGE].includes(SEL))SEL=pages[PAGE][0];buildScreens();buildInsp()}
 function updScreens(){
   const st=S();
   for(const {c,w,p} of cells){
-    const v=st[p.id];const t=p.fmt(v,st);w.querySelector('.vl').textContent=t;updKnob(c.querySelector('svg'),p,v);
+    const v=st[p.id];const t=p.fmt(v,st);w.querySelector('.vl').textContent=t;if(isBeans(CUR))fitText(w.querySelector('.vl'));updKnob(c.querySelector('svg'),p,v);
     const d=p.dim&&p.dim(st);w.classList.toggle('dim',!!d);c.classList.toggle('dim',!!d);
     w.classList.toggle('sel',p.id===SEL);c.classList.toggle('sel',p.id===SEL);
     c.setAttribute('aria-valuetext',t);
@@ -2075,15 +2078,15 @@ function deckPlugin(k){
 
 /* ================= plug-in switching + wiring ================= */
 function setPlugin(k){
-  CUR=k;PAGE=0;SEL=pagesFor(k)[0][0];
+  const redraw=isBeans(k)||isBeans(CUR);CUR=k;PAGE=0;SEL=pagesFor(k)[0][0];
   document.querySelectorAll('nav [data-pl]').forEach(b=>b.classList.toggle('on',b.dataset.pl===k));
   $('#k-code').textContent=PL[k].code;$('#k-kind').textContent=PL[k].kind;$('#k-line').textContent=PL[k].line;$('#p-code').textContent=PL[k].code;
   $('#howP').hidden=k!=='P';$('#howR').hidden=k!=='R';$('#howF').hidden=k!=='F';
-  $('#how').hidden=$('#wander').hidden=isBeans(k);$('#grains').hidden=!isBeans(k);document.querySelectorAll('a[href="#wander"]').forEach(a=>{a.hidden=isBeans(k)});
+  $('#how').hidden=$('#wander').hidden=isBeans(k);$('#grains').hidden=!isBeans(k);document.querySelectorAll('a[href="#wander"],#dk-jsep').forEach(a=>{a.hidden=isBeans(k)});
   for(const a of ['#jhow','#dk-jhow'])$(a).setAttribute('href',isBeans(k)?'#grains':'#how');
   $('#jhow').textContent=k==='P'?'modes':k==='R'?'strum':isBeans(k)?'grains':'chain';
   buildScreens();buildInsp();buildWires();buildWctl();deckPlugin(k);
-  requestAnimationFrame(()=>{drawHow();updWires()});
+  requestAnimationFrame(()=>{drawHow();updWires();if(redraw){JPICK=null;drawJacks()}});
   history.replaceState(null,'','#'+({P:'plaits',R:'rings',F:'rings-fx',B:'beans',BX:'beans-fx'}[k]));
 }
 
@@ -2097,15 +2100,15 @@ function drawJacks(){
   const svg=$('#jackview');if(!svg)return;const W=svg.parentNode.clientWidth-20;if(W<=40)return;svg.setAttribute('width',W);clear(svg);
   const st=S(),jk=JKEYS[CUR],srcs=prm(jk[0][0]+'src').list.length===9?SRC_FX:SRC_OFF;
   const names=srcs.slice(1);const RH=28,H=Math.max(names.length,jk.length)*RH+16;svg.setAttribute('height',H);
-  const bw=Math.min(120,W*.28),xL=0,xR=W-bw;
+  const bw=Math.min(120,W*.28),bj=isBeans(CUR)?Math.max(bw,116):bw,xL=0,xR=W-bj;   // Beans: "Shape" and "Random" side by side
   const sy=i=>8+i*RH, jy=i=>8+i*RH+(names.length-jk.length)*RH/2;
   names.forEach((n,i)=>{const g=el('g',{style:'cursor:pointer'},svg);const on=JPICK===i+1;
     el('rect',{x:xL+.5,y:sy(i)+.5,width:bw,height:RH-8,fill:on?INK:PAPER,stroke:INK,'stroke-width':1},g);
     txt(g,xL+8,sy(i)+14,n,{fill:on?PAPER:INK,w:600,size:12});g.addEventListener('click',()=>{JPICK=JPICK===i+1?null:i+1;drawJacks()})});
   jk.forEach(([k,label],i)=>{const g=el('g',{style:'cursor:pointer'},svg);const src=st[k+'src'];
-    el('rect',{x:xR+.5,y:jy(i)+.5,width:bw-1,height:RH-8,fill:PAPER,stroke:INK,'stroke-width':src?2:1},g);
-    txt(g,xR+8,jy(i)+14,bw<110?label.slice(0,5):label,{fill:INK,w:600,size:12});
-    txt(g,xR+bw-8,jy(i)+14,src?'':prm(k+'src').list[0],{size:11,anchor:'end'});
+    el('rect',{x:xR+.5,y:jy(i)+.5,width:bj-1,height:RH-8,fill:PAPER,stroke:INK,'stroke-width':src?2:1},g);
+    txt(g,xR+8,jy(i)+14,bj<110?label.slice(0,5):label,{fill:INK,w:600,size:12});
+    txt(g,xR+bj-8,jy(i)+14,src?'':prm(k+'src').list[0],{size:11,anchor:'end'});
     g.addEventListener('click',()=>{STATE[CUR][k+'src']=JPICK?JPICK:0;if(JPICK&&STATE[CUR][k+'amt']===0)STATE[CUR][k+'amt']=.5;JPICK=null;emit('jack')});
     if(src){const y0=sy(src-1)+(RH-8)/2,y1=jy(i)+(RH-8)/2,x0=xL+bw,x1=xR;const mx=(x0+x1)/2;
       el('path',{d:`M${x0} ${y0} C${mx} ${y0} ${mx} ${y1} ${x1} ${y1}`,fill:'none',stroke:INK,'stroke-width':1.5},svg);
@@ -2208,10 +2211,10 @@ function drawGrains(){
   }else{
     el('line',{x1:L,y1:mid,x2:R,y2:mid,stroke:RULE,'stroke-width':1},svg);
     const bank=d[7],cw=(R-L)/15.9,yw=H-40,tone=d[5]*15;
-    if(GR.waves)for(let w=0;w<16;w++){let p='',mx=0;const o=(bank*16+w)*32;
-      for(let i=0;i<32;i++)mx=Math.max(mx,Math.abs(GR.waves[o+i]));
-      const cx=waveX(w,W);for(let i=0;i<=32;i++)p+=(i?'L':'M')+(cx-cw*.36+i/32*cw*.72).toFixed(1)+' '+(yw-GR.waves[o+i%32]/(mx||1)*12).toFixed(1);
-      el('path',{d:p,fill:'none',stroke:INK,'stroke-width':1},svg)}
+    if(GR.waves)for(let w=0;w<16;w++){let p='',mx=0;const N=128,o=(bank*16+w)*N;
+      for(let i=0;i<N;i++)mx=Math.max(mx,Math.abs(GR.waves[o+i]));
+      const cx=waveX(w,W);for(let i=0;i<=N;i++)p+=(i?'L':'M')+(cx-cw*.36+i/N*cw*.72).toFixed(2)+' '+(yw-GR.waves[o+i%N]/(mx||1)*12).toFixed(1);
+      el('path',{d:p,fill:'none',stroke:INK,'stroke-width':phone?.6:1},svg)}
     if(d[6]>.01){const cx=waveX(tone,W);el('line',{x1:cx-cw*.36,y1:H-20,x2:cx+cw*.36,y2:H-20,stroke:INK,'stroke-width':1+2*d[6]},svg)}
     txt(svg,L,H-4,rowOf('B','bank').texts[bank],{fill:INK,w:600});if(d[6]>.01)txt(svg,R,H-4,'line under a wave: the steady tone',{size:10.5,anchor:'end'});
   }
@@ -2223,11 +2226,11 @@ function drawGrains(){
     if(fx){x0=X(Math.min(d[o+1],d[o+2]));x1=X(Math.max(d[o+1],d[o+2]));x=X(d[o])}
     else{x=waveX(d[o]*15,W);const l=(d[o+2]-d[o+1])*(R-L)/2;x0=Math.max(L,x-l);x1=Math.min(R,x+l)}
     if(x1-x0<h){const c=(x0+x1)/2;x0=c-h/2;x1=c+h/2}
-    const g=el('g',{opacity:(.25+.75*open).toFixed(2)},svg);
-    el('rect',{x:x0.toFixed(1),y:y-h/2,width:(x1-x0).toFixed(1),height:h,rx:h/2,fill:PAPER,'fill-opacity':.6,stroke:INK,'stroke-width':1.5},g);
+    const g=el('g',{opacity:(.5+.5*open).toFixed(2)},svg);
+    el('rect',{x:x0.toFixed(1),y:y-h/2,width:(x1-x0).toFixed(1),height:h,rx:h/2,fill:PAPER,'fill-opacity':.85,stroke:INK,'stroke-width':1.5},g);
     x=clamp(x,x0+h/2,x1-h/2);
     if(back)el('path',{d:`M${x-3.5} ${y-4.5}L${x+4.5} ${y}L${x-3.5} ${y+4.5}Z`,fill:INK},g);
-    else el('circle',{cx:x.toFixed(1),cy:y,r:(1.5+3*open).toFixed(1),fill:INK},g);
+    else el('circle',{cx:x.toFixed(1),cy:y,r:(2+3*open).toFixed(1),fill:INK},g);
   }
   const what=kind===1?(n===1?'1 repeat':n+' repeats'):(n===1?'1 grain':n+' grains');
   log.innerHTML=`<b>${what}</b> · `+(kind===1?(frozen?'Delay, frozen: it loops a slice.':'Delay: each bead is a repeat of your sound.'):fx?(frozen?'The held sound, still playing.':`Remembers the last ${+secs.toFixed(1)} s.`):(frozen?'Held. Notes still move the steady tone.':seedLine(S())));

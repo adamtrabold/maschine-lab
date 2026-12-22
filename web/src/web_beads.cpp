@@ -11,6 +11,10 @@
 // bd_picture() is only for the page's diagram. It reads what the engine holds after a block (the
 // recording, the sounding grains, the delay's taps, the synth's waves) and changes nothing.
 //
+// flushDenormals(): wasm has no flush-to-zero mode, which the plug-ins set (web_pvoice.cpp has the story).
+// After the input goes silent, the effect's filters ring down into denormals and a PC's processor then takes
+// up to ten times as long. After each engine block those states are set to zero, as FTZ would have.
+//
 // Compiled with -DRandom=BeansRandom (web/build.sh): Beads' random generator is the shim's
 // (plugins/upstream/beads_shim), and Plaits and Rings, in this same .wasm, keep stmlib's own.
 
@@ -21,6 +25,7 @@
 #include "engine/MultiRateAdapter.h"
 
 #include <algorithm>
+#include <cfloat>
 #include <cmath>
 #include <cstdint>
 #include <memory>
@@ -49,11 +54,19 @@ template <typename Recorder> struct StereoLineOf { friend auto reach(StereoLineO
 template <typename Recorder> struct MonoLineOf { friend auto reach(MonoLineOf); };
 template <typename Recorder> struct PlayerOf { friend auto reach(PlayerOf); };
 template <typename Recorder> struct SpeedOf { friend auto reach(SpeedOf); };
+template <typename Recorder> struct BlockersOf { friend auto reach(BlockersOf); };
+template <typename Recorder> struct PreviousOf { friend auto reach(PreviousOf); };
+template <typename Recorder> struct InputLimiterOf { friend auto reach(InputLimiterOf); };
+template <typename Recorder> struct MultitapOf { friend auto reach(MultitapOf); };
 #define BEANS_RECORDER(R)                                                                                              \
     template struct ReachAny<StereoLineOf<R>, &R::stereo_delay_line_>;                                                 \
     template struct ReachAny<MonoLineOf<R>, &R::mono_delay_line_>;                                                     \
     template struct ReachAny<PlayerOf<R>, &R::granular_player_>;                                                       \
-    template struct ReachAny<SpeedOf<R>, &R::speed_>;
+    template struct ReachAny<SpeedOf<R>, &R::speed_>;                                                                  \
+    template struct ReachAny<BlockersOf<R>, &R::dc_blocker_>;                                                          \
+    template struct ReachAny<PreviousOf<R>, &R::previous_sample_>;                                                     \
+    template struct ReachAny<InputLimiterOf<R>, &R::input_limiter_>;                                                   \
+    template struct ReachAny<MultitapOf<R>, &R::multitap_delay_>;
 BEANS_RECORDER(Digital)
 BEANS_RECORDER(Vintage)
 BEANS_RECORDER(CleanTape)
@@ -73,6 +86,14 @@ BEADS_REACH(HeadPhaseOf, beads::PlayHead, float, phase_)
 BEADS_REACH(HeadStepOf, beads::PlayHead, float, phase_increment_)
 BEADS_REACH(HeadGainOf, beads::PlayHead, float, gain_)
 BEADS_REACH(TapStepOf, beads::TapEnvelope, float, phase_increment_)
+using Filters = stmlib::Svf[2];
+BEADS_REACH(TapFiltersOf, beads::MultitapDelay, Filters, filter_)
+BEADS_REACH(FilterState1Of, stmlib::Svf, float, state_1_)
+BEADS_REACH(FilterState2Of, stmlib::Svf, float, state_2_)
+BEADS_REACH(ReverbLp1Of, beads::Reverb, float, lp_1_)
+BEADS_REACH(ReverbLp2Of, beads::Reverb, float, lp_2_)
+BEADS_REACH(FlutterOf, beads::Processor, beads::WowAndFlutter, wow_and_flutter_)
+BEADS_REACH(FlutterLpOf, beads::WowAndFlutter, float, lp_)
 BEADS_REACH(ToneWaveOf, beads::WavetableVoice, float, wave_lp_)
 BEADS_REACH(ToneBankOf, beads::WavetableVoice, int, bank_)
 } // namespace beads_upstream
@@ -159,6 +180,50 @@ void withRecording(const beads::Processor &p, Visit &&visit)
         case beads::Processor::MEDIA_VINTAGE_DIGITAL: pick(p.*reach(VintageOf())); break;
         default: pick(p.*reach(DigitalOf())); break;
     }
+}
+
+/// Values below the smallest normal number become 0: see the top of the file.
+void flushDenormals(Beans &h)
+{
+    const auto flush = [](float &x) {
+        if (std::fabs(x) < FLT_MIN)
+            x = 0.f;
+    };
+    const auto flushLimiter = [&](beads::Limiter &l) {
+        flush(l.*reach(PeakOf()));
+        flush(l.*reach(SmoothPeakOf()));
+    };
+    const auto flushReverb = [&](beads::Reverb &r) {
+        flush(r.*reach(ReverbLp1Of()));
+        flush(r.*reach(ReverbLp2Of()));
+    };
+    if (!h.effect) {
+        auto &parts = *((*(h.engine.*reach(EngineSynthOf()))).*reach(SynthPartsOf()));
+        flushReverb(parts.reverb);
+        flushLimiter(parts.beforeReverb);
+        flushLimiter(parts.output);
+        return;
+    }
+    beads::Processor &p = const_cast<beads::Processor &>(processor(h));
+    flushReverb(p.*reach(ReverbOf()));
+    flushLimiter(p.*reach(BeforeReverbOf()));
+    flushLimiter(p.*reach(OutputLimiterOf()));
+    flush((p.*reach(FlutterOf())).*reach(FlutterLpOf()));
+    withRecording(p, [&](const auto &recorder, const auto &) {
+        using Recorder = std::remove_cvref_t<decltype(recorder)>;
+        auto &r = const_cast<Recorder &>(recorder);
+        const auto flushPair = [&](stmlib::Svf *filters) {
+            for (int c = 0; c < 2; ++c) {
+                flush(filters[c].*reach(FilterState1Of()));
+                flush(filters[c].*reach(FilterState2Of()));
+            }
+        };
+        flushPair(r.*reach(BlockersOf<Recorder>()));
+        flushPair((r.*reach(MultitapOf<Recorder>())).*reach(TapFiltersOf()));
+        flushLimiter(r.*reach(InputLimiterOf<Recorder>()));
+        flush((r.*reach(PreviousOf<Recorder>())).l);
+        flush((r.*reach(PreviousOf<Recorder>())).r);
+    });
 }
 
 /// Reads back what the last block recorded, into the columns.
@@ -378,7 +443,14 @@ void renderFx(Beans &h, const float *inL, const float *inR, float *outL, float *
         const int n = left > 0 ? std::min(frames, left) : frames;
         h.effectAdapter.process(inL, inR, outL, outR, n, [&h](const float *il, const float *ir, float *ol, float *orr) {
             const int samples = h.engine.block();
-            h.engine.process(il, ir, ol, orr);
+            float l[kMaxBlock], r[kMaxBlock];
+            for (int s = 0; s < samples; ++s) {   // -400 dB, for the hit detector's filters: the same guard as Rings FX's
+                const float tiny = (s & 1) ? -1e-20f : 1e-20f;
+                l[s] = il[s] + tiny;
+                r[s] = ir[s] + tiny;
+            }
+            h.engine.process(l, r, ol, orr);
+            flushDenormals(h);
             follow(h, samples);
         });
         if (h.fade < 1.f || target < 1.f)
@@ -458,6 +530,7 @@ EXPORT(bd_render) void bd_render(Beans *h, int offset, int frames)
     } else {
         h->instrumentAdapter.pull(outL, outR, frames, [h](float *l, float *r) {
             h->engine.process(nullptr, nullptr, l, r);
+            flushDenormals(*h);
             follow(*h, kMaxBlock);
             h->made += kMaxBlock;
         });

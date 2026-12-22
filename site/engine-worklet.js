@@ -168,10 +168,10 @@ class Host {
   /// An effect's input buffers in the engine's memory.
   inputs(pl) { const x = this.x, h = this.h[pl]; return isBeans(pl) ? [x.bd_in_l(h), x.bd_in_r(h)] : [x.rr_in_l(h), x.rr_in_r(h)]; }
 
-  /// The synth's 12 banks of 16 waves, 32 points each, for the page's diagram.
+  /// The synth's 12 banks of 16 waves, 128 points each, for the page's diagram.
   waves() {
-    const all = new Float32Array(12 * 16 * 32);
-    for (let i = 0; i < 192; i++) all.set(this.f32(this.x.bd_wave(i >> 4, i & 15, 32), 32), i * 32);
+    const all = new Float32Array(12 * 16 * 128);
+    for (let i = 0; i < 192; i++) all.set(this.f32(this.x.bd_wave(i >> 4, i & 15, 128), 128), i * 128);
     return all;
   }
 
