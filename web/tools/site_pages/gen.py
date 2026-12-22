@@ -16,7 +16,7 @@ from svg import chain, legend, Svg, WARN, E, draw, arrow_between
 import incmap
 from css import page_css
 
-DESCRIBES = '2415b45'   # update together with the pages when the code they describe changes
+DESCRIBES = '57a0c5a'   # update together with the pages when the code they describe changes
 CODE_PATHS = ['plugins', 'web', 'site/index.html', 'site/engine-worklet.js', 'site/param-tables.js', 'site/mi.wasm',
               ':(exclude)web/tools/site_pages', ':(exclude,glob)**/*.md']   # notes and docs don't count as code
 
@@ -255,6 +255,7 @@ def codemap():
     cchan('PLUG', 'ENG', 1, .45, G['ENG'][1] + 16)
     cchan('PLUG', 'UP', 2, .7, G['UP'][1] + 16)
     cchan('TAB', 'ENG', 3, .6, G['ENG'][1] + 42)
+    cchan('TAB', 'CFG', 6, .72, G['CFG'][1] + 24)
     # tables -> params: down the centre, into the params box from the right
     pa = side('TAB', 'r', .85)
     edge('TAB', 'PAR', [pa, (cx[4], pa[1]), (cx[4], G['PAR'][1] + G['PAR'][3] - 16), (G['PAR'][0] + G['PAR'][2] + 2, G['PAR'][1] + G['PAR'][3] - 16)])
