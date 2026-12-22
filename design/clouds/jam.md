@@ -111,3 +111,111 @@ An **effect**, because putting a sound through it is what Clouds does. **Tide** 
 6. How loud are the modes, qualities and mix positions against each other? The owner's level matching is about blending two outputs. Whether he wants it for dry/wet too isn't stated, so it becomes a question for him if the measurements show a dip.
 
 NEXT: product designer (visual focus) — the memory strip and the hold gesture decide which of Tide, Well and Shelf a player can grasp, and that should be tested before I structure anything further.
+
+## Product designer (visual focus) — turn 2
+
+The owner, asked how he wants to use Clouds, replied: "Does it come with a sound source?" It doesn't, and he hasn't decided. So the effect is the main case below.
+
+Sketches of the ideas marked *(sketch N)*: `notes/visual-strip-sketches.svg`. Line drawings only, not a proposed look.
+
+### The draw
+
+Run with Python's `secrets`, from lists I wrote first: strategy 7 of 12, **"Work at a different speed"**; field 4 of 16, **birdwatching**; second field 3 of 16, **darkroom printing**; constraint 5 of 8, **one finger only**.
+
+### Your question: can the strip and the hold gesture make Tide, Well and Shelf graspable?
+
+In the browser, yes for all three. On the device nobody sees the strip, so each has to be graspable by ear or by finger. They come out differently:
+
+| | By ear, no picture | Verdict |
+|---|---|---|
+| **Tide** | Yes, if the door opens on the beat. You hear the bar change. | Keep. Needs the two fixes below. |
+| **Well** | Not as written. | Reshape into Contact sheet, below. |
+| **Shelf** | Only if you put things there yourself. | Shrink: keeping is a deliberate act. |
+
+**The picture** *(sketches 1, 2)*. A strip with *now* at the right and *oldest* at the left, and a door at the *now* end. Open: sound enters and the strip slides. Held: the door is a thick bar and the strip stands still. **Still means held** is the whole lesson. The door and a word say it too, so it works with reduced motion. The green lamp stays for "note held", as the site's rule says.
+
+### Tide: keep, with two things to fix
+
+- **It holds a patchwork, not one catch** *(sketch 3)*. At 120 BPM one beat is 0.5 s and the best quality remembers about 1.0 s, so half of what's held is from the time before. I like that: old and new lie side by side with a seam. But Position decides which one you hear, so Tide should start near *now* or it will sound late.
+- **The freeze's own reverb is slower than the beat.** The fade between feedback and added reverb moves 0.0005 per 32-sample block (`dsp/granular_processor.cc:190`), a time constant of about 2 s at 32 kHz. On a fast tide it never settles, so with Feedback up the reverb will swell and sink. That may be lovely or seasick; someone has to listen.
+
+### Well becomes Contact sheet *(sketch 5)*
+
+Two problems with sixteen even depths:
+- At best quality they're about 60 ms apart, so neighbouring pads will sound nearly alike.
+- Letting go lets sound in again, so the memory has changed before the next pad. You can't play a phrase from one catch.
+
+The darkroom answer is a contact sheet: every frame of the roll, small, side by side.
+- **Each pad is one sixteenth note of the memory.** Pad 1 is just now, pad 16 is a bar ago. That's the step grid a Maschine player already has in their hands.
+- **The first pad shuts the door. It opens again on the next bar line after the last pad is let go,** so a phrase stays on one catch.
+- **In the browser each pad draws its own slice of sound.** The pads become the picture.
+- Cost: 16 sixteenths at 120 BPM is 2 s. That needs the 4.1 s memory (8-bit stereo). Best quality reaches about 8 pads, 16-bit mono about 15. Pads past the end should be blank in the browser and repeat the oldest slice on the device.
+- It's still nothing if MIDI doesn't reach the effect.
+
+### Shelf: smaller
+
+If every freeze is shelved, Tide fills four places in four bars and nobody knows what's on them. Instead: **Keep** puts the current catch on the shelf, and a knob reads `Live`, `1`, `2`, `3`, `4`, or `2 empty`. Separately, one step **Back** undoes the last hold. Back is the part you want in the moment; the shelf is for tomorrow.
+
+### New directions
+
+**7. Answer** (birdwatching: you only hear birds once you stop moving) *(sketch 4)*. While you play, it listens and stays quiet. When you stop, it shuts the door and speaks from what you just played. Come back in and it hushes.
+- The hold gesture is *not playing*. No pads, no button, no MIDI.
+- It solves "what is it doing?" without a screen: you're playing, so it's listening.
+- Unlike Tide, it follows the player and not the clock.
+- Risks: a part with no gaps never triggers it; it needs a level threshold; and it notices the gap a moment late, so it must read from just before the silence.
+
+**8. Reach** (one finger) *(sketch 6)*. Holding and going back are one movement. The far right of the touch strip is Live. Anywhere else holds the sound, and further left goes further back. Slide home to let sound in.
+- The strip under the finger *is* the memory strip in the browser. It's the closest the device gets to a picture.
+- It needs no "finger lifted" message, only a position. As a knob, it needs no MIDI at all.
+- Cost: you lose Position while sound is still coming in, which is Loop mode's delay time. So it's a gesture on top of Hold and Position, not a replacement.
+- Unknown: whether the strip (CC1) reaches an insert effect. Same risk as device test 3.
+
+**9. Develop** (darkroom, and "work at a different speed"). A caught sound comes up slowly, like a print in the tray, but in reverse: at first you recognise it, then over 1, 4 or 8 bars it dissolves. One knob sets how long.
+- This is **Far** with time in it, and I'd fold Far into it: turn by hand, or let it travel after each catch.
+- It gives a held sound somewhere to go, not just a wobble.
+
+**10. Test strip** (darkroom: one print, exposed in steps to find the right one). Hold a catch, then run a finger over the pads: the same sound at sixteen settings of one knob. Our Note source already does this on any jack, so it's a preset and a browser demo, not a new feature.
+
+### One hold, four ways to work it
+
+Tide, Answer and a plain hold aren't three modules. They're one question: **who shuts the door?** `Hand`, `Clock`, `Gap`, plus `Hit` (a loud sound comes in, and the door shuts behind it). One knob, with the division or threshold next to it. That's my strongest structural suggestion, and yours to break.
+
+### Playing with no picture
+
+- **Hold shouldn't catch silence.** If nothing has come in, it should wait and read `Waiting`. Otherwise the first thing a new player does is freeze nothing and think it's broken.
+- **Density has a dead spot in the middle.** In Granular, 47 to 53 % sets the overlap to zero, so no grains start on their own (`dsp/granular_processor.cc:97-104`). A 50 % default would sound broken. Start elsewhere.
+- **Let the value carry the honesty, not the name.** Density and Texture keep their names, so the hand learns where they are. The value says what they do in this mode:
+
+| | Granular | Stretch, Loop | Spectral |
+|---|---|---|---|
+| **Density** | `Even 30%` · `Pads only` · `Random 30%` | `Smear 30%` | `Refresh 30%` |
+| **Texture** | `Hard` to `Soft`, then `Smear 30%` | `Dark 30%` · `Open` · `Thin 30%` | `Coarse 30%` (placeholder) |
+
+A knob's text can always be right while you turn it. Whether it also updates when *Mode* changes is device test 4. If it doesn't, the text is stale until touched, which is survivable. `Pads only` must change if pads don't reach the effect.
+
+### In the browser
+
+- **What feeds it:** the page already has Drum loop, Plaits, Microphone and Samples for Rings FX. Reuse them. I'd add one default: a loop of **four sounds nobody could mix up**, played by our own Plaits. When you reach back, you can say "that's the bell", which proves the depth worked.
+- **Density and Texture, shown:** in Granular, marks under the strip show where each grain reads: how many is Density, their edges are Texture, their length is Size. Stretch shows one window moving, Loop shows brackets, Spectral shows a held spectrum and not a strip. Changing mode changes the *kind* of drawing. This needs the engine to report grains to the page without touching upstream code; a question for the engineer.
+- **The wipe, shown before it happens:** on the quality knob, and on moves into or out of Spectral, the strip empties. Say so next to the knob.
+
+### Dropped or parked
+
+- **0, unfolded:** agreed, yardstick only.
+- **2, Well as sixteen even depths:** dropped for Contact sheet.
+- **4, Shelf that fills itself:** dropped for Keep and Back.
+- **5, Far on its own:** folded into Develop.
+- **3, Choir:** kept, not as the default. It's the one that plays in key, but it's Granular only and needs MIDI. A good second meaning for the pads.
+- **6, Its own rain:** open, not dropped, because the owner asked about a sound source. **It would add something the module doesn't have.** Clouds only processes incoming sound. Plaits feeding Clouds may give him the same thing with nothing invented.
+
+### Where I lean
+
+**Who shuts the door** as the spine, with **Answer** as the surprise and **Clock** as the safe one. **Contact sheet** for pads. **Develop** as the one performing knob. All but Contact sheet work with no MIDI.
+
+### Added for feasibility
+
+7. Can we detect a gap or a hit in the input cheaply, and how late?
+8. Can the page learn where grains read, without changing upstream code?
+9. How does the freeze reverb behave with the door opening every beat?
+
+NEXT: design director — there are now two spines to choose between (the clock shuts the door, or the player does) and two meanings for pads (when, or pitch). That's a steering call, and the systems designer should structure whichever survives.
