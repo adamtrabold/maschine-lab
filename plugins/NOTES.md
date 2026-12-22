@@ -1,4 +1,8 @@
-# Plaits / Rings / Rings FX for Maschine+ — builder notes
+# Plates / Frings / Frings FX for Maschine+ — builder notes
+
+**Renamed 2026-12-21** (owner: "Change names of. plaits to plates, and rings to frings", "Frings FX",
+"Everything, IDs too"): Plaits → **Plates**, Rings → **Frings**, Rings FX → **Frings FX**, with new
+class IDs. Sections written before then use the old names for the same plug-ins; see "Names".
 
 Updated 2026-12-19 (Review 4 round; spec v1.5 + Pitch Hold). Status: **spec v1.5 = v1.4 build + 3 changes; spec v1.4 (jacks, LFOs, ADSR, Note source, Pitch,
 JON chords, FX Strum/Follower, page-1 Patch fallback) implemented, plus the owner's Level jack
@@ -11,17 +15,17 @@ on-device test is in INSTALL.md.
 
 | Bundle | Name (test build) | What | Buses | Rows |
 |---|---|---|---|---|
-| `Plaits.vst3` | Plaits | Plaits instrument, Mono/Legato/2/4/6/8 voices | events in → stereo out | 53 (+ Patch in the fallback build) |
-| `Rings.vst3` | Rings | Rings instrument, one Rings with its own polyphony 1–4, incl. the 6 Peace models | events in → stereo out | 44 (+ Patch) |
-| `RingsFX.vst3` | Rings FX | Rings effect, host audio = exciter, dry/wet | stereo/mono in + events in → stereo out | 45 (+ Patch) |
+| `Plates.vst3` | Plates | Plaits as an instrument, Mono/Legato/2/4/6/8 voices | events in → stereo out | 53 (+ Patch in the fallback build) |
+| `Frings.vst3` | Frings | Rings as an instrument, one Rings with its own polyphony 1–4, incl. the 6 Peace models | events in → stereo out | 44 (+ Patch) |
+| `FringsFX.vst3` | Frings FX | Rings as an effect, host audio = exciter, dry/wet | stereo/mono in + events in → stereo out | 45 (+ Patch) |
 
-- Ready to copy: `dist/VST/*.vst3`, archive `dist/plaits-rings-wip.tar.gz` (rebuilt after the rename). Each bundle
+- Ready to copy: `dist/VST/*.vst3`, archive `dist/plates-frings-wip.tar.gz` (rebuilt after the 2026-12-21 rename). Each bundle
   carries LICENSES.md and the full third-party license texts in `Contents/Resources/`.
 - Vendor "WIP Lab". Names, class IDs: **not frozen** (owner decision pending; class IDs and state
   magics changed from the provisional build, so nothing saved with that build loads).
 - Owner decisions built in, each switchable in one place:
   - Random Mod IN (all three) — to remove, delete the 5 rows from the tables.
-  - Peace models in Rings — `ResonatorConfig.h kPeaceInInstrument` (confirmed yes).
+  - Peace models in Frings — `ResonatorConfig.h kPeaceInInstrument` (confirmed yes).
   - Names/vendor — `PVoiceConfig.h`, `ResonatorConfig.h`.
 
 ## Layout
@@ -410,6 +414,23 @@ Also: `tools/package.sh` (bundle list, archive `plaits-rings-wip.tar.gz`), `test
 Source files, folders and C++ namespaces keep their old names (`plugins/pvoice/PVoice*`,
 `plugins/resonator/Resonator*`, `namespace pvoice`/`resonator`), so the web build's file layout
 is unchanged. In this file, older sections now say Plaits/Rings/Rings FX too.
+
+### Renamed again (owner, 2026-12-21)
+
+Verbatim: "Change names of. plaits to plates, and rings to frings"; asked what Rings FX becomes →
+"Frings FX"; asked whether to keep the class IDs so saved projects load → "Everything, IDs too".
+
+| Was | Now: display name | Bundle folder / CMake target | Slug (exported table) | Class ID |
+|---|---|---|---|---|
+| Plaits | Plates | `Plates.vst3` / `Plates` | `plates` | new (`PVoiceParams.h`) |
+| Rings | Frings | `Frings.vst3` / `Frings` | `frings` | new (`ResonatorParams.h`) |
+| Rings FX | Frings FX | `FringsFX.vst3` / `FringsFX` | `frings-fx` | new (`ResonatorParams.h`) |
+
+Kept: the state magics (`PVOI`, `RRES`, `RRFX`) and the state format, the folders, files and
+namespaces (`pvoice`, `resonator`), the upstream library targets (`mi_plaits`, `mi_rings`) and
+`tools/mi_render` (it renders Mutable's own code). The archive is `dist/plates-frings-wip.tar.gz`.
+The 3051426 baseline keeps the old names; `tests/renamed.py` maps them for both harnesses.
+Sections of this file written before 2026-12-21 keep the old names.
 
 ## Review round (REVIEW.md) — what changed
 

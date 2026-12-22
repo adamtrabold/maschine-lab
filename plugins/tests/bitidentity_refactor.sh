@@ -17,11 +17,11 @@
 #      at 0 / .25 / .5 / .75 / 1 / default. Default and page-1 builds. Plus each bundle's
 #      moduleinfo.json.
 #   2. The render corpus: every case of the list below rendered with the new plug-ins and compared
-#      with the baseline WAV (the file bytes, header included). Plaits, Rings, Rings FX; host rates
+#      with the baseline WAV (the file bytes, header included). Plates, Frings, Frings FX; host rates
 #      44.1 / 48 / 96 kHz; odd block sizes; every engine, mode, model, polyphony, jack x source,
 #      the performance controls, Random Mod (seeded with LAB_TEST_WANDER_SEED), host behaviours
 #      (reactivate, event flush, note IDs, broken maxSamplesPerBlock, song-position jumps), the
-#      Rings FX recovery guard (LAB_TEST_NAN_AT_BLOCK), and the page-1 build with every Patch.
+#      Frings FX recovery guard (LAB_TEST_NAN_AT_BLOCK), and the page-1 build with every Patch.
 #   3. State compatibility: the baseline's saved states (non-default values; plus hand-made older
 #      ones: format version 1, and a v2 save without the newest rows) loaded into the new build:
 #      the values it shows, the state it saves back (must be the same bytes) and the sound must
@@ -34,6 +34,9 @@
 #   Renders (sections 2 and 4, and every state's .wav) are compared byte for byte, except those
 #   listed with their reason in tests/bitidentity_expected.txt (changes the owner asked for); each
 #   is reported, and a listed one that comes out identical fails the run.
+#   The baseline was captured under the names before the rename (Plaits, Rings, RingsFX; old class
+#   IDs): tests/renamed.py maps its names, case IDs, file names and class IDs to the current ones,
+#   and nothing else (values, state bytes and samples are compared as they are).
 # Exit status 0 = everything identical. Any difference is listed and makes it non-zero.
 #
 # CAPTURE=1 tests/bitidentity_refactor.sh <build> <baseline> <page-1 build>   writes the baseline
@@ -52,12 +55,18 @@ JOBS=${JOBS:-2}
 CAPTURE=${CAPTURE:-0}
 C=$BASE/corpus/native
 IN=$BASE/inputs
+MAP=$here/tests/renamed.py
+PLUGINS="Plates Frings FringsFX"
+# A capture runs on the 3051426 build, whose bundles and corpus files have the names before the
+# rename: names() gives them the names of the build being run.
+names() { if [ "$CAPTURE" = 1 ]; then python3 -I "$MAP" old; else cat; fi; }
+BUNDLES=$(echo "$PLUGINS" | names)
 start=$(date +%s)
 status=0
 fail() { echo "FAIL: $*"; status=1; }
 
 for d in "$B/VST3/Release" "$B1/VST3/Release"; do
-    for p in Plaits Rings RingsFX; do [ -d "$d/$p.vst3" ] || { echo "missing $d/$p.vst3"; exit 2; }; done
+    for p in $BUNDLES; do [ -d "$d/$p.vst3" ] || { echo "missing $d/$p.vst3"; exit 2; }; done
 done
 if [ "$CAPTURE" = 1 ]; then
     [ -e "$C" ] && { echo "$C exists: refusing to overwrite a baseline corpus"; exit 2; }
@@ -68,6 +77,13 @@ else
     [ -d "$C/wav" ] || { echo "no baseline corpus in $C (see $BASE/README.md)"; exit 2; }
     T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
     OUT=$T; mkdir -p "$T/wav" "$T/params" "$T/states"
+    # The baseline's text files under the current names (tests/renamed.py); binaries are read from
+    # $C under the baseline's names.
+    BT=$T/base; mkdir -p "$BT/params" "$BT/states"
+    python3 -I "$MAP" text "$C/cases.txt" > "$BT/cases.txt"
+    for f in "$C"/params/* "$C"/states/*.show; do
+        rel=${f#"$C"/}; python3 -I "$MAP" text "$f" > "$BT/$(echo "$rel" | python3 -I "$MAP" new)"
+    done
 fi
 HOST=$BASE/bin/vst3render   # a fixed host for the corpus: section 2 then tests only the plug-ins
 [ -x "$HOST" ] || { echo "missing $HOST"; exit 2; }
@@ -175,15 +191,15 @@ expected=0   # renders that differ as tests/bitidentity_expected.txt says they m
 reason() { grep -v '^#' "$EXPECTED_FILE" | awk -v id="$1" '$1 == id { $1 = ""; sub(/^ /, ""); print; f = 1 } END { exit !f }'; }
 for build in std page1; do
     V=$B/VST3/Release; [ $build = page1 ] && V=$B1/VST3/Release
-    for p in Plaits Rings RingsFX; do
+    for p in $BUNDLES; do
         python3 -I "$OUT/paramdump.py" "$V/$p.vst3/Contents/x86_64-linux/$p.so" > "$OUT/params/$p-$build.txt" 2>&1 || fail "param dump $p ($build)"
         cp "$V/$p.vst3/Contents/Resources/moduleinfo.json" "$OUT/params/$p-$build.moduleinfo.json" 2>/dev/null || fail "no moduleinfo.json: $p ($build)"
         [ "$CAPTURE" = 1 ] && continue
         for f in "$p-$build.txt" "$p-$build.moduleinfo.json"; do
-            if cmp -s "$C/params/$f" "$OUT/params/$f"; then pt_same=$((pt_same + 1))
-            elif [ "${f%.txt}" != "$f" ] && msg=$(python3 -I "$APPENDED" table "$C/params/$f" "$OUT/params/$f"); then
+            if cmp -s "$BT/params/$f" "$OUT/params/$f"; then pt_same=$((pt_same + 1))
+            elif [ "${f%.txt}" != "$f" ] && msg=$(python3 -I "$APPENDED" table "$BT/params/$f" "$OUT/params/$f"); then
                 pt_same=$((pt_same + 1)); appended=$((appended + 1)); echo "params/$f: identical but for rows $msg"
-            else pt_diff=$((pt_diff + 1)); fail "params/$f differs:"; diff "$C/params/$f" "$OUT/params/$f" | head -20; fi
+            else pt_diff=$((pt_diff + 1)); fail "params/$f differs:"; diff "$BT/params/$f" "$OUT/params/$f" | head -20; fi
         done
     done
 done
@@ -206,91 +222,91 @@ ALL_PERF = '65536=0.85@0.3,65537=0.7@0.2,65538=0.6@0.4'
 N3 = '--notes 48:0:0.5:1,55:0.15:0.5:0.6,60:0.3:0.4:0.3'
 PRESS = '--pressure 48:0.25:0.8,55:0.35:0.5'
 
-# ---- Plaits: params 0 Engine (/23) 1 Harm 2 Timbre 3 Morph 4 Mode (/3) 5 Decay 6 Timbre Env 7 Morph Env
+# ---- Plates: params 0 Engine (/23) 1 Harm 2 Timbre 3 Morph 4 Mode (/3) 5 Decay 6 Timbre Env 7 Morph Env
 # 8 Colour 9 Pitch Env 10 Voices (/5) 11 Velocity 12 Pressure 13 Out>Aux 14 Tune 15 Bend 16 Glide
 # 17-21 Random Mod 22-25 ADSR 26 Pitch (/73) 27 Note Base (/127) 28 LFO Phase, jacks 29+4j (Src/7, Amt, Shape/6, Rate)
 # jack order: Timbre, Morph, Harmonics, FM, Model, Level
 base = {1: .3, 2: .6, 3: .4}
 for e in range(24):
     for m in range(4):
-        add('plaits-engine-mode-48k', 'Plaits', '--rate 48000 --block 128 --seconds 1 %s %s' % (prm({0: e / 23, 4: m / 3, **base}), N3))
+        add('plates-engine-mode-48k', 'Plates', '--rate 48000 --block 128 --seconds 1 %s %s' % (prm({0: e / 23, 4: m / 3, **base}), N3))
 for e in range(24):
-    add('plaits-engine-44k', 'Plaits', '--rate 44100 --block 100 --seconds 1 %s %s' % (prm({0: e / 23, 4: 1 / 3, **base}), N3))
-    add('plaits-engine-96k', 'Plaits', '--rate 96000 --block 333 --seconds 0.8 %s %s' % (prm({0: e / 23, 4: 0, **base}), N3))
+    add('plates-engine-44k', 'Plates', '--rate 44100 --block 100 --seconds 1 %s %s' % (prm({0: e / 23, 4: 1 / 3, **base}), N3))
+    add('plates-engine-96k', 'Plates', '--rate 96000 --block 333 --seconds 0.8 %s %s' % (prm({0: e / 23, 4: 0, **base}), N3))
 for v in range(6):
     for e in (8, 20):
         g = {16: 0.15} if v < 2 else {}
-        add('plaits-voices', 'Plaits', '--rate 48000 --block 128 --seconds 1.5 %s --notes 48:0:0.6:1,52:0.1:0.6:0.8,55:0.2:0.6:0.7,59:0.3:0.6:0.9,62:0.4:0.6:0.5,64:0.5:0.6:1,48:0.9:0.3:0.4,72:1.0:0.4:1' % prm({0: e / 23, 10: v / 5, **g}))
+        add('plates-voices', 'Plates', '--rate 48000 --block 128 --seconds 1.5 %s --notes 48:0:0.6:1,52:0.1:0.6:0.8,55:0.2:0.6:0.7,59:0.3:0.6:0.9,62:0.4:0.6:0.5,64:0.5:0.6:1,48:0.9:0.3:0.4,72:1.0:0.4:1' % prm({0: e / 23, 10: v / 5, **g}))
 for e in (0, 8, 11, 15, 21, 14):
-    add('plaits-knobs', 'Plaits', '--rate 44100 --block 128 --seconds 1.2 %s %s' % (prm({0: e / 23, 1: .7, 2: .2, 3: .9, 5: .8, 6: .9, 7: .2, 8: .9, 9: .75, 11: .4, 13: .6, 14: .75, 15: 7 / 24}), N3))
-    add('plaits-adsr', 'Plaits', '--rate 48000 --block 64 --seconds 1.5 %s %s' % (prm({0: e / 23, 4: 1, 22: .3, 23: .55, 24: .4, 25: .6, 5: .1}), N3))
-    add('plaits-perf', 'Plaits', '--rate 48000 --block 128 --seconds 1.2 --params 0=%s,12=0.2,15=0.5,4=0.3333333333,%s %s %s' % (n(e / 23), ALL_PERF, N3, PRESS))
+    add('plates-knobs', 'Plates', '--rate 44100 --block 128 --seconds 1.2 %s %s' % (prm({0: e / 23, 1: .7, 2: .2, 3: .9, 5: .8, 6: .9, 7: .2, 8: .9, 9: .75, 11: .4, 13: .6, 14: .75, 15: 7 / 24}), N3))
+    add('plates-adsr', 'Plates', '--rate 48000 --block 64 --seconds 1.5 %s %s' % (prm({0: e / 23, 4: 1, 22: .3, 23: .55, 24: .4, 25: .6, 5: .1}), N3))
+    add('plates-perf', 'Plates', '--rate 48000 --block 128 --seconds 1.2 --params 0=%s,12=0.2,15=0.5,4=0.3333333333,%s %s %s' % (n(e / 23), ALL_PERF, N3, PRESS))
 for e in (6, 7, 14):   # chord engines: the strip steps chords
-    add('plaits-strip-chords', 'Plaits', '--rate 44100 --block 128 --seconds 1.2 --params 0=%s,65537=0.1@0.1,65537=0.6@0.5,65537=1@0.8 --notes 48:0:1:1' % n(e / 23))
+    add('plates-strip-chords', 'Plates', '--rate 44100 --block 128 --seconds 1.2 --params 0=%s,65537=0.1@0.1,65537=0.6@0.5,65537=1@0.8 --notes 48:0:1:1' % n(e / 23))
 for pitch in (0, 25, 49, 73):
-    add('plaits-pitch-notebase', 'Plaits', '--rate 48000 --block 128 --seconds 1 %s --notes 36:0:0.3:1,60:0.4:0.3:1,61:0.7:0.2:1' % prm({0: 21 / 23, 26: pitch / 73, 27: 36 / 127, 41: 3 / 7, 42: 1.0, 45: 3 / 7, 46: 1.0}))
+    add('plates-pitch-notebase', 'Plates', '--rate 48000 --block 128 --seconds 1 %s --notes 36:0:0.3:1,60:0.4:0.3:1,61:0.7:0.2:1' % prm({0: 21 / 23, 26: pitch / 73, 27: 36 / 127, 41: 3 / 7, 42: 1.0, 45: 3 / 7, 46: 1.0}))
 for j in range(6):
     for s in range(1, 8):
         p = {0: (0 if j == 4 else 8) / 23, 4: 1 / 3, 29 + 4 * j: s / 7, 30 + 4 * j: .85, 31 + 4 * j: (s % 7) / 6, 32 + 4 * j: rate_hz(3 + s)}
         if s == 2 and j % 2: p[28] = 1   # LFO Phase Note
-        add('plaits-jacks', 'Plaits', '--rate 48000 --block 128 --seconds 1.2 --params %s,%s %s %s' % (prm(p).split(' ')[1], ALL_PERF, N3, PRESS))
+        add('plates-jacks', 'Plates', '--rate 48000 --block 128 --seconds 1.2 --params %s,%s %s %s' % (prm(p).split(' ')[1], ALL_PERF, N3, PRESS))
     p = {0: 8 / 23, 4: 1 / 3, 29 + 4 * j: 2 / 7, 30 + 4 * j: .1, 31 + 4 * j: 4 / 6, 32 + 4 * j: .2}   # negative Amt, synced-free rate
-    add('plaits-jacks', 'Plaits', '--rate 44100 --block 128 --seconds 1.2 %s %s' % (prm(p), N3))
+    add('plates-jacks', 'Plates', '--rate 44100 --block 128 --seconds 1.2 %s %s' % (prm(p), N3))
     p = {0: 8 / 23, 4: 1 / 3, 29 + 4 * j: 2 / 7, 30 + 4 * j: .7, 31 + 4 * j: 1 / 6, 32 + 4 * j: .3}   # LFO synced to tempo
-    add('plaits-jacks', 'Plaits', '--rate 48000 --block 128 --seconds 1.5 --tempo 132 --play-from 0 %s %s' % (prm(p), N3))
+    add('plates-jacks', 'Plates', '--rate 48000 --block 128 --seconds 1.5 --tempo 132 --play-from 0 %s %s' % (prm(p), N3))
 for clk, extra in ((0, '--tempo 120 --play-from 0'), (0, '--tempo 97'), (0, '--tempo 140 --play-from 3.5 --jump 0.7:0'), (0, '--tempo 120 --play-from 0 --no-position'),
                    (0.5, ''), (1, '')):
     for steps in (0, .5, 1):
-        add('plaits-random-mod', 'Plaits', '--rate 48000 --block 128 --seconds 1.5 %s %s %s' % (extra, prm({0: 2 / 23, 17: .8, 18: clk, 19: 11 / 16, 20: .7, 21: steps}), N3))
+        add('plates-random-mod', 'Plates', '--rate 48000 --block 128 --seconds 1.5 %s %s %s' % (extra, prm({0: 2 / 23, 17: .8, 18: clk, 19: 11 / 16, 20: .7, 21: steps}), N3))
 for rate, blk in ((44100, 1), (44100, 7), (48000, 17), (96000, 255), (44100, 1000), (96000, 4096), (48000, 31)):
     sec = 0.3 if blk == 1 else 1
-    add('plaits-blocks', 'Plaits', '--rate %d --block %d --seconds %s %s %s' % (rate, blk, sec, prm({0: 10 / 23, 10: .6, 17: .5, 18: .5}), N3))
-add('plaits-host', 'Plaits', '--rate 48000 --block 256 --seconds 1.2 --flush-events %s %s' % (prm({0: 8 / 23}), N3))
-add('plaits-host', 'Plaits', '--rate 48000 --block 512 --announce 64 --seconds 1.2 %s %s' % (prm({0: 8 / 23}), N3))
-add('plaits-host', 'Plaits', '--rate 44100 --block 128 --seconds 1.2 --reactivate 0.4 %s %s' % (prm({0: 15 / 23, 10: 1}), N3))
-add('plaits-host', 'Plaits', '--rate 48000 --block 128 --seconds 1.2 --note-ids %s --notes 48:0:0.5:1,48:0.1:0.5:0.5,48:0.2:0.2:0.8 --pressure 48:0.15:0.9' % prm({0: 8 / 23, 10: 1, 12: 1.0}))
-add('plaits-host', 'Plaits', '--rate 48000 --block 128 --seconds 1.2 --params 0=0.3478260870,1=0.2@0.1,2=0.9@0.3,3=0.1@0.5,0=0.5@0.6 %s' % N3)
+    add('plates-blocks', 'Plates', '--rate %d --block %d --seconds %s %s %s' % (rate, blk, sec, prm({0: 10 / 23, 10: .6, 17: .5, 18: .5}), N3))
+add('plates-host', 'Plates', '--rate 48000 --block 256 --seconds 1.2 --flush-events %s %s' % (prm({0: 8 / 23}), N3))
+add('plates-host', 'Plates', '--rate 48000 --block 512 --announce 64 --seconds 1.2 %s %s' % (prm({0: 8 / 23}), N3))
+add('plates-host', 'Plates', '--rate 44100 --block 128 --seconds 1.2 --reactivate 0.4 %s %s' % (prm({0: 15 / 23, 10: 1}), N3))
+add('plates-host', 'Plates', '--rate 48000 --block 128 --seconds 1.2 --note-ids %s --notes 48:0:0.5:1,48:0.1:0.5:0.5,48:0.2:0.2:0.8 --pressure 48:0.15:0.9' % prm({0: 8 / 23, 10: 1, 12: 1.0}))
+add('plates-host', 'Plates', '--rate 48000 --block 128 --seconds 1.2 --params 0=0.3478260870,1=0.2@0.1,2=0.9@0.3,3=0.1@0.5,0=0.5@0.6 %s' % N3)
 
-# ---- Rings: 0 Model (/11) 1 Structure 2 Brightness 3 Damping 4 Position 5 Polyphony ((n-1)/3) 6 Velocity 7 Pressure
+# ---- Frings: 0 Model (/11) 1 Structure 2 Brightness 3 Damping 4 Position 5 Polyphony ((n-1)/3) 6 Velocity 7 Pressure
 # 8 Vel Target (/2) 9 Tune ((st+24)/48) 10 Bend 11-15 Random Mod 16 Clip 17-20 ADSR 21 Pitch 22 Note Base 23 LFO Phase,
 # jacks 24+4j (Src/7) order Structure, Brightness, Damping, Position, FM
 RN = '--notes 48:0:0.2:1,55:0.05:0.2:0.7,60:0.1:0.2:0.5,48:0.6:0.2:1,67:0.9:0.3:0.8'
 for m in range(12):
     for poly in (1, 2, 3, 4):
-        add('rings-model-poly-48k', 'Rings', '--rate 48000 --block 128 --seconds 1.5 %s %s' % (prm({0: m / 11, 5: (poly - 1) / 3}), RN))
-    add('rings-model-44k', 'Rings', '--rate 44100 --block 100 --seconds 1.2 %s %s' % (prm({0: m / 11}), RN))
-    add('rings-model-96k', 'Rings', '--rate 96000 --block 333 --seconds 1 %s %s' % (prm({0: m / 11}), RN))
-    add('rings-knobs', 'Rings', '--rate 48000 --block 64 --seconds 1.5 %s %s' % (prm({0: m / 11, 1: .8, 2: .3, 3: .9, 4: .6, 6: .9, 9: 31 / 48, 10: 5 / 24, 16: 0}), RN))
+        add('frings-model-poly-48k', 'Frings', '--rate 48000 --block 128 --seconds 1.5 %s %s' % (prm({0: m / 11, 5: (poly - 1) / 3}), RN))
+    add('frings-model-44k', 'Frings', '--rate 44100 --block 100 --seconds 1.2 %s %s' % (prm({0: m / 11}), RN))
+    add('frings-model-96k', 'Frings', '--rate 96000 --block 333 --seconds 1 %s %s' % (prm({0: m / 11}), RN))
+    add('frings-knobs', 'Frings', '--rate 48000 --block 64 --seconds 1.5 %s %s' % (prm({0: m / 11, 1: .8, 2: .3, 3: .9, 4: .6, 6: .9, 9: 31 / 48, 10: 5 / 24, 16: 0}), RN))
 for m in (0, 2, 3, 6, 9):
     for vt in range(3):
-        add('rings-vel-target', 'Rings', '--rate 48000 --block 128 --seconds 1.2 %s --notes 48:0:0.2:1,48:0.4:0.2:0.3,55:0.8:0.2:0.6' % prm({0: m / 11, 8: vt / 2, 6: 1.0}))
+        add('frings-vel-target', 'Frings', '--rate 48000 --block 128 --seconds 1.2 %s --notes 48:0:0.2:1,48:0.4:0.2:0.3,55:0.8:0.2:0.6' % prm({0: m / 11, 8: vt / 2, 6: 1.0}))
 for m in (0, 1, 2, 4, 5, 7):
-    add('rings-perf', 'Rings', '--rate 48000 --block 128 --seconds 1.5 --params 0=%s,7=0.9,10=0.25,%s %s %s' % (n(m / 11), ALL_PERF, RN, PRESS))
-    add('rings-strip', 'Rings', '--rate 44100 --block 128 --seconds 1.2 --params 0=%s,65537=0.2@0.1,65537=0.9@0.5 --notes 48:0:0.2:1,48:0.4:0.2:1,52:0.8:0.2:1' % n(m / 11))
+    add('frings-perf', 'Frings', '--rate 48000 --block 128 --seconds 1.5 --params 0=%s,7=0.9,10=0.25,%s %s %s' % (n(m / 11), ALL_PERF, RN, PRESS))
+    add('frings-strip', 'Frings', '--rate 44100 --block 128 --seconds 1.2 --params 0=%s,65537=0.2@0.1,65537=0.9@0.5 --notes 48:0:0.2:1,48:0.4:0.2:1,52:0.8:0.2:1' % n(m / 11))
 for pitch in (0, 25, 61):
-    add('rings-pitch-notebase', 'Rings', '--rate 48000 --block 128 --seconds 1.2 %s --notes 36:0:0.2:1,40:0.4:0.2:1,72:0.8:0.2:1' % prm({0: 2 / 11, 21: pitch / 73, 22: 36 / 127, 24: 3 / 7, 25: .9}))
+    add('frings-pitch-notebase', 'Frings', '--rate 48000 --block 128 --seconds 1.2 %s --notes 36:0:0.2:1,40:0.4:0.2:1,72:0.8:0.2:1' % prm({0: 2 / 11, 21: pitch / 73, 22: 36 / 127, 24: 3 / 7, 25: .9}))
 for j in range(5):
     for s in range(1, 8):
         p = {0: 2 / 11, 24 + 4 * j: s / 7, 25 + 4 * j: .85, 26 + 4 * j: (s % 7) / 6, 27 + 4 * j: rate_hz(2 + s)}
         if s == 2 and j % 2: p[23] = 1
-        add('rings-jacks', 'Rings', '--rate 48000 --block 128 --seconds 1.5 --params %s,%s %s %s' % (prm(p).split(' ')[1], ALL_PERF, RN, PRESS))
-    add('rings-jacks', 'Rings', '--rate 44100 --block 128 --seconds 1.5 --tempo 110 --play-from 0 %s %s' % (prm({0: 0, 24 + 4 * j: 2 / 7, 25 + 4 * j: .1, 26 + 4 * j: 4 / 6, 27 + 4 * j: .3}), RN))
-add('rings-adsr', 'Rings', '--rate 48000 --block 128 --seconds 1.5 %s %s' % (prm({0: 3 / 11, 17: .4, 18: .5, 19: .3, 20: .5, 40: 1 / 7, 41: .9, 28: 1 / 7, 29: .2}), RN))
+        add('frings-jacks', 'Frings', '--rate 48000 --block 128 --seconds 1.5 --params %s,%s %s %s' % (prm(p).split(' ')[1], ALL_PERF, RN, PRESS))
+    add('frings-jacks', 'Frings', '--rate 44100 --block 128 --seconds 1.5 --tempo 110 --play-from 0 %s %s' % (prm({0: 0, 24 + 4 * j: 2 / 7, 25 + 4 * j: .1, 26 + 4 * j: 4 / 6, 27 + 4 * j: .3}), RN))
+add('frings-adsr', 'Frings', '--rate 48000 --block 128 --seconds 1.5 %s %s' % (prm({0: 3 / 11, 17: .4, 18: .5, 19: .3, 20: .5, 40: 1 / 7, 41: .9, 28: 1 / 7, 29: .2}), RN))
 for clk, extra in ((0, '--tempo 120 --play-from 0'), (0, '--tempo 90'), (0, '--tempo 120 --play-from 1 --jump 0.6:8'), (.5, ''), (1, '')):
     for steps in (0, 1):
-        add('rings-random-mod', 'Rings', '--rate 48000 --block 128 --seconds 1.5 %s %s %s' % (extra, prm({0: 1 / 11, 11: .9, 12: clk, 13: 5 / 16, 14: .8, 15: steps}), RN))
+        add('frings-random-mod', 'Frings', '--rate 48000 --block 128 --seconds 1.5 %s %s %s' % (extra, prm({0: 1 / 11, 11: .9, 12: clk, 13: 5 / 16, 14: .8, 15: steps}), RN))
 for rate, blk in ((44100, 1), (48000, 13), (96000, 1001), (44100, 4096)):
-    add('rings-blocks', 'Rings', '--rate %d --block %d --seconds %s %s %s' % (rate, blk, .3 if blk == 1 else 1, prm({0: 4 / 11, 5: 1}), RN))
-add('rings-host', 'Rings', '--rate 48000 --block 256 --seconds 1.2 --flush-events %s %s' % (prm({0: 0}), RN))
-add('rings-host', 'Rings', '--rate 44100 --block 128 --seconds 1.5 --reactivate 0.5 %s %s' % (prm({0: 8 / 11, 5: 1}), RN))
-add('rings-host', 'Rings', '--rate 48000 --block 128 --seconds 1.2 --note-ids %s %s %s' % (prm({0: 2 / 11, 7: 1.0}), RN, PRESS))
-add('rings-host', 'Rings', '--rate 48000 --block 512 --announce 32 --seconds 1.2 %s %s' % (prm({0: 3 / 11}), RN))
-add('rings-guard', 'Rings', '--rate 48000 --block 128 --seconds 1.2 %s %s' % (prm({0: 3 / 11}), RN), env='env:LAB_TEST_NAN_AT_BLOCK=30')
+    add('frings-blocks', 'Frings', '--rate %d --block %d --seconds %s %s %s' % (rate, blk, .3 if blk == 1 else 1, prm({0: 4 / 11, 5: 1}), RN))
+add('frings-host', 'Frings', '--rate 48000 --block 256 --seconds 1.2 --flush-events %s %s' % (prm({0: 0}), RN))
+add('frings-host', 'Frings', '--rate 44100 --block 128 --seconds 1.5 --reactivate 0.5 %s %s' % (prm({0: 8 / 11, 5: 1}), RN))
+add('frings-host', 'Frings', '--rate 48000 --block 128 --seconds 1.2 --note-ids %s %s %s' % (prm({0: 2 / 11, 7: 1.0}), RN, PRESS))
+add('frings-host', 'Frings', '--rate 48000 --block 512 --announce 32 --seconds 1.2 %s %s' % (prm({0: 3 / 11}), RN))
+add('frings-guard', 'Frings', '--rate 48000 --block 128 --seconds 1.2 %s %s' % (prm({0: 3 / 11}), RN), env='env:LAB_TEST_NAN_AT_BLOCK=30')
 
-# ---- Rings FX: 0 Model (/5) 1-4 as Rings 5 Note ((n-12)/60) 6 Input ((dB+24)/48) 7 Mix 8 Polyphony 9 Fine ((c+100)/200)
+# ---- Frings FX: 0 Model (/5) 1-4 as Frings 5 Note ((n-12)/60) 6 Input ((dB+24)/48) 7 Mix 8 Polyphony 9 Fine ((c+100)/200)
 # 10 Bend 11-15 Random Mod 16 Clip 17 Strum (/2) 18 Strum Rate 19-22 ADSR 23 LFO Phase, jacks 24+4j (Src/8), 44 Pitch Hold
 def fx(area, rate, p, extra='', blk=128, sec=2, src='bursts', env=''):
-    add(area, 'RingsFX', '--rate %d --block %d --seconds %s --in @IN@/%s%d.wav %s %s' % (rate, blk, sec, src, rate, prm(p), extra), env=env)
+    add(area, 'FringsFX', '--rate %d --block %d --seconds %s --in @IN@/%s%d.wav %s %s' % (rate, blk, sec, src, rate, prm(p), extra), env=env)
 for m in range(6):
     for rate, blk in ((44100, 100), (48000, 128), (96000, 333)):
         fx('fx-model-rate', rate, {0: m / 5}, blk=blk)
@@ -330,23 +346,27 @@ fx('fx-guard', 48000, {0: 0, 7: .5}, src='nan')
 fx('fx-guard', 48000, {0: 2 / 5}, env='env:LAB_TEST_NAN_AT_BLOCK=40')
 fx('fx-guard', 44100, {0: 4 / 5, 7: .5}, env='env:LAB_TEST_NAN_AT_BLOCK=10')
 
-# ---- page-1 build (-DLAB_PAGE1_PATCH=ON): Patch = id 53 (Plaits), 44 (Rings), 45 (Rings FX)
+# ---- page-1 build (-DLAB_PAGE1_PATCH=ON): Patch = id 53 (Plates), 44 (Frings), 45 (Frings FX)
 for k in range(14):
-    add('page1-plaits', 'Plaits', '--rate 48000 --block 128 --seconds 1.2 --params 0=0.3478260870,53=%s,65537=0.6@0.3 %s %s' % (n(k / 13), N3, PRESS), build='page1')
+    add('page1-plates', 'Plates', '--rate 48000 --block 128 --seconds 1.2 --params 0=0.3478260870,53=%s,65537=0.6@0.3 %s %s' % (n(k / 13), N3, PRESS), build='page1')
 for k in range(6):
-    add('page1-rings', 'Rings', '--rate 48000 --block 128 --seconds 1.2 --params 0=0.1818181818,44=%s,65537=0.6@0.3 %s' % (n(k / 5), RN), build='page1')
+    add('page1-frings', 'Frings', '--rate 48000 --block 128 --seconds 1.2 --params 0=0.1818181818,44=%s,65537=0.6@0.3 %s' % (n(k / 5), RN), build='page1')
 for k in range(8):
-    add('page1-fx', 'RingsFX', '--rate 48000 --block 128 --seconds 1.5 --in @IN@/bursts48000.wav --params 45=%s --notes 48:0.6:0.2:1' % n(k / 7), build='page1')
-add('page1-plaits', 'Plaits', '--rate 44100 --block 128 --seconds 1 %s' % N3, build='page1')
-add('page1-rings', 'Rings', '--rate 44100 --block 128 --seconds 1 %s' % RN, build='page1')
-add('page1-fx', 'RingsFX', '--rate 44100 --block 128 --seconds 1 --in @IN@/bursts44100.wav --params 44=0 --notes 48:0.3:0.2:1', build='page1')
+    add('page1-fx', 'FringsFX', '--rate 48000 --block 128 --seconds 1.5 --in @IN@/bursts48000.wav --params 45=%s --notes 48:0.6:0.2:1' % n(k / 7), build='page1')
+add('page1-plates', 'Plates', '--rate 44100 --block 128 --seconds 1 %s' % N3, build='page1')
+add('page1-frings', 'Frings', '--rate 44100 --block 128 --seconds 1 %s' % RN, build='page1')
+add('page1-fx', 'FringsFX', '--rate 44100 --block 128 --seconds 1 --in @IN@/bursts44100.wav --params 44=0 --notes 48:0.3:0.2:1', build='page1')
 print('\n'.join(cases))
 EOF
-[ "$CAPTURE" = 1 ] || { cmp -s "$C/cases.txt" "$OUT/cases.txt" || fail "the case list differs from the baseline's (cases.txt): the harness changed after capture"; }
+if [ "$CAPTURE" = 1 ]; then names < "$OUT/cases.txt" > "$OUT/cases.tmp" && mv "$OUT/cases.tmp" "$OUT/cases.txt"
+else cmp -s "$BT/cases.txt" "$OUT/cases.txt" || fail "the case list differs from the baseline's (cases.txt): the harness changed after capture"; fi
+# Each case's ID in the baseline corpus, then the case: "baseline-id id build plugin ...".
+cut -d' ' -f1 "$OUT/cases.txt" | python3 -I "$MAP" old > "$OUT/baseids.txt"
+paste -d' ' "$OUT/baseids.txt" "$OUT/cases.txt" > "$OUT/pairs.txt"
 total=$(wc -l < "$OUT/cases.txt")
 echo "== 2. Render corpus: $total cases (JOBS=$JOBS)"
 # The page-1 corpus needs the patch counts this list assumes: 14 / 6 / 8.
-for pc in Plaits:53:13 Rings:44:5 RingsFX:45:7; do
+for pc in $(echo "Plates:53:13 Frings:44:5 FringsFX:45:7" | names); do
     p=${pc%%:*}; rest=${pc#*:}; id=${rest%%:*}; steps=${rest#*:}
     grep -q " id=$id title='Patch' .* steps=$steps " "$OUT/params/$p-page1.txt" || fail "$p page-1 Patch is not id $id with $steps steps"
 done
@@ -367,7 +387,7 @@ render_all() {   # host, std dir, page1 dir, dest, case file
 render_all "$HOST" "$B/VST3/Release" "$B1/VST3/Release" "$OUT/wav" "$OUT/cases.txt"
 same=0; diff=0
 summary=$(mktemp)
-while read -r id rest; do
+while read -r bid id rest; do
     area=${id%-*}
     rc=$(cat "$OUT/wav/$id.rc")
     if [ "$CAPTURE" = 1 ]; then
@@ -375,19 +395,19 @@ while read -r id rest; do
         [ "$rc" = 0 ] || [ "$rc" = 2 ] || fail "capture: $id exit $rc"
         echo "$area" >> "$summary"; continue
     fi
-    if [ -s "$OUT/wav/$id.wav" ] && cmp -s "$C/wav/$id.wav" "$OUT/wav/$id.wav" && [ "$rc" = "$(cat "$C/wav/$id.rc")" ]; then
+    if [ -s "$OUT/wav/$id.wav" ] && cmp -s "$C/wav/$bid.wav" "$OUT/wav/$id.wav" && [ "$rc" = "$(cat "$C/wav/$bid.rc")" ]; then
         same=$((same + 1)); echo "$area same" >> "$summary"
         reason "$id" >/dev/null && fail "$id is listed as expected to differ but is identical (tests/bitidentity_expected.txt)"
-    elif [ -s "$OUT/wav/$id.wav" ] && [ "$rc" = "$(cat "$C/wav/$id.rc")" ] && why=$(reason "$id"); then
+    elif [ -s "$OUT/wav/$id.wav" ] && [ "$rc" = "$(cat "$C/wav/$bid.rc")" ] && why=$(reason "$id"); then
         expected=$((expected + 1)); echo "$area expected" >> "$summary"
         echo "differs as expected: $id ($why)"
     else
         diff=$((diff + 1)); echo "$area diff" >> "$summary"
-        echo "DIFFERS: $id $rest (exit $rc, baseline $(cat "$C/wav/$id.rc"))"
+        echo "DIFFERS: $id $rest (exit $rc, baseline $(cat "$C/wav/$bid.rc"))"
         head -c 300 "$OUT/wav/$id.err"
         status=1
     fi
-done < "$OUT/cases.txt"
+done < "$OUT/pairs.txt"
 if [ "$CAPTURE" = 1 ]; then
     echo "captured, by area:"; sort "$summary" | uniq -c
     rm -f "$OUT"/wav/*.err
@@ -404,24 +424,25 @@ rm -f "$summary"
 echo "== 3. State compatibility"
 # Non-default values for every plug-in (default and page-1 build), saved by the baseline.
 python3 -I - > "$OUT/statecases.txt" <<'EOF'
-p = 'Plaits 0=0.6086956522,1=0.7,2=0.2,3=0.9,4=1,5=0.8,6=0.9,7=0.2,8=0.9,9=0.75,10=0.6,11=0.4,12=0.2,13=0.6,14=0.75,15=0.2916666667,16=0.1,17=0.5,18=0.5,19=0.6875,20=0.7,21=0.4,22=0.3,23=0.55,24=0.4,25=0.6,26=0.3424657534,27=0.2834645669,28=1,29=0.2857142857,30=0.85,31=0.5,32=0.7,45=0.4285714286,46=1,49=0.2857142857,50=0.8,51=0.6666666667,52=0.8'
-r = 'Rings 0=0.6363636364,1=0.8,2=0.3,3=0.9,4=0.6,5=1,6=0.9,7=0.9,8=0.5,9=0.6458333333,10=0.2083333333,11=0.9,12=0.5,13=0.3125,14=0.8,15=1,16=0,17=0.4,18=0.5,19=0.3,20=0.5,21=0,22=0.2834645669,23=1,28=0.2857142857,29=0.85,30=0.6666666667,31=0.6,40=0.1428571429,41=0.9'
-f = 'RingsFX 0=0.6,1=0.7,2=0.8,3=0.2,4=0.9,5=0.6666666667,6=0.6,7=0.6,8=1,9=0.8,10=0.5,11=1,12=0.5,13=0.6875,14=0.7,15=0.5,16=0,17=0.5,18=0.6,19=0.4,20=0.5,21=0.3,22=0.5,23=1,24=1,25=0.85,26=0.3333333333,27=0.6,44=0'
+p = 'Plates 0=0.6086956522,1=0.7,2=0.2,3=0.9,4=1,5=0.8,6=0.9,7=0.2,8=0.9,9=0.75,10=0.6,11=0.4,12=0.2,13=0.6,14=0.75,15=0.2916666667,16=0.1,17=0.5,18=0.5,19=0.6875,20=0.7,21=0.4,22=0.3,23=0.55,24=0.4,25=0.6,26=0.3424657534,27=0.2834645669,28=1,29=0.2857142857,30=0.85,31=0.5,32=0.7,45=0.4285714286,46=1,49=0.2857142857,50=0.8,51=0.6666666667,52=0.8'
+r = 'Frings 0=0.6363636364,1=0.8,2=0.3,3=0.9,4=0.6,5=1,6=0.9,7=0.9,8=0.5,9=0.6458333333,10=0.2083333333,11=0.9,12=0.5,13=0.3125,14=0.8,15=1,16=0,17=0.4,18=0.5,19=0.3,20=0.5,21=0,22=0.2834645669,23=1,28=0.2857142857,29=0.85,30=0.6666666667,31=0.6,40=0.1428571429,41=0.9'
+f = 'FringsFX 0=0.6,1=0.7,2=0.8,3=0.2,4=0.9,5=0.6666666667,6=0.6,7=0.6,8=1,9=0.8,10=0.5,11=1,12=0.5,13=0.6875,14=0.7,15=0.5,16=0,17=0.5,18=0.6,19=0.4,20=0.5,21=0.3,22=0.5,23=1,24=1,25=0.85,26=0.3333333333,27=0.6,44=0'
 for build, extra in (('std', ('', '', '')), ('page1', (',53=0.5384615385', ',44=0.6', ',45=0.7142857143'))):
     for line, x in zip((p, r, f), extra):
         print(build, line + x)
 EOF
+names < "$OUT/statecases.txt" > "$OUT/statecases.tmp" && mv "$OUT/statecases.tmp" "$OUT/statecases.txt"
 while read -r build plugin params; do
     V=$B/VST3/Release; [ "$build" = page1 ] && V=$B1/VST3/Release
-    in=""; [ "$plugin" = RingsFX ] && in="--in $IN/bursts48000.wav"
+    in=""; case $plugin in *FX) in="--in $IN/bursts48000.wav";; esac
     notes="--notes 48:0:0.4:1,55:0.2:0.4:0.7,60:0.5:0.4:0.9"
-    k=$plugin-$build
+    k=$plugin-$build; bk=$(echo "$k" | python3 -I "$MAP" old)
     # the save: same params, same save (the state format and every value are unchanged)
     "$HOST" --rate 48000 --block 128 --seconds 0.1 $in --plugin "$V/$plugin.vst3" --params "$params" --state-out "$OUT/states/$k.state" --out "$OUT/states/x.wav" >/dev/null 2>&1 || fail "state save $k"
     if [ "$CAPTURE" != 1 ]; then
-        if cmp -s "$C/states/$k.state" "$OUT/states/$k.state"; then
+        if cmp -s "$C/states/$bk.state" "$OUT/states/$k.state"; then
             echo "$k: a new save with the same values = the baseline's save (bytes)"
-        elif msg=$(python3 -I "$APPENDED" state "$C/states/$k.state" "$OUT/states/$k.state" "$OUT/params/$plugin-$build.txt"); then
+        elif msg=$(python3 -I "$APPENDED" state "$C/states/$bk.state" "$OUT/states/$k.state" "$OUT/params/$plugin-$build.txt"); then
             appended=$((appended + 1)); echo "$k: a new save = the baseline's save, plus rows $msg"
         else
             fail "$k: the new build saves different bytes ($msg)"
@@ -429,28 +450,30 @@ while read -r build plugin params; do
     fi
 done < "$OUT/statecases.txt"
 if [ "$CAPTURE" = 1 ]; then
-    # Hand-made older saves, from the baseline's: version 1 with only the v1.0 rows (Plaits: a chord
+    # Hand-made older saves, from the baseline's: version 1 with only the v1.0 rows (Plates: a chord
     # engine, so the chord remap runs), and a version-2 save without the newest rows.
-    python3 -I - "$C/states" <<'EOF'
+    python3 -I - "$C/states" $BUNDLES <<'EOF'
 import struct, sys
-d = sys.argv[1]
+d = sys.argv[1]; instrument = sys.argv[2]
 def rd(path):
     b = open(path, 'rb').read(); magic, ver, n = b[:4], *struct.unpack('<II', b[4:12])
     return magic, ver, [struct.unpack('<Id', b[12 + 12 * k:24 + 12 * k]) for k in range(n)]
 def wr(path, magic, ver, entries):
     open(path, 'wb').write(magic + struct.pack('<II', ver, len(entries)) + b''.join(struct.pack('<Id', i, v) for i, v in entries))
-for p, v1rows, v2rows in (('Plaits', 17, 29), ('Rings', 11, 24), ('RingsFX', 11, 44)):
+for p, v1rows, v2rows in zip(sys.argv[2:5], (17, 11, 11), (29, 24, 44)):
     magic, ver, e = rd('%s/%s-std.state' % (d, p))
     e = [(i, v) for i, v in e]
-    if p == 'Plaits': e[0] = (0, 14 / 1023); e[1] = (1, 0.55)   # Chords (List rows are saved as stable ID / 1023), an old-table chord
+    if p == instrument: e[0] = (0, 14 / 1023); e[1] = (1, 0.55)   # Chords (List rows are saved as stable ID / 1023), an old-table chord
     wr('%s/%s-v1.state' % (d, p), magic, 1, e[:v1rows])
     wr('%s/%s-v2short.state' % (d, p), magic, ver, e[:v2rows])
 EOF
 fi
 for st in "$C"/states/*.state; do
-    k=$(basename "$st" .state); plugin=${k%%-*}; kind=${k#*-}
+    bk=$(basename "$st" .state)
+    if [ "$CAPTURE" = 1 ]; then k=$bk; else k=$(echo "$bk" | python3 -I "$MAP" new); fi
+    plugin=${k%%-*}; kind=${k#*-}
     V=$B/VST3/Release; [ "$kind" = page1 ] && V=$B1/VST3/Release
-    in=""; [ "$plugin" = RingsFX ] && in="--in $IN/bursts48000.wav"
+    in=""; case $plugin in *FX) in="--in $IN/bursts48000.wav";; esac
     notes="--notes 48:0:0.4:1,55:0.2:0.4:0.7,60:0.5:0.4:0.9"
     "$HOST" --rate 48000 --block 128 --seconds 1.5 $in --plugin "$V/$plugin.vst3" --preset "$st" $notes \
         --state-out "$OUT/states/$k.resaved" --out "$OUT/states/$k.wav" --show-params > "$OUT/states/$k.show" 2>&1 || fail "load $k"
@@ -460,17 +483,18 @@ for st in "$C"/states/*.state; do
     sx=""; sx_why=$(reason "state:$k") && sx=1
     ok=1; plus=""; msg=""; dump=$OUT/params/$plugin-std.txt; [ "$kind" = page1 ] && dump=$OUT/params/$plugin-page1.txt
     for ext in show resaved wav; do
-        if cmp -s "$C/states/$k.$ext" "$OUT/states/$k.$ext"; then
+        base=$C/states/$bk.$ext; [ $ext = show ] && base=$BT/states/$k.show   # the .show under the current names
+        if cmp -s "$base" "$OUT/states/$k.$ext"; then
             [ $ext = wav ] && [ -n "$sx" ] && fail "state:$k is listed as expected to differ but renders identically (tests/bitidentity_expected.txt)"
             continue
         fi
         mode=$ext; [ $ext = resaved ] && mode=state
         if [ $ext = wav ] && [ -n "$sx" ]; then
             expected=$((expected + 1)); plus="$plus (its render differs as expected: $sx_why)"; echo "state $k: .wav differs as expected ($sx_why)"
-        elif [ $ext = show ] && [ -n "$sx" ] && msg=$(RENDER_LINE_MAY_DIFFER=1 python3 -I "$APPENDED" show "$C/states/$k.show" "$OUT/states/$k.show" "$dump"); then
+        elif [ $ext = show ] && [ -n "$sx" ] && msg=$(RENDER_LINE_MAY_DIFFER=1 python3 -I "$APPENDED" show "$base" "$OUT/states/$k.show" "$dump"); then
             echo "state $k: .show identical but for its render's peak line and rows $msg"
             appended=$((appended + 1)); plus="$plus (plus the appended rows at their defaults)"
-        elif [ $ext != wav ] && msg=$(python3 -I "$APPENDED" $mode "$C/states/$k.$ext" "$OUT/states/$k.$ext" "$dump"); then
+        elif [ $ext != wav ] && msg=$(python3 -I "$APPENDED" $mode "$base" "$OUT/states/$k.$ext" "$dump"); then
             appended=$((appended + 1)); plus=" (plus the appended rows at their defaults)"; echo "state $k: .$ext identical but for rows $msg"
         else
             ok=0; fail "state $k: .$ext differs ${msg:-}"
@@ -485,13 +509,14 @@ done
 if [ "$CAPTURE" != 1 ]; then
     echo "== 4. Host check: 1 case in 10 rendered by the new build's own vst3render"
     if [ -x "$B/bin/Release/vst3render" ]; then
-        awk 'NR % 10 == 1' "$OUT/cases.txt" > "$OUT/hostcases.txt"
+        awk 'NR % 10 == 1' "$OUT/pairs.txt" > "$OUT/hostpairs.txt"
+        cut -d' ' -f2- "$OUT/hostpairs.txt" > "$OUT/hostcases.txt"
         mkdir -p "$OUT/hostwav"
         render_all "$B/bin/Release/vst3render" "$B/VST3/Release" "$B1/VST3/Release" "$OUT/hostwav" "$OUT/hostcases.txt"
         hs=0; hd=0
-        while read -r id rest; do
-            if cmp -s "$C/wav/$id.wav" "$OUT/hostwav/$id.wav"; then hs=$((hs + 1)); else hd=$((hd + 1)); echo "DIFFERS (new vst3render): $id"; status=1; fi
-        done < "$OUT/hostcases.txt"
+        while read -r bid id rest; do
+            if cmp -s "$C/wav/$bid.wav" "$OUT/hostwav/$id.wav"; then hs=$((hs + 1)); else hd=$((hd + 1)); echo "DIFFERS (new vst3render): $id"; status=1; fi
+        done < "$OUT/hostpairs.txt"
         echo "new vst3render: $hs identical, $hd different"
     else
         fail "no $B/bin/Release/vst3render"
@@ -501,7 +526,7 @@ fi
 echo "time: $(( $(date +%s) - start )) s"
 if [ "$CAPTURE" = 1 ]; then
     cp "$OUT/cases.txt" "$C/cases.txt" 2>/dev/null || true
-    rm -f "$OUT/one.sh" "$OUT/paramdump.py" "$OUT/statecases.txt"
+    rm -f "$OUT/one.sh" "$OUT/paramdump.py" "$OUT/statecases.txt" "$OUT/baseids.txt" "$OUT/pairs.txt"
     echo "captured into $C (status $status)"
 elif [ $status = 0 ] && { [ $appended -gt 0 ] || [ $expected -gt 0 ]; }; then
     echo "RESULT: bit-identical to the baseline except as listed above: $appended files with appended rows at their defaults, $expected renders differing as tests/bitidentity_expected.txt allows"

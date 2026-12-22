@@ -5,11 +5,11 @@
 //   node web/tools/page_dump.js [url] > after.txt        # default url http://localhost:8765/index.html
 //   diff before.txt after.txt                            # no output = the panel is unchanged
 //
-// What it dumps, per plug-in (Plaits, Rings, Rings FX) and with the page-1 fallback off and on:
+// What it dumps, per plug-in (Plates, Frings, Frings FX) and with the page-1 fallback off and on:
 //   - each knob's definition as the page uses it (key, name, kind, default, range, list, texts);
 //   - every page of the screens as rendered (names, value texts, aria texts, page note, inspector);
 //   - every knob's value text, dim reason and notes at 11 positions, for every engine x mode
-//     (Plaits), model x Vel Target (Rings), model x Strum (Rings FX);
+//     (Plates), model x Vel Target (Frings), model x Strum (Frings FX);
 //   - the engine role values the page sends (rolesOf) at the defaults and at other positions;
 //   - the page's whole text at the defaults.
 // Console errors and warnings are printed last, as "console: ...".
