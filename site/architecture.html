@@ -92,7 +92,7 @@ details.ev .gaps li{font-size:12.5px}
 <header class="band">
   <div class="hgrid">
     <div>
-      <div class="lampline"><i class="lamp snapshot" aria-hidden="true"></i><span class="cap">Read from the code · commit 32e87f7 · 21 Dec</span></div>
+      <div class="lampline"><i class="lamp snapshot" aria-hidden="true"></i><span class="cap">Read from the code · commit 2415b45 · 21 Dec</span></div>
       <div class="name">How the plug-ins are built</div>
       <div class="sub">Plaits, Rings and Rings FX, and the web page that plays them · drawn from the source, not the notes</div>
     </div>
@@ -629,7 +629,7 @@ details.ev .gaps li{font-size:12.5px}
     <div class="label">
       <h2 class="sec">5 · Handoff check</h2>
       <div class="lh"><b>HANDOFF.md matches the code</b><span class="ink2">“Architecture in brief”, line by line</span></div>
-      <div class="lf">Each bullet of the paragraph, checked against the code at 32e87f7. All five match. The generator stops if the paragraph’s text changes, so the check is redone with every edit to it.</div>
+      <div class="lf">Each bullet of the paragraph, checked against the code at 2415b45. All five match. The generator stops if the paragraph’s text changes, so the check is redone with every edit to it.</div>
     </div>
     <div class="work">
       <div class="ulist"><div class="uitem"><div class="num">1</div><div><h3>Plug-in folders, five files each; ResonatorParams.h holds two tables.</h3><div class="ifno">Matches. HANDOFF <code>HANDOFF.md:33</code> · code <code>plugins/CMakeLists.txt:4</code> · <code>plugins/plugins/pvoice/CMakeLists.txt:2</code> · <code>plugins/plugins/resonator/CMakeLists.txt:9</code> · <code>plugins/plugins/pvoice/ExportParams.cpp:11</code> · <code>plugins/plugins/resonator/ResonatorParams.h:92</code> · <code>plugins/plugins/resonator/ResonatorParams.h:142</code> · <code>plugins/plugins/pvoice/PVoicePlugin.cpp:37</code></div></div></div><div class="uitem"><div class="num">2</div><div><h3>core/: params, engine, vst, dsp; the plug-ins use only Denormals.h from dsp.</h3><div class="ifno">Matches. HANDOFF <code>HANDOFF.md:34</code> · code <code>plugins/core/params/ParamExport.h:21</code> · <code>plugins/core/vst/NotePlugin.cpp:5</code> · <code>plugins/tests/common_tests.cpp:9</code> · <code>docs/BACKLOG.md:117</code></div></div></div><div class="uitem"><div class="num">3</div><div><h3>Upstream compiled in place, fetched at pinned commits, never edited.</h3><div class="ifno">Matches. HANDOFF <code>HANDOFF.md:35</code> · code <code>plugins/upstream/CMakeLists.txt:4</code> · <code>plugins/fetch_third_party.sh:6</code></div></div></div><div class="uitem"><div class="num">4</div><div><h3>zig 0.17.1, glibc 2.35, x86-64-v2; two presets, one never built.</h3><div class="ifno">Matches. HANDOFF <code>HANDOFF.md:36</code> · code <code>plugins/toolchain/zig-env.sh:5</code> · <code>plugins/toolchain/zig-env.sh:12</code> · <code>plugins/toolchain/zig-env.sh:13</code> · <code>plugins/CMakePresets.json:6</code> · <code>plugins/CMakePresets.json:14</code></div></div></div><div class="uitem"><div class="num">5</div><div><h3>web/build.sh writes site/mi.wasm and site/param-tables.js.</h3><div class="ifno">Matches. HANDOFF <code>HANDOFF.md:37</code> · code <code>web/build.sh:81</code> · <code>web/build.sh:35</code> · <code>web/tools/make_param_tables.py:36</code></div></div></div></div>
@@ -643,7 +643,7 @@ details.ev .gaps li{font-size:12.5px}
       <h2 class="sec">6 · Modularity</h2>
       <div class="lh"><b>What was done, what’s still open</b></div>
       <div class="lf">The shared core was built from Plaits, Rings, Rings FX and the web playground, before the device test (owner, 2026-12-21). Nothing you can hear or see changed.</div>
-      <div class="slip top"><b>Snapshot</b>this page describes the code at 32e87f7</div>
+      <div class="slip top"><b>Snapshot</b>this page describes the code at 2415b45</div>
       <div class="slip"><b>Guard</b>bit-identical renders, IDs and state never move, fresh review</div>
     </div>
     <div class="work">
@@ -655,7 +655,7 @@ details.ev .gaps li{font-size:12.5px}
   </div>
 </section>
 
-<footer>Drawn from the source at commit 32e87f7, 21 Dec 2026. Upstream: Mutable Instruments eurorack and stmlib (MIT), SpeexDSP (BSD), Steinberg VST3 SDK (MIT), NI’s Maschine+ SDK examples (MIT). Inter, SIL OFL. <a class="u" href="principles.html">Principles</a> · <a class="u" href="index.html">back to the playable page</a>.</footer>
+<footer>Drawn from the source at commit 2415b45, 21 Dec 2026. Upstream: Mutable Instruments eurorack and stmlib (MIT), SpeexDSP (BSD), Steinberg VST3 SDK (MIT), NI’s Maschine+ SDK examples (MIT). Inter, SIL OFL. <a class="u" href="principles.html">Principles</a> · <a class="u" href="index.html">back to the playable page</a>.</footer>
 </main>
 </body>
 </html>
