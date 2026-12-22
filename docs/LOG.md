@@ -15,6 +15,52 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Outputs: Odd > Even and Spread (spec v1.7) (landing, `feat/outputs`)
+- **What:**
+  - **Rings, Rings FX: Odd > Even** (0–100 %, default 50 %) and **Spread** (−100 % to +100 %,
+    default +100 %); **Plaits: Spread** (default 0 %; Out > Aux was already there). On the last
+    pages: Plaits page 7, Rings and Rings FX page 6. IDs appended: Plaits 53; Rings 44–45; Rings FX
+    45–46. Roles appended (Plaits 54; Rings 52–53).
+  - **Gain law, shared:** `plugins/core/engine/OutputPair.h` (`pairGains`): `q = min(a, 1 − a)`,
+    `left = (1 − a)A + aB + s·q(A − B)`, `right = (1 − a)A + aB − s·q(A − B)`. Each channel's gains
+    are ≥ 0 and sum to 1 (no setting peaks above the louder output); `a` = 0 or 1 → nothing to
+    spread; `a` = 50 %, `s` = ±100 % → each output on its own side. Rows: `rows::outputBalance`,
+    `rows::spread` in `SharedRows.h`. Smoothed like the module's pots (0.01 per DSP block).
+  - **Bit-identical defaults:** Plaits runs its old code path while Spread is exactly 0; Rings passes
+    ODD and EVEN through untouched at exactly 50 % / +100 %.
+  - **Mono law / polarity (Rings):** where ODD and EVEN are blended, EVEN is inverted (`EvenPolarity`);
+    at Spread exactly ±100 % it keeps its own polarity, with a 10 ms fade between. Measured against
+    each output on its own side (RMS): plain ODD + EVEN loses up to 7.2 dB on the instrument's String
+    and Sym Chord, ODD − EVEN about 1 dB; but on Rings FX Modal with a percussive input ODD − EVEN
+    loses 9.6 dB and ODD + EVEN 0.5 dB. Kept the inverted blend (the brief's rule) and asked Adam
+    (spec "Your calls"; BACKLOG 62).
+  - **Page-1 build:** Patch keeps its ID (Plaits 53, Rings 44, Rings FX 45); the new rows come after
+    it there. No ID moves in either build, at the cost of the two builds differing after Patch
+    (BACKLOG 63). `web/tools/make_param_tables.py` maps that build's layout onto the page's rows.
+  - **Harness:** `tests/bitidentity_refactor.sh` accepts rows appended after the baseline's, at
+    their defaults, and lists each (`tests/appended_rows.py`, strict: any other difference fails;
+    checked against hand-made bad saves). New `tests/outputs_check.py` (plugin_checks section 20):
+    corners, exact mirror, peaks, blend levels, clicks.
+  - **Web:** the page's `ROWKEY` and knob explanations (Spread dims when only one output is heard),
+    four fidelity cases. Stills: `design/outputs/stills/`.
+  - **Docs:** spec v1.7 "Outputs"; STRUCTURE "Patterns: Two different outputs"; STANDARDS §4 (the
+    pattern, with the owner's words; appended rows); BUILDING §6–7; PROCESS; web/README; HANDOFF;
+    the architecture and principles pages (a patterns entry; DESCRIBES 44c3fcf).
+- **Owner decisions:** 2026-12-21, "Don’t call them the same thing — but have it be the same
+  separate 0-100 control for each out"; "Yes and also let spread go negative 100 which would flip
+  left right signal"; the pattern: "Log this in architecture and patterns — when there are two
+  separate outs that are different than standard stereo out it should work like this".
+- **Proof (clean builds of both):** validator 47/0 × 6; ctest 4/4 × 2; native harness: tables
+  12/12, renders 620/620, states 18/18 (12 loads and 6 saves, each identical but for the appended
+  rows at their defaults; every .wav byte-identical), own vst3render 62/62, "RESULT: bit-identical
+  to the baseline, plus appended rows at their defaults (36 files)"; web harness 601/601;
+  `plugin_checks.sh` ALL PASSED (section 20: 89 checks over 309 renders: peaks never above the
+  louder output, +0.00 dB; ±100 % exact mirrors; largest step within 30 ms of a knob jump or a
+  ±100 % crossing ≤ 25 % of the signal's own largest step elsewhere; no level jump); fidelity 34
+  cases, the 4 new ones identical or < −400 dB; page: dump gains only the new knobs (role lists
+  only gain appended values), panel stills pages 1–2 unchanged (26/26), smoke errors none,
+  Impeccable 21 (unchanged). Not listened to by a person.
+
 ## 2026-12-21 — INSTALL: restart after RESCAN; menu path
 - **What:** INSTALL §4 says to restart after RESCAN and gives the SHIFT + BROWSER → VST3 Instruments → WIP Lab path.
 - **Why:** on the owner's Maschine+ the plug-ins were in LIST with no errors but only appeared in the plug-in menu after a full restart; Plaits then loaded and played.
