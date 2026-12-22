@@ -3,7 +3,8 @@
 # Used by bitidentity_refactor.sh when a file differs from the baseline: is the only difference
 # parameter rows appended after the baseline's (new IDs, never moved ones), each at its default?
 # That is how a spec change adds a knob (plugins/STRUCTURE.md, "What never changes"): an old
-# project must load and sound exactly as before, with the new knobs at their defaults.
+# project must load with the new knobs at their defaults and sound as before, except the renders
+# tests/bitidentity_expected.txt lists with a reason (RENDER_LINE_MAY_DIFFER).
 #
 #   appended_rows.py table <baseline dump> <new dump>
 #   appended_rows.py show  <baseline .show> <new .show> <new dump>

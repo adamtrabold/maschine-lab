@@ -169,7 +169,7 @@ Even). The harness accepts them only as rows appended after the baseline's, each
 (`tests/appended_rows.py`), and lists every one (`… identical but for rows appended: 53=0.5`).
 Renders are compared byte for byte except those listed with their reason in
 `tests/bitidentity_expected.txt` (v1.7's level matching changes six Plaits cases and four saved
-states with Out > Aux at 60 %; both harnesses read the list, and a listed render that comes out
+states with Out > Aux at 60 %, which the owner accepted: "Yes, louder is fine"; both harnesses read the list, and a listed render that comes out
 identical fails). Today it ends `RESULT: bit-identical to the baseline except as listed above: 36
 files with appended rows at their defaults, 10 renders differing as tests/bitidentity_expected.txt
 allows`; the web harness: 595 identical, 6 differing as expected.
