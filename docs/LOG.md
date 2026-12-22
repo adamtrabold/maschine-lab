@@ -15,6 +15,10 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Plug-in names and table in the README (landed, `main`)
+- **What:** `README.md` lists every plug-in and the module it replicates, with the owner's names: Plates, Frings, Frings FX, Beans, Beans FX, Clowns. Docs only: bundles, menu names and the site still say Plaits, Rings and Rings FX until the rename lands (branch `beads/integrate`; Clowns is being designed on its own branch).
+- **Owner:** 2026-12-21 (names; README).
+
 ## 2026-12-21 — Outputs: Odd > Even, Spread and level matching (spec v1.7) (landing, `feat/outputs`)
 - **What:**
   - **Rings, Rings FX: Odd > Even** (0–100 %, default 50 %) and **Spread** (−100 % to +100 %,

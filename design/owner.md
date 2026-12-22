@@ -62,3 +62,7 @@
 - 2026-12-21 (Rings blend level, go-ahead): "Yes do it for any settings  that get quieter"
 - 2026-12-21 (level matching, peak cap): asked how to avoid the ducking without clipping → "Wait maybe clipping is fine and the user should just turn it fown"; asked whether to remove the peak cap so blends always match fully and leave overs to the user and Rings' Clip switch → "Yes, remove the cap"
 - 2026-12-21 (level matching, old saves): asked whether it's OK that Plaits projects saved with Out > Aux between 0 and 100 % now play up to about 4 dB louder (0 %/100 % and all Rings saves unchanged) → "Yes, louder is fine"
+- 2026-12-21 (Beads name): "Great let’s change the name from beads to beans" → Beans and Beans FX
+- 2026-12-21 (README): "The repo should add a table showing all the plugins they are replicsting" → a table near the top of `README.md`
+- 2026-12-21 (names): "Yes but plaits is plates clouds is clowns rings is frings" → Plaits is Plates, Rings is Frings (Rings FX is Frings FX), Clouds is Clowns
+- 2026-12-21 (names in the repo): "Put the name in the repo I just fixed it with the agent" → Clowns is final; all the names are in `README.md` on `main` now, ahead of the rename in the code
