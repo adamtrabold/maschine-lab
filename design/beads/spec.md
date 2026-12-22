@@ -1,4 +1,6 @@
-# Beads and Beads FX: parameter spec (v1, 2026-12-21)
+# Beads and Beads FX: parameter spec (v1.1, 2026-12-21)
+
+**v1.1, as built (2026-12-21):** two facts the build proved wrong are corrected, each marked *As built*: the level at Dry/Wet 0% on Dirty Tape, and the guard for fault 2. No knob, range or default changed.
 
 A straight port of the module as two plug-ins.
 - **Beads FX** (effect): grains and delay.
@@ -243,7 +245,7 @@ The module's limits apply after the sum. Amt has no effect on Seed and Freeze, w
 | **Quality change while frozen, FX** | Nothing happens until Freeze lets go; then it changes and wipes. The knob already shows the new choice. |
 | **Quality change, synth** | Takes effect at once, frozen or not. |
 | **Silent middle** | Density 48–52% makes no grains when latched. That's the module. |
-| **Dry/Wet 0%, FX** | The input at −2.5 dB, plus Reverb. Not corrected. |
+| **Dry/Wet 0%, FX** | The input at −2.5 dB, plus Reverb. Not corrected. *As built (2026-12-21):* on Dirty Tape it depends on the input's level, −3.4 dB for a −6 dBFS sine, because that quality soft-clips its input. Upstream does the same. |
 | **Host input is one channel** | The module's mono mode: twice the recording length. A change between mono and stereo wipes the recording. |
 | **Host stops or starts playing** | The recording stays. |
 
@@ -280,7 +282,7 @@ There's no recording, but a held chord is still what he'd expect back. Save the 
 ## Faults to guard
 All three are from `tech.md`; none needs upstream edits.
 1. **Clock crash:** drop ticks for the first 32 samples of delay mode, and keep ticks at least 32 samples apart. Count samples at the engine's own rate. A restored delay counts as a fresh start.
-2. **Reading outside the recording:** limit the Density jack to −4.8 V (−0.96 of full scale) in Delay, frozen, latched, with no clock.
+2. **Reading outside the recording:** in Delay, frozen, latched, with no clock, never let the loop get longer than the recording. *As built (2026-12-21):* the plug-in works out the loop length and stops it at the whole recording (`DelayGuard.h`). v1 said to limit the Density jack to −4.8 V; that doesn't help: 22 of 150 test runs still crashed, as many as with no guard. With the length limit, 0 of 300.
 3. **Reading past the wave table:** keep Wave and its Amt at or below 0.9999 after the knob curve, and limit the summed jack so that the result can't reach 1.0.
 
 Also: give each instance its own random seed, build with the quiet header so the synth never prints, and replace NaN or infinity at the input with silence.
@@ -335,7 +337,7 @@ Render at 48 kHz unless it says otherwise. "Matches" means byte-identical where 
 **Sounds like the module**
 1. FX, Digital, 48 kHz: ten settings covering cloud, delay, freeze and each Seed row match `beads_render` with the equivalent options.
 2. Beads with `Drone` On matches upstream's own `Synth`, with and without grains.
-3. Dry/Wet 0%, Reverb 0%, a −6 dBFS sine: output is −2.5 dB ±0.1 from the input, in all four qualities.
+3. Dry/Wet 0%, Reverb 0%, a −6 dBFS sine: output is −2.5 dB ±0.1 from the input on Digital, Vintage and Clean Tape. *As built (2026-12-21):* −3.4 dB ±0.1 on Dirty Tape, as upstream.
 4. Defaults on a drum loop: wet sound within 1 s. Beads defaults: a sound on the first note, and the tone falls silent after the last note-off plus the release.
 5. All 12 banks: each list position selects its own bank, going up and coming down.
 6. Each table row under Seed: count the grains and compare.

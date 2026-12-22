@@ -144,7 +144,7 @@ Breaking these breaks people's projects.
   added later come after it there, so their IDs in that build are one higher (spec v1.7;
   `web/tools/make_param_tables.py` maps that build's layout for the page). The knob order on the device is separate (`displayOrder`), so knobs can
   move between pages without touching IDs.
-- **Class IDs** (`PluginInfo::classId`) and the **state magic** (`PVOI`, `RRES`, `RRFX`).
+- **Class IDs** (`PluginInfo::classId`) and the **state magic** (`PVOI`, `RRES`, `RRFX`, `BEAD`, `BDFX`).
 - **The meaning of a stored value.** If a range or a list changes meaning, raise
   `stateVersion` and convert old values in `migrateState` (Plaits does this for its chords).
   Lists are saved by stable ID (`valueIds`), so a list can be reordered without a new version.

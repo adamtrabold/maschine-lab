@@ -1,5 +1,7 @@
 # Beads and Beads FX: builder's hand-back
 
+**Since then:** merged with `main` (spec v1.7 of the other three) on `beads/integrate`; what was re-run is at the top of `docs/LOG.md`.
+
 2026-12-21, branch `beads/build`. Built from `spec.md` v1 (af870ca). Nobody has listened to it, and nothing has run on a
 Maschine+. "Render" means the offline test host on this machine.
 
@@ -9,7 +11,7 @@ Maschine+. "Render" means the offline test host on this machine.
 |---|---|---|---|
 | 1 | FX matches `beads_render` | **pass** | 13 settings, every sample identical. Digital and Clean Tape only: Vintage and Dirty Tape go through the rate converter, so they weren't compared sample by sample |
 | 2 | Beads with Drone On matches upstream's `Synth` | **pass** | 7 settings, 3 banks, with and without grains: identical |
-| 3 | Dry/Wet 0% is −2.5 dB | **fail on Dirty Tape** | −3.4 dB there, −2.5 on the other three. Upstream alone gives the same: that quality soft-clips its input. The spec's figure is wrong for it, not the plug-in |
+| 3 | Dry/Wet 0% is −2.5 dB | **pass against spec v1.1** (failed v1 on Dirty Tape) | −3.4 dB there, −2.5 on the other three. Upstream alone gives the same: that quality soft-clips its input. v1's figure was wrong for it, not the plug-in; corrected in v1.1 |
 | 4 | Defaults sound | **pass** | FX: wet sound after 0.4 s. Beads: sounds on the note, silent after the release |
 | 5 | 12 banks | **pass** | the same from below and from above, all different |
 | 6 | Seed table | **pass** | 14 rows counted. The random rows are only checked to lie in a range |

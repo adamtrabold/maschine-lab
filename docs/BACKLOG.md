@@ -200,7 +200,7 @@ Move to "Done" once `fix/code` lands on `main`.
     later change to them would pass unnoticed. Fix: record each listed render's expected level (or
     hash) and test the constants and the limit directly. (review, 2026-12-21)
 
-### Beads (`beads/build`, 2026-12-21)
+### Beads (`beads/build`, 2026-12-21; numbered 64–67 there until the merge with `main`)
 70. **Beads on the web playground.** STRUCTURE "Adding a plug-in" step 9. Not started: the owner asked for the
     Maschine plug-ins first. `site/param-tables.js` doesn't have their tables yet. (coordinator)
 71. **Architecture page: Beads, `MultiRateAdapter`, `StateSection`** aren't on `site/architecture.html`, and

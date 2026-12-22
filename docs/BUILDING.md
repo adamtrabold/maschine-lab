@@ -364,7 +364,7 @@ In the sandbox, `github.io` can't be opened from the shell, so check the live pa
 
 [`INSTALL.md`](../INSTALL.md): OS 2.4, the one-time unlock, copying the `.vst3` folders to
 `Native Instruments/VST/` on the SD card, Custom VSTs on, RESCAN, LIST, and the ten-minute test.
-Nothing has run on a Maschine+ yet.
+Plaits has loaded and played on the owner's Maschine+ (2026-12-21); the test list isn't done.
 
 ## Everything in one go
 

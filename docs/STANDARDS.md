@@ -30,7 +30,7 @@ built to best practices…"; written into every refactor brief).
 |---|---|
 | How the team works (roles, rounds, reviews, what the owner sees, questions) is the owner's skill, currently **design-buds**; its authoritative copy is github.com/adamtrabold/design-buds (use it when a local copy differs). This repo doesn't restate it; [`PROCESS.md`](PROCESS.md) holds only this project's specifics. | `CLAUDE.md` 1; `owner` 2026-12-21 (process docs) |
 | `design/params-spec.md` is the source of truth for what a plug-in does (knobs, ranges, behaviour); `plugins/STRUCTURE.md` for how the code is put together. | `CLAUDE.md` 2; `STRUCTURE` |
-| The 2026-11-11 build order (hurdy-gurdy, drone, chords) is **not current**; the work is Plaits, Rings, Rings FX and the web playground. | `owner` 2026-12-21 (Job 3) |
+| The 2026-11-11 build order (hurdy-gurdy, drone, chords) is **not current**; the work is Plaits, Rings, Rings FX, Beads, Beads FX and the web playground. | `owner` 2026-12-21 (Job 3; Beads) |
 
 ## 2. Upstream and licences
 
@@ -43,7 +43,7 @@ built to best practices…"; written into every refactor brief).
 
 | Rule | Source |
 |---|---|
-| "Plaits", "Rings", "Rings FX" are **temporary** module names; the owner renames before putting them on the device for real or publishing. Names and class IDs are **not frozen** yet; freezing them is the owner's call (parked until after the device test). | `owner` 2026-12-18 (names); `HANDOFF`; `BACKLOG` 26 |
+| "Plaits", "Rings", "Rings FX", "Beads", "Beads FX" are **temporary** module names; the owner renames before putting them on the device for real or publishing. Names and class IDs are **not frozen** yet; freezing them is the owner's call (parked until after the device test). | `owner` 2026-12-18 (names); `HANDOFF`; `BACKLOG` 26 |
 | A new plug-in gets **new random class IDs** and a new four-letter state magic; never reuse another's. | `STRUCTURE` "Adding a plug-in" |
 
 ## 4. What never moves (IDs, state, sound)
@@ -51,7 +51,7 @@ built to best practices…"; written into every refactor brief).
 | Rule | Source |
 |---|---|
 | A parameter's **ID is its row position** in the table. Add rows at the end; never reorder or remove one. Knob order on the device is `displayOrder`, separate from IDs. | `STRUCTURE` "What never changes" |
-| Class IDs and state magics (`PVOI`, `RRES`, `RRFX`) never change. | `STRUCTURE`; guard rails |
+| Class IDs, state magics (`PVOI`, `RRES`, `RRFX`, `BEAD`, `BDFX`) and state section tags (`BREC`, `BRHD`) never change. | `STRUCTURE`; guard rails |
 | If a stored value changes meaning, raise `stateVersion` and convert in `migrateState`. Lists save by stable ID. | `STRUCTURE` |
 | A state saved by the 3051426 build must load into any later build with identical values. | guard rails |
 | Engine **role numbers** are append-only (the web build and its tests set engines by role number; only roles no knob drives are listed by number: `ROLEDEF` in `site/index.html`, `NO_KNOB` in `site/engine-worklet.js`). | `STRUCTURE` |
@@ -89,7 +89,7 @@ build enforces the layers. Only what breaks the device or the proof is repeated 
 
 | Rule | Source |
 |---|---|
-| Before anything lands, both builds (default and page-1) pass: validator **47/0** for each of the three plug-ins, `ctest`, `plugins/tests/plugin_checks.sh`; `site/mi.wasm` rebuilt with `web/build.sh` matches what's committed unless the engine changed on purpose. Refactors also need both bit-identity harnesses (§4). Commands: [`BUILDING.md`](BUILDING.md). | guard rails; `STRUCTURE`; `web/README` |
+| Before anything lands, both builds (default and page-1) pass: validator **47/0** for each of the five plug-ins, `ctest`, `plugins/tests/plugin_checks.sh`; `site/mi.wasm` rebuilt with `web/build.sh` matches what's committed unless the engine changed on purpose. Refactors also need both bit-identity harnesses (§4). Commands: [`BUILDING.md`](BUILDING.md). | guard rails; `STRUCTURE`; `web/README` |
 
 ## 8. Commits, records, landing
 

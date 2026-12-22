@@ -25,6 +25,8 @@ You need: the Maschine+, its SD card, a computer with a card reader, and the fil
 2. Put the Maschine+ SD card in your computer. Open `Native Instruments`, then `VST` (create the
    `VST` folder if it isn't there).
 3. Copy the five `.vst3` folders into it, as they are. Don't open or rename anything inside them.
+   If you already have Plaits, Rings and Rings FX on the card, replace them: these copies add **Spread**
+   and **Odd > Even** on their last pages. Your saved projects keep their settings.
 4. Eject the card properly and put it back in the Maschine+.
 
 ## 4. Switch them on
@@ -35,7 +37,8 @@ You need: the Maschine+, its SD card, a computer with a card reader, and the fil
    couldn't be scanned, write down (or photograph) the reason — that's what I need.
 
 4. **Switch the Maschine+ off and on again.** On the owner's unit (2026-12-21) the plug-ins showed
-   in LIST with no errors but only appeared in the plug-in menu after a full restart.
+   in LIST with no errors but only appeared in the plug-in menu after a full restart. New ones like Beads may
+   need the same.
 5. To load one: select a Sound's **first** plug-in slot, press **SHIFT + BROWSER**, then
    **VST3 Instruments** → **WIP Lab** → **Plaits** (or **Rings**). Rings FX goes in a later slot of
    a Sound that already makes sound: **VST3 Effects** → **WIP Lab** → **Rings FX**. **Beads** loads like
