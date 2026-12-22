@@ -83,21 +83,23 @@ Settings: as on the sheet (Feedback 90, Size 50, Texture 50, Chord Major, Ring 8
 
 The drone's Density, Position and Reverb are 20, 30 and 20, now on the sheet. At 50 % both sounds play at full level, already matched.
 
-## 5. The three strip ways: `5a.mp3`, `5b.mp3`, `5c.mp3` (18 s each)
+## 5. The three strip ways: `5a.mp3`, `5b.mp3` (18 s), `5c.mp3` (27 s)
 
-The same beat and chords play all the way through in all three. The first bar (0 to 2 s) is the plain live cloud. Settings: page 1 as on sheet 5, and the new Position: 20 % is the start of the last beat while it's held.
+Re-rendered 2026-12-21. The same beat and chords play all the way through in all three. Settings: page 1 as on sheet 5, with 4 s of memory at best quality. Nobody has listened.
 
 ### 5a. Find the spot
 
 | Second | What happens |
 |---|---|
 | 0 | Plain live cloud. |
-| 2.55 | **Touch, just past the left end.** Holds the beat that began at 2.0. The finger stays put. |
+| 2.55 | **Touch, just past the left end.** Holds the newest sound. The finger stays put. |
 | 4.5 to 8.5 | **Slow slide to the right end**, the oldest sound. |
 | 9.5 to 10.5 | **Slide back to the middle, then lift.** It stays held. |
-| 12.5 to 13 | **Slide home.** Live at 12.9. |
+| 12.5 to 13 | **Slide home.** Lets go at 12.9. |
 | 14.3 | **Touch straight onto the middle.** Holds an older spot, then lift. |
 | 16 | **Slide home.** Live to the end. |
+
+At 2.55 only 2.5 s have been played, so that first hold has less than 4 s in it. The one at 14.3 has all of it.
 
 ### 5b. Touch to hold
 
@@ -117,26 +119,26 @@ The same beat and chords play all the way through in all three. The first bar (0
 | 0 | Strip at the left end, AutoFreeze `Off`: plain live cloud. |
 | 2 | **Slide to `1/2`.** Holds at 2.25 and 3.25, opens at 3 and 4. |
 | 4 | **Slide to `1 bar`.** Holds at 4.5 and 6.5, opens at 6 and 8. |
-| 8 | **Slide to `2 bars`.** Holds at 8.5. |
-| 12 | **Slide to the right end: stays.** It would have opened here, and doesn't. |
-| 16 | **Slide to the left end.** Live to the end. |
+| 8 | **Slide to `4 bars`.** Holds at 8.5, opens at 16, holds at 16.5. One whole round. |
+| 18 | **Slide to the right end: stays.** It would have opened at 24, and doesn't. |
+| 25 | **Slide to the left end.** Live to the end. |
+
+`2 bars` isn't in the clip: the slide passes through it at 8.
 
 ### What was measured
 
-| | 5a | 5b | 5c |
+| Average level | 5a | 5b | 5c |
 |---|---|---|---|
-| Held cloud alone | -26 dBFS | -27 | -22 |
-| Live cloud alone | -23 | -22 | -23 |
-| Held against live | 3 dB quieter | 4 to 5 dB quieter | 1 dB louder |
+| Held cloud alone | -23 dBFS | -27 | -22 |
+| Live cloud alone | -23 | -24 | -24 |
 
-Leaves out the first eighth of a second after each change. Every hold and let-go happened when intended, and no change made a bigger jump than the beat itself does. In every hold on the last beat, the held sound was most like the original within 0.1 s of the beat it should have caught.
+Leaves out the first eighth of a second after each change. Every hold and let-go happened when intended, and no change made a bigger jump than the beat itself does.
 
-### Where sheet 5 and the sound part ways
+### What the re-render fixed
 
-- **A: most of the strip is quiet here.** From 6.5 to 12.5 s the held cloud is at -37 to -49 dBFS, so you hear little but the beat. That's typical, not bad luck: over 16 press moments the middle result was -25 dBFS at the last beat, and -34 to -40 further along. At this memory setting the whole strip past the last beat covers only 0.34 to 0.59 s of sound, and in this beat much of that is the gap between hits.
-- **A: the strip can't reach the newest sound.** It starts at the Position knob (20 %) and only goes older, so anything after the start of the last beat needs the knob.
-- **After any let-go, the cloud isn't live straight away.** At Position 20 % it reads about 0.28 s back, so it first plays what came just before the hold. In 5c at `1/2` it only listens for 0.25 s, so **the live part never plays the new beat.** Worked out from the code. Clip 2's re-render smooths this; sheet 5 says live uses the module's own Position, so I left it alone.
-- **C: `4 bars` isn't heard by itself.** One round is 8 s. The slide passes through it at 12 s.
+- **5a no longer goes nearly silent.** From 6.5 to 12.5 s the held cloud is at -20 to -31 dBFS. It was -37 to -49. The strip now runs from newest to oldest and skips the quiet parts. `../../notes/strip-spots.py` checks this over 100 presses per setting: 37 % of places were lost before, 0 % now.
+- **After a let-go, new sound takes over in about 0.2 s.** It was 0.3 s. In 5c at `1/2` the new beat is now heard before the next hold; before, it never was. `../../notes/let-go.py` checks this with test tones.
+- **5c has a full round of `4 bars`,** which is why it's longer.
 
 My choices: when the finger moves, and that AutoFreeze's times count from the start of the clip. In B a touch lands straight in the holding half.
 
@@ -149,4 +151,4 @@ My choices: when the finger moves, and that AutoFreeze's times count from the st
 
 ## Making them again
 
-`src/build.sh <Parasites clone at 32fa66f> <temp folder>`, then `python3 src/render.py <temp folder> .` `src/measure.py` and `src/extra.py` print the numbers above. `src/render5.py` makes and measures 5a to 5c, and `src/strip5a.py` checks 5a's quiet slide. Upstream Clouds is unmodified, best quality, Granular, 32 kHz in blocks of 32.
+`src/build.sh <Parasites clone at 32fa66f> <temp folder>`, then `python3 src/render.py <temp folder> .` `src/measure.py` and `src/extra.py` print the numbers above. `src/render5.py` makes and measures 5a to 5c, with 4 s of memory; the rest use the module's own 1 s. Upstream Clouds is unmodified, best quality, Granular, 32 kHz in blocks of 32.

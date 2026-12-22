@@ -7,13 +7,13 @@ hz = lambda n: 440*2**((n-69)/12)
 rms = lambda x: 20*np.log10(max(np.sqrt(np.mean(np.square(x))), 1e-7))
 KEYS = ['position','size','pitch','density','texture','dry_wet','spread','feedback','reverb','freeze','trigger','gate']
 
-def module(prog, mode, ctl, inp48, secs):
+def module(prog, mode, ctl, inp48, secs, kb=0):   # kb: memory per stereo side; 0 = the module's own
     n = int(secs*1000); k = np.zeros((n, 12), np.float32)
     for i, q in enumerate(KEYS): k[:, i] = ctl.get(q, 0)
     x = np.zeros((n*32, 2)) if inp48 is None else resample_poly(inp48, 2, 3, axis=0)[:n*32]
     assert np.abs(x).max() < 1, 'input clips'
     k.tofile(f'{B}/k.f32'); np.round(x*32767).astype('<i2').tofile(f'{B}/i.s16')
-    subprocess.run([f'{B}/{prog}', str(mode), f'{B}/k.f32', f'{B}/i.s16', f'{B}/o.s16'], check=True)
+    subprocess.run([f'{B}/{prog}', str(mode), f'{B}/k.f32', f'{B}/i.s16', f'{B}/o.s16', '0', str(kb)], check=True)
     y = np.fromfile(f'{B}/o.s16', '<i2').reshape(-1, 2)/32768
     return resample_poly(y, 3, 2, axis=0)
 
@@ -49,9 +49,9 @@ def band(secs, playing):
                 y = stab(chords[bar % 4], d); s = int(t0*SR); y = y[:n-s]; ch[s:s+len(y)] += y
     return .62*(beat+ch)
 
-def fx(x, secs, ctl, wetgain=None, mix=.6):
+def fx(x, secs, ctl, wetgain=None, mix=.6, kb=0):
     base = dict(position=.2, size=.5, pitch=0, density=.8, texture=.6, dry_wet=1, spread=.5, feedback=.25, reverb=0)
-    w = module('stock', 0, {**base, **ctl}, x, secs); m = min(len(w), len(x)); w = w[:m]
+    w = module('stock', 0, {**base, **ctl}, x, secs, kb); m = min(len(w), len(x)); w = w[:m]
     if wetgain is not None: w = w*np.interp(np.arange(m)/SR, np.arange(len(wetgain))/1000, wetgain)[:, None]
     return np.cos(mix*np.pi/2)*x[:m]+np.sin(mix*np.pi/2)*w, w
 def smooth(g, a, r):   # g per 1 ms block; attack, release in ms

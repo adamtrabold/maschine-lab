@@ -27,7 +27,7 @@ Page 2 starts with the other three hands: **AutoFreeze** (`Off`), **Pads** (`Fre
 | **AutoFreeze** | in its own time | in its own time |
 
 - **Hold always beats let go.** Turning one off does nothing while another still holds.
-- **The first four beat AutoFreeze.** While any of them holds, AutoFreeze waits. When the last lets go, the cloud is live until the next bar line, and then AutoFreeze carries on. In `Gaps`, you also hear the held cloud while you play.
+- **The first four beat AutoFreeze.** While any of them holds, AutoFreeze waits. When the last lets go, the cloud goes live until the next bar line, and then AutoFreeze carries on. In `Gaps`, you also hear the held cloud while you play.
 - **Freeze says who's holding:** `On`, `Pad`, `Strip`, `Jack`, `Auto`, or `Off`. If several hold, it names the first in that order. Without this, a strip left halfway would look like a fault.
 - **To keep a pad's or the strip's catch, turn Freeze on before you let go.** The knob takes over with no change in the sound.
 
@@ -48,11 +48,17 @@ So while it's held, whoever holds it, Position reads:
 
 | 0 % | 20 % | 100 % |
 |---|---|---|
-| the newest sound | **the start of the last beat** | the oldest in memory |
+| the newest sound | **the start of the last beat** | the oldest in memory, with the quiet parts skipped |
 
 - "Last beat" means the last one that's at least half recorded. Press on beat 2 and you get beat 1.
 - While it's live, Position is the module's own, as on sheet 1.
+- **Letting go:** the held sound runs on for one grain, about an eighth of a second, and new sound takes over after about 0.2 s. It used to play what came before the hold for 0.3 s.
+- **AutoFreeze `1/2` listens for half a beat, but never less than a quarter of a second.** Above 120 BPM it listens for a whole beat, or the new beat wouldn't be heard live.
 - This replaces sheet 2's Position, so AutoFreeze starts on the downbeat without touching the knob.
+
+### Memory: starts at 4 seconds
+
+The module has about 1 second at best quality. Ours can hold about 4 at the same quality, tested clean. That's two bars at 120 BPM, so there's something to slide through. The module's own 1 second stays as a choice, and the lo-fi settings reach about 8. While it's live, 4 seconds should sound like 1, because Position keeps the module's reach (worked out, not compared).
 
 ### The strip: three ways
 
@@ -62,7 +68,7 @@ The strip runs left to right. In its **Mod** setting it stays where you leave it
 |---|---|---|---|
 | Strip set to | Mod | Pitch | Mod |
 | Left end or at rest | live | live | the AutoFreeze knob decides |
-| Slide | it holds, and further right goes further back | past halfway to the right holds it | `1/2`, `1 bar`, `2 bars`, `4 bars`, then stays |
+| Slide | it holds, and runs from newest to oldest, skipping the quiet parts | past halfway to the right holds it | `1/2`, `1 bar`, `2 bars`, `4 bars`, then stays |
 | Lift | **still held** | **lets go** | the setting stays |
 | Feels like | a finger on the tape | a momentary button | a gear lever |
 | Good for | playing the held sound | quick stabs | builds and breakdowns |
@@ -71,10 +77,25 @@ The strip runs left to right. In its **Mod** setting it stays where you leave it
 **A, step by step**
 1. The first tenth of the strip is live.
 2. Touch anywhere past it. The sound holds, at a spot that depends on where you touched.
-3. Slide. Just past the left end is wherever the Position knob sits; the right end is the oldest sound.
+3. Slide. Just past the left end is the newest sound; the right end is the oldest. The strip covers everything held, with the quiet parts cut out.
 4. Lift. It stays. Slide to the left end to let go.
 
-**I recommend A.** It keeps the family rule: on Rings the strip adds to Position, and here it still does. It just also shuts the door. B breaks a rule he knows from Plaits and Rings, that bending moves pitch. C is the most different, and overlaps the AutoFreeze knob.
+While the strip holds, it sets the spot and the Position knob waits. If the Freeze knob takes over, the spot stays until you turn Position.
+
+**Does sliding always find sound?** Now it does. I tried 5 patterns, from a busy beat to a kick and snare to a held chord, at 5 tempos from 75 to 174 BPM, with 4 press moments each and 10 places along the strip. "Lost" means more than 15 dB below the live cloud.
+
+| | Lost | Middle | Worst tenth |
+|---|---|---|---|
+| Before: last beat to oldest, 1 s | 37 % | −9 dB | −34 dB |
+| Longer memory alone, 4 s | 37 % | −10 dB | −31 dB |
+| Quiet parts skipped, 1 s | 1 % | −4 dB | −8 dB |
+| **Quiet parts skipped, 4 s** | **0 %** | **−4 dB** | **−8 dB** |
+| Quiet parts skipped, 8 s lo-fi | 0 % | −6 dB | −11 dB |
+
+- "Quiet" means more than 9 dB below the loudest spot held. It holds at Sizes 25 % and 75 % too.
+- Snapping to hits was tried and dropped. It lost 7 to 14 %, and at 1 s there were often only two hits to choose from.
+
+**I recommend A.** The strip still moves Position, as on Rings. The difference is that here it sets the spot itself and doesn't add to the knob, because adding could never reach the newest sound. B breaks a rule he knows from Plaits and Rings, that bending moves pitch. C is the most different, and overlaps the AutoFreeze knob. Its `4 bars` takes 8 seconds a round at 120 BPM, so you set it and wait.
 
 **The Strip knob** can hold more than one: `Find Spot`, `Touch`, `How Long`, and `Position`, which is exactly what Rings does. As on Rings, picking Strip as a source on any jack switches this job off. In `Touch`, that goes for Bend.
 
@@ -113,9 +134,10 @@ He doubted a pad would work in effect mode. **As an insert he's probably right. 
 | State | Freeze reads | You hear |
 |---|---|---|
 | Live | `Off` | your sound, clouded |
-| Held | `On`, `Pad`, `Strip` or `Jack` | the last beat, held. Feedback adds reverb and reads `Rev 25%`. |
+| Held | `On`, `Pad`, `Strip` or `Jack` | the last beat, held. The strip picks its own spot. Feedback adds reverb and reads `Rev 25%`. |
 | Freezing in time | `Auto` | live for one beat, then held |
 | Hand over AutoFreeze | the hand's name | that catch stays |
+| Just let go | whoever's left, or `Off` | the held sound for about an eighth of a second, then live |
 | Hand off, AutoFreeze on | `Auto` | live until the next bar line |
 | Held with nothing caught | `Waiting` | nothing; the next sound is caught. Letting go first cancels it. |
 | Alive | `Off`, Feedback high | it carries on without you. Our code levels it. |
@@ -146,10 +168,12 @@ He doubted a pad would work in effect mode. **As an insert he's probably right. 
 
 - **Pads and strip are a bet.** NI's manual says notes go to a Sound's first plug-in. That the strip follows is our guess.
 - **The strip can be forgotten.** In A it holds until you slide home. The word `Strip` is the only clue, and test 4 asks whether the device redraws it.
-- **Finding a spot can find silence.** Across one held second the level ranged from −22 to −48 dBFS. That's the sound that was there.
+- **Skipping quiet parts skips quiet music.** A soft chord under loud drums can fall below the line, and the strip then can't reach it. The 9 dB needs setting by ear.
+- **At 1 second the strip is short.** A slow, sparse beat can leave nothing but silence in memory: 5 % lost in that one pattern.
+- **A frozen 4 seconds adds about half a megabyte to a project,** against 131 KB for 1 second. The size has to be settled before anyone saves a project.
 - **It's a lot of ways to do one thing.** The single rule is what keeps it one idea. If he can't say which hand is holding, cut to the knob, pads and AutoFreeze.
 - **The last-beat rule needs the beat.** With no song position from the device, it would count from an arbitrary point.
-- **Measured in Granular only,** at 120 BPM and one group of settings. Nobody has heard it, and concept 2's clip uses the old Position.
+- **Measured in Granular only,** with sheet 1's knobs. Nobody has heard it, and concept 2's clip uses the old Position.
 
 **Quick device test, before building:** Rings FX already reads notes and the strip.
 1. Put it in the first slot of its own Sound. Set Strum to `Off` and send a sound in. Does a pad strum it, in Group mode and in Keyboard mode?

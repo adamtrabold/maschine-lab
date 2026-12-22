@@ -1,18 +1,21 @@
 // Throwaway: feeds one GranularProcessor the way the firmware does: 32 kHz, blocks of 32 frames, Prepare() after each.
 // Built twice by build.sh: ./stock (unmodified upstream Clouds) and ./para (Parasites 32fa66f, for Resonestor).
-// args: mode controls.f32 in.s16 out.s16      controls = 12 floats per block, in the order read below
+// args: mode controls.f32 in.s16 out.s16 [quality 0-3] [KB of memory per stereo side, 0 = the module's own, at most 255]
+// controls = 12 floats per block, in the order read below
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include "clouds/dsp/granular_processor.h"
 using namespace clouds;
-alignas(16) static uint8_t A[118784], B[65536 - 128];
+alignas(16) static uint8_t A[118784], B[65536 - 128], A2[255 * 1024 + 53376], B2[255 * 1024];
 static GranularProcessor gp;
 int main(int c, char **v) {
   if (c < 5) return 1;
   memset((void *)&gp, 0, sizeof gp);
-  gp.Init(A, sizeof A, B, sizeof B);
-  gp.set_quality(0); gp.set_silence(false); gp.set_playback_mode((PlaybackMode)atoi(v[1])); gp.Prepare();
+  const int q_ = c > 5 ? atoi(v[5]) : 0, kb = c > 6 ? atoi(v[6]) : 0;
+  if (kb > 255) return 3;
+  if (kb) gp.Init(A2, kb * 1024 + 53376, B2, kb * 1024); else gp.Init(A, sizeof A, B, sizeof B);
+  gp.set_quality(q_); gp.set_silence(false); gp.set_playback_mode((PlaybackMode)atoi(v[1])); gp.Prepare();
   FILE *k = fopen(v[2], "rb"), *i = fopen(v[3], "rb"), *o = fopen(v[4], "wb");
   if (!k || !i || !o) return 2;
   float q[12]; ShortFrame in[32], out[32];

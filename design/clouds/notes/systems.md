@@ -3,15 +3,17 @@
 ## Where things stand (2026-12-21, after round 1)
 - Round 1 scores: 1 FX by hand 8, 2 FX by itself 6, 3 pick a sound 6, 4 both at once 8 (`../scores.md`).
 - **Owner on the effect:** "This is all free let's build my own", then "I like all of these . What if the tougher controlled freeze? Or could we use a pad of it's in fx mode? I doubt it". "Tougher" is read as the touch strip.
-- So the effect is `../concepts/5-fx-combined.md`: 1, with 2 folded in, plus strip and pads. My half is written; it isn't drawn, scored or shown yet. Files 1 to 4 stay as they were shown.
+- So the effect is `../concepts/5-fx-combined.md`: 1, with 2 folded in, plus strip and pads. My half is written, the clips 5a to 5c exist, and the visual designer is drawing it in `../concepts/sheet-2.html`. Not scored or shown yet. Files 1 to 4 stay as they were shown.
 - The instrument (3 or 4) hasn't been chosen by the owner.
 
 ## Concept 5: decisions, for the director to accept or overrule
 - **One rule:** knob, pad, strip and jack are ORed; any of them beats AutoFreeze. Freeze's text names the holder. The module itself is "last move wins".
 - **The jack can only hold,** never open what the knob holds. This drops sheet 1's Freeze On + Saw Up trick; AutoFreeze 1 bar does that job.
-- **Position while held:** 0 % newest, 20 % the start of the last beat at least half recorded, 100 % oldest. The same for every hand, and it replaces sheet 2's "0 % is the downbeat, up is later".
-- **Strip,** the owner's choice: A Find Spot (recommended; still adds to Position as on Rings), B Touch (Pitch setting, springs back), C How Long (picks the AutoFreeze time).
+- **Position while held:** 0 % newest, 20 % the start of the last beat at least half recorded, 100 % oldest, with quiet parts skipped. The same for every hand, and it replaces sheet 2's "0 % is the downbeat, up is later".
+- **Strip,** the owner's choice: A Find Spot (recommended; newest to oldest over everything held, skipping quiet parts; it sets the spot and doesn't add to the knob), B Touch (Pitch setting, springs back), C How Long (picks the AutoFreeze time).
 - **Pads:** Freeze (momentary, default), Latch, Play (Rings FX's behaviour), Off. Any note.
+- **Memory starts at 4 s, best quality;** 1 s stays as a choice. While live, Position keeps the module's own reach, so 4 s sounds like 1 s until it's held. It makes a frozen save about 0.5 MB.
+- **Let-go:** the held spot runs on for one grain, then nothing older than the let-go is read. AutoFreeze 1/2 listens for at least 0.25 s, so a whole beat above 120 BPM.
 - AutoFreeze is Off on load, on page 2.
 - A caught sound is only saved when the Freeze knob is On.
 
@@ -48,7 +50,9 @@
 - Open: Hold Time in note lengths, starting at 1/2 (the clip uses half a second); `Grain Size` and `GrainShape` on sheet 4. I'd take both names.
 
 ## Measured
-- **`strip-pad.py` (concept 5):** 32 presses across a made-up beat. Holding at the module's own 20 % came out at a median of -34 dBFS (quietest -52), against a live cloud at -22. Pinned to the last beat: median -25, quietest -31. A 1/32 press (62 ms) is shorter than a grain and changes the sound only briefly. No step at press or release bigger than normal playing's. Across a held second the level ranges from -22 to -48 dBFS.
+- **`strip-pad.py` (concept 5):** 32 presses across a made-up beat. Holding at the module's own 20 % came out at a median of -34 dBFS (quietest -52), against a live cloud at -22. Pinned to the last beat: median -25, quietest -31. A 1/32 press (62 ms) is shorter than a grain and changes the sound only briefly. No step at press or release bigger than normal playing's. Across a held second the level ranges from -22 to -48 dBFS, which is why the strip skips quiet parts.
+- **`strip-spots.py`:** 5 patterns, 5 tempos, 4 presses, 10 places. Places more than 15 dB under the live cloud: old strip 37 %, longer memory alone 37 %, skipping quiet parts 1 % at 1 s and 0 % at 4 s and 8 s lo-fi, snapping to hits 7 to 14 %. The skip works from the input alone, within 9 dB of the loudest spot, and also at Size 25 and 75 %.
+- **`let-go.py`:** new sound takes over 0.2 s after a let-go, was 0.3 s. With a half-beat listen at 140 and 174 BPM it still comes too late, hence the 0.25 s minimum.
 
 Sine or synthetic sources, best quality, few settings, numbers only.
 
@@ -72,6 +76,8 @@ This turn: `concept-checks.py`, with `auto-freeze.cc`, `drone-knobs.cc`, `strike
 - Owner, by button: Resonestor's stereo control (the director recommends keeping it, named Stereo) or A > B and Spread. On sheet 4, the balance on page 1 instead of the last page.
 - By ear: sheet 2's one-beat hold on a real drum loop, and sheet 4's strikes over a drone. Both decide their sheets. Then levels and starting values.
 - Untested: `Gaps` on real playing, Position across the beat outside Granular, and the reverb swell in time.
+- Engineer: finding the quiet parts of the memory when it shuts, on the audio thread, and the 4 s memory in a saved project.
+- By ear: the 9 dB line, and soft parts under loud drums.
 - Engineer: turning the cloud down as Feedback rises on the effect (alive measured 13 dB above the beat), Resonestor's real cost, two engines at once, two settings per knob on sheet 3, `OutputPair` with stereo pairs, Parasites beside stock, the Stretch fix, Spectral's lumps.
 - Device tests 1, 3, 4, 5 and 6 in `params-spec.md`. Sheet 2 depends most on 1 and 5.
 
@@ -82,7 +88,7 @@ This turn: `concept-checks.py`, with `auto-freeze.cc`, `drone-knobs.cc`, `strike
 
 ## Next
 1. The visual designer writes and draws concept 5: the one rule, and the three strip ways as a choice.
-2. A clip per strip way, with pad holds. Concept 2's clip uses the old Position, so AutoFreeze needs a new one.
+2. Clips 5a to 5c are done. Still missing: pads, and AutoFreeze with nothing else (concept 2's clip uses the old Position).
 3. The director scores 5. Then the owner picks a strip way, by button.
 4. Device: Rings FX in its own Sound, first slot, and again as an insert. Do pads and strip arrive? Also test 5 (song position).
 5. Before he sees it as a 9+, check it against `../jobs.md`; flows 2 and 4 there need the strip, pads and AutoFreeze.
