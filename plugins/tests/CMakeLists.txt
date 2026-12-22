@@ -18,7 +18,7 @@ lab_target_warnings(mi_tests)
 add_test(NAME mi_tests COMMAND mi_tests)
 
 # Clowns: the engine (plugins/clowns) without VST3.
-add_executable(clowns_tests clowns_tests.cpp)
+add_executable(clowns_tests clowns_tests.cpp ${PROJECT_SOURCE_DIR}/plugins/clowns/ClownsEngine.cpp)
 target_include_directories(clowns_tests PRIVATE ${PROJECT_SOURCE_DIR}/plugins/clowns)
 target_link_libraries(clowns_tests PRIVATE clowns_clouds clowns_parasites lab::engine lab::params)
 lab_target_warnings(clowns_tests)

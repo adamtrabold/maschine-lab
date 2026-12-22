@@ -235,15 +235,16 @@ private:
 
 // ---- Follower (Rings FX) -----------------------------------------------------------------------
 
-/// The input's level: 5 ms rise, 150 ms fall, on the absolute value; 0 dBFS = 1.
-class Follower
+/// The input's level: 5 ms rise, 150 ms fall, on the absolute value; 0 dBFS = 1. kRate: of `in`.
+template <int kRate>
+class FollowerAt
 {
 public:
     void reset() { level_ = 0.f; }
     void process(const float *in, int size)
     {
-        static const float rise = 1.f - std::exp(-1.f / (0.005f * 48000.f));
-        static const float fall = 1.f - std::exp(-1.f / (0.150f * 48000.f));
+        static const float rise = 1.f - std::exp(-1.f / (0.005f * kRate));
+        static const float fall = 1.f - std::exp(-1.f / (0.150f * kRate));
         for (int i = 0; i < size; ++i) {
             const float x = std::fabs(in[i]);
             level_ += (x - level_) * (x > level_ ? rise : fall);
@@ -254,6 +255,7 @@ public:
 private:
     float level_ = 0.f;
 };
+using Follower = FollowerAt<48000>;
 
 // ---- Note source ---------------------------------------------------------------------------------
 

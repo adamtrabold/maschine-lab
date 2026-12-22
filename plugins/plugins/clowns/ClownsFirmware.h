@@ -31,11 +31,19 @@ class Firmware
 public:
     static constexpr int kBlock = 32;     // clouds.cc: codec.Start(32, ...)
     static constexpr int kRate = 32000;   // clouds.cc: codec.Init(..., 32000)
-    // clouds.cc block_mem and block_ccm: the module's own memory sizes, so its own recording times.
-    static constexpr size_t kLargeBuffer = 118784;
-    static constexpr size_t kSmallBuffer = 65536 - 128;
+    /// The memory of one stereo channel, in bytes: the one number that sets the recording time. The
+    /// module's own size (clouds.cc block_ccm): 1 s in stereo, 8 s in mono lo-fi. Granular can't
+    /// use more than 262,142 (design/clouds/feasibility.md, "Memory length"). A recording saved
+    /// with another size is refused.
+    static constexpr size_t kChannelMemory = 65536 - 128;
+    /// The module's two buffers: one channel, and the other channel plus the workspace of the
+    /// diffuser, reverb and pitch shifter (clouds.cc block_mem, 118784 bytes in all). In mono the
+    /// larger one holds the recording.
+    static constexpr size_t kSmallBuffer = kChannelMemory;
+    static constexpr size_t kLargeBuffer = kChannelMemory + 53376;
     /// The most saveRecording() writes: a tag and a size per block, the 12-byte state, the memory.
     static constexpr size_t kMaxRecording = 3 * 8 + 12 + 2 * kSmallBuffer;
+    static_assert(2 * kSmallBuffer >= kLargeBuffer);
 
     virtual ~Firmware() = default;
 
@@ -53,6 +61,8 @@ public:
 
     /// The module's "save" button: what its flash memory would hold, at most kMaxRecording bytes, a
     /// multiple of 4. Not for the modes without a recording (Oliverb, Resonestor).
+    /// true: nothing is being calculated, so a frozen recording has stopped changing.
+    virtual bool settled() const = 0;
     virtual size_t recordingSize() const = 0;
     virtual size_t saveRecording(uint32_t *data) = 0;
     /// The module's "load" button. The engine must already be in the recording's mode and quality.
@@ -63,6 +73,10 @@ public:
     /// true (default): one step of it per block, for the same output bit for bit (tests compare).
     virtual void setSpreadSpectral(bool spread) = 0;
 };
+
+/// The PITCH pot: travel 0..1 to semitones, -24..24, slower near the common intervals
+/// (cv_scaler.cc: lut_quantized_pitch).
+float pitchFromKnob(float travel);
 
 std::unique_ptr<Firmware> makeClouds();
 std::unique_ptr<Firmware> makeParasites();

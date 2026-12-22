@@ -85,10 +85,11 @@ constexpr std::array<ParamSpec, 1> lfoPhase(int32_t role)
 }
 
 /// Pitch (0 = Key, 1..73 = a fixed C0..C6) and Note Base (the MIDI note of pad 1), spec v1.4.
-constexpr std::array<ParamSpec, 2> pitchAndNoteBase(int32_t pitchRole, int32_t noteBaseRole)
+/// `pitchTitle`: for a module that has a Pitch knob of its own (Clowns: "V/Oct").
+constexpr std::array<ParamSpec, 2> pitchAndNoteBase(int32_t pitchRole, int32_t noteBaseRole, const char *pitchTitle = "Pitch")
 {
     return {{
-        {"Pitch", "Pitch", "", Scale::Linear, Display::Integer, 0, 73, 0, 73, nullptr, pitchRole, nullptr, formatPitch},
+        {pitchTitle, pitchTitle, "", Scale::Linear, Display::Integer, 0, 73, 0, 73, nullptr, pitchRole, nullptr, formatPitch},
         {"Note Base", "Note Base", "", Scale::Linear, Display::Integer, 0, 127, 48, 127, nullptr, noteBaseRole, nullptr,
          formatNotePlain},
     }};

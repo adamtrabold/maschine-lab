@@ -221,13 +221,14 @@ public:
         s->processor.Init(s->large, sizeof(s->large), s->small, sizeof(s->small));
         steps_.reset();
         random_ = kFirstRandom;
+        mode_ = -1;
         select(mode, quality);
     }
 
     void select(int mode, int quality) override
     {
         GranularProcessor &p = state_->processor;
-        if (mode == mode_ && quality == p.quality() && p.playback_mode() == mode && started())
+        if (mode == mode_ && quality == p.quality())
             return;
         steps_.reset();
         p.set_playback_mode(static_cast<clouds::PlaybackMode>(mode));
@@ -273,6 +274,8 @@ public:
             finite = finite && std::isfinite(wet[i].l) && std::isfinite(wet[i].r);
         return finite;
     }
+
+    bool settled() const override { return !steps_.busy(); }
 
     size_t recordingSize() const override
     {
@@ -336,12 +339,11 @@ private:
     struct State
     {
         GranularProcessor processor;
+        static_assert(kChannelMemory % 8 == 0);
         alignas(8) uint8_t large[kLargeBuffer];
         alignas(8) uint8_t small[kSmallBuffer];
     };
     static constexpr uint32_t kFirstRandom = 0x21;   // stmlib/utils/random.cc
-
-    bool started() const { return mode_ >= 0; }
 
     // stmlib's random generator is one number for the whole process. Each engine keeps its own copy
     // and puts it there while it runs, so a second plug-in doesn't change what the first one plays.
@@ -356,7 +358,7 @@ private:
     std::unique_ptr<State> state_;
     SpectralSteps steps_;
     uint32_t random_ = kFirstRandom;
-    int mode_ = -1;
+    int mode_ = -1;   // -1: not started
     bool spread_ = true;
 };
 
@@ -365,6 +367,11 @@ private:
 #if CLOWNS_PARASITES
 std::unique_ptr<Firmware> makeParasites() { return std::make_unique<FirmwareImpl>(); }
 #else
+float pitchFromKnob(float travel)
+{
+    // Just under 1: the table is read one past its end at exactly 1.
+    return stmlib::Interpolate(clouds::lut_quantized_pitch, std::clamp(travel, 0.f, 0.99999f), 1024.0f);
+}
 std::unique_ptr<Firmware> makeClouds() { return std::make_unique<FirmwareImpl>(); }
 #endif
 

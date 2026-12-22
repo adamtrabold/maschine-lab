@@ -6,8 +6,9 @@
 // tries again on its next block.
 //
 // The bytes in a saved project follow the parameters (core/vst/State.h), little-endian like them:
-//     'R','E','C','1' · mode (uint32) · quality (uint32) · bytes (uint32) · checksum (uint32) · data
-// A state without them has no recording. `data` is what the module itself writes to its flash
+//     'R','E','C','1', then uint32: mode, quality, the module's two buffer sizes, bytes, checksum;
+//     then the data
+// A state without them has no recording, and opens unfrozen. `data` is what the module itself writes to its flash
 // memory when you press its save button.
 
 #pragma once
@@ -20,10 +21,11 @@
 
 namespace clowns {
 
+/// bytes = 0: a project without a recording was loaded.
 struct Recording
 {
     uint32_t mode = 0, quality = 0, bytes = 0;
-    uint32_t data[Firmware::kMaxRecording / 4];
+    uint32_t data[Firmware::kMaxRecording / 4] = {};
 };
 
 class RecordingSlot
