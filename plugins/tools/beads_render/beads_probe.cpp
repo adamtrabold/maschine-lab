@@ -2,11 +2,10 @@
 //
 // beads_probe: small experiments on the unmodified Beads DSP, each answering one question of the
 // spike (design/beads/tech.md). Run without arguments for all of them. Upstream is not edited; where
-// a check needs a private member it uses `Reach`, below.
+// a check needs a private member it uses `Reach` (beads_spike.h).
 
-#include "beads/dsp/processor.h"
-#include <cstdio>
-#include "beads/dsp/synth.h"
+#include "beads_spike.h"
+
 #include "engine/RateAdapter.h"
 #include "stmlib/utils/random.h"
 
@@ -17,86 +16,9 @@
 #include <memory>
 #include <vector>
 
-// ---------------------------------------------------------------- reading private members
-// C++ lets an explicit template instantiation name a private member. `Reach` uses that to hand out a
-// pointer to the member: standard C++, no change to upstream's files or to the class layout.
-template <typename Tag, typename Tag::Type member>
-struct Reach
-{
-    friend typename Tag::Type reach(Tag) { return member; }
-};
-#define REACH(name, owner, type, member)                                                                            \
-    struct name { using Type = type owner::*; friend Type reach(name); };                                           \
-    template struct Reach<name, &owner::member>;
-
-using Digital = beads::GranularProcessor<beads::RESOLUTION_16_BIT, 192000, 1>;
-using GrainBase = beads::GranularPlayer<beads::DelayGrain, 32>;
-using GrainArray = beads::DelayGrain[32];
-using GrainOrder = beads::DelayGrain *[32];
-using Gains = float[2][2];
-REACH(DigitalOf, beads::Processor, Digital, processor_digital_)
-REACH(TriggersOf, beads::Processor, beads::TriggerGenerator, trigger_generator_)
-REACH(PulseCountOf, beads::TriggerGenerator, int, pulse_count_)
-REACH(PlayerOf, Digital, beads::DelayGranularPlayer, granular_player_)
-REACH(GrainsOf, GrainBase, GrainArray, grain_)
-REACH(OrderOf, GrainBase, GrainOrder, grain_priority_list_)
-REACH(DelayOf, beads::DelayGrain, int32_t, delay_)
-REACH(SpeedOf, beads::DelayGrain, int32_t, speed_)
-REACH(GainsOf, beads::DelayGrain, Gains, gain_)
-
 namespace {
 
-using beads::FloatFrame;
-using Media = beads::Processor::Media;
-constexpr size_t kBank = 262144;
-constexpr size_t kSaved = 3 * kBank - 256 * sizeof(FloatFrame);   // everything but the freeze tail
-
-struct Setup
-{
-    float time = 0, size = 0.7f, shape = 0, pitch = 0, density = 0.5f, feedback = 0, dryWet = 1, reverb = 0;
-    float amount = 0;
-    bool freeze = false, gateOut = false;
-    beads::SeedButtonState button = beads::SEED_BUTTON_STATE_OFF;
-
-    beads::Parameters parameters() const
-    {
-        beads::Parameters p;
-        p.time = { time, amount, 0, false };
-        p.size = { size, 0, 0, false };
-        p.shape = { shape, 0, 0, false };
-        p.pitch = { pitch, 0, 0, false };
-        p.monophonic_mode = false;
-        return p;
-    }
-    beads::Processor::MixParameters mix() const { return { feedback, dryWet, reverb, gateOut }; }
-};
-
-struct Beads
-{
-    std::vector<uint8_t> memory = std::vector<uint8_t>(3 * kBank);
-    std::vector<uint16_t> reverb = std::vector<uint16_t>(32768);
-    std::unique_ptr<beads::Processor> dsp { new beads::Processor() };
-    stmlib::GateFlags flags = stmlib::GATE_FLAG_LOW;
-
-    explicit Beads(int quality = 3, bool mono = false)
-    {
-        stmlib::Random::Seed(33);
-        uint8_t *banks[3] = { &memory[0], &memory[kBank], &memory[2 * kBank] };
-        dsp->Init(banks, reverb.data());
-        dsp->Configure(static_cast<Media>(quality), mono);
-    }
-    /// One call of n <= 12 samples; `hit`: a SEED pulse on its first sample.
-    void run(const Setup &s, const FloatFrame *in, FloatFrame *out, size_t n, bool hit, bool patched = true)
-    {
-        bool freeze[12];
-        stmlib::GateFlags seed[12];
-        for (size_t i = 0; i < n; ++i) {
-            freeze[i] = s.freeze;
-            flags = seed[i] = stmlib::ExtractGateFlags(flags, hit && i == 0);
-        }
-        dsp->Process(s.button, patched ? seed : nullptr, freeze, { s.density, 0 }, s.parameters(), s.mix(), in, out, n);
-    }
-};
+using namespace spike;
 
 double db(double ratio) { return 20 * std::log10(std::max(ratio, 1e-9)); }
 
@@ -110,13 +32,6 @@ size_t loudest(const std::vector<float> &x, size_t around, size_t reach)
 }
 
 // ---------------------------------------------------------------- (2) where a grain lands
-
-/// Puts finished grains first in upstream's list of grains to reuse. Digital quality only.
-void sortGrains(Beads &b)
-{
-    auto &order = (b.dsp.get()->*reach(DigitalOf())).*reach(PlayerOf()).*reach(OrderOf());
-    std::stable_sort(order, order + 32, [](const auto *x, const auto *y) { return x->remaining_samples() < y->remaining_samples(); });
-}
 
 /// Hits a chord of `notes` grains, 2 samples apart, `chords` times 0.5 s apart; counts how many of the
 /// last chord's grains (0.3 s long) still sound 0.15 s later.
@@ -376,57 +291,6 @@ void sides(const char *name, bool synth, bool monoIn, float density, float amoun
 }
 
 // ---------------------------------------------------------------- (1) the oscillator apart from the grains
-
-/// The synth assembled in our own code from upstream's parts, with a level for the steady oscillator
-/// ahead of the limiter and the reverb.
-struct SplitSynth
-{
-    beads::TriggerGenerator triggers;
-    beads::WavetableVoice voice;
-    beads::WavetableGranularPlayer grains;
-    beads::Reverb reverb;
-    beads::Limiter before, after;
-    stmlib::HysteresisQuantizer2 bank;
-    float dry = 0, wet = 0;
-
-    explicit SplitSynth(uint16_t *memory)
-    {
-        constexpr float kRate = 48000;
-        reverb.Init(memory, kRate);
-        triggers.Init(kRate);
-        before.Init(1 / (kRate * 4), 0.9f);
-        after.Init(1 / (kRate * 6), 0.9f);
-        grains.Init(kRate);
-        voice.Init(kRate);
-        bank.Init(beads::kNumBanks, 0.048f, false);
-    }
-    void render(const Setup &s, float oscillatorLevel, FloatFrame *out, size_t n)
-    {
-        const beads::Parameters p = s.parameters();
-        bool freeze[12] = {};
-        beads::TriggerGenerator::Output starts[12];
-        triggers.Render(s.button, nullptr, s.density, 0, 0, starts, n);
-        const int wave = bank.Process(s.feedback);
-        for (size_t i = 0; i < n; ++i)
-            out[i] = 0.f;
-        voice.Render(wave, 16, freeze, p, out, n);
-        const float d = s.dryWet;
-        stmlib::ParameterInterpolator dryLevel(&dry, (1.f - d) * (1.f + d) * 0.5f * oscillatorLevel, n);
-        stmlib::ParameterInterpolator wetLevel(&wet, d * (2.f - d) * 1.f, n);
-        for (size_t i = 0; i < n; ++i) {
-            FloatFrame g;
-            g = 0.f;
-            grains.Render(wave, 16, starts[i], false, p, &g);
-            out[i] = dryLevel.Next() * out[i] + g * wetLevel.Next();
-        }
-        before.Process(out, n);
-        reverb.set_mix(s.reverb * s.reverb * 0.8f);
-        reverb.set_time(0.3f + 0.6f * (s.reverb * s.reverb * s.reverb));
-        reverb.set_lp(0.6f);
-        reverb.Process(out, n);
-        after.Process(out, n);
-    }
-};
 
 void split()
 {

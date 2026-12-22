@@ -31,9 +31,8 @@
 //
 // The output file has the quality's own sample rate. Output: clipped to full scale as the firmware does.
 
-#include "beads/dsp/processor.h"
-#include <cstdio>   // upstream's synth header prints under TEST; see upstream/beads_shim
-#include "beads/dsp/synth.h"
+#include "beads_spike.h"
+
 #include "beads/gain_control.h"
 #include "stmlib/dsp/hysteresis_filter.h"
 #include "stmlib/utils/random.h"
@@ -127,21 +126,6 @@ Spans spans(const Args &a, const char *key)
 bool inside(const Spans &s, double t)
 {
     return std::any_of(s.begin(), s.end(), [t](const auto &p) { return t >= p.first && t < p.second; });
-}
-
-bool writeWav(const std::string &path, const std::vector<float> &interleaved, uint32_t rate)
-{
-    FILE *f = fopen(path.c_str(), "wb");
-    if (!f)
-        return false;
-    const uint32_t bytes = static_cast<uint32_t>(interleaved.size() * 4);
-    auto u32 = [&](uint32_t v) { fwrite(&v, 4, 1, f); };
-    auto u16 = [&](uint16_t v) { fwrite(&v, 2, 1, f); };
-    fwrite("RIFF", 1, 4, f); u32(36 + bytes); fwrite("WAVEfmt ", 1, 8, f); u32(16);
-    u16(3); u16(2); u32(rate); u32(rate * 8); u16(8); u16(32);
-    fwrite("data", 1, 4, f); u32(bytes);
-    fwrite(interleaved.data(), 4, interleaved.size(), f);
-    return fclose(f) == 0;
 }
 
 /// Reads a float32 WAV (mono is copied to both sides) as interleaved stereo.
@@ -509,7 +493,7 @@ int render(bool synthMode, const Args &a)
         printf("%.1f ns/sample at %d Hz  %.3f %% of a core  slowest block %.1f of 250 us\n",
                total * 1e9 / static_cast<double>(frames), rate, 100 * total / audio, worst * 1e6);
     }
-    if (a.count("out") && !writeWav(a.at("out"), out, static_cast<uint32_t>(rate)))
+    if (a.count("out") && !spike::writeWav(a.at("out"), out, static_cast<uint32_t>(rate)))
         fail("cannot write " + a.at("out"));
     return 0;
 }
