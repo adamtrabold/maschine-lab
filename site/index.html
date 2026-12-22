@@ -664,11 +664,13 @@ const TABLE={P:LAB_PARAM_TABLES.plaits,R:LAB_PARAM_TABLES.rings,F:LAB_PARAM_TABL
 const JACK4=j=>[j+'src',j+'amt',j+'shp',j+'rate'];
 const ROWKEY={
   P:['engine','harm','timbre','morph','mode','decay','tenv','menv','colour','penv','voices','vel','press','outaux','tune','bend','glide',
-     'wamt','wclk','wdiv','wrate','wsteps','eatk','edec','esus','erel','pitch','nbase','lfoph',...['jt','jm','jh','jf','jo','jl'].flatMap(JACK4),'patch'],
+     'wamt','wclk','wdiv','wrate','wsteps','eatk','edec','esus','erel','pitch','nbase','lfoph',...['jt','jm','jh','jf','jo','jl'].flatMap(JACK4),'spread','patch'],
   R:['model','struct','bright','damp','pos','voices','vel','press','veldst','tune','bend','wamt','wclk','wdiv','wrate','wsteps','clip',
-     'eatk','edec','esus','erel','pitch','nbase','lfoph',...['js','jb','jd','jp','jf'].flatMap(JACK4),'patch'],
+     'eatk','edec','esus','erel','pitch','nbase','lfoph',...['js','jb','jd','jp','jf'].flatMap(JACK4),'oddeven','spread','patch'],
   F:['model','struct','bright','damp','pos','note','input','mix','voices','fine','bend','wamt','wclk','wdiv','wrate','wsteps','clip',
-     'strum','srate','eatk','edec','esus','erel','lfoph',...['js','jb','jd','jp','jf'].flatMap(JACK4),'phold','patch']};
+     'strum','srate','eatk','edec','esus','erel','lfoph',...['js','jb','jd','jp','jf'].flatMap(JACK4),'phold','oddeven','spread','patch']};
+// Spec v1.6: the patch row stays last on the page; in the page-1 build it keeps its own ID, before
+// the v1.6 rows (web/tools/make_param_tables.py maps that build's layout onto these keys).
 function rowOf(pl,key){const r=TABLE[pl].params[ROWKEY[pl].indexOf(key)];if(!r)throw new Error('no table row for '+pl+' '+key);return r}
 // A knob's value on the page -> the plug-in's plain value (what the engine gets). Lists, and knobs
 // marked fromMin, count from the row's minimum; exponential knobs keep their position 0–1 here.
@@ -762,6 +764,12 @@ function wander(dest){return [
   {id:'wrate',t:'c',fmtPlain:fmtHz,range:'0.02–20 Hz, log',dsp:'rate when Rnd Clock is Free or Note',q:[1],dim:S=>S.wclk===0&&'only used when Rnd Clock is Free or Note'},
   pct('wsteps','shape: glide → steps (Marbles STEPS, left half)',{fmt:v=>v<=0.004?'Smooth':v>=.996?'Steps':PCT(v),q:[1]})
 ]}
+// Spec v1.6, the module's two different outputs (core/engine/OutputPair.h): the A > B blend and Spread.
+const spreadK=(a,b,key)=>bip('spread',a+' toward the left, '+b+' toward the right · '+MINUS+' swaps the sides · 0 = the blend in both',
+  {dim:S=>(S[key]===0||S[key]===1)&&'nothing to spread: only '+(S[key]===0?a:b)+' is heard'});
+const ODDEVEN=()=>[
+  pct('oddeven','blend ODD → EVEN (the module’s two outputs)',{note:()=>['In the blend EVEN is turned upside down: on String and Sym Chord the two would otherwise partly cancel.']}),
+  spreadK('ODD','EVEN','oddeven')];
 function RJACKS(){return [
   ...jack('js','STRUCTURE jack · adds to the knob'),
   ...jack('jb','BRIGHTNESS jack · adds to the knob'),
@@ -795,7 +803,8 @@ const P_PARAMS=[
   ...jack('jf','FM jack · not Env = takes over from Pitch Env · 100% = 24 st'),
   ...jack('jo','MODEL jack · read at each note · 100% = 12 engines'),
   ...jack('jl','LEVEL jack · scales the volume while a note sounds'),
-  ...wander('Timbre and Morph')
+  ...wander('Timbre and Morph'),
+  spreadK('OUT','AUX','outaux')
 ];
 const R_PARAMS=[
   en('model','part.set_model 0–5, or the easter-egg synth + set_fx 0–5',{note:S=>modelNotes(S.model)}),
@@ -812,7 +821,7 @@ const R_PARAMS=[
   ...wander('Position and Brightness'),
   en('clip','hard clip at full scale, like the module’s 16-bit output',{note:S=>S.clip?['On: peaks are cut where the module cuts them.']:['Off: can go over full scale.']}),
   ...envKnobs(),pitchK(),nbaseK(),lfophK(),
-  ...RJACKS()
+  ...RJACKS(),...ODDEVEN()
 ];
 const F_PARAMS=[
   en('model','set_model · no Peace: it ignores the input'),
@@ -832,7 +841,8 @@ const F_PARAMS=[
   {id:'srate',t:'c',fmt:rateFmt,range:'left: 8 bars–1/32 · right: 0.02–20 Hz',dsp:'clock for Strum Clock',dim:S=>S.strum!==1&&'only when Strum is Clock'},
   ...envKnobs(),lfophK(),
   ...RJACKS(),
-  en('phold','after a MIDI note: On keeps its pitch until the next note · Off goes back to the Note knob on release',{q:[3],note:S=>S.phold?['On: like a sequencer holding V/OCT. The Note knob applies before any MIDI. Turning it On later brings back the last MIDI pitch, even one played while it was Off.']:['Off: the pitch returns to the Note knob when the last key is let go.']})
+  en('phold','after a MIDI note: On keeps its pitch until the next note · Off goes back to the Note knob on release',{q:[3],note:S=>S.phold?['On: like a sequencer holding V/OCT. The Note knob applies before any MIDI. Turning it On later brings back the last MIDI pitch, even one played while it was Off.']:['Off: the pitch returns to the Note knob when the last key is let go.']}),
+  ...ODDEVEN()
 ];
 function structFmt(pl,v,S){
   const shown=v>=.9995?'99.95%':PCT(v);

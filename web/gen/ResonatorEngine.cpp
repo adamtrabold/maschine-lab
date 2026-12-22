@@ -36,6 +36,8 @@ float smoothingCoefficient(int role)
     case kRoleNote:        // FREQUENCY pot (V/OCT unpatched: continuous)
     case kRoleFine:
     case kRoleInputGain:   // not a pot on the module; smoothed like one
+    case kRoleOddEven:     // spec v1.6; not on the module either, smoothed like a pot so a sweep doesn't zipper
+    case kRoleSpread:
         return 0.01f;
     case jackRole(kJackStructure, kJackAmt):   // jack amounts: attenuverters (cv_scaler.cc, 0.005)
     case jackRole(kJackBrightness, kJackAmt):
@@ -101,6 +103,7 @@ void Engine::reset()
     std::fill(std::begin(notePressure_), std::end(notePressure_), 0.f);
     std::fill(std::begin(noteHeld_), std::end(noteHeld_), false);
     dcX_[0] = dcX_[1] = dcY_[0] = dcY_[1] = 0.f;
+    evenPolarity_.snap();
     wanderClock_.reset();
     adsr_.reset();
     heldNotes_ = 0;
@@ -208,6 +211,9 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
         pressure = std::max(pressure, notePressure_[n]);
     pressureLp_ = snap_ ? pressure : pressureLp_ + kPerformanceSmoothing * (pressure - pressureLp_);
     modWheelLp_ = snap_ ? modWheel_ : modWheelLp_ + kPerformanceSmoothing * (modWheel_ - modWheelLp_);
+    evenPolarity_.setSpread(targets_[kRoleSpread]);
+    if (snap_)
+        evenPolarity_.snap();
     snap_ = false;
 
     const int maxModel = effect_ || !kPeaceInInstrument ? 5 : 11;
@@ -475,6 +481,19 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
         dcX_[1] = rr;
         outLeft[s] = dcY_[0];    // OUT (odd)
         outRight[s] = dcY_[1];   // AUX (even)
+    }
+
+    // Odd > Even and Spread (spec v1.6, engine/OutputPair.h). At their defaults (50 %, +100 %, EVEN
+    // at its own polarity) the outputs above pass untouched: bit for bit the pre-v1.6 sound.
+    const float balance = smoothed_[kRoleOddEven], spread = smoothed_[kRoleSpread];
+    if (balance == 0.5f && spread == 1.f && evenPolarity_.settled() && evenPolarity_.value() == 1.f)
+        return;
+    for (int s = 0; s < kBlock; ++s) {
+        const float even = outRight[s] * evenPolarity_.next(48000.f);
+        const lab::mi::PairGains g = lab::mi::pairGains(balance, spread);
+        const float odd = outLeft[s];
+        outLeft[s] = g.aLeft * odd + g.bLeft * even;
+        outRight[s] = g.aRight * odd + g.bRight * even;
     }
 }
 

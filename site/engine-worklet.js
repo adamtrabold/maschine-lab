@@ -40,7 +40,7 @@ function roleDefaults(pl) {
   for (let i = 0; i < d.length; i++) if (d[i] === undefined) throw new Error(`role ${i} of ${pl} has no default`);
   return d;
 }
-const DEFAULTS = { P: roleDefaults('P'), R: roleDefaults('R'), F: roleDefaults('F') };   // 54, 52, 52 roles
+const DEFAULTS = { P: roleDefaults('P'), R: roleDefaults('R'), F: roleDefaults('F') };   // 55, 54, 54 roles
 
 class Host {
   constructor(bytes, rate) {
