@@ -75,6 +75,7 @@ void Engine::reset()
             frozen_ = static_cast<int>(r.quality) == quality_ && hasRecording(mode_) && firmware().loadRecording(r.data, r.bytes);
         });
     freezeKnob_ = targets_[kRoleFreeze] >= 0.5f;
+    frozen_ = frozen_ || (!effect_ && freezeKnob_);   // Clowns has no recording: held is what the knob says
     freezeJack_ = trigJack_ = false;
     if (loaded_.full())
         openRecording();
@@ -230,7 +231,7 @@ void Engine::change(int mode, int quality)
         firmware().start(mode, quality);
     else
         firmware().select(mode, quality);
-    if (wipes) {
+    if (wipes && effect_) {   // Clowns has no recording to lose: there its knob stays true
         frozen_ = false;
         holds_.clear();
     }
@@ -264,6 +265,8 @@ void Engine::openRecording()
         return;
     loaded_.tryClear();
     freezeKnob_ = targets_[kRoleFreeze] >= 0.5f;   // loading isn't a turn of the knob
+    if (!effect_)
+        frozen_ = freezeKnob_;
 }
 
 /// Mode, quality and project changes, each behind a short fade. True while one is waiting for
@@ -495,7 +498,7 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
         std::fill(outRight, outRight + kBlock, 0.f);
         ++nonFiniteResets_;
         firmware().start(mode_, quality_);
-        frozen_ = false;
+        frozen_ = !effect_ && freezeKnob_;
         return;
     }
     keepRecording();

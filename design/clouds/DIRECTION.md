@@ -15,7 +15,7 @@ This replaces everything in `concepts/`, `jam.md` and `jobs.md` as direction. Th
 
 **Changed 2026-12-22:** Clowns (the instrument) is only Resonestor. The owner: a mode that processes sound "shouldn’t be there at all" in an instrument. All six modes are in Clowns FX, and so are the additions below; Clowns drones with Density up.
 
-**Next, on top of the module** (the owner, 2026-12-21: "I actually like those additions — we just need to figure out how to make them work well")
+**On top of the module; built 2026-12-22 in Clowns FX, `design/clowns/spec.md` section 9** (the owner, 2026-12-21: "I actually like those additions — we just need to figure out how to make them work well")
 
 AutoFreeze and Gaps, the touch strip on Freeze, and the longer recording (about 4 s).
 

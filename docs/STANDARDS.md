@@ -52,7 +52,8 @@ built to best practices…"; written into every refactor brief).
 |---|---|
 | **No setting that does nothing.** Every mode, option and knob in a plug-in does something you can hear, in the way that plug-in is used. | owner 2026-12-22: "Any mode should not give me settings that don’t do anything." |
 | **If a mode or knob can't work for what the plug-in is, leave it out.** An instrument is played from pads with nothing coming in, so a mode that only processes sound isn't in the instrument; it goes in the FX. Being on the original module isn't a reason to keep it. (Clowns lost five of its six modes to this.) | owner 2026-12-22: "it shouldn’t be there at all" |
-| **A knob that another setting switches off is fine**, if some setting of the plug-in makes it work. Dim it on the page while it's off, and say which setting turns it on. | owner 2026-12-22: "It’s fine if there are disabled ones sometimes that turn on when another setting is set a certain way" |
+| **A knob that another setting switches off is fine**, if some setting of the plug-in makes it work. | owner 2026-12-22: "It’s fine if there are disabled ones sometimes that turn on when another setting is set a certain way" |
+| Dim such a knob on the page while it's off. | how the page already does it (ours, not his words) |
 | **A knob's travel doesn't end in silence by surprise.** If the module goes silent at an end only because nothing comes in, the instrument stops short of it. | from the rules above (Clowns' Position) |
 | **Check it, don't assume it:** before review, play a pad (or run the drum loop, for an FX) in every mode at the defaults, and move every knob in each. Anything silent or unchanged is a finding. | 2026-12-22: Clowns passed three reviews with five silent modes |
 
@@ -61,7 +62,7 @@ built to best practices…"; written into every refactor brief).
 | Rule | Source |
 |---|---|
 | A parameter's **ID is its row position** in the table. Add rows at the end; never reorder or remove one. Knob order on the device is `displayOrder`, separate from IDs. | `STRUCTURE` "What never changes" |
-| Class IDs and state tags (magics: `PLTS`, `FRNG`, `FRFX`, `BEAD`, `BDFX`, `CLWN`, `CLFX`; sections: `BREC`, `BRHD`, `REC1`) never change, unless the owner decides otherwise: the rename gave Plates, Frings and Frings FX new class IDs and new tags (they were `PVOI`, `RRES`, `RRFX`), so saves of the earlier builds don't load (2026-12-21). | `STRUCTURE`; guard rails; `owner` 2026-12-21: "Everything, IDs too", "Change it too" |
+| Class IDs and state tags (magics: `PLTS`, `FRNG`, `FRFX`, `BEAD`, `BDFX`, `CLNS`, `CLFX`; sections: `BREC`, `BRHD`, `REC1`) never change, unless the owner decides otherwise: the rename gave Plates, Frings and Frings FX new class IDs and new tags (they were `PVOI`, `RRES`, `RRFX`), so saves of the earlier builds don't load (2026-12-21). | `STRUCTURE`; guard rails; `owner` 2026-12-21: "Everything, IDs too", "Change it too" |
 | If a stored value changes meaning, raise `stateVersion` and convert in `migrateState`. Lists save by stable ID. | `STRUCTURE` |
 | A state saved by the 3051426 build must load into any later build with identical values, once its tag is the current one (the rename changed the tags on purpose; the harness changes bytes 0–3 and nothing else, `plugins/tests/renamed.py`). | guard rails; `owner` 2026-12-21: "Change it too" |
 | Engine **role numbers** are append-only (the web build and its tests set engines by role number; only roles no knob drives are listed by number: `ROLEDEF` in `site/index.html`, `NO_KNOB` in `site/engine-worklet.js`). | `STRUCTURE` |

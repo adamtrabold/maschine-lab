@@ -1122,7 +1122,7 @@ function attachKnob(c,p,isCell){
   let y0=0,n0=0,moved=false,id=null,lastTap=0,lastX=0,lastY=0;
   c.addEventListener('dblclick',ev=>ev.preventDefault());
   c.addEventListener('pointerdown',ev=>{id=ev.pointerId;c.setPointerCapture(id);y0=ev.clientY;n0=norm(p,S()[p.id]);moved=false;if(SEL!==p.id){SEL=p.id;buildInsp();updScreens()}});
-  c.addEventListener('pointermove',ev=>{if(id!==ev.pointerId)return;const dy=y0-ev.clientY;if(Math.abs(dy)>4)moved=true;if(!moved)return;
+  c.addEventListener('pointermove',ev=>{if(id!==ev.pointerId)return;const dy=y0-ev.clientY;if(Math.abs(dy)>(flip?12:4))moved=true;if(!moved)return;   // a finger slips more than 4 px
     // full range = 420 px on touch, 240 px with a mouse; hold Shift (desktop) for 4× finer
     const span=(ev.pointerType==='touch'?420:240)*(ev.shiftKey?4:1);
     const v=fromNorm(p,n0+dy/span);if(v!==S()[p.id])setVal(p.id,v,'knob')});

@@ -63,6 +63,7 @@ public:
             if (bins_[(head_ - i + kBins) % kBins] >= top * kLoudPart)
                 loud_[count_++] = static_cast<int16_t>(i);
     }
+    bool any() const { return count_ > 0; }
     /// Blocks before the newest sound: 0 = the newest loud part, 1 = the oldest. -1: nothing there.
     float blocksBack(float spot) const
     {
@@ -197,7 +198,7 @@ public:
         if (hand == kStrip)
             b.blocksBack = parts_.blocksBack((strip - kStripLive) / (1.f - kStripLive));
         else if (hand == kAuto)
-            b.blocksBack = parts_.blocksBack(spot);
+            b.blocksBack = parts_.any() ? parts_.blocksBack(spot) : spot * static_cast<float>(window);   // a silent beat is held as silence
         return b;
     }
 

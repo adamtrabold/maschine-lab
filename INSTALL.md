@@ -104,7 +104,8 @@ ringing cut off when the transport starts or stops? Write down yes or no.
 **Clowns (3 min)** — Load **Clowns** and tap pads: each should pluck a chord at the pad's pitch (**Size** picks
 the chord). Turn **Density** to about 90 %: the strings should never stop. Put **Clowns FX** on a drum Sound and play the pattern: you should hear it in pieces. Turn **Freeze**
 On: does the sound hold? Save the project, load it again: is the held sound still there? Set **Mode** to
-**Spectral** on two Sounds at once: any crackles?
+**Spectral** on two Sounds at once: any crackles? Last page: **AutoFreeze** at 1 bar catches a beat each bar; **Gaps** fills the silences;
+**Strip Frz** On, then slide the touch strip: does the sound hold? (Whether the strip reaches an effect is what we don't know.)
 
 **Drones are loud: start low.** In **Clowns**, several notes with **Density** near 100 % build up. In **Clowns FX**,
 **Feedback** near 100 % plays by itself after 5 to 20 quiet seconds, much louder than what goes in, and can clip, as on the module. Turn the Sound's

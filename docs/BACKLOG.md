@@ -75,11 +75,10 @@ at edb3122 plus this round's fixes).
   lengths. Kept as the module; a pad that plays the wrong octave is odd in an instrument. *Design call.* (2026-12-22)
 - **Check Plates, Frings and Beans against STANDARDS 3b** (no setting that does nothing, owner 2026-12-22): every mode and knob, measured as Clowns' were.
 
+- **Clowns FX's Density text "100% random" doesn't fit its screen on a phone** (Clowns review 4). (2026-12-22)
+
 ## Open tasks
 
-- **Longer recording in Clowns must still open today's projects.** A frozen recording is saved with the size of its
-  memory (section `REC1`, version 1), and a build with another size opens it unfrozen. So the change that
-  makes the memory longer has to convert version 1. (2026-12-22)
 - **Beans and Clowns still do some things twice.** They share the saved section (`StateSection.h`) and the rate adapters. Kept
   apart, because sharing them would change Beans or do nothing for Clowns: how a loaded recording reaches the
   audio thread (Beans swaps in a new engine, Clowns fills a slot), and `MultiRateAdapter` (Clowns has one rate). With no

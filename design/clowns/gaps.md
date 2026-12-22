@@ -12,3 +12,5 @@ Each is one constant or a few lines, easy to change.
 5. **The strip and pressure are smoothed** at 0.01 per block, as in the family.
 6. **A Trig from the jack runs the ADSR once only while no key is down,** as on Frings FX.
 7. **Size's chord name while gliding** changes a quarter of the way into each step, half way through the glide.
+8. **The additions' numbers** (`ClownsHolds.h`): loud = within 9 dB of the loudest part, the strip's live end = a fifth, AutoFreeze listens for a beat,
+   Gaps waits a beat and calls 30 dB under the recent peak quiet. All ours, set by measuring; to be set by ear.

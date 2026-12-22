@@ -86,10 +86,24 @@ def notes_and_pitch():
     x = render('Clowns', notes='60:0.05:0.3:1')
     check(-25 < 20 * np.log10(np.abs(x).max()) < 0, f'one pad at the defaults is heard (peak {20 * np.log10(np.abs(x).max()):.1f} dBFS)')
     quietest = min(rms(render('Clowns', [(C['pos'], v)], f'{n}:0.05:0.3:1')[2205:13230]) for v in (0, 0.01, 0.1, 0.9, 0.99, 1) for n in (36, 60, 84))
-    check(quietest > -45, f'a pad is heard wherever Position is, ends included (quietest {quietest:.1f} dBFS)')
+    quietest = min(quietest, *(rms(render('Clowns', [(C['pos'], v), (C['text'], t)], '60:0.05:0.3:1')[2205:13230]) for v in (0, 0.1, 0.5, 1) for t in (0, 0.8, 1)))
+    check(quietest > -48, f'a pad is heard wherever Position is, ends included (quietest {quietest:.1f} dBFS)')
     jack = [(C['pos'], 0), (JPOS, 4 / 7), (JPOS + 1, 0)]   # the strip pulls it below 0
     low = rms(render('Clowns', jack + [(STRIP, 1)], '60:0.3:0.3:1')[13230:24255])
     check(low > -45, f'and with a jack pulling it past the end ({low:.1f} dBFS)')
+    a, b = (render('Clowns', p, '60:0.05:0.3:1') for p in ([], [(20, 1 / 7), (21, 1)]))
+    check(rms(a - b) > -50, f'the Blend jack does something at the defaults ({rms(a - b):.1f} dBFS)')
+    f = [(C['freeze'], 1), (C['quality'], 1 / 3, 0.2)]
+    a, b = (render('Clowns', p, '60:0.4:0.1:1,67:0.7:0.1:1,64:1:0.1:1', seconds=1.5) for p in (f, f[1:]))
+    check(rms(a - b) > -50, f'Freeze stays on through a new Quality ({rms(a - b):.1f} dBFS)')
+    notes, states = '60:0.5:0.1:1,67:0.8:0.1:1,64:1.1:0.1:1', {}
+    for on in (0, 1):
+        render('Clowns', [(C['freeze'], on)], seconds=0.3, state=tmp + f'/f{on}')
+        states[on] = [render('Clowns', notes=notes, seconds=1.6, preset=tmp + f'/f{on}'),
+                      render('Clowns', [(C['freeze'], on)], notes, seconds=1.6, extra=['--reactivate', 0.3])]
+    for i, what in enumerate(('a saved project', 'the host stopping and starting it')):
+        d = rms(states[0][i] - states[1][i])
+        check(d > -50, f'Freeze On still works after {what} ({d:.1f} dBFS)')
     unison = [(C['size'], 0), (C['dens'], 0.8)]
     got = [pitch(render('Clowns', unison, f'{n}:0.02:0.8:1')[8000:]) for n in (48, 60, 67, 72)]
     check(max(abs(g - n) for g, n in zip(got, (48, 60, 67, 72))) < 0.15, 'Resonestor plays the key: ' + ', '.join(f'{g:.2f}' for g in got))

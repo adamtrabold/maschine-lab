@@ -34,7 +34,7 @@ when Mode went, and with them the class ID.
 
 | id | Name | Range | Default | Reads as | Feeds |
 |---|---|---|---|---|---|
-| 0 | Position | 0-100 % | 50 % *ours* | % | `position`, `cv_scaler.cc:140`. **In Clowns, kept within 4-97 %** (knob and jack together): the ends are silent on the module (section 2) |
+| 0 | Position | 0-100 % | 50 % *ours* | % | `position`, `cv_scaler.cc:140`. **In Clowns, kept within 13-97 %** (knob and jack together): the ends are silent on the module (section 2) |
 | 1 | Size | 0-100 % | 50 % *ours* | chord name | `size`, `cv_scaler.cc:151-153` |
 | 2 | Pitch | knob travel 0-1 | 0.5 = 0 st (pot at noon) | semitones, from the curve: "+7.0 st" | `pitch` through `lut_quantized_pitch`, `cv_scaler.cc:180-183` |
 | 3 | Density | 0-100 % | 70 % *ours* | % | `density`, `cv_scaler.cc:147-149` |
@@ -49,7 +49,7 @@ when Mode went, and with them the class ID.
 |---|---|---|---|---|---|
 | 8 | Spread | 0-100 % | 50 % | % | `stereo_spread`, `cv_scaler.cc:175-178` |
 | 9 | Reverb | 0-100 % | 0 % | "40% scat" | `reverb`, `cv_scaler.cc:165-168` |
-| 10 | Blend To | Dry/Wet, Spread, Feedback, Reverb | Dry/Wet | name | which setting the Blend jack moves: `blend_parameter_`, `cv_scaler.cc:87-91` |
+| 10 | Blend To | Dry/Wet, Spread, Feedback, Reverb | Feedback in Clowns (*ours*: Dry/Wet starts full, so a cable could only turn it down), Dry/Wet in Clowns FX | name | which setting the Blend jack moves: `blend_parameter_`, `cv_scaler.cc:87-91` |
 | 11 | Quality | Stereo, Mono, Lofi St, Lofi Mo | Stereo | name | `set_quality(0..3)`, `dsp/granular_processor.h:125-128`. No seconds in the names: Clowns records nothing |
 | 12 | V/Oct | Key, or a fixed C0-C6 | Key | "Key" or "G1" | the note in the V/OCT jack (section 3) |
 | 13 | Note Base | MIDI 0-127 | C3 (48) | note name | family row |
@@ -69,9 +69,9 @@ when Mode went, and with them the class ID.
 ADSR, jack and LFO Phase rows have the family's ranges and defaults (`SharedRows.h`: `envelope`,
 `jack`, `lfoPhase`).
 
-### Clowns FX: 54 knobs, ids 0-53
+### Clowns FX: 56 knobs, ids 0-55
 
-All six modes. Same rows, plus **Mode** (0; names in section 2; default Granular) and **In Gain**; Quality reads "1s Stereo, 2s Mono, 4s Lofi St, 8s Lofi Mo", Position reaches both ends, and Size and the
+All six modes. Same rows, plus **Mode** (0; names in section 2; default Granular) and **In Gain**; Quality reads "1s Stereo, 2s Mono, 4s Lofi St, 8s Lofi Mo" (the module's), then "4s Stereo, 4s Mono, 8s Lofi St" (ours, section 9), Position reaches both ends, and Size and the
 four Blend settings read as in "Texts". Feedback is on page 2.
 
 | Page | ids | Knobs in order |
@@ -82,7 +82,7 @@ four Blend settings read as in "Texts". Feedback is on page 2.
 | 4 | 24-31 | as Clowns: Position jack, Size jack |
 | 5 | 32-39 | as Clowns: Density jack, Texture jack |
 | 6 | 40-47 | as Clowns: V/Oct jack, Freeze jack |
-| 7 | 48-53 | Trig jack (48-51), LFO Phase (52), Bend (53) |
+| 7 | 48-55 | Trig jack (48-51), LFO Phase (52), Bend (53), AutoFreeze (54), Strip Frz (55) |
 
 | id | Name | Range | Default | Reads as | Feeds |
 |---|---|---|---|---|---|
@@ -245,8 +245,8 @@ Parasites manual's, except three that don't match the notes in the code:
   ringing Resonestor voice jumps to the new note. Keep the 5 in one constant. The Freeze gate isn't delayed.
 - **Velocity and pressure do nothing by themselves.** The module has no such inputs. Both are
   sources on every jack.
-- **Letting go doesn't stop the sound:** the module has no VCA. For a drone that follows the keys:
-  Dry/Wet 0 %, Blend To Dry/Wet, Blend Src ADSR, Blend Amt 100 %.
+- **Letting go doesn't stop the sound:** the module has no VCA. In Clowns FX, for a drone that follows the keys:
+  Dry/Wet 0 %, Blend To Dry/Wet, Blend Src ADSR, Blend Amt 100 %. In Clowns, Density sets how long it rings.
 
 In **Clowns FX**, MIDI notes do the same if they reach the effect. Until one does, V/Oct is 0.
 
@@ -337,7 +337,8 @@ Every CV and gate input on the module has one. Default Src Off, Amt 0 %.
 
 - All knobs are parameters, saved in the family's format. New random class IDs and new magics, one per plug-in.
   Mode and Quality are saved by stable id.
-- **A frozen recording is saved with the project** in modes 0-3, as the firmware's own save blocks
+- **Clowns saves its knobs only:** it records nothing. Its state tag is `CLNS` (the first Clowns, with a Mode knob, was `CLWN`; its saves are refused).
+- **In Clowns FX, a frozen recording is saved with the project** in modes 0-3, as the firmware's own save blocks
   (`gp:289-315`): 119-131 KB, saved and loaded back identically in all 16 mode and quality cases
   (measured, `feasibility.md`). Not frozen: nothing is saved but the knobs.
 - **Format** (2026-12-22, permanent once projects exist): the shared section after the knobs
@@ -347,8 +348,8 @@ Every CV and gate input on the module has one. Default Src Off, Amt 0 %.
 - **Load order:** Mode and Quality, `Prepare()`, the recording, then the saved Freeze state. Without a
   recording, start unfrozen.
 - **Save the real Freeze state** beside the recording: with a jack in use it can differ from the knob.
-- **Buffer sizes are the module's,** 118,784 and 65,408 bytes (`clouds.cc:51-52`). Save the two sizes with the
-  recording: the firmware refuses a recording made with other sizes.
+- **Buffer sizes** are the module's, 118,784 and 65,408 bytes (`clouds.cc:51-52`), in qualities 0-3, and section 9's in 4-6. The two
+  sizes are saved with the recording, which is refused if they aren't its quality's.
 
 **What wipes** (`gp:370-451`, P:`gp:523-541`):
 
@@ -356,7 +357,7 @@ Every CV and gate input on the module has one. Default Src Off, Amt 0 %.
 |---|---|
 | Among Granular, Stretch, Loop | kept |
 | Into or out of Spectral, Oliverb or Resonestor | wiped, Freeze off |
-| Any Quality change | wiped, Freeze off |
+| Any Quality change | wiped, Freeze off (Clowns has no recording: its Freeze stays as the knob says) |
 
 If Mode or Quality moves in the same block as Freeze, do Mode and Quality first.
 
@@ -365,7 +366,7 @@ If Mode or Quality moves in the same block as Freeze, do Mode and Quality first.
 ## 6. Page-1 fallback
 
 As Frings: if only page 1 shows and Macros can't reach the rest, one knob, **Patch**, joins page 1.
-- Id 52 on Clowns, 54 on Clowns FX: after everything, so no other id moves.
+- Id 52 on Clowns, 56 on Clowns FX: after everything, so no other id moves.
 - It takes slot 8. **Texture** moves to the front of page 2, and the knobs after it move up one. Texture goes
   because Feedback, Dry/Wet and Freeze matter more if page 1 is all there is.
 - Each setup fills one jack and leaves the rest alone:
@@ -398,7 +399,7 @@ As Frings: if only page 1 shows and Macros can't reach the rest, one knob, **Pat
 | The V/Oct and Trig jacks add to the played notes | on the module, one cable each |
 | Size jack reaches the full range | the firmware counts Texture and Blend CV double but Size CV once (`cv_scaler.cc:143, 152, 157`). Whether the circuit makes up for it wasn't checked |
 | Oliverb and Resonestor use Mutable's Pitch curve | one knob can't change its curve with the mode. Parasites' has no wide zero and two steps at +12 (P:`resources/lookup_tables.py:148`) |
-| Clowns' Position stops at 4 and 97 % | the module's ends are silent with nothing coming in, and an instrument's knob shouldn't switch it off (owner, 2026-12-22). Clowns FX reaches both |
+| Clowns' Position stops at 13 and 97 % | the module's ends are silent with nothing coming in, and an instrument's knob shouldn't switch it off (owner, 2026-12-22). Clowns FX reaches both |
 | No load/save slots | the project does this |
 | Nothing for calibration, bypass or the meter lights | module upkeep |
 
@@ -426,7 +427,26 @@ four "behaving as the firmware does".
 3. Resonestor with the noise running, at settings other than the ones tried.
 4. Whether the longer texts ("70% random") fit the display.
 
-## Later, on top
+## 9. On top of the module (Clowns FX only)
 
-Not in this version. Future rows, appended after the ones above and off by default:
-AutoFreeze and Gaps, strip control of Freeze, longer recording.
+The owner, 2026-12-21: "I actually like those additions — we just need to figure out how to make them work well"; 2026-12-22: "You can
+build all the stuff too". All off by default: an untouched Clowns FX is the module. Code: `ClownsHolds.h`, `Firmware::buffers()`. Measured
+on made-up drum loops; nobody has listened.
+
+**One idea makes them work: the spot is picked among the loud parts.** The recording's loudness is kept in 8 ms steps. When the strip or AutoFreeze
+holds, the parts within 9 dB of the loudest one count, and the control runs over those only, newest to oldest. The module's Position
+lands in silence about half the time on a drum loop; this never did (18 dB quieter than the loop at worst, 5 qualities, 3 modes).
+
+| id | Knob | Values | Does |
+|---|---|---|---|
+| 54 | **AutoFreeze** | Off, 4 bars, 2 bars, 1 bar, 1/2, Gaps | **Bars, 1/2:** plays the newest sound for one beat (half a beat at 1/2, never under 0.25 s, never more than the memory holds), then holds that beat until the time is up. Follows the song's bar lines; with the song stopped it runs on at its tempo. **Gaps:** what comes in goes straight out; when it has been quiet for a beat (30 dB under its recent peak, or under -60 dBFS), the last beat is held until sound returns. Silence is never recorded. |
+| 55 | **Strip Frz** | Off, On | The touch strip: the first fifth is live; past it the sound holds, and the rest of the strip picks the spot. It stays where the finger left it. Picking Strip as a jack's source switches this off, as on Frings. |
+| 13 | **Quality**, 4 to 6 | 4s Stereo, 4s Mono, 8s Lofi St | The module's first three qualities with the longest memory Granular can address, 131,064 samples a channel. Position reaches over all of it |
+
+- **Position** while AutoFreeze holds picks the spot within the caught beat. In Spectral and Oliverb it does what it always does.
+- **Who wins:** the strip, then the Freeze knob or jack, then AutoFreeze, which waits and starts again at its next beat.
+- **Resonestor** has nothing to hold: both knobs do nothing there, and the page dims them.
+- **Saved with the project:** only what the Freeze knob or jack holds, as before. A strip or AutoFreeze hold isn't. A held 4 s sound adds about 0.5 MB.
+- **Older saves open as before;** the long recordings are the same section (`REC1` version 1) with their own sizes, which an older build refuses.
+- **Left out:** the strip as a momentary button and as a timer, pads that hold, a glide between spots, a new time waiting for the bar line. Whether
+  the strip reaches an effect on the Maschine+ is still untested (`strip-and-pads.md`); if it doesn't, AutoFreeze and Quality don't need it.

@@ -16,7 +16,7 @@ from svg import chain, legend, Svg, WARN, E, draw, arrow_between
 import incmap
 from css import page_css
 
-DESCRIBES = 'b505e5f'   # update together with the pages when the code they describe changes
+DESCRIBES = '073bb70'   # update together with the pages when the code they describe changes
 CODE_PATHS = ['plugins', 'web', 'site/index.html', 'site/engine-worklet.js', 'site/clowns.js', 'site/param-tables.js', 'site/mi.wasm',
               ':(exclude)web/tools/site_pages', ':(exclude,glob)**/*.md']   # notes and docs don't count as code
 
@@ -360,7 +360,7 @@ def statefig():
         s.text(x + cw / 2, y + 32, sz, size=11, anchor='middle')
         x += cw + 4
     y += 52
-    s.text(10, y + 6, 'PluginInfo: PLTS · FRNG · FRFX v2; BEAD · BDFX, CLWN · CLFX v1', size=11.5)
+    s.text(10, y + 6, 'PluginInfo: PLTS · FRNG · FRFX v2; BEAD · BDFX, CLNS · CLFX v1', size=11.5)
     y += 17
     s.text(10, y + 6, 'Beans and Clowns add a section after them: what Freeze holds', size=11.5)
     y += 22
@@ -451,9 +451,10 @@ files = [
         F('BeadsConfig.h · ExportParams.cpp · CMakeLists.txt', 'roles, the Pitch curve, Patch setups; the export; Beans and BeansFX', 'ours')]),
     ('Clowns, Clowns FX · plugins/plugins/clowns/', [
         F('ClownsPlugin.cpp', 'both plug-in classes (CLOWNS_EFFECT): 32 kHz adapters, texts that follow Mode, the recording in the save', 'ours'),
-        F('ClownsParams.h', 'two tables: Clowns 52 rows, FX 54 (+1 with Patch), two PluginInfos', 'ours'),
+        F('ClownsParams.h', 'two tables: Clowns 52 rows, FX 56 (+1 with Patch), two PluginInfos', 'ours'),
         F('ClownsEngine.h / .cpp', 'roles, notes to Trig and V/Oct, jacks, Freeze, input noise, fades around changes', 'ours'),
         F('ClownsFirmware.h / .cpp', 'the module’s engine behind one interface, compiled once per firmware', 'ours, partly after Mutable’s stft.cc'),
+        F('ClownsHolds.h', 'AutoFreeze, Gaps and the strip on Freeze (the effect)', 'ours'),
         F('ClownsRecording.h', 'hands a held recording between the audio and host threads', 'ours'),
         F('ClownsConfig.h', 'which mode Clowns is, noise level, gate and fade times, Patch setups', 'ours'),
         F('ExportParams.cpp', 'writes both tables as JSON', 'ours'),
@@ -658,7 +659,7 @@ patterns = [
 ]
 rules_never = [
     ('Parameter IDs', 'a row’s position is its ID: add at the end, never reorder or remove.'),
-    ('Class IDs and state magics', 'PLTS, FRNG, FRFX, BEAD, BDFX, CLWN, CLFX never change.'),
+    ('Class IDs and state magics', 'PLTS, FRNG, FRFX, BEAD, BDFX, CLNS, CLFX never change.'),
     ('Stored meaning', 'if a stored value changes meaning, raise stateVersion and convert in migrateState.'),
     ('Engine role numbers', 'append only: the page and its tests set engines by number.'),
     ('Sound in a refactor', 'byte-identical to the 3051426 baseline, native and web. A change meant to change the sound is a design decision.'),

@@ -453,7 +453,7 @@ never committed (it lived only in the old sandbox), so `fidelity.py` can't run f
 - `web/src/web_clowns.cpp` holds the `cl_*` functions with the same arguments as `rr_*`, so the worklet picks a
   function by prefix (`PREFIX`, `fn()`). It keeps its own transport (`cl_transport`), so `web_glue.cpp` is unchanged.
 - Clouds and Parasites are compiled in their own step of `build.sh`, each with `ClownsFirmware.cpp`.
-- 48 cases (both plug-ins, 6 modes, 4 qualities, notes, Freeze at 1.5 s) at 32 kHz with a fixed seed: equal to
+- 28 cases (Clowns FX in 6 modes, Clowns in its one; 4 qualities, notes, Freeze at 1.5 s) at 32 kHz with a fixed seed: equal to
   the plug-ins sample for sample. 2 to 7 % of real time each in Node. `mi.wasm` 573 KB (was 343 KB).
 - The 601 Plates, Frings and Frings FX renders are identical to the build before Clowns.
 - **Loudness is handled in the page, not the engine:** `PageLevel` in `site/engine-worklet.js`, after `Host.process`,

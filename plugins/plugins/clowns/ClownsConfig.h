@@ -23,8 +23,8 @@ constexpr int kInstrumentMode = kResonestor;
 constexpr int kEffectStartMode = kGranular;
 
 // Clowns keeps Position (knob and jack together) inside this. Outside it a note's burst is too short, too dark or gone:
-// silent at 0 and 100 % (measured, spec section 2), and an instrument's knob shouldn't switch it off.
-constexpr float kInstrumentPositionLow = 0.04f, kInstrumentPositionHigh = 0.97f;
+// silent at 0 and 100 %, and below about 13 % too dark to pass a high Texture (measured, spec section 2), and an instrument's knob shouldn't switch it off.
+constexpr float kInstrumentPositionLow = 0.13f, kInstrumentPositionHigh = 0.97f;
 
 // The firmware hands Trig and gate on 5 readings (5 ms) after they arrive (cv_scaler.h, kAdcLatency);
 // the note's V/Oct is held back with them, so both land in the same block. 0 = no delay.
