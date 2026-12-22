@@ -1,0 +1,371 @@
+// SPDX-License-Identifier: MIT
+// SpectralSteps below follows STFT::Buffer() and FrameTransformation::Process() of clouds/dsp/pvoc, Copyright 2014 Emilie Gillet, MIT.
+//
+// Compiled twice: CLOWNS_PARASITES=0 with Mutable's headers, 1 with Parasites'. See ClownsFirmware.h.
+
+#include "ClownsFirmware.h"
+
+#include "clouds/dsp/granular_processor.h"
+#include "clouds/dsp/pvoc/phase_vocoder.h"
+#include "stmlib/utils/random.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstring>
+
+#ifndef CLOWNS_PARASITES
+#error "CLOWNS_PARASITES must be 0 or 1"
+#endif
+
+namespace clowns {
+
+namespace {
+
+using clouds::FloatFrame;
+using clouds::FrameTransformation;
+using clouds::GranularProcessor;
+using clouds::PhaseVocoder;
+using clouds::STFT;
+
+// Private members of upstream classes, reached without editing them: an explicit instantiation may
+// name a private member, and hands it to a friend function. LAB_MEMBER(tag, type, Class, member_)
+// makes get(tag()) the pointer to Class::member_.
+template <typename Tag, typename Tag::type Member>
+struct Expose
+{
+    friend constexpr typename Tag::type get(Tag) { return Member; }
+};
+#define LAB_MEMBER(tag, Class, memberType, member)      \
+    struct tag                                          \
+    {                                                   \
+        using type = memberType Class::*;               \
+        friend constexpr type get(tag);                 \
+    };                                                  \
+    template struct Expose<tag, &Class::member>;
+#define LAB_METHOD(tag, Class, member, ...)             \
+    struct tag                                          \
+    {                                                   \
+        using type = void (Class::*)(__VA_ARGS__);      \
+        friend constexpr type get(tag);                 \
+    };                                                  \
+    template struct Expose<tag, &Class::member>;
+
+using Frames = FloatFrame[clouds::kMaxBlockSize];
+using Stfts = STFT[2];
+LAB_MEMBER(ProcessorOut, GranularProcessor, Frames, out_)
+LAB_MEMBER(ProcessorVocoder, GranularProcessor, PhaseVocoder, phase_vocoder_)
+LAB_MEMBER(VocoderStft, PhaseVocoder, Stfts, stft_)
+LAB_MEMBER(StftFft, STFT, clouds::FFT *, fft_)
+LAB_MEMBER(StftSize, STFT, size_t, fft_size_)
+LAB_MEMBER(StftHop, STFT, size_t, hop_size_)
+LAB_MEMBER(StftBufferSize, STFT, size_t, buffer_size_)
+LAB_MEMBER(StftFftIn, STFT, float *, fft_in_)
+LAB_MEMBER(StftFftOut, STFT, float *, fft_out_)
+LAB_MEMBER(StftIfftOut, STFT, float *, ifft_out_)
+LAB_MEMBER(StftIfftIn, STFT, float *, ifft_in_)
+LAB_MEMBER(StftWindow, STFT, const float *, window_)
+LAB_MEMBER(StftWindowStride, STFT, size_t, window_stride_)
+LAB_MEMBER(StftAnalysis, STFT, short *, analysis_)
+LAB_MEMBER(StftSynthesis, STFT, short *, synthesis_)
+LAB_MEMBER(StftProcessPtr, STFT, size_t, process_ptr_)
+LAB_MEMBER(StftReady, STFT, size_t, ready_)
+LAB_MEMBER(StftDone, STFT, size_t, done_)
+LAB_MEMBER(StftModifier, STFT, clouds::Modifier *, modifier_)
+LAB_MEMBER(FrameSize, FrameTransformation, int32_t, fft_size_)
+LAB_MEMBER(FrameGlitch, FrameTransformation, int8_t, glitch_algorithm_)
+LAB_METHOD(FrameToPolar, FrameTransformation, RectangularToPolar, float *)
+LAB_METHOD(FrameToRectangular, FrameTransformation, PolarToRectangular, float *)
+LAB_METHOD(FrameAddGlitch, FrameTransformation, AddGlitch, float *)
+LAB_METHOD(FrameShift, FrameTransformation, ShiftMagnitudes, float *, float *, float)
+LAB_METHOD(FrameWarp, FrameTransformation, WarpMagnitudes, float *, float *, float)
+LAB_METHOD(FrameQuantize, FrameTransformation, QuantizeMagnitudes, float *, float)
+LAB_METHOD(FrameStore, FrameTransformation, StoreMagnitudes, float *, float, float)
+LAB_METHOD(FrameSetPhases, FrameTransformation, SetPhases, float *, float, float)
+LAB_METHOD(FrameReplay, FrameTransformation, ReplayMagnitudes, float *, float)
+
+/// Spectral works on 4096 samples at a time, every 1024 (32 blocks), in one go: a burst of ten times
+/// the usual work. The module does it between interrupts, a little at a time. SpectralSteps cuts it
+/// into kSteps steps per channel, one every kSpacing blocks (so that a host buffer of 128 samples
+/// has one at most). The result isn't read before the next 1024 samples are in, so the output is
+/// the same bit for bit. The knobs are the ones of the block that completed the 1024 samples, as
+/// when it is done at once.
+class SpectralSteps
+{
+public:
+    static constexpr int kSteps = 5, kSpacing = 3;
+    static_assert(2 * kSteps * kSpacing <= 1024 / Firmware::kBlock);
+
+    void reset() { step_ = wait_ = 0; }
+    bool busy() const { return step_ != 0; }
+
+    /// Instead of PhaseVocoder::Buffer(), after a block. `all`: finish now.
+    void run(PhaseVocoder &vocoder, const clouds::Parameters &parameters, int channels, bool all)
+    {
+        Stfts &stft = vocoder.*get(VocoderStft());
+        if (step_ == 0) {
+            if (stft[0].*get(StftReady()) == stft[0].*get(StftDone()))
+                return;
+            parameters_ = parameters;
+            step_ = 1;
+        }
+        do {
+            if (!all && wait_ > 0) {
+                --wait_;
+                return;
+            }
+            STFT &s = stft[(step_ - 1) / kSteps];
+            switch ((step_ - 1) % kSteps) {
+            case 0: window(s); break;
+            case 1: analyse(s); break;
+            case 2: replay(s); break;
+            case 3: (s.*get(StftFft()))->Inverse(s.*get(StftIfftIn()), s.*get(StftIfftOut())); break;
+            default: overlap(s); break;
+            }
+            step_ = step_ == channels * kSteps ? 0 : step_ + 1;
+            wait_ = step_ == 0 ? 0 : kSpacing - 1;
+        } while (all && step_ != 0);
+    }
+
+private:
+    // FrameTransformation::Process(), in two parts. `polar` is the FFT's output, `out` the inverse
+    // FFT's input.
+    void analyse(STFT &s)
+    {
+        FrameTransformation &f = *(s.*get(StftModifier()));
+        float *polar = s.*get(StftFftOut());
+        polar[0] = 0.0f;
+        polar[f.*get(FrameSize()) >> 1] = 0.0f;
+        if (!parameters_.freeze) {
+            (f.*get(FrameToPolar()))(polar);
+            (f.*get(FrameStore()))(polar, parameters_.position, parameters_.spectral.refresh_rate);
+        }
+    }
+    void replay(STFT &s)
+    {
+        FrameTransformation &f = *(s.*get(StftModifier()));
+        float *temp = s.*get(StftFftOut()), *out = s.*get(StftIfftIn());
+        const float ratio = stmlib::SemitonesToRatio(parameters_.pitch);
+        (f.*get(FrameReplay()))(out, parameters_.position);
+        (f.*get(FrameWarp()))(out, temp, parameters_.spectral.warp);
+        (f.*get(FrameShift()))(temp, out, ratio);
+        if (parameters_.gate)
+            (f.*get(FrameAddGlitch()))(out);
+        (f.*get(FrameQuantize()))(out, parameters_.spectral.quantization);
+        (f.*get(FrameSetPhases()))(out, parameters_.spectral.phase_randomization, ratio);
+        (f.*get(FrameToRectangular()))(out);
+        if (!parameters_.gate)
+            f.*get(FrameGlitch()) = stmlib::Random::GetSample() & 3;
+        out[0] = 0.0f;
+        out[f.*get(FrameSize()) >> 1] = 0.0f;
+    }
+    static void window(STFT &s)   // STFT::Buffer(), first part
+    {
+        const size_t size = s.*get(StftSize()), bufferSize = s.*get(StftBufferSize());
+        const size_t stride = s.*get(StftWindowStride());
+        const float *w = s.*get(StftWindow());
+        const short *analysis = s.*get(StftAnalysis());
+        float *in = s.*get(StftFftIn());
+        size_t source = s.*get(StftProcessPtr());
+        for (size_t i = 0; i < size; ++i) {
+            in[i] = w[0] * analysis[source];
+            if (++source >= bufferSize)
+                source -= bufferSize;
+            w += stride;
+        }
+        (s.*get(StftFft()))->Direct(in, s.*get(StftFftOut()));   // Clouds always uses the largest size
+    }
+
+    static void overlap(STFT &s)   // STFT::Buffer(), last part
+    {
+        const size_t size = s.*get(StftSize()), hop = s.*get(StftHop()), bufferSize = s.*get(StftBufferSize());
+        const size_t stride = s.*get(StftWindowStride());
+        const float *out = s.*get(StftIfftOut());
+        const float *w = s.*get(StftWindow());
+        short *synthesis = s.*get(StftSynthesis());
+        size_t destination = s.*get(StftProcessPtr());
+        const float scale = 1.0f / float(size * size / hop >> 1);
+        for (size_t i = 0; i < size; ++i) {
+            const float y = out[i] * w[0] * scale;
+            int32_t x = static_cast<int32_t>(y);
+            if (i < size - hop)
+                x += synthesis[destination];
+            synthesis[destination] = stmlib::Clip16(x);
+            if (++destination >= bufferSize)
+                destination -= bufferSize;
+            w += stride;
+        }
+        ++(s.*get(StftDone()));
+        size_t &process = s.*get(StftProcessPtr());
+        process += hop;
+        if (process >= bufferSize)
+            process -= bufferSize;
+    }
+
+    int step_ = 0;   // 0: nothing to do; 1..kSteps left (or mono), then right
+    int wait_ = 0;   // blocks until the next step
+    clouds::Parameters parameters_{};
+};
+
+class FirmwareImpl final : public Firmware
+{
+public:
+    FirmwareImpl() : state_(new State()) { start(0, 0); }
+
+    void start(int mode, int quality) override
+    {
+        // The firmware's processor is a global: it starts as zero bytes, and Init() relies on that.
+        // State has no constructor of its own, so State() zeroes it first.
+        State *s = state_.get();
+        s->~State();
+        s = new (s) State();
+        s->processor.Init(s->large, sizeof(s->large), s->small, sizeof(s->small));
+        steps_.reset();
+        random_ = kFirstRandom;
+        select(mode, quality);
+    }
+
+    void select(int mode, int quality) override
+    {
+        GranularProcessor &p = state_->processor;
+        if (mode == mode_ && quality == p.quality() && p.playback_mode() == mode && started())
+            return;
+        steps_.reset();
+        p.set_playback_mode(static_cast<clouds::PlaybackMode>(mode));
+        p.set_quality(quality);
+        mode_ = mode;
+        withRandom([&] { p.Prepare(); });
+    }
+    int mode() const override { return mode_; }
+    int quality() const override { return state_->processor.quality(); }
+
+    bool process(const FirmwareInputs &k, const int16_t *in, int16_t *out) override
+    {
+        GranularProcessor &p = state_->processor;
+        clouds::Parameters *d = p.mutable_parameters();
+        d->position = k.position;
+        d->size = k.size;
+        d->pitch = k.pitch;
+        d->density = k.density;
+        d->texture = k.texture;
+        d->dry_wet = k.dryWet;
+        d->stereo_spread = k.spread;
+        d->feedback = k.feedback;
+        d->reverb = k.reverb;
+        d->freeze = k.freeze;
+        d->trigger = k.trigger;
+        d->gate = k.gate;
+#if CLOWNS_PARASITES
+        d->granular.reverse = k.reverse;
+#endif
+        clouds::ShortFrame input[kBlock], output[kBlock];
+        std::memcpy(input, in, sizeof(input));
+        withRandom([&] {
+            p.Process(input, output, kBlock);
+            if (mode_ == clouds::PLAYBACK_MODE_SPECTRAL)
+                steps_.run(p.*get(ProcessorVocoder()), *d, quality() & 1 ? 1 : 2, !spread_);
+            else
+                p.Prepare();
+        });
+        std::memcpy(out, output, sizeof(output));
+        const Frames &wet = p.*get(ProcessorOut());
+        bool finite = true;
+        for (int i = 0; i < kBlock; ++i)
+            finite = finite && std::isfinite(wet[i].l) && std::isfinite(wet[i].r);
+        return finite;
+    }
+
+    size_t recordingSize() const override
+    {
+        const bool mono = quality() & 1;
+        return mono ? 2 * 8 + sizeof(clouds::PersistentState) + kLargeBuffer
+                    : 3 * 8 + sizeof(clouds::PersistentState) + 2 * kSmallBuffer;
+    }
+
+    size_t saveRecording(uint32_t *data) override
+    {
+        GranularProcessor &p = state_->processor;
+        if (steps_.busy())
+            withRandom([&] { steps_.run(p.*get(ProcessorVocoder()), p.parameters(), quality() & 1 ? 1 : 2, true); });
+        clouds::PersistentBlock blocks[4];
+        size_t count = 0;
+        p.PreparePersistentData();
+        p.GetPersistentData(blocks, &count);
+        uint32_t *d = data;
+        for (size_t i = 0; i < count; ++i) {   // settings.cc SaveSampleMemory: tag, size, bytes
+            *d++ = blocks[i].tag;
+            *d++ = blocks[i].size;
+            std::memcpy(d, blocks[i].data, blocks[i].size);
+            d += blocks[i].size / sizeof(uint32_t);
+        }
+        return static_cast<size_t>(d - data) * sizeof(uint32_t);
+    }
+
+    bool loadRecording(const uint32_t *data, size_t bytes) override
+    {
+        if (bytes != recordingSize())
+            return false;
+        clouds::PersistentState saved;
+        std::memcpy(&saved, data + 2, sizeof(saved));
+        const bool spectral = mode_ == clouds::PLAYBACK_MODE_SPECTRAL, mono = quality() & 1;
+        const size_t memory = mono ? kLargeBuffer : kSmallBuffer;
+        const int32_t samples = static_cast<int32_t>(quality() & 2 ? memory : memory / 2) - kInterpolationTail;
+        if (saved.quality != quality() || (saved.spectral != 0) != spectral)
+            return false;
+        for (int i = 0; i < (mono ? 1 : 2) && !spectral; ++i)
+            if (saved.write_head[i] < 0 || saved.write_head[i] >= samples)
+                return false;
+        // The tags and sizes (LoadPersistentData checks them too, but half way through).
+        const uint32_t *d = data;
+        clouds::PersistentBlock blocks[4];
+        size_t count = 0;
+        state_->processor.GetPersistentData(blocks, &count);
+        for (size_t i = 0; i < count; ++i) {
+            if (d[0] != blocks[i].tag || d[1] != blocks[i].size)
+                return false;
+            d += 2 + blocks[i].size / sizeof(uint32_t);
+        }
+        steps_.reset();
+        bool ok = false;
+        withRandom([&] { ok = state_->processor.LoadPersistentData(data); });
+        return ok;
+    }
+
+    void setSpreadSpectral(bool spread) override { spread_ = spread; }
+
+private:
+    struct State
+    {
+        GranularProcessor processor;
+        alignas(8) uint8_t large[kLargeBuffer];
+        alignas(8) uint8_t small[kSmallBuffer];
+    };
+    static constexpr uint32_t kFirstRandom = 0x21;   // stmlib/utils/random.cc
+
+    bool started() const { return mode_ >= 0; }
+
+    // stmlib's random generator is one number for the whole process. Each engine keeps its own copy
+    // and puts it there while it runs, so a second plug-in doesn't change what the first one plays.
+    template <typename Run>
+    void withRandom(Run &&run)
+    {
+        stmlib::Random::Seed(random_);
+        run();
+        random_ = stmlib::Random::state();
+    }
+
+    std::unique_ptr<State> state_;
+    SpectralSteps steps_;
+    uint32_t random_ = kFirstRandom;
+    int mode_ = -1;
+    bool spread_ = true;
+};
+
+} // namespace
+
+#if CLOWNS_PARASITES
+std::unique_ptr<Firmware> makeParasites() { return std::make_unique<FirmwareImpl>(); }
+#else
+std::unique_ptr<Firmware> makeClouds() { return std::make_unique<FirmwareImpl>(); }
+#endif
+
+} // namespace clowns

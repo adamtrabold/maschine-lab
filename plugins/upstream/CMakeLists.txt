@@ -46,6 +46,35 @@ mi_dsp_library(mi_rings
     ${MI_ROOT}/rings/resources.cc)
 target_link_libraries(mi_rings PUBLIC mi_stmlib)
 
+# Clouds (Clowns). TEST also makes clouds/drivers/debug_pin.h leave out its STM32 code, so the files
+# compile as they are. shim/clouds/dsp/window.h (ours) is found before upstream's header of the same
+# name and wraps it: Stretch is silent at the pinned commit without it (the file says why).
+set(CLOUDS_DSP_SOURCES
+    clouds/dsp/correlator.cc
+    clouds/dsp/granular_processor.cc
+    clouds/dsp/mu_law.cc
+    clouds/dsp/pvoc/frame_transformation.cc
+    clouds/dsp/pvoc/phase_vocoder.cc
+    clouds/dsp/pvoc/stft.cc
+    clouds/resources.cc)
+target_sources(mi_stmlib PRIVATE ${MI_ROOT}/stmlib/dsp/atan.cc)   # the phase tables of Spectral
+list(TRANSFORM CLOUDS_DSP_SOURCES PREPEND ${MI_ROOT}/ OUTPUT_VARIABLE clouds_files)
+mi_dsp_library(mi_clouds ${clouds_files})
+target_include_directories(mi_clouds SYSTEM BEFORE PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/shim)
+target_link_libraries(mi_clouds PUBLIC mi_stmlib)
+
+# Parasites, Matthias Puech's Clouds firmware: the same files, edited by him, with the same names.
+# `clouds=clouds_parasites` renames its namespace (nothing else: include paths are strings), so both
+# fit in one binary. Its folder has no stmlib of its own; it takes eurorack's. A target that links
+# mi_parasites sees Parasites' headers as "clouds/..." and must not also link mi_clouds.
+set(PARASITES_ROOT ${CMAKE_SOURCE_DIR}/third_party/parasites)
+list(TRANSFORM CLOUDS_DSP_SOURCES PREPEND ${PARASITES_ROOT}/ OUTPUT_VARIABLE parasites_files)
+mi_dsp_library(mi_parasites ${parasites_files})
+target_include_directories(mi_parasites SYSTEM BEFORE PUBLIC ${PARASITES_ROOT})
+target_compile_definitions(mi_parasites PUBLIC clouds=clouds_parasites)
+target_compile_options(mi_parasites PRIVATE -Wno-narrowing)   # `0.0f` for a bool, fine for the firmware's compiler
+target_link_libraries(mi_parasites PUBLIC mi_stmlib)
+
 # Marbles' lag processor (the shape of Wander, spec v1.1): marbles/random/lag_processor.cc and the
 # table it reads (lut_raised_cosine in marbles/resources.cc).
 mi_dsp_library(mi_marbles

@@ -1,12 +1,14 @@
 # Licenses and pinned sources
 
-Everything the three plug-ins are built from, with the exact upstream commits. All checkouts are in
+Everything the plug-ins are built from, with the exact upstream commits. All checkouts are in
 `third_party/` (cloned 2026-12-18, unmodified).
 
 | Component | What we use | Source, commit | License |
 |---|---|---|---|
 | Mutable Instruments eurorack | `plaits/dsp/**`, `plaits/resources.cc`, `rings/dsp/*.cc`, `rings/resources.cc`, `marbles/random/lag_processor.cc`, `marbles/resources.cc` (Wander's shape) (compiled unmodified, `-DTEST`) | github.com/pichenettes/eurorack @ `f4cfa7697095a28d292bff758beb51deb49b5a86` (2026-10-12) | MIT (STM32 projects), © Emilie Gillet |
-| stmlib | `stmlib/dsp/units.cc`, `stmlib/utils/random.cc`, headers | github.com/pichenettes/stmlib @ `e3bd7c9cc00e4364166f9905c0509b6ffd0535ec` (the submodule commit eurorack pins) | MIT, © Emilie Gillet |
+| Clouds (same repository) | `clouds/dsp/*.cc`, `clouds/dsp/pvoc/*.cc`, `clouds/resources.cc`, headers (compiled unmodified, `-DTEST`) for Clowns; `upstream/shim/clouds/dsp/window.h` (ours) wraps one header | eurorack commit above | MIT, © Emilie Gillet |
+| Parasites | `clouds/dsp/*.cc`, `clouds/dsp/pvoc/*.cc`, `clouds/resources.cc`, headers (compiled unmodified, `-DTEST -Dclouds=clouds_parasites`) for Clowns' Parasites modes | github.com/mqtthiqs/parasites @ `32fa66f5acce1bff2f0a7bdd041e29bad3222557` (2021-02-18) | MIT (STM32 projects), © Emilie Gillet; firmware by Matthias Puech |
+| stmlib | `stmlib/dsp/units.cc`, `stmlib/dsp/atan.cc`, `stmlib/utils/random.cc`, headers | github.com/pichenettes/stmlib @ `e3bd7c9cc00e4364166f9905c0509b6ffd0535ec` (the submodule commit eurorack pins) | MIT, © Emilie Gillet |
 | Steinberg VST3 SDK | `base`, `pluginterfaces`, `public.sdk`, `cmake` (plus validator, moduleinfotool for checks) | github.com/steinbergmedia/vst3sdk tag `v3.8.1_build_84` @ `3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96` | MIT, © Steinberg Media Technologies GmbH |
 | NI Maschine+ SDK examples | `cmake/`, `common/dsp`, `common/vst`, `tools/vst3render` (we added transport options), `tools/wavstats.py`, `tests/common_tests.cpp` (copied into this tree; files we changed say "Modified 2026-12-18") | github.com/NativeInstruments/maschine-plus-sdk-examples @ `37877fba11a9b642ad07c415364d42f88e3e7d39` (2026-12-16) | MIT, © inMusic NI GmbH |
 | SpeexDSP resampler | `libspeexdsp/resample.c` (float, SSE) — sample-rate conversion 48 kHz ↔ host rate | github.com/xiph/speexdsp @ `7a158783df74efe7c2d1c6ee8363c1e695c71226` | BSD-3-Clause, © Xiph.Org Foundation, Jean-Marc Valin, Analog Devices, CSIRO |

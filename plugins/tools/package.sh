@@ -17,9 +17,12 @@ for b in "$@"; do
 done
 tp="$here/third_party"
 {
-    echo "== Mutable Instruments eurorack (Plaits, Rings) and stmlib: MIT, (c) Emilie Gillet"; echo
+    echo "== Mutable Instruments eurorack (Plaits, Rings, Clouds) and stmlib: MIT, (c) Emilie Gillet"; echo
     cat "$tp/eurorack/stmlib/LICENSE"; echo
     sed -n '1,24p' "$tp/eurorack/plaits/dsp/voice.cc"; echo
+    echo "== Parasites (Clouds firmware by Matthias Puech, in Clowns): MIT"; echo
+    sed -n '/^License$/,$p' "$tp/parasites/README.md"; echo
+    sed -n '1,24p' "$tp/parasites/clouds/dsp/random_oscillator.h"; echo
     echo "== Steinberg VST3 SDK"; echo; cat "$tp/vst3sdk/LICENSE.txt"; echo
     echo "== NI Maschine+ SDK examples"; echo; cat "$tp/maschine-plus-sdk-examples/LICENSE.txt"; echo
     echo "== SpeexDSP"; echo; cat "$tp/speexdsp/COPYING"; echo

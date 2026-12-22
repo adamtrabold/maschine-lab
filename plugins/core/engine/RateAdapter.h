@@ -10,6 +10,9 @@
 // and the host rate. At a host rate of exactly 48 kHz the converter is bypassed and the output is
 // the DSP's own samples. Maschine+ runs its audio at 44.1 kHz (NI's Maschine+ Lab page).
 //
+// A DSP with another fixed rate gives it as the second template argument (Clouds: 32000); "48 kHz"
+// below then reads as that rate.
+//
 // Block size. The DSP renders kBlock samples at a time. The adapters keep FIFOs between the DSP
 // blocks and the host's blocks.
 //
@@ -33,7 +36,6 @@
 
 namespace lab::mi {
 
-constexpr double kDspRate = 48000.0;
 // 0..10. 5 = SpeexDSP's "desktop" setting: 80-tap Kaiser-windowed sinc, ~100 dB stop band,
 // pass band to ~20.7 kHz at 44.1 kHz.
 constexpr int kResamplerQuality = 5;
@@ -94,10 +96,12 @@ private:
 
 /// For instruments. `Render` is callable as render(float *left, float *right) and writes exactly
 /// kBlock samples at 48 kHz.
-template <int kBlock>
+template <int kBlock, int kRate = 48000>
 class GeneratorAdapter
 {
 public:
+    static constexpr double kDspRate = kRate;
+
     void prepare(double hostRate)
     {
         bypass_ = std::fabs(hostRate - kDspRate) < 0.5;
@@ -173,10 +177,12 @@ private:
 
 /// For effects. `Process` is callable as process(const float *inL, const float *inR, float *outL,
 /// float *outR) on exactly kBlock samples at 48 kHz.
-template <int kBlock>
+template <int kBlock, int kRate = 48000>
 class ProcessorAdapter
 {
 public:
+    static constexpr double kDspRate = kRate;
+
     void prepare(double hostRate)
     {
         hostRate_ = hostRate;
