@@ -12,15 +12,11 @@ which the firmware reads its controls (`clouds.cc:118`).
 **Evidence.** *Read* = in the code. *Measured* = run on our build machine. Nothing here has been
 heard, or run on a Maschine+. Unmarked statements are read.
 
-## Question for the owner (one)
+## Owner's answer (2026-12-21)
 
-**Clowns opens silent.** The module's factory mode is Granular (`settings.cc:49`), which needs a
-sound coming in, and the instrument has none. Pads do nothing until you pick Resonestor or turn
-Feedback up.
-- **A. Open in Resonestor** (recommended): pads play straight away.
-- **B. Open in Granular**, as the module does. **The table has B until he answers.**
-
-Only the instrument's Mode default changes. Clowns FX opens in Granular either way.
+**Clowns opens in Resonestor**, so the pads play straight away: "Resonestor (Recommended)". The
+module's own factory mode is Granular (`settings.cc:49`), which needs a sound coming in. Clowns FX
+opens in Granular.
 
 ---
 
@@ -35,7 +31,7 @@ Id order = page order, 8 per page. Pots have no factory setting, so their defaul
 
 | id | Name | Range | Default | Reads as | Feeds |
 |---|---|---|---|---|---|
-| 0 | Mode | 6, list below | Granular (question above) | name | `playback_mode`, `ui.cc:265-268`; P:`dsp/granular_processor.h`, `PlaybackMode` |
+| 0 | Mode | 6, list below | Resonestor (owner; FX: Granular) | name | `playback_mode`, `ui.cc:265-268`; P:`dsp/granular_processor.h`, `PlaybackMode` |
 | 1 | Position | 0-100 % | 50 % *ours* | % | `position`, `cv_scaler.cc:140` |
 | 2 | Size | 0-100 % | 50 % *ours* | %; chord name in Resonestor | `size`, `cv_scaler.cc:151-153` |
 | 3 | Pitch | knob travel 0-1 | 0.5 = 0 st (pot at noon) | semitones, from the curve: "+7.0 st" | `pitch` through `lut_quantized_pitch`, `cv_scaler.cc:180-183` |
