@@ -42,6 +42,8 @@ struct Dice
 float Engine::Pot::read(float target, bool snap)
 {
     value = snap ? target : value + kPotSmoothing * (target - value);
+    if (std::fabs(target - value) < 1e-6f)
+        value = target;   // arrive, so that a reopened project's knob is exactly where this one's is
     return still.Process(value);
 }
 
@@ -493,7 +495,7 @@ void Engine::settle()
         process(silence, silence, out[0], out[1]);
     settling_ = false;
     now_ = 0;
-    fx_->quiet();
+    fx_->settled();
     snap_ = true;
 }
 

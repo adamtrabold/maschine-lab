@@ -55,6 +55,8 @@ public:
 
     /// Stops the sounding grains and the reverb. The recording stays.
     void quiet();
+    /// After the silent run that follows load(): quiet(), with the limiters as they were saved.
+    void settled();
     /// Delay mode on or off at once, without its 1.5 s of waiting.
     void setDelay(bool on);
     /// The input gain at its setting at once, without the smoothing.
@@ -73,17 +75,31 @@ public:
     bool load(std::span<const uint8_t> in, float &timeKnob);
 
 private:
-    // Delay mode's state, as the section lists it: on, two intervals, their average, the Time pot, two
-    // filters, and which slice each of the four play heads is on, out of how many.
-    static constexpr size_t kNoted = 15;
+    // As the section lists them: delay mode on, its clock's two intervals and their average, the Time
+    // pot, the delay's two filters, the two limiters' levels (two values each), and which slice each of
+    // the four play heads is on, out of how many.
+    static constexpr size_t kNoted = 19;
+    using Levels = std::array<float, 4>;
+    void setLevels(const Levels &levels);
     beads::Processor::Media media() const { return processor_->media(); }
 
     std::vector<uint8_t> recording_;
     std::vector<uint16_t> reverb_;
-    std::unique_ptr<beads::Processor> processor_;
-    std::unique_ptr<beads::GainControl> gain_;
+    // Upstream's objects expect the zeroed memory of static variables. Their own constructors are empty
+    // and leave memory as it is, so `new beads::Processor()` won't do; a struct around them, made with
+    // `new Parts()`, is zeroed first. SynthCore does the same.
+    struct Parts
+    {
+        beads::Processor processor;
+        beads::GainControl gain;
+    };
+    std::unique_ptr<Parts> parts_;
+    beads::Processor *processor_;
+    beads::GainControl *gain_;
     DelayGuard guard_;
     std::array<std::atomic<uint32_t>, kNoted> noted_{};
+    bool loaded_ = false;
+    Levels loadedLevels_{};
 };
 
 class SynthCore
@@ -102,7 +118,7 @@ public:
     bool load(std::span<const uint8_t> in);
 
 private:
-    void initChain();
+    void initChain(bool keepLimiters);
 
     std::vector<uint16_t> reverbMemory_;
     struct Parts

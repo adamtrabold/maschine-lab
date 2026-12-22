@@ -212,8 +212,8 @@ struct Pot
     {
         target = value;
         hysteresis.Init(threshold);
-        for (int i = 0; i < 1000; ++i)   // the pots have settled long before anyone listens
-            read();
+        lp = value;   // the pots have settled long before anyone listens
+        read();
     }
     float read() { return hysteresis.Process(onePole(lp, target, 0.05f)); }
 };

@@ -233,6 +233,7 @@ private:
                 made_ += kMaxBlock;
             });
             pulled_ += frames;
+            clipTo(outL, outR, frames);
             return;
         }
         const float *inL = nullptr, *inR = nullptr;
@@ -264,12 +265,22 @@ private:
         }
     }
 
+    /// The engine's output is clipped at full scale, as the module's is; the rate converters can add a
+    /// little to that.
+    static void clipTo(float *outL, float *outR, int32 frames)
+    {
+        for (int32 i = 0; i < frames; ++i) {
+            outL[i] = std::clamp(outL[i], -1.f, 1.f);
+            outR[i] = std::clamp(outR[i], -1.f, 1.f);
+        }
+    }
+
     /// The effect, with the output faded out and in around a change of quality or input channels.
     void renderPiece(const float *inL, const float *inR, float *outL, float *outR, int32 frames)
     {
         while (frames > 0) {
             const bool changing = engine().wantsChange();
-            if (changing && fade_ <= 0.f && engine().change())
+            if (changing && (fade_ <= 0.f || !engine().started()) && engine().change())   // nothing to fade yet
                 effectAdapter_.select(kAdapterOfQuality[engine().quality()]);
             const float target = engine().wantsChange() ? 0.f : 1.f;
             const int32 left = static_cast<int32>(std::ceil(std::fabs(target - fade_) / fadeStep_));
@@ -283,6 +294,7 @@ private:
                     outL[i] *= fade_;
                     outR[i] *= fade_;
                 }
+            clipTo(outL, outR, n);
             inL += n;
             inR += n;
             outL += n;

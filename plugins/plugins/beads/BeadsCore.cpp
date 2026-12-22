@@ -100,10 +100,9 @@ void clipOut(const FloatFrame *in, float *outL, float *outR, int n)
 
 // ---------------------------------------------------------------- FxCore
 
-// Upstream's objects expect the zeroed memory of static variables, so they are value-initialized
-// (`new T()`).
 FxCore::FxCore()
-    : recording_(3 * kBank), reverb_(kReverbSize), processor_(new beads::Processor()), gain_(new beads::GainControl())
+    : recording_(3 * kBank), reverb_(kReverbSize), parts_(new Parts()), processor_(&parts_->processor),
+      gain_(&parts_->gain)
 {
     uint8_t *banks[3] = {recording_.data(), recording_.data() + kBank, recording_.data() + 2 * kBank};
     processor_->Init(banks, reverb_.data());
@@ -147,6 +146,22 @@ void FxCore::quiet()
     (p.*reach(ReverbOf())).Init(reverb_.data(), p.sample_rate());
 }
 
+void FxCore::settled()
+{
+    quiet();
+    if (loaded_)
+        setLevels(loadedLevels_);
+}
+
+void FxCore::setLevels(const Levels &levels)
+{
+    size_t i = 0;
+    for (beads::Limiter *limiter : {&((*processor_).*reach(BeforeReverbOf())), &((*processor_).*reach(OutputLimiterOf()))}) {
+        (*limiter).*reach(PeakOf()) = levels[i++];
+        (*limiter).*reach(SmoothPeakOf()) = levels[i++];
+    }
+}
+
 void FxCore::setDelay(bool on) { (*processor_).*reach(TransitionOf()) = on ? 1.5f : -1.5f; }
 
 void FxCore::settleGain(uint8_t gain)
@@ -156,7 +171,7 @@ void FxCore::settleGain(uint8_t gain)
 }
 
 namespace {
-constexpr size_t kFxHeader = (3 + 15) * 4;
+constexpr size_t kFxHeader = (3 + 19) * 4;
 uint32_t bitsOf(float v)
 {
     uint32_t bits;
@@ -175,13 +190,21 @@ void FxCore::note(float timeKnob)
     size_t i = 0;
     const auto put = [&](uint32_t v) { noted_[i++].store(v, std::memory_order_relaxed); };
     put((*processor_).*reach(TransitionOf()) > 0.f ? 1 : 0);
-    put(bitsOf(clock.interval(0)));
-    put(bitsOf(clock.interval(1)));
+    put(bitsOf((clock.*reach(IntervalsOf()))[0]));
+    put(bitsOf((clock.*reach(IntervalsOf()))[1]));
     put(bitsOf(clock.*reach(AverageOf())));
     put(bitsOf(timeKnob));
     put(bitsOf((controller.*reach(DensityFilterOf())).value()));
     put(bitsOf((controller.*reach(SliceFilterOf())).value()));
-    for (const auto &s : slicers) {
+    for (const beads::Limiter *limiter : {&((*processor_).*reach(BeforeReverbOf())), &((*processor_).*reach(OutputLimiterOf()))}) {
+        put(bitsOf((*limiter).*reach(PeakOf())));
+        put(bitsOf((*limiter).*reach(SmoothPeakOf())));
+    }
+    // Heads 0 and 1 follow one interval, 2 and 3 the other; which one, the clock swaps with every change
+    // of tempo. Saved as after an even number of swaps, which is how a loaded clock starts.
+    const int swapped = (clock.*reach(RotationOf()) & 1) * 2;
+    for (int h = 0; h < beads::DelayController::NUM_HEADS; ++h) {
+        const auto &s = slicers[h ^ swapped];
         put(static_cast<uint32_t>(s.num_steps()));
         put(static_cast<uint32_t>(s.quantized_value()));
     }
@@ -217,6 +240,9 @@ bool FxCore::load(std::span<const uint8_t> in, float &timeKnob)
     const float time = r.number(0.f, 1.f);
     for (float &v : filters)
         v = r.number(-1.f, 2.f);
+    Levels levels;
+    for (float &v : levels)
+        v = r.number(0.f, 40.f);   // limiter.h's own limit
     int slices[beads::DelayController::NUM_HEADS][2];
     for (auto &s : slices) {
         s[0] = r.integer(1, 1 << 20);
@@ -244,6 +270,9 @@ bool FxCore::load(std::span<const uint8_t> in, float &timeKnob)
         slicer.*reach(StepOf()) = slices[h][1];
     }
     setDelay(delay);
+    setLevels(levels);
+    loadedLevels_ = levels;
+    loaded_ = true;
     timeKnob = time;
     note(time);
     return true;
@@ -254,18 +283,20 @@ bool FxCore::load(std::span<const uint8_t> in, float &timeKnob)
 SynthCore::SynthCore() : reverbMemory_(kReverbSize), p_(new Parts())
 {
     p_->grains.Init(48000.f);
-    initChain();
+    initChain(false);
 }
 
-void SynthCore::initChain()   // Synth::Init, without the grains
+void SynthCore::initChain(bool keepLimiters)   // Synth::Init, without the grains
 {
     constexpr float rate = 48000.f;
     Parts &p = *p_;
     p.reverb.Init(reverbMemory_.data(), rate);
     p.dry = p.wet = 0.f;
     p.triggers.Init(rate);
-    p.beforeReverb.Init(1.0f / (rate * 4.0f), 0.9f);
-    p.output.Init(1.0f / (rate * 6.0f), 0.9f);
+    if (!keepLimiters) {
+        p.beforeReverb.Init(1.0f / (rate * 4.0f), 0.9f);
+        p.output.Init(1.0f / (rate * 6.0f), 0.9f);
+    }
     p.voice.Init(rate);
     p.bank.Init(beads::kNumBanks, 0.048f, false);
 }
@@ -274,7 +305,7 @@ void SynthCore::reset(bool keepGrains)
 {
     if (!keepGrains)
         p_->grains.Init(48000.f);
-    initChain();
+    initChain(keepGrains);   // the limiters still hold the level of what sounds
 }
 
 // Synth::Render (dsp/synth.cc:55-142), with three additions: `toneLevel`, the song's tick number, and a
@@ -339,9 +370,9 @@ constexpr int kGrainFields = 24;
 constexpr int kWaveSize = 256 + 4;   // wavetable_grain.h: kTableSize, plus 4 to interpolate past the end
 }
 
-size_t SynthCore::sectionSize() { return (1 + kGrains * (1 + kGrainFields)) * 4; }
+size_t SynthCore::sectionSize() { return (5 + kGrains * (1 + kGrainFields)) * 4; }
 
-// Section "BRHD", version 1: samples since the last grain started; upstream's list of which grain to
+// Section "BRHD", version 1: the two limiters' levels (two values each); samples since the last grain started; upstream's list of which grain to
 // reuse next (32 numbers); then 24 fields for each of the 32 grains, in the order below.
 void SynthCore::save(std::vector<uint8_t> &out) const
 {
@@ -349,6 +380,10 @@ void SynthCore::save(std::vector<uint8_t> &out) const
     Writer w{out};
     const beads::WavetableGranularPlayer &player = p_->grains;
     const auto &grains = player.*reach(WaveGrainsOf());
+    for (const beads::Limiter *limiter : {&p_->beforeReverb, &p_->output}) {
+        w.f32((*limiter).*reach(PeakOf()));
+        w.f32((*limiter).*reach(SmoothPeakOf()));
+    }
     w.u32(static_cast<uint32_t>(std::clamp(player.*reach(SinceGrainOf()), 0, 1 << 24)));
     for (const beads::WavetableGrain *g : player.*reach(WaveOrderOf()))
         w.u32(static_cast<uint32_t>(g - grains));
@@ -393,6 +428,12 @@ bool SynthCore::load(std::span<const uint8_t> in)
         beads::WavetableGranularPlayer &player = p_->grains;
         auto &grains = player.*reach(WaveGrainsOf());
         auto &order = player.*reach(WaveOrderOf());
+        for (beads::Limiter *limiter : {&p_->beforeReverb, &p_->output})
+            for (float *level : {&((*limiter).*reach(PeakOf())), &((*limiter).*reach(SmoothPeakOf()))}) {
+                const float v = r.number(0.f, 40.f);   // limiter.h's own limit
+                if (apply)
+                    *level = v;
+            }
         const int since = r.integer(0, 1 << 24);
         uint32_t seen = 0;
         for (auto &slot : order) {

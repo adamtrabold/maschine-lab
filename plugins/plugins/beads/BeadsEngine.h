@@ -45,6 +45,9 @@ public:
     int block() const { return fx_ ? fx_->block() : kMaxBlock; }
     int quality() const { return fx_ ? fx_->quality() : 3; }
 
+    /// Whether anything has been played since the start or reset().
+    bool started() const { return now_ > 0; }
+
     // ---- Settings
     void setRole(int32_t role, float value) { targets_[role] = value; }
     void setPitchBend(float bend) { bend_ = bend; }   // -1..1
