@@ -124,7 +124,7 @@ details.ev .gaps li{font-size:12.5px}
     </div>
     <div class="work">
       <div class="fig"><svg viewBox="0 0 400 376" role="img" aria-label="Layers: a plug-in folder uses core, core uses upstream"><defs><marker id="lf" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L7 4L1 7" fill="none" stroke="var(--ink)" stroke-width="1.3"/></marker></defs>
-<g><rect x="10.0" y="10.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/STRUCTURE.md:83</title></g>
+<g><rect x="10.0" y="10.0" width="380.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><title>plugins/STRUCTURE.md:84</title></g>
 <text x="20.0" y="30.0" font-size="13" font-weight="600" fill="var(--ink)">A plug-in folder</text>
 <text x="20.0" y="46.0" font-size="11.5" font-weight="400" fill="var(--ink2)">its engine shim, its table, its Config,</text>
 <text x="20.0" y="61.0" font-size="11.5" font-weight="400" fill="var(--ink2)">its Plugin.cpp hooks, ExportParams.cpp</text>
@@ -137,7 +137,7 @@ details.ev .gaps li{font-size:12.5px}
 <text x="30.0" y="152.0" font-size="11.5" font-weight="400" fill="var(--ink2)">the VST3 side: NotePlugin, parameters, state</text>
 <g><rect x="20.0" y="166.0" width="360.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></g>
 <text x="30.0" y="186.0" font-size="13" font-weight="600" fill="var(--ink)">core/engine</text>
-<text x="30.0" y="202.0" font-size="11.5" font-weight="400" fill="var(--ink2)">48 kHz adapters, modulation, smoothing, Mix,</text>
+<text x="30.0" y="202.0" font-size="11.5" font-weight="400" fill="var(--ink2)">rate adapters, modulation, smoothing, Mix,</text>
 <text x="30.0" y="217.0" font-size="11.5" font-weight="400" fill="var(--ink2)">two outputs, shared rows · no VST3</text>
 <g><rect x="20.0" y="231.0" width="360.0" height="59.0" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/></g>
 <text x="30.0" y="251.0" font-size="13" font-weight="600" fill="var(--ink)">core/params</text>
@@ -149,13 +149,14 @@ details.ev .gaps li{font-size:12.5px}
 <text x="20.0" y="342.0" font-size="13" font-weight="600" fill="var(--ink)">Upstream, never edited</text>
 <text x="20.0" y="358.0" font-size="11.5" font-weight="400" fill="var(--ink2)">Mutable’s DSP, SpeexDSP, the VST3 SDK</text>
 </svg></div>
-      <div class="mini-h">Each plug-in folder has the same five files</div>
+      <div class="mini-h">Each plug-in folder has the same five parts</div>
       <ul class="gaps">
         <li><b>*Config.h</b> <span>· build-time choices and owner decisions, each in one place</span></li>
         <li><b>*Engine.h / .cpp</b> <span>· the shim: how this module is fed. No VST3</span></li>
         <li><b>*Params.h</b> <span>· the table and the PluginInfo (names, class ID, state format, knob order)</span></li>
-        <li><b>*Plugin.cpp</b> <span>· connects the engine to NotePlugin, plus texts that depend on other knobs and old-save conversion</span></li>
-        <li><b>ExportParams.cpp</b> <span>· five lines: writes the table as JSON</span></li>
+        <li><b>*Plugin.cpp</b> <span>· connects the engine to NotePlugin, plus, where a plug-in has them, texts that depend on other knobs and old-save conversion</span></li>
+        <li><b>ExportParams.cpp</b> <span>· a few lines: writes the table as JSON</span></li>
+        <li><b>More, if the engine needs it</b> <span>· Beans has BeadsCore, BeadsUpstream, DelayGuard and GateClock besides</span></li>
       </ul>
     </div>
   </div>
@@ -166,11 +167,11 @@ details.ev .gaps li{font-size:12.5px}
     <div class="label">
       <h2 class="sec">2 · Add a plug-in</h2>
       <div class="lh"><b>Ten steps, plug-in to page</b></div>
-      <div class="lf">Steps 1–7 give a built, tested plug-in, 8 ships it, 9–10 put it on the page and in the records. The same structure is meant to carry the next plug-in; none is planned yet.</div>
+      <div class="lf">Steps 1–7 give a built, tested plug-in, 8 ships it, 9–10 put it on the page and in the records. The same structure is meant to carry the next plug-in; Clowns, from Mutable’s Clouds, is in progress.</div>
       <div class="slip"><b>Full</b><a class="u" href="https://github.com/adamtrabold/maschine-lab/blob/main/plugins/STRUCTURE.md#adding-a-plug-in">STRUCTURE.md, “Adding a plug-in”</a></div>
     </div>
     <div class="work">
-      <ul class="gaps"><li><b>1 · Copy a folder</b> <span>· plugins/pvoice/ for an instrument or plugins/resonator/ for an effect (one build of it, for a plain effect); rename the files; add it to plugins/CMakeLists.txt.</span></li><li><b>2 · Two CMake lines</b> <span>· lab_add_plugin(…) and lab_add_param_export(…), which also turn on the warnings; new upstream sources go in upstream/CMakeLists.txt.</span></li><li><b>3 · Write the shim</b> <span>· a Role enum, setRole, reset, notes, render at 48 kHz, using engine/Controls.h and engine/Modulation.h.</span></li><li><b>4 · Write the table</b> <span>· rows and PluginInfo in *Params.h: new random class IDs, a new four-letter state magic, the shared vendor name, and the knob-order static_asserts.</span></li><li><b>5 · Connect it</b> <span>· derive from lab::vst::NotePlugin, fill in the hooks, end with LAB_VST3_FACTORY.</span></li><li><b>6 · Build both builds</b> <span>· default and page-1; commit the new tables (tests/param_tables/ and page1/) so ctest passes in both.</span></li><li><b>7 · Test it</b> <span>· add its checks to tests/plugin_checks.sh. The bit-identity harness has no baseline for a new plug-in until the owner moves it.</span></li><li><b>8 · Ship it</b> <span>· tools/package.sh, from a clean build, puts every bundle in dist/; INSTALL.md says how it goes on the Maschine+.</span></li><li><b>9 · Put it on the page</b> <span>· its slug for the tables, its engine in web/sources.sh, its functions in web_glue.cpp or a file beside it, its entries in the worklet and index.html; web/build.sh, then the page checks.</span></li><li><b>10 · Record it</b> <span>· update this page’s generator and DESCRIBES, and add the docs/LOG.md entry.</span></li></ul>
+      <ul class="gaps"><li><b>1 · Copy a folder</b> <span>· plugins/pvoice/ for an instrument or plugins/resonator/ for an effect (one build of it, for a plain effect); rename the files; add it to plugins/CMakeLists.txt.</span></li><li><b>2 · Two CMake lines</b> <span>· lab_add_plugin(…) and lab_add_param_export(…), which also turn on the warnings; new upstream sources go in upstream/CMakeLists.txt.</span></li><li><b>3 · Write the shim</b> <span>· a Role enum, setRole, reset, notes, render at the module’s own rate (48 kHz for most), using engine/Controls.h and engine/Modulation.h.</span></li><li><b>4 · Write the table</b> <span>· rows and PluginInfo in *Params.h: new random class IDs, a new four-letter state magic, the shared vendor name, and the knob-order static_asserts.</span></li><li><b>5 · Connect it</b> <span>· derive from lab::vst::NotePlugin, fill in the hooks, end with LAB_VST3_FACTORY.</span></li><li><b>6 · Build both builds</b> <span>· default and page-1; commit the new tables (tests/param_tables/ and page1/) so ctest passes in both.</span></li><li><b>7 · Test it</b> <span>· add its checks to tests/plugin_checks.sh. The bit-identity harness has no baseline for a new plug-in until the owner moves it.</span></li><li><b>8 · Ship it</b> <span>· tools/package.sh, from a clean build, puts every bundle in dist/; INSTALL.md says how it goes on the Maschine+.</span></li><li><b>9 · Put it on the page</b> <span>· its slug for the tables, its engine in web/sources.sh, its functions in web_glue.cpp or a file beside it, its entries in the worklet and index.html; web/build.sh, then the page checks.</span></li><li><b>10 · Record it</b> <span>· its rows in the README tables (from the day its design starts), this page’s generator and DESCRIBES, and the docs/LOG.md entry.</span></li></ul>
     </div>
   </div>
 </section>
@@ -208,7 +209,7 @@ details.ev .gaps li{font-size:12.5px}
     </div>
     <div class="work">
       <ul class="gaps"><li><b>Decisions</b> <span>· the owner’s words, verbatim and dated, at the bottom of design/owner.md first; then the spec or STANDARDS.md; then logged.</span></li><li><b>The bit-identity gate</b> <span>· a refactor of plugins/ or web/ lands only when both harnesses report identical to the 3051426 baseline.</span></li><li><b>Generated pages</b> <span>· a change to the code updates this site’s architecture and principles pages through their generator, or logs them as out of date.</span></li><li><b>Parallel work</b> <span>· one git worktree and branch per builder, own ports and temp folders, then an integration branch.</span></li><li><b>Keep records as you go</b> <span>· what landed → LOG.md; a new rule → STANDARDS.md; a new command → BUILDING.md; a problem found → BACKLOG.md; a review’s report → docs/reviews/. Same commit as the work.</span></li><li><b>Commits</b> <span>· as the owner, no AI attribution.</span></li><li><b>Landing and publishing</b> <span>· once reviewed, agents merge to main, push and publish the site without asking; they wait only for what needs the owner’s answer. NOTES.md files never go on the site.</span></li></ul>
-      <details class="ev"><summary>Evidence (16)</summary><ul class="gaps"><li>Layout and layers <code>plugins/STRUCTURE.md:11</code></li><li>Five files per folder <code>plugins/STRUCTURE.md:79</code></li><li>Adding a plug-in, end to end <code>plugins/STRUCTURE.md:227</code></li><li>Pattern: two different outputs <code>plugins/STRUCTURE.md:183</code></li><li>What never changes <code>plugins/STRUCTURE.md:137</code></li><li>Standards: code <code>docs/STANDARDS.md:62</code></li><li>Standards: web and site <code>docs/STANDARDS.md:74</code></li><li>Standards: records <code>docs/STANDARDS.md:95</code></li><li>Process: team process is the skill’s <code>docs/PROCESS.md:4</code></li><li>Process: owner decisions <code>docs/PROCESS.md:38</code></li><li>Process: parallel builders <code>docs/PROCESS.md:71</code></li><li>Process: bit-identity gate <code>docs/PROCESS.md:87</code></li><li>Process: landing and publishing <code>docs/PROCESS.md:110</code></li><li>Process: keeping records <code>docs/PROCESS.md:121</code></li><li>Owner’s words on process docs <code>docs/PROCESS.md:8</code></li><li>Fresh-clone build steps <code>docs/BUILDING.md:371</code></li></ul></details>
+      <details class="ev"><summary>Evidence (16)</summary><ul class="gaps"><li>Layout and layers <code>plugins/STRUCTURE.md:11</code></li><li>Five files per folder <code>plugins/STRUCTURE.md:79</code></li><li>Adding a plug-in, end to end <code>plugins/STRUCTURE.md:228</code></li><li>Pattern: two different outputs <code>plugins/STRUCTURE.md:184</code></li><li>What never changes <code>plugins/STRUCTURE.md:138</code></li><li>Standards: code <code>docs/STANDARDS.md:62</code></li><li>Standards: web and site <code>docs/STANDARDS.md:74</code></li><li>Standards: records <code>docs/STANDARDS.md:95</code></li><li>Process: team process is the skill’s <code>docs/PROCESS.md:4</code></li><li>Process: owner decisions <code>docs/PROCESS.md:38</code></li><li>Process: parallel builders <code>docs/PROCESS.md:71</code></li><li>Process: bit-identity gate <code>docs/PROCESS.md:87</code></li><li>Process: landing and publishing <code>docs/PROCESS.md:110</code></li><li>Process: keeping records <code>docs/PROCESS.md:121</code></li><li>Owner’s words on process docs <code>docs/PROCESS.md:8</code></li><li>Fresh-clone build steps <code>docs/BUILDING.md:371</code></li></ul></details>
     </div>
   </div>
 </section>
