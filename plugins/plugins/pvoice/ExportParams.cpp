@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Writes Plates' parameter table as JSON (params/ParamExport.h; built by lab_add_param_export).
+// Writes Plaits' parameter table as JSON (params/ParamExport.h; built by lab_add_param_export).
 
 #include "PVoiceParams.h"
 

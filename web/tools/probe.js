@@ -1,4 +1,4 @@
-// Plays one note on Plates and Frings with sound on and prints every message from the worklet.
+// Plays one note on Plaits and Rings with sound on and prints every message from the worklet.
 // Needs the site served (python3 -m http.server 8765 -d site); URL=... to use another address.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const p=await b.newPage();

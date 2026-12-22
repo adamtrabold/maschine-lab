@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Writes the parameter tables of Frings and Frings FX as JSON (params/ParamExport.h; built by
+// Writes the parameter tables of Rings and Rings FX as JSON (params/ParamExport.h; built by
 // lab_add_param_export).
 
 #include "ResonatorParams.h"

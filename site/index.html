@@ -289,7 +289,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 .pd:not(.on) .pr{background:var(--rule)}
 .dk-jump{font-size:12.5px;color:var(--ink2);border-top:1px solid var(--rule);padding-top:8px}
 
-/* samples (Frings FX source) */
+/* samples (Rings FX source) */
 .smp{display:grid;gap:6px;border-top:1px solid var(--rule);padding-top:8px}
 .smp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .smp-bar label.btn{display:inline-flex;align-items:center;cursor:pointer}
@@ -322,7 +322,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div>
       <div class="lampline"><i class="lamp snapshot" aria-hidden="true"></i><span class="cap">Spec v1.2 · 18 Dec · not on the unit yet</span></div>
       <div class="name">Maschine+ plug-ins</div>
-      <div class="sub">Plates, Frings and Frings FX · three plug-ins · playable here with the real engine code</div>
+      <div class="sub">Plaits, Rings and Rings FX · three plug-ins · playable here with the real engine code</div>
     </div>
     <button class="btn" id="dk-snd" role="switch" aria-checked="false" aria-label="Sound"><i class="lamp standby" aria-hidden="true"></i><span>Sound off</span></button>
   </div>
@@ -335,9 +335,9 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 
 <nav class="filters" id="nav" aria-label="Plug-in">
   <div class="navin">
-    <button data-pl="P" class="on">Plates</button>
-    <button data-pl="R">Frings</button>
-    <button data-pl="F">Frings FX</button>
+    <button data-pl="P" class="on">Plaits</button>
+    <button data-pl="R">Rings</button>
+    <button data-pl="F">Rings FX</button>
     <span class="sp"></span>
     <a class="jump" href="#knobs">knobs</a>
     <a class="jump" href="#play">playing</a>
@@ -354,7 +354,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   <div class="sgrid">
     <div class="label">
       <h2 class="sec">Play it</h2>
-      <div class="lh"><b id="k-code">Plates</b><span id="k-kind" class="ink2">instrument</span></div>
+      <div class="lh"><b id="k-code">Plaits</b><span id="k-kind" class="ink2">instrument</span></div>
       <div class="lf">The real Plaits and Rings code, running in this page · laid out like the unit: two screens, 8 knobs, pads</div>
       <div class="slip top"><b>Sound on</b>tap first · no sound on iPhone? flip the silent switch</div>
       <div class="slip"><b>Pads</b>tap higher on a pad = louder</div>
@@ -377,11 +377,11 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
           <span class="dk-pg" id="dk-pg">Page 1 of 3</span>
           <button class="btn sq" id="dk-pgr" aria-label="Next page">&#9654;</button>
           <span class="sp"></span>
-          <button class="btn" id="dk-play" role="switch" aria-checked="false" aria-pressed="false" title="Tempo clock for synced LFOs, Random Mod and the Frings FX loop (Space)"><span>Clock off</span></button>
+          <button class="btn" id="dk-play" role="switch" aria-checked="false" aria-pressed="false" title="Tempo clock for synced LFOs, Random Mod and the Rings FX loop (Space)"><span>Clock off</span></button>
           <div class="ctl dk-bpm"><span class="n">Tempo</span><input type="range" min="60" max="180" value="120" id="dk-bpm" aria-label="Tempo, BPM"><span class="v" id="dk-bpmv">120</span></div>
         </div>
         <div class="dk-src" id="dk-src" hidden>
-          <div class="seg" id="dk-srcsel"><span class="k">Into Frings FX</span></div>
+          <div class="seg" id="dk-srcsel"><span class="k">Into Rings FX</span></div>
           <div class="dk-note" id="dk-srcnote"></div>
           <div class="smp" id="smp" hidden>
             <div class="smp-bar">
@@ -432,7 +432,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   <div class="sgrid">
     <div class="label">
       <h2 class="sec">Playing with no CV</h2>
-      <div class="lh"><b>Pads → knobs</b><span class="ink2" id="p-code">Plates</span></div>
+      <div class="lh"><b>Pads → knobs</b><span class="ink2" id="p-code">Plaits</span></div>
       <div class="lf">Left: what you do · grey: what it was on the rack · right: what it moves</div>
       <div class="slip top"><b>Hold</b>the pad, move the sliders</div>
       <div class="slip"><b>Tap</b>an input to trace its lines</div>
@@ -456,7 +456,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div class="sgrid">
       <div class="label">
         <h2 class="sec">Mode: what a note does</h2>
-        <div class="lh"><b>Ping · Gate · Drone · ADSR</b><span class="ink2">Plates knob 5</span></div>
+        <div class="lh"><b>Ping · Gate · Drone · ADSR</b><span class="ink2">Plaits knob 5</span></div>
         <div class="lf">Time runs left to right · one note held, then let go</div>
         <div class="slip top"><b>Ping</b>like patching TRIG</div>
         <div class="slip"><b>Gate</b>like an envelope into LEVEL</div>
@@ -480,7 +480,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div class="sgrid" style="margin-top:36px">
       <div class="label">
         <h2 class="sec">Voices</h2>
-        <div class="lh"><b>Mono · Legato · 2–8</b><span class="ink2">Plates page 2</span></div>
+        <div class="lh"><b>Mono · Legato · 2–8</b><span class="ink2">Plaits page 2</span></div>
         <div class="lf">Each voice is a whole Plaits · they share every knob</div>
         <div class="slip top"><b>Tap keys</b>to hold or let go</div>
         <div class="slip"><b>Full</b>the oldest note gives way</div>
@@ -499,7 +499,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div class="sgrid">
       <div class="label">
         <h2 class="sec">Strum: how notes land</h2>
-        <div class="lh"><b>Round robin</b><span class="ink2">Frings Polyphony, knob 6</span></div>
+        <div class="lh"><b>Round robin</b><span class="ink2">Rings Polyphony, knob 6</span></div>
         <div class="lf">Each note moves to the next resonator · the last one keeps ringing</div>
         <div class="slip top"><b>Note off</b>ignored · Damping and Pressure decide</div>
         <div class="slip"><b>Polyphony</b>shares one budget · more voices, fewer partials</div>
@@ -516,7 +516,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div class="sgrid" style="margin-top:36px">
       <div class="label">
         <h2 class="sec">Velocity</h2>
-        <div class="lh"><b>Strike or Bright</b><span class="ink2">Frings Vel Target</span></div>
+        <div class="lh"><b>Strike or Bright</b><span class="ink2">Rings Vel Target</span></div>
         <div class="lf">Rings has no velocity · two ways to add it</div>
         <div class="slip top"><b>Strike</b>a click into the struck voice only</div>
         <div class="slip"><b>Bright</b>pushes Brightness for every voice</div>
@@ -538,7 +538,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div class="sgrid">
       <div class="label">
         <h2 class="sec">Effect chain</h2>
-        <div class="lh"><b>Audio → strings</b><span class="ink2">Frings FX, insert</span></div>
+        <div class="lh"><b>Audio → strings</b><span class="ink2">Rings FX, insert</span></div>
         <div class="lf">The rack move “patch something into IN”</div>
         <div class="slip top"><b>No MIDI</b>hits in the audio strum it</div>
         <div class="slip"><b>Poly</b>each hit moves to the next voice</div>
@@ -564,12 +564,12 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   <div class="sgrid">
     <div class="label">
       <h2 class="sec">Jacks: patch cables</h2>
-      <div class="lh"><b>Src · Amt · Shape · Rate</b><span class="ink2" id="j-code">Plates pages 4–6</span></div>
+      <div class="lh"><b>Src · Amt · Shape · Rate</b><span class="ink2" id="j-code">Plaits pages 4–6</span></div>
       <div class="lf">One source per input, like one cable per jack</div>
       <div class="slip top"><b>Env / Off</b>unpatched · exactly the module</div>
-      <div class="slip"><b>Takeover</b>Plates Timbre, Morph, FM: a cable stops that Env knob</div>
+      <div class="slip"><b>Takeover</b>Plaits Timbre, Morph, FM: a cable stops that Env knob</div>
       <div class="slip"><b>LFO</b>each jack its own · Phase Free or Note</div>
-      <div class="slip"><b>Note</b>each pad its own value · a kit from one Plates</div>
+      <div class="slip"><b>Note</b>each pad its own value · a kit from one Plaits</div>
       <p class="oneline" id="j-line"></p>
     </div>
     <div class="work">
@@ -577,7 +577,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <div class="legend"><span>Lines are cables · the label is Amt · tap a source box, then an input, to patch it; tap an input to unpatch</span></div>
       <div class="mini-h" style="margin-top:22px">Note as a source <span class="ink2" style="font-weight:500">· pads from Note Base up</span></div>
       <div class="figrow">
-        <button class="btn" id="kit-load">Load the drum kit (Plates)</button>
+        <button class="btn" id="kit-load">Load the drum kit (Plaits)</button>
         <span class="ink2" style="font-size:12.5px" id="kit-t">Engine Kick · Model Src Note 100% · Pitch C2</span>
       </div>
       <div class="egrid" id="notepads"></div>
@@ -627,17 +627,17 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <div class="ulist">
         <div class="uitem" id="u1"><span class="num">?1</span><div><h3>Does Maschine+ show page 2 for a plug-in like this?</h3><div class="ifno"><b>If not:</b> a <b>Patch</b> knob takes slot 8 of page 1 and picks a named patching setup. Everything else still plays. <a class="u" href="#knobs" data-fb="1">See it</a></div></div></div>
         <div class="uitem" id="u2"><span class="num">?2</span><div><h3>Do the pads send pressure per note, or one value for all?</h3><div class="ifno"><b>Either works:</b> per note moves that voice; one value moves all voices.</div></div></div>
-        <div class="uitem" id="u3"><span class="num">?3</span><div><h3>Does an insert effect get MIDI notes?</h3><div class="ifno"><b>If not:</b> Frings FX strums from hits in the audio, pitch from the Note knob.</div></div></div>
+        <div class="uitem" id="u3"><span class="num">?3</span><div><h3>Does an insert effect get MIDI notes?</h3><div class="ifno"><b>If not:</b> Rings FX strums from hits in the audio, pitch from the Note knob.</div></div></div>
         <div class="uitem" id="u4"><span class="num">?4</span><div><h3>Does the screen redraw a value when another knob changes it?</h3><div class="ifno"><b>If not:</b> Harmonics and Structure show a % instead of the patch or chord name. <a class="u" href="#knobs" data-noredraw="1">See it</a></div></div></div>
         <div class="uitem" id="u5"><span class="num">?5</span><div><h3>Does Maschine+ send tempo and song position, also when stopped?</h3><div class="ifno"><b>Tempo only:</b> runs at tempo, no bar lock. <b>Nothing:</b> assumes 120 BPM.</div></div></div>
       </div>
       <h2 class="sec" style="margin-top:28px">Gaps found while drawing this · not in the spec</h2>
       <ul class="gaps" id="gaps">
-        <li>Plates “page 2” holds 14 knobs, so it is two pages on the unit (2 and 3). <span>Drawn that way.</span></li>
+        <li>Plaits “page 2” holds 14 knobs, so it is two pages on the unit (2 and 3). <span>Drawn that way.</span></li>
         <li>Vel Target Strike clicks into the audio input, but the Peace models ignore the input. <span>Settled: Strike is off on Peace, so Velocity shows “no effect” there.</span></li>
         <li>How far the touch strip pushes Morph / Position isn’t set. <span>Shown as “+ strip” with no %.</span></li>
-        <li>Frings FX: touch strip and pressure aren’t mentioned. <span>Left out of its diagram.</span></li>
-        <li>Frings FX Bend has no range or default. <span>Drawn like Frings: 0–24 st, 2.</span></li>
+        <li>Rings FX: touch strip and pressure aren’t mentioned. <span>Left out of its diagram.</span></li>
+        <li>Rings FX Bend has no range or default. <span>Drawn like Rings: 0–24 st, 2.</span></li>
         <li>Pitch Env in Drone: “forced to 0” but the display text isn’t given. <span>Shown dimmed, value kept.</span></li>
         <li>Rnd Steps between Smooth and Steps: text not given. <span>Shown as %.</span></li>
       </ul>
@@ -645,7 +645,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   </div>
 </section>
 
-<footer>Content from params-spec v1.4 and jobs.md, 19 Dec 2026. Sound: the open-source Plaits, Rings and Marbles code by Émilie Gillet (MIT, unmodified) and SpeexDSP’s resampler (BSD), compiled to WebAssembly · <a class="u" href="LICENSES.txt">licenses</a> · <a class="u" href="architecture.html">how the code is built</a> · <a class="u" href="principles.html">principles</a>. The panel is a functional stand-in for the unit, drawn in this page’s own style. Names, chord and DX7 patch lists from the Plates and Frings source. Inter, SIL OFL.</footer>
+<footer>Content from params-spec v1.4 and jobs.md, 19 Dec 2026. Sound: the open-source Plaits, Rings and Marbles code by Émilie Gillet (MIT, unmodified) and SpeexDSP’s resampler (BSD), compiled to WebAssembly · <a class="u" href="LICENSES.txt">licenses</a> · <a class="u" href="architecture.html">how the code is built</a> · <a class="u" href="principles.html">principles</a>. The panel is a functional stand-in for the unit, drawn in this page’s own style. Names, chord and DX7 patch lists from the Plaits and Rings source. Inter, SIL OFL.</footer>
 </main>
 
 <script src="param-tables.js"></script>
@@ -659,7 +659,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
    dims and notes, and value texts that depend on other knobs or read better here. */
 // Without the tables nothing below can run: say why in the console instead of a bare ReferenceError.
 if(typeof LAB_PARAM_TABLES==='undefined'){const m='param-tables.js did not load, so the knob panel cannot start. It is generated by web/build.sh (web/tools/make_param_tables.py) into site/.';console.error(m);throw new Error(m)}
-const TABLE={P:LAB_PARAM_TABLES.plates,R:LAB_PARAM_TABLES.frings,F:LAB_PARAM_TABLES['frings-fx']};
+const TABLE={P:LAB_PARAM_TABLES.plaits,R:LAB_PARAM_TABLES.rings,F:LAB_PARAM_TABLES['rings-fx']};
 // The page's key for each row of the table, in row-ID order (IDs never change: plugins/STRUCTURE.md).
 const JACK4=j=>[j+'src',j+'amt',j+'shp',j+'rate'];
 const ROWKEY={
@@ -875,11 +875,11 @@ function modelNotes(m){
 }
 for(const L of [P_PARAMS,R_PARAMS,F_PARAMS])L.push(en('patch','page-1 fallback: a named patching setup',{fb:true}));
 const PL={
-  P:{code:'Plates',kind:'instrument',params:fromTable('P',P_PARAMS),
+  P:{code:'Plaits',kind:'instrument',params:fromTable('P',P_PARAMS),
      line:'Left half is the sound (the big knobs). Right half is how it moves (what CV used to do).'},
-  R:{code:'Frings',kind:'instrument',params:fromTable('R',R_PARAMS),
+  R:{code:'Rings',kind:'instrument',params:fromTable('R',R_PARAMS),
      line:'The module’s 5 knobs and 2 buttons, plus velocity and pressure.'},
-  F:{code:'Frings FX',kind:'effect · Rings with IN patched',params:fromTable('F',F_PARAMS),
+  F:{code:'Rings FX',kind:'effect · Rings with IN patched',params:fromTable('F',F_PARAMS),
      line:'Audio in rings the strings. No easter egg: those models ignore the input.'}
 };
 // The page-1 fallback build: Patch takes a slot on page 1, and the knob it displaces opens page 2.
@@ -1130,7 +1130,7 @@ function updWires(){
   box.querySelectorAll('.node').forEach(n=>{n.classList.toggle('sel',n.dataset.id===sel);n.classList.toggle('lit',lit.has(n.dataset.id))});
 }
 
-/* ================= modes (Plates) ================= */
+/* ================= modes (Plaits) ================= */
 let MPLAY=null; // {t0}
 function drawModes(ph){
   const svg=$('#modes');const W=svg.parentNode.clientWidth-20;if(W<=40)return;svg.setAttribute('width',W);
@@ -1206,7 +1206,7 @@ function buildEgrid(){
 }
 function updEgrid(){$('#egrid').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('sel',i===STATE.P.engine))}
 
-/* ================= voices (Plates) ================= */
+/* ================= voices (Plaits) ================= */
 const KEYS=[48,50,52,53,55,57,59,60];
 let VEV=[],VHELD=new Set();
 function vCount(){const v=STATE.P.voices;return v<2?1:[0,0,2,4,6,8][v]}
@@ -1271,7 +1271,7 @@ function vDemo(){
   if(reduced){while(i<seq.length)go();return}go();vDemoT=setInterval(go,450);
 }
 
-/* ================= Frings strum ================= */
+/* ================= Rings strum ================= */
 const PING=[1,0,2,1,0,2,1,0];
 let REV=[];
 function rSim(){
@@ -1467,7 +1467,7 @@ const ROLEKEY={};
 for(const k in PL){const m=[];TABLE[k].params.forEach((r,i)=>{m[r.role]=ROWKEY[k][i]});for(const i in ROLEDEF[k])m[i]=null;
   ROLEKEY[k]=Array.from({length:m.length},(_,i)=>{if(m[i]===undefined)throw new Error('role '+i+' of '+k+' has no knob and no default');return m[i]})}
 const COARSE=matchMedia('(pointer: coarse)').matches;
-let VOICECAP=COARSE?4:8;   // phones: at most 4 Plates voices unless lifted
+let VOICECAP=COARSE?4:8;   // phones: at most 4 Plaits voices unless lifted
 const VCOUNT=[1,1,2,4,6,8];
 function rolesOf(pl){
   const st=STATE[pl];
@@ -1490,7 +1490,7 @@ const LASTSTRUM={R:null,F:null};const PENDING={R:[],F:[]};
 function padBase(){return 48+12*OCT}
 function noteOn(src,pitch,vel,pad){
   if(HELD.has(src))return;
-  if(CUR==='F'&&AUD.src==='samples'){   // pads play samples into Frings FX; no notes to the effect
+  if(CUR==='F'&&AUD.src==='samples'){   // pads play samples into Rings FX; no notes to the effect
     const i=Math.round(pitch)-padBase();if(i<0||i>15)return;
     HELD.set(src,{pitch,id:0,pl:'S',pad:i,p:0});smpPad(i,Math.max(1/127,Math.min(1,vel)));lightPads();return;
   }
@@ -1609,10 +1609,10 @@ function setTempo(b){TR.bpm=WS.bpm=b;$('#dk-bpm').value=b;$('#dk-bpmv').textCont
 function updSrc(){
   const box=$('#dk-src');box.hidden=CUR!=='F';if(CUR!=='F')return;
   $('#dk-srcsel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===AUD.src));
-  const n={loop:TR.playing?'Drum loop playing (built in, follows Tempo). Pads send notes to Frings FX: they strum and set the pitch.':'Drum loop: turn the clock on. Pads send notes to Frings FX.',
-    pv:'Plates plays into Frings FX. Pads play Plates (its knobs as set on the Plates tab).',
+  const n={loop:TR.playing?'Drum loop playing (built in, follows Tempo). Pads send notes to Rings FX: they strum and set the pitch.':'Drum loop: turn the clock on. Pads send notes to Rings FX.',
+    pv:'Plaits plays into Rings FX. Pads play Plaits (its knobs as set on the Plaits tab).',
     mic:AUD.mic?'Microphone in. Use headphones, or it will feed back.':'Microphone: allow access when asked. Use headphones.',
-    samples:'Your samples into Frings FX, like the plug-in inserted on a Sound. Pads play their sample; Frings FX strums on the hits in the audio (whether the unit also passes pad notes to an effect is unknown <a class="q" href="#u3">?3</a>).'}[AUD.src];
+    samples:'Your samples into Rings FX, like the plug-in inserted on a Sound. Pads play their sample; Rings FX strums on the hits in the audio (whether the unit also passes pad notes to an effect is unknown <a class="q" href="#u3">?3</a>).'}[AUD.src];
   $('#smp').hidden=AUD.src!=='samples';smpLabels();
   $('#dk-srcnote').innerHTML=n+(FXMIDI&&AUD.src!=='pv'&&AUD.src!=='samples'?' · <b>Key held:</b> its pitch replaces Note; hits in the audio still strum (Strum knob).':'');
   const r=$('#dk-fxreset');if(r)r.onclick=e=>{e.preventDefault();FXMIDI=false;post({t:'reset',pl:'F'});updSrc();updWires()};
@@ -1733,7 +1733,7 @@ addEventListener('keyup',ev=>{
 });
 addEventListener('blur',()=>{allOff();ACCENT=false;GPRESS=false});
 
-/* ---- Samples: your own files into Frings FX (all local: nothing is uploaded) ---- */
+/* ---- Samples: your own files into Rings FX (all local: nothing is uploaded) ---- */
 const SMP_EXT=/\.(wav|wave|aif|aiff|aifc|mp3|m4a|flac)$/i;
 const SMP_MAX=20, SMP_CAP=120;   // seconds: one sample is cut at 20 s; at most 120 s decoded in memory
 const SMP={files:[],folders:[],folder:'',q:'',skipped:0,pads:Array(16).fill(null),loop:Array(16).fill(false),
@@ -1880,7 +1880,7 @@ let VELMODE='pos';
 function buildDeck(){
   const s=$('#dk-pl');s.innerHTML='';
   for(const k of ['P','R','F']){const b=document.createElement('button');b.textContent=PL[k].code;b.dataset.pl=k;b.setAttribute('role','tab');b.onclick=()=>setPlugin(k);s.appendChild(b)}
-  const ss=$('#dk-srcsel');[['loop','Drum loop'],['pv','Plates'],['mic','Microphone'],['samples','Samples']].forEach(([k,w])=>{const b=document.createElement('button');b.textContent=w;b.dataset.s=k;b.onclick=()=>setSrc(k);ss.appendChild(b)});
+  const ss=$('#dk-srcsel');[['loop','Drum loop'],['pv','Plaits'],['mic','Microphone'],['samples','Samples']].forEach(([k,w])=>{const b=document.createElement('button');b.textContent=w;b.dataset.s=k;b.onclick=()=>setSrc(k);ss.appendChild(b)});
   $('#dk-snd').onclick=soundOn;sndAsk();
   $('#dk-pgl').onclick=()=>goPage(PAGE-1);$('#dk-pgr').onclick=()=>goPage(PAGE+1);
   $('#dk-play').onclick=()=>setTransport(!TR.playing);
@@ -1911,7 +1911,7 @@ function setPlugin(k){
   $('#jhow').textContent=k==='P'?'modes':k==='R'?'strum':'chain';
   buildScreens();buildInsp();buildWires();buildWctl();deckPlugin(k);
   requestAnimationFrame(()=>{drawHow();updWires()});
-  history.replaceState(null,'','#'+({P:'plates',R:'frings',F:'frings-fx'}[k]));
+  history.replaceState(null,'','#'+({P:'plaits',R:'rings',F:'rings-fx'}[k]));
 }
 
 /* ================= jacks view (v1.4) ================= */
@@ -1955,7 +1955,7 @@ function drawPads(){
       if(CUR==='P'&&k==='jh'&&isChordEng(st.engine))return JON[clamp(Math.floor(st.harm*1.02*17)+noteSteps(i*a),0,16)];
       return l+' '+BIP(a*Math.min(1,i/15))});lab+='<br><b>'+parts.join(' · ')+'</b>'}
     b.innerHTML=lab;b.style.fontSize='11px';b.onclick=()=>tapNote('pad'+i,n,PLAY.vel/127);box.appendChild(b)}
-  $('#note-cap').textContent=jk.length?(CUR==='F'?'Frings FX: measured from the Note knob, and only if MIDI reaches the effect.':'Pitch '+(st.pitch?PITCHFMT(st.pitch)+' (fixed): every pad plays it.':'Key: pads play their own pitch.'))+' Use Keyboard mode, no scale: in Pad mode every pad sends the same note.':'Pick Note as a source on any jack (tap Note, then an input) to give each pad its own value.';
+  $('#note-cap').textContent=jk.length?(CUR==='F'?'Rings FX: measured from the Note knob, and only if MIDI reaches the effect.':'Pitch '+(st.pitch?PITCHFMT(st.pitch)+' (fixed): every pad plays it.':'Key: pads play their own pitch.'))+' Use Keyboard mode, no scale: in Pad mode every pad sends the same note.':'Pick Note as a source on any jack (tap Note, then an input) to give each pad its own value.';
 }
 $('#kit-load').addEventListener('click',()=>{if(CUR!=='P')setPlugin('P');const st=STATE.P;st.engine=21;st.josrc=3;st.joamt=1;st.pitch=25;emit('jack')});
 listeners.push(()=>drawJacks());
@@ -1995,7 +1995,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{updWir
 
 /* boot */
 buildDeck();buildEgrid();buildVoices();buildStrum();
-const h=location.hash;setPlugin(h==='#frings'||h==='#r-res'||h==='#rings'?'R':h==='#frings-fx'||h==='#r-res-fx'||h==='#rings-fx'?'F':'P');
+const h=location.hash;setPlugin(h==='#r-res'||h==='#rings'?'R':h==='#r-res-fx'||h==='#rings-fx'?'F':'P');
 drawWander();requestAnimationFrame(loop);
 document.fonts&&document.fonts.ready.then(()=>{updWires();drawHow()});
 window.__M={STATE,PLAY,setPlugin,emit,WS,fbToggle,vDemo,rDemo,get HIT(){return HIT},hit:()=>$('#sv-hit').click(),setPage:p=>{PAGE=p;buildScreens()},sel:id=>{SEL=id;buildInsp();updScreens()},noRedraw:v=>{NO_REDRAW=v;updScreens()}};
