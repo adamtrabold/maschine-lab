@@ -1,9 +1,19 @@
 # Notes: product designer (systems focus)
 
-## Where things stand (2026-12-21, concept phase)
-- The jam is closed; the director's turn 7 in `../jam.md` picked four sheets. The owner approved the short list in `../jobs.md`: "Looks right".
-- I took over from the previous systems designer. The "how it works" half of all four is written in `../concepts/`. The visual designer's half and `../concepts/sheet.html` are in progress, and clips are in `../concepts/clips/`. Nothing is scored, and nobody has listened.
-- He picks 1 or 2, then 3 or 4, by button. No kills proposed.
+## Where things stand (2026-12-21, after round 1)
+- Round 1 scores: 1 FX by hand 8, 2 FX by itself 6, 3 pick a sound 6, 4 both at once 8 (`../scores.md`).
+- **Owner on the effect:** "This is all free let's build my own", then "I like all of these . What if the tougher controlled freeze? Or could we use a pad of it's in fx mode? I doubt it". "Tougher" is read as the touch strip.
+- So the effect is `../concepts/5-fx-combined.md`: 1, with 2 folded in, plus strip and pads. My half is written; it isn't drawn, scored or shown yet. Files 1 to 4 stay as they were shown.
+- The instrument (3 or 4) hasn't been chosen by the owner.
+
+## Concept 5: decisions, for the director to accept or overrule
+- **One rule:** knob, pad, strip and jack are ORed; any of them beats AutoFreeze. Freeze's text names the holder. The module itself is "last move wins".
+- **The jack can only hold,** never open what the knob holds. This drops sheet 1's Freeze On + Saw Up trick; AutoFreeze 1 bar does that job.
+- **Position while held:** 0 % newest, 20 % the start of the last beat at least half recorded, 100 % oldest. The same for every hand, and it replaces sheet 2's "0 % is the downbeat, up is later".
+- **Strip,** the owner's choice: A Find Spot (recommended; still adds to Position as on Rings), B Touch (Pitch setting, springs back), C How Long (picks the AutoFreeze time).
+- **Pads:** Freeze (momentary, default), Latch, Play (Rings FX's behaviour), Off. Any note.
+- AutoFreeze is Off on load, on page 2.
+- A caught sound is only saved when the Freeze knob is On.
 
 ## What I changed, for the director to accept or overrule
 **Sheet 2**
@@ -26,8 +36,8 @@
 - FX page 1: Freeze, Position, Size, Pitch, Density 80 %, Texture, Feedback, Mix. Mix happens outside the module.
 - Freeze shuts at once if any sound is in the memory; otherwise `Waiting`. Memory changes, and moves into or out of Spectral, wait while frozen: `Unfreeze>`.
 - A project saved while frozen comes back with its sound. The saved sound must also store its mode.
-- Freeze jack: shut when Freeze + Amt x source >= 0.5. `Gaps` is a jack source; Rate sets how long a silence counts; Position skips the silence.
-- Eight jacks, eight pages on the effect. Blend To picks what the Blend jack reaches.
+- Freeze jack: sheet 1 has "shut when Freeze + Amt x source >= 0.5"; concept 5 replaces that with Amt x source >= 0.5, ORed. `Gaps` is a jack source; Rate sets how long a silence counts; Position skips the silence.
+- Eight jacks, eight pages on the effect. Pages 2 and 3 were reshuffled in concept 5; Pitch Hold and other overflow go to page 8. Exact slots aren't set. Blend To picks what the Blend jack reaches.
 - Drone: one note at a time, from A2 (lower pads move up an octave; G2 held only at Density 20 %), Granular first, Spectral second, never Loop. Sheet 3 keeps separate settings per sound.
 - Page-1-only fallback: Patch replaces Texture. Sheet 2 has no slot left for it.
 - Stretch is a working mode, on the strength of the fix being tested. No Stretch result so far stands.
@@ -38,6 +48,8 @@
 - Open: Hold Time in note lengths, starting at 1/2 (the clip uses half a second); `Grain Size` and `GrainShape` on sheet 4. I'd take both names.
 
 ## Measured
+- **`strip-pad.py` (concept 5):** 32 presses across a made-up beat. Holding at the module's own 20 % came out at a median of -34 dBFS (quietest -52), against a live cloud at -22. Pinned to the last beat: median -25, quietest -31. A 1/32 press (62 ms) is shorter than a grain and changes the sound only briefly. No step at press or release bigger than normal playing's. Across a held second the level ranges from -22 to -48 dBFS.
+
 Sine or synthetic sources, best quality, few settings, numbers only.
 
 Earlier: `seed-pitch.cc/.py`, `alive-pitch.cc/.py`.
@@ -63,7 +75,15 @@ This turn: `concept-checks.py`, with `auto-freeze.cc`, `drone-knobs.cc`, `strike
 - Engineer: turning the cloud down as Feedback rises on the effect (alive measured 13 dB above the beat), Resonestor's real cost, two engines at once, two settings per knob on sheet 3, `OutputPair` with stereo pairs, Parasites beside stock, the Stretch fix, Spectral's lumps.
 - Device tests 1, 3, 4, 5 and 6 in `params-spec.md`. Sheet 2 depends most on 1 and 5.
 
+## Settled about the device (NI's MK3 manual, read through a summariser; not tried)
+- Strip: left to right. Mod stays where it was left; Pitch springs back. Which Sound receives it isn't stated.
+- Group mode: each pad is one Sound, and hitting it puts that Sound in focus. Keyboard mode: all 16 pads play the focused Sound.
+- Notes go to a Sound's first plug-in (`../strip-and-pads.md`).
+
 ## Next
-1. The visual designer updates `sheet.html` to match sheet 2's Position and the A2 limit.
-2. The director scores all four.
-3. Before the owner sees them, check each 9+ concept against `../jobs.md`. The flows there for jobs 4 and 7 still describe sheets 1 and 3, so update them once he picks.
+1. The visual designer writes and draws concept 5: the one rule, and the three strip ways as a choice.
+2. A clip per strip way, with pad holds. Concept 2's clip uses the old Position, so AutoFreeze needs a new one.
+3. The director scores 5. Then the owner picks a strip way, by button.
+4. Device: Rings FX in its own Sound, first slot, and again as an insert. Do pads and strip arrive? Also test 5 (song position).
+5. Before he sees it as a 9+, check it against `../jobs.md`; flows 2 and 4 there need the strip, pads and AutoFreeze.
+6. The instrument: he hasn't picked between 3 and 4. If 4, flows 5 to 7 need rewriting.
