@@ -24,7 +24,15 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
     from about 86 % Density, not 95 % (measured again); a NaN no longer silences `PageLevel` for good.
   - Checks: Beans stays section 21 of `plugin_checks.sh`, Clowns is 22, with 14 damaged or foreign recordings and 60 random damages.
 - **Why:** the owner about Beans and Clowns: "I don't want their code fucked".
-- **Proof:** @@
+- **Proof** (clean build, against `main`'s own build of 6517b6f):
+  - Plates, Frings, Frings FX, Beans, Beans FX: `.so` files, `moduleinfo.json` and tables byte-identical in both builds.
+    500 random web renders (100 each) and their messages identical; 601/601 in `bitidentity_web.js` against `main`'s corpus.
+    Page dump: only the page's own text. 40 of 42 panel stills identical once both pages have the same header, the
+    other two show the header (the taller one moves the phone panels by a fraction of a pixel).
+  - Clowns and Clowns FX sound as in 5b4a840: 168 plug-in renders and 200 web renders, random knobs, identical.
+  - Validator 47/0 × 7 and ctest 8/8 in both builds; `plugin_checks.sh` passed; `fidelity.py` ran, `clowns_fidelity.py` 48/48,
+    `clowns_level.js` all ok; `web/build.sh` reproduces `mi.wasm` (`ced5dd53dd53…`); no overs at the speakers in any mode; smoke
+    `errors: none`, every address reopens its tab; Impeccable 22, as on `main`.
 - **Not checked:** nobody has listened, and nothing of Clowns has run on a Maschine+.
 
 ## 2026-12-22 — Beans and Beans FX (landed, `main`; page published)
