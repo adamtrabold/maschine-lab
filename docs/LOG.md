@@ -562,3 +562,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   Replaced by the Custom VSTs route once OS 2.4 allowed third-party plug-ins.
 - **Owner:** 2026-11-11: "i'd say plaits and rings are top…" (the rest of that order is no longer
   current, per 2026-12-21).
+
+## 2026-12-21: standard: every plug-in gets a playable page
+
+- **What:** new STANDARDS §6 rule: every plug-in, Beans, Beans FX and Clowns included, gets a playable page on the site, and isn't finished until it plays there. Owner: "The website needs to be updated too - and future projects should always be added to the website for playgroundinf".
