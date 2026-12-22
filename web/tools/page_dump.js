@@ -5,11 +5,11 @@
 //   node web/tools/page_dump.js [url] > after.txt        # default url http://localhost:8765/index.html
 //   diff before.txt after.txt                            # no output = the panel is unchanged
 //
-// What it dumps, per plug-in (Plates, Frings, Frings FX) and with the page-1 fallback off and on:
+// What it dumps, per plug-in (Plates, Frings, Frings FX, Beans, Beans FX) and with the page-1 fallback off and on:
 //   - each knob's definition as the page uses it (key, name, kind, default, range, list, texts);
 //   - every page of the screens as rendered (names, value texts, aria texts, page note, inspector);
 //   - every knob's value text, dim reason and notes at 11 positions, for every engine x mode
-//     (Plates), model x Vel Target (Frings), model x Strum (Frings FX);
+//     (Plates), model x Vel Target (Frings), model x Strum (Frings FX), Seed Src x Seed Latch (Beans, Beans FX);
 //   - the engine role values the page sends (rolesOf) at the defaults and at other positions;
 //   - the page's whole text at the defaults.
 // Console errors and warnings are printed last, as "console: ...".
@@ -33,7 +33,7 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
     const POS = [0, .05, .1, .25, .333, .5, .667, .75, .9, .95, 1];
     const reset = pl => { for (const q of PL[pl].params) STATE[pl][q.id] = q.def; chordState[pl] = null; };
     const setFB = on => { if (FB !== on) fbToggle(); };
-    for (const pl of ['P', 'R', 'F']) {
+    for (const pl of ['P', 'R', 'F', 'B', 'BX']) {
       setPlugin(pl);
       reset(pl); emit('reset');
       out.push(`## ${pl} body ` + J(document.body.innerText));
@@ -63,7 +63,7 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
       }
       setFB(false);
       // value texts in every context
-      const ctxs = pl === 'P' ? [['engine', 24], ['mode', 4]] : pl === 'R' ? [['model', 12], ['veldst', 3]] : [['model', 6], ['strum', 3]];
+      const ctxs = pl === 'P' ? [['engine', 24], ['mode', 4]] : pl === 'R' ? [['model', 12], ['veldst', 3]] : pl === 'F' ? [['model', 6], ['strum', 3]] : [['seedsrc', 3], ['latch', 2]];
       for (let a = 0; a < ctxs[0][1]; a++) for (let c = 0; c < ctxs[1][1]; c++) {
         reset(pl);
         STATE[pl][ctxs[0][0]] = a; STATE[pl][ctxs[1][0]] = c;

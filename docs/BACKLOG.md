@@ -214,11 +214,8 @@ Move to "Done" once `fix/code` lands on `main`.
     (`INSTALL.md` §3). (rename, 2026-12-21)
 
 ### Beads (`beads/build`, 2026-12-21; renumbered at the merges with `main`)
-85. **Beans on the web playground.** STRUCTURE "Adding a plug-in" step 9. Not started: the owner asked for the
-    Maschine plug-ins first. `site/param-tables.js` doesn't have their tables yet. (coordinator)
-86. **Architecture page: Beans, `MultiRateAdapter`, `StateSection`** aren't on `site/architecture.html`, and
-    `DESCRIBES` in `gen.py` is behind; the generator refuses to run until both are done. Open, as
-    STANDARDS §6 allows. (`beads/build`)
+85. ~~**Beans on the web playground.**~~ done (`docs/LOG.md`, "Beans and Beans FX on the playable page").
+86. ~~**Architecture page: Beans, `MultiRateAdapter`, `StateSection`**~~ done (same entry).
 87. **Marbles' LagProcessor reads one value past its curve** when a phase rounds to 1.0
     (`marbles/random/lag_processor.cc`, `lut_raised_cosine`): every plug-in, Random LFO shape and Random
     Mod. Multiplied by 0, so silent. Reproduce: `tests/beads_sanitizers.sh quick` (the known report). Fix:
@@ -233,6 +230,20 @@ Move to "Done" once `fix/code` lands on `main`.
     stop counting at `kSpacing`. (review, nit)
 79. **Beans FX, small:** a delay saved unfrozen with Size between 98 and 99 % reopens as a cloud; the engine replaced by a
     load (about 1 MB) stays in memory until the next save or load. (review, nits)
+
+### Beans on the page (`beans/web`, 2026-12-21)
+80. **Test Beans on an iPhone in Safari**: load, sound, the Freeze switch, the diagram's smoothness. WebKit couldn't be
+    installed here. (`beans/web`)
+81. **`web_beads.cpp` copies the render steps of `BeadsPlugin.cpp`** (adapters, the fade around Quality, `ahead()`), about 60
+    lines, because they live in the VST3 class. Why: one source per fact. Move them to a header both use. (`beans/web`)
+82. **Jacks view isn't redrawn when the plug-in changes** between Plates, Frings and Frings FX, and is empty until a knob
+    moves. Reproduce: load the page, look at Jacks; or pick Frings, move a knob, pick Plates. Beans redraws it. Not fixed
+    because those three must stay unchanged in this work. (`beans/web`)
+83. **Beans' Pitch reads "-0.0 st"** just left of the middle (travel -0.056 to -0.070): `formatPitchTravel` in
+    `BeadsParams.h` rounds a tiny negative. The page shows "+0.0 st". (`beans/web`)
+84. *Design calls:* newest sound at the diagram's **left** (as Time reads; `design/beads/concepts/shared.md` says right,
+    `jam.md` turn 2 left); whether Freeze also belongs by the pads. Coordinator,
+    2026-12-21: keep both as built while the owner looks at the stills. (`beans/web`)
 
 ## Next up
 

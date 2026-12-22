@@ -427,3 +427,23 @@ never committed (it lived only in the old sandbox), so `fidelity.py` can't run f
   sides (the v1.4 17-chord table, not this change; still 0 difference web vs plug-in). All
   48 kHz Plaits cases and Rings Modal/String/FM Voice/Sym Chord are 100 % identical; the rest
   differ by less than −120 dB re peak (44.1 kHz resampling, the FX path).
+
+# Beans and Beans FX (2026-12-21, `beans/web`)
+
+- **Files:** `src/web_beads.cpp` (C ABI `bd_*`, the denormal flush, `bd_picture()`), `sources.sh` and `build.sh` (Beads'
+  sources apart, with `plugins/upstream/beads_shim/` first and `-DRandom=BeansRandom`: the shim's and stmlib's random
+  generators share a name, and in one `.wasm` the linker would keep only one).
+- **Page keys:** `B` (Beans), `BX` (Beans FX). Jack rows are `bt bs bh bp bd ba` + `src amt shp rate`.
+- **Diagram:** the worklet posts `bd_picture()` 30 times a second while the figure is on screen (`{t:'watch'}`). Recording
+  columns are read back from upstream's delay line after each block; a grain's elapsed time is counted here because
+  upstream only keeps what is left. In Delay the taps' places are the engine's; how loud a running tap is, is worked
+  out from the same knobs (upstream doesn't keep it), only to leave silent ones out.
+- **Page differences from the plug-in:** the input is always stereo (no mono mode); nothing is saved between visits, as
+  for the others.
+- **Fidelity** (max difference re peak): even grain per note, FM 2 / Vintage / reverb / Drone, FX Digital, FX Clean
+  Tape with Freeze, FX clocked Delay: identical. LFO > Wave with Freeze −96 dB; Dirty Tape −129 dB; Vintage backwards
+  −130 dB; 44.1 kHz −143 dB. Settings that use the dice can't be compared: each engine seeds its own.
+- **Knob texts** (Density, Size, Pitch) against the C++ formatters at 4,004 positions: all alike but "-0.0 st" (BACKLOG 83).
+- **CPU** (Chromium, shared 2-core sandbox, share of the audio thread, median): Rings FX 9.5 %, Beans held 9 %, Beans FX
+  12 %, with its diagram 15 %, busiest cloud 30 %. Load rose in silence until the flush: Vintage 56 % → under 10 %.
+- **Size:** `mi.wasm` 344,834 → 597,315 bytes (gzip 183 → about 315 KB).

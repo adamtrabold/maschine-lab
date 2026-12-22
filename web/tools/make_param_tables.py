@@ -7,7 +7,7 @@ plugins/tests/param_tables/page1/<slug>.json (page-1 fallback build). ctest chec
 against what the plug-ins' own code exports, so the page reads exactly the plug-ins' tables.
 
 Output, one global (browser, AudioWorklet) or module.exports (Node):
-    LAB_PARAM_TABLES = { plates: T, frings: T, 'frings-fx': T }
+    LAB_PARAM_TABLES = { plates: T, frings: T, 'frings-fx': T, beans: T, 'beans-fx': T }
     T = { name, slug, kind, classId, stateMagic, stateVersion,
           pages:      [[row ID, ...], ...]   knob pages of the default build (8 per page)
           pagesPage1: [[row ID, ...], ...]   knob pages of the page-1 fallback build, in the
@@ -34,7 +34,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TABLES = os.path.join(ROOT, 'plugins', 'tests', 'param_tables')
 OUT = os.path.join(ROOT, 'site', 'param-tables.js')
-SLUGS = ['plates', 'frings', 'frings-fx']
+SLUGS = ['plates', 'frings', 'frings-fx', 'beans', 'beans-fx']
 IDENTITY = ['name', 'slug', 'kind', 'classId', 'stateMagic', 'stateVersion']
 
 

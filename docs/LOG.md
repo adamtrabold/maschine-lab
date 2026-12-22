@@ -29,8 +29,25 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 - **Why:** the owner: "The frozen recording has to save. If I save the project, close it, and open it up, it needs to be there
   with all the same settings and stuff"; "Great let’s change the name from beads to beans".
 - **Proof:** PROOF_HERE
-- **Open:** a review of the fix; the device test; the web page and the architecture page (BACKLOG 85, 86; `gen.py` refuses to
-  run until its pages are reviewed).
+- **Open:** the final review; the device test.
+
+## 2026-12-21 — Beans and Beans FX on the playable page (landing, `beads/integrate`)
+- **What:** two more entries in the page's picker, played by the plug-ins' own engine code in `site/mi.wasm`
+  (`web/src/web_beads.cpp`, `web/sources.sh`, `web/build.sh`), their knobs from the exported tables, wiring, jacks,
+  the page-1 switch, and the sources Frings FX has. One new diagram, "Grains": the recording as a line, each sounding
+  grain a bead on it (place Time, length Size, height Pitch); it stops when frozen. The synth shows its bank's 16 waves
+  instead. Drawn from the engine (`bd_picture()`), 30 times a second, only while on screen. A Freeze switch sits beside it.
+- **Why:** owner, 2026-12-21: "Playground on the website when it’s ready".
+- **Found on the way:** without flush-to-zero the effect took up to 56 % of a core here after its input went
+  silent (Vintage); `flushDenormals()` in `web_beads.cpp` keeps it under 10 %.
+- **Proof:** `fidelity.py`: ten Beans cases, five identical to the plug-ins, the rest 96 dB or more below the peak
+  (`web/NOTES.md`). `bitidentity_web.js`: Plates, Frings and Frings FX as before (595 identical, 6 as listed).
+  `page_dump.js`: those three differ only in the header, picker and credits; 24 of 26 `panel_shots.js` stills identical,
+  the other two show the header. No console errors, no new sideways scroll. `ctest` 6/6. Architecture page regenerated.
+- **Not run:** WebKit (its download is blocked here) and a real iPhone. Impeccable: 22 findings, was 21. The extra one is
+  inherited, not new styling: the site's existing 10.5 px section heading (`h2.sec`), on the new Grains section. Left as it is.
+- **Jacks notes per plug-in:** Beans and Beans FX have their own (Random, both halves of Amt, Note; `design/beads/spec.md` "Jacks")
+  and don't show the Plates drum kit. Plates' and Frings' are unchanged.
 
 ## 2026-12-21 — Rename: Plates, Frings, Frings FX, new class IDs (landed, `feat/rename`)
 - **What:** Plaits → **Plates**, Rings → **Frings**, Rings FX → **Frings FX** everywhere they are
