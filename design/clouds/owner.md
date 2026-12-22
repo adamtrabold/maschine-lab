@@ -12,3 +12,4 @@ Decisions are logged verbatim at the bottom of `design/owner.md` too.
 - 2026-12-21 (Clouds, round 1: which effect to take further?): "Before I decide research how other maschine instruments handle granular synthesis — I think it has one?" → no choice made yet; research first
 - 2026-12-21 (Clouds, after the research on existing granular, which found free ports such as Unracked; suggested trying one on the unit first): "This is all free let’s build my own" → build our own; no trial of the existing port first
 - 2026-12-21 (Clouds, which effect, asked again): "I guess I’m not understanding the workflow of these options diagram it out for me" → drew the signal path and who turns Freeze in each option; no choice made yet
+- 2026-12-21 (Clouds, who should turn Freeze on and off): "How does the unit work I can’t remember?" → answered from the firmware; no choice made yet
