@@ -15,6 +15,11 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-22 — Publishing stamps the page's files with a version (landed, `main`; republished)
+- **What:** new `web/tools/stamp_assets.py`, run on the publish copy (`docs/BUILDING.md` §10): `param-tables.js`, `engine-worklet.js` and `mi.wasm` are loaded as `…?v=<hash>`. `site/` itself is unchanged.
+- **Why:** right after Beans went live, a browser that still held the old `param-tables.js` got the new page and an empty panel (no knobs, no pads). It would have happened with every new plug-in.
+- **Proof:** reproduced locally with the previous tables and the new page; with the stamp the page asks for a new address and plays, phone and desktop, no errors.
+
 ## 2026-12-22 — Beans and Beans FX (landed, `main`; page published)
 - **What:** the two plug-ins, their page on the playground, and `dist/` with all five. README status updated; INSTALL §6 says to test in an empty project.
 - **Why:** the owner: "I want to just build the module for maschine"; "Playground on the website when it’s ready"; the page's stills: "Yes, publish it".
