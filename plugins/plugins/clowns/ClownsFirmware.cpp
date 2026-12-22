@@ -53,6 +53,10 @@ struct Expose
 using Frames = FloatFrame[clouds::kMaxBlockSize];
 using Stfts = STFT[2];
 LAB_MEMBER(ProcessorOut, GranularProcessor, Frames, out_)
+using Buffers8 = clouds::AudioBuffer<clouds::RESOLUTION_8_BIT_MU_LAW>[2];
+using Buffers16 = clouds::AudioBuffer<clouds::RESOLUTION_16_BIT>[2];
+LAB_MEMBER(ProcessorBuffer8, GranularProcessor, Buffers8, buffer_8_)
+LAB_MEMBER(ProcessorBuffer16, GranularProcessor, Buffers16, buffer_16_)
 LAB_MEMBER(ProcessorVocoder, GranularProcessor, PhaseVocoder, phase_vocoder_)
 LAB_MEMBER(VocoderStft, PhaseVocoder, Stfts, stft_)
 LAB_MEMBER(StftFft, STFT, clouds::FFT *, fft_)
@@ -248,6 +252,14 @@ public:
 
     int recordingBlocks() const override { return static_cast<int>(samples() / (kBlock >> (lofi() ? 1 : 0))); }
 
+    int loudness(float *bins, int count, int blocks) const override
+    {
+        if (mode_ == clouds::PLAYBACK_MODE_SPECTRAL)
+            return 0;
+        const GranularProcessor &p = state_->processor;
+        return lofi() ? loudnessOf(p.*get(ProcessorBuffer8()), bins, count, blocks) : loudnessOf(p.*get(ProcessorBuffer16()), bins, count, blocks);
+    }
+
     float positionOf(float blocks, const FirmwareInputs &k) const override
     {
         const float back = blocks * static_cast<float>(kBlock >> (lofi() ? 1 : 0)), size = static_cast<float>(samples());
@@ -382,6 +394,25 @@ private:
     {
         const size_t bytes = mono() ? size_.large : size_.small;
         return (lofi() ? bytes : bytes / 2) - kInterpolationTail;
+    }
+    template <typename Buffer>
+    int loudnessOf(const Buffer (&buffer)[2], float *bins, int count, int blocks) const
+    {
+        constexpr int kEvery = 4;   // samples: enough for a level, and quick
+        const int size = static_cast<int>(samples()), length = blocks * (kBlock >> (lofi() ? 1 : 0));
+        count = std::min(count, size / length);
+        for (int b = 0; b < count; ++b) {
+            float sum = 0.f;
+            for (int i = 0; i < length; i += kEvery) {
+                const int at = (buffer[0].head() - 1 - b * length - i + 2 * size) % size;
+                for (int c = 0; c < (mono() ? 1 : 2); ++c) {
+                    const float x = buffer[c].ReadZOH(at, 0);
+                    sum += x * x;
+                }
+            }
+            bins[b] = sum * static_cast<float>(kEvery) / static_cast<float>(length * (mono() ? 1 : 2));
+        }
+        return count;
     }
     static constexpr uint32_t kFirstRandom = 0x21;   // stmlib/utils/random.cc
 

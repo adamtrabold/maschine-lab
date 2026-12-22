@@ -20,6 +20,8 @@ namespace clowns {
 enum AutoFreeze { kAutoOff, kAuto4Bars, kAuto2Bars, kAuto1Bar, kAutoHalf, kAutoGaps, kNumAutoFreeze };
 
 constexpr float kStripLive = 0.2f;           // the first fifth of the strip lets go
+constexpr float kStripMoved = 0.02f;         // this far is a new touch
+constexpr float kStripMemory = 0.25f;        // seconds recorded before the strip can hold
 constexpr float kLoudPart = 0.126f;          // a part counts as loud down to 9 dB below the loudest one (power)
 constexpr float kShortestListen = 0.25f;     // seconds AutoFreeze listens for at least
 constexpr float kGapQuiet = 0.0316f;         // Gaps: quiet = 30 dB below the recent peak...
@@ -51,6 +53,15 @@ public:
         sum_ = 0.f;
         blocks_ = 0;
     }
+    /// A recording that came with the project, or back after a restart: its loudness, newest first.
+    void fill(const float *bins, int count)
+    {
+        clear();
+        filled_ = std::min(count, kBins);
+        for (int i = 0; i < filled_; ++i)
+            bins_[(kBins - i) % kBins] = bins[i];
+    }
+    int recorded() const { return filled_ * kBlocks; }
     /// Finds the loud parts among the newest `blocks`.
     void find(int blocks)
     {
@@ -123,15 +134,20 @@ public:
         quiet_ = 1 << 20;
         playing_ = false;
     }
-    /// The memory is empty: nothing to hold.
+    /// The memory is empty: nothing to hold. As the module lets go of Freeze then, the strip lets go too, until it is
+    /// touched again.
     void clear()
     {
+        stripWaits_ = true;
+        stripAt_ = -1.f;
         parts_.clear();
         hand_ = kNobody;
         caught_ = false;
         listened_ = 0;
         heard_ = false;
     }
+    /// The memory holds a saved sound, this loud.
+    void fill(const float *bins, int count) { parts_.fill(bins, count); }
     Hand hand() const { return hand_; }
     SongClock &clock() { return clock_; }
 
@@ -150,7 +166,10 @@ public:
         heard_ = heard_ || playing_;
 
         const int beat = static_cast<int>(clock_.beatSeconds() / blockSeconds);
-        const bool stripHolds = strip >= kStripLive;
+        if (stripAt_ < 0.f)
+            stripAt_ = strip;
+        stripWaits_ = stripWaits_ && strip >= kStripLive && std::fabs(strip - stripAt_) < kStripMoved;
+        const bool stripHolds = strip >= kStripLive && !stripWaits_ && static_cast<float>(parts_.recorded()) * dt >= kStripMemory;
         Block b;
         bool autoHolds = false;
         int window = memory;
@@ -207,6 +226,8 @@ private:
     SongClock clock_;
     Hand hand_ = kNobody;
     bool caught_ = false, playing_ = false, heard_ = false;
+    bool stripWaits_ = true;
+    float stripAt_ = -1.f;
     int listened_ = 0, quiet_ = 1 << 20;
     float envelope_ = 0.f, peak_ = 0.f, level_ = 0.f;
 };

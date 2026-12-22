@@ -21,6 +21,8 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 - **Why:** the owner: "I actually like those additions — we just need to figure out how to make them work well" and "You can build all the stuff too".
 - **How it works well:** the spot is picked among the loud parts of what is held, so it doesn't land in silence.
 - **Saved projects:** qualities 0-3 save and open as before; longer recordings carry their own sizes in the same section. No conversion needed.
+  Host automation of Quality would mean something else (the list grew from 4 to 7); nobody has any.
+- **Reviewed:** `docs/reviews/2026-12-22-clowns-4.md`, rounds 3 and 4.
 - **Proof:** `clowns_checks.py` 22h; `clowns_fidelity.py` identical in every mode and quality; the page equals the plug-ins. Not tested: listening, a Maschine+, Safari.
 
 ## 2026-12-22 — Clowns is only what pads can play; on/off knobs switch with a tap; two rules for every plug-in (landing)

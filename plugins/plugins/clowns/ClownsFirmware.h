@@ -82,6 +82,9 @@ public:
     /// The Position that plays what was recorded `blocks` before the newest sound, with these controls.
     virtual float positionOf(float blocks, const FirmwareInputs &inputs) const = 0;
 
+    /// How loud the recording is (mean square), `blocks` at a time, newest first. Returns how many of `bins` it filled.
+    virtual int loudness(float *bins, int count, int blocks) const = 0;
+
     /// The module's "save" button: what its flash memory would hold, at most kMaxRecording bytes, a
     /// multiple of 4. Not for the modes without a recording (Oliverb, Resonestor).
     /// true: nothing is being calculated, so a frozen recording has stopped changing.

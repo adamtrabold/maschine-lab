@@ -75,6 +75,10 @@ at edb3122 plus this round's fixes).
   lengths. Kept as the module; a pad that plays the wrong octave is odd in an instrument. *Design call.* (2026-12-22)
 - **Check Plates, Frings and Beans against STANDARDS 3b** (no setting that does nothing, owner 2026-12-22): every mode and knob, measured as Clowns' were.
 
+- **Clowns FX, Loop: a click each time AutoFreeze or the strip catches** (0.09 on a steady 0.3 tone; the module's Freeze makes 0.15). Listen first; a short
+  fade around the catch would hide it. (Clowns review 4, 2026-12-22)
+- **Spectral's overlap can overflow** on extreme sound: `ClownsFirmware.cpp` `overlap()`, -2147483648 + -1, as in Mutable's `stft.cc`; that sample clips to the
+  wrong side. (Clowns review 4, 2026-12-22)
 - **Clowns FX's Density text "100% random" doesn't fit its screen on a phone** (Clowns review 4). (2026-12-22)
 
 ## Open tasks

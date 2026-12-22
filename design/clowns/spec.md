@@ -440,7 +440,7 @@ lands in silence about half the time on a drum loop; this never did (18 dB quiet
 | id | Knob | Values | Does |
 |---|---|---|---|
 | 54 | **AutoFreeze** | Off, 4 bars, 2 bars, 1 bar, 1/2, Gaps | **Bars, 1/2:** plays the newest sound for one beat (half a beat at 1/2, never under 0.25 s, never more than the memory holds), then holds that beat until the time is up. Follows the song's bar lines; with the song stopped it runs on at its tempo. **Gaps:** what comes in goes straight out; when it has been quiet for a beat (30 dB under its recent peak, or under -60 dBFS), the last beat is held until sound returns. Silence is never recorded. |
-| 55 | **Strip Frz** | Off, On | The touch strip: the first fifth is live; past it the sound holds, and the rest of the strip picks the spot. It stays where the finger left it. Picking Strip as a jack's source switches this off, as on Frings. |
+| 55 | **Strip Frz** | Off, On | The touch strip: the first fifth is live; past it the sound holds, and the rest of the strip picks the spot. It stays where the finger left it. If the memory is emptied meanwhile (Quality, some Mode changes, a host restart), it lets go, as the module lets go of Freeze, until the strip is touched again. Picking Strip as a jack's source switches this off, as on Frings. |
 | 13 | **Quality**, 4 to 6 | 4s Stereo, 4s Mono, 8s Lofi St | The module's first three qualities with the longest memory Granular can address, 131,064 samples a channel. Position reaches over all of it |
 
 - **Position** while AutoFreeze holds picks the spot within the caught beat. In Spectral and Oliverb it does what it always does.
@@ -448,5 +448,8 @@ lands in silence about half the time on a drum loop; this never did (18 dB quiet
 - **Resonestor** has nothing to hold: both knobs do nothing there, and the page dims them.
 - **Saved with the project:** only what the Freeze knob or jack holds, as before. A strip or AutoFreeze hold isn't. A held 4 s sound adds about 0.5 MB.
 - **Older saves open as before;** the long recordings are the same section (`REC1` version 1) with their own sizes, which an older build refuses.
+- **Loop can click** as AutoFreeze or the strip catches: up to 0.09 on a steady tone of 0.3, less than the module's own Freeze there (0.15), but every bar. The other modes don't.
+- **After a time signature change in the middle of a song** AutoFreeze's bars may start in the wrong place: it counts them from the song's start.
+- **Gaps** passes the sound through the plug-in's 32 kHz, so the very top is lost there too.
 - **Left out:** the strip as a momentary button and as a timer, pads that hold, a glide between spots, a new time waiting for the bar line. Whether
   the strip reaches an effect on the Maschine+ is still untested (`strip-and-pads.md`); if it doesn't, AutoFreeze and Quality don't need it.

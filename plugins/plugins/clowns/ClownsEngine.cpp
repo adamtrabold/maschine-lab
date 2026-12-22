@@ -101,6 +101,16 @@ void Engine::reset()
     }
     follower_.reset();
     holds_.reset();
+    listenToRecording();
+}
+
+/// The strip picks its spot by loudness: works it out for a recording that wasn't heard coming in.
+void Engine::listenToRecording()
+{
+    if (!effect_ || !frozen_ || mode_ > kLoop)
+        return;
+    std::array<float, LoudParts::kBins> bins;
+    holds_.fill(bins.data(), firmware().loudness(bins.data(), LoudParts::kBins, LoudParts::kBlocks));
 }
 
 void Engine::setTransport(const lab::mi::Transport &transport)
@@ -260,6 +270,7 @@ void Engine::openRecording()
         firmware().start(mode_, quality_);
         frozen_ = firmware().loadRecording(r.data, r.bytes);
         holds_.clear();
+        listenToRecording();
     });
     if (!done)
         return;

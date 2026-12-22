@@ -147,6 +147,7 @@ private:
     void openRecording();
     void updateFreeze(float knob, bool jackHigh);
     void keepRecording();
+    void listenToRecording();
     Arrival nextArrival(bool trigJack);
     float smoothedVOct(float volts);
 

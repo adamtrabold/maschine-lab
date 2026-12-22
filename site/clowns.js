@@ -101,7 +101,7 @@
 
   let held=0;   // who holds the sound, from the engine (Engine::heldBy())
   const HOLDER=['','Held.','Held by the strip.','Held by AutoFreeze.'];
-  globalThis.clownsHeld=by=>{held=by;if(isFx(CUR)&&S().auto===GAPS&&by===3)return;updScreens()};   // Gaps holds between hits: too quick to read
+  globalThis.clownsHeld=by=>{held=by;if(isFx(CUR)&&S().auto===GAPS&&by===3)return;updScreens();updStrips()};   // Gaps holds between hits: too quick to read
 
   const jacksView=[['jp','Position'],['jz','Size'],['jd','Density'],['jt','Texture'],['jv','V/Oct'],['jb','Blend'],['jr','Freeze'],['jg','Trig']];
   const noteLabel=(k,a,i)=>k==='jv'?ST(Math.round(i*Math.sign(a)*a*a*a*a*10)/10)
@@ -169,7 +169,7 @@
     mic:AUD.mic?'Microphone in. Use headphones, or it will feed back.':'Microphone: allow access when asked. Use headphones.',
     samples:'Your samples into Clowns FX, like the plug-in inserted on a Sound. Pads play their sample.'}[AUD.src]);
   // The strip while Strip Frz is on: its first fifth is live (ClownsHolds.h kStripLive).
-  const stripNote=()=>S().sfrz&&S().mode!==RES&&!JACKS.some(k=>k.endsWith('src')&&S()[k]===4)?(PLAY.strip/127<.2?'live':'holding'):'';
+  const stripNote=()=>S().sfrz&&S().mode!==RES&&!JACKS.some(k=>k.endsWith('src')&&S()[k]===4)?(PLAY.strip/127<.2?'live':held===2?'holding':'touch it again to hold'):'';
   const common={tight:true,wires,engline,how,noteLabel,jacks:jacksView,howName:'modes',jackPages:'pages 3–7',
     jackLine:'Blend, Position, Size, Density, Texture and V/Oct add to their knob. Freeze and Trig are gates.'};
   PL.C={roledef:{0:RES,16:0},code:'Clowns',kind:'instrument · the Clouds module’s strings',line:'Plucked chords, or drones that never stop, played from the pads.',...common,howName:'knobs in detail'};

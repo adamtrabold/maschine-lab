@@ -303,6 +303,21 @@ def additions():
             check(min(levels) > -50, f'the strip, {MODES[mode]}, quality {quality}: every place has sound ({min(levels):.0f} to {max(levels):.0f} dBFS)')
     y = render('ClownsFX', [(G['strip'], 1), (STRIP, 0.6, 3), (STRIP, 0.1, 5)], seconds=9, x=drums(9, stop=3.5))
     check(level(y, 4, 5) > -50 and level(y, 7.5, 9) < -80, f'the strip holds, and its first fifth lets go ({level(y, 4, 5):.0f}, then {level(y, 7.5, 9):.0f} dBFS)')
+    # The memory emptied while the strip is up: live again until it is touched, never stuck on silence.
+    for mode in range(5):
+        up = [(G['strip'], 1), (G['mode'], mode / 5), (STRIP, 0.6, 1)]
+        wiped = {'a new Quality': (up + [(G['quality'], 1 / LONG, 2)], ()), 'a stop and start': (up, ('--reactivate', 2)), 'up from the start': (up[:2] + [(STRIP, 0.6)], ())}
+        got = {k: level(render('ClownsFX', p, seconds=8, x=drums(8), extra=['--tempo', 120, *e]), 4, 8) for k, (p, e) in wiped.items()}
+        check(min(got.values()) > -45, f'{MODES[mode]}, the strip up, then ' + ', '.join(f'{k}: {v:.0f}' for k, v in got.items()) + ' dBFS')
+        y = render('ClownsFX', up + [(G['quality'], 1 / LONG, 2), (STRIP, 0.8, 4)], seconds=8, x=drums(8, stop=4.5), extra=['--tempo', 120])
+        check(level(y, 7, 8) > -60, f'   touched again, it holds ({level(y, 7, 8):.0f} dBFS)')
+    # A frozen sound from a project: the strip finds its spots there too, in the short and the long memory, 16 and 8 bits.
+    for quality in (0, 1, 2, 4, 6):
+        p = [(G['strip'], 1), (G['quality'], quality / LONG), (G['mode'], 0.2)]
+        render('ClownsFX', p + [(G['freeze'], 1, 5.1)], seconds=5.3, x=drums(5.3), state=tmp + '/s')
+        got = [render('ClownsFX', [(STRIP, v, 0.1)], preset=tmp + '/s', seconds=2.5) for v in np.linspace(0.25, 1, 6)]
+        levels = [level(y, 1.2, 2.5) for y in got]
+        check(min(levels) > -45 and rms(got[0] - got[3]) > -50, f'the strip on a saved sound, quality {quality}: {min(levels):.0f} to {max(levels):.0f} dBFS')
     a = render('ClownsFX', [(G['mode'], 1), (G['auto'], 1), (G['strip'], 1), (STRIP, 1, 1)], seconds=3, x=noise(3))
     b = render('ClownsFX', [(G['mode'], 1), (STRIP, 1, 1)], seconds=3, x=noise(3))
     check(np.array_equal(a, b), 'Resonestor: neither does anything')
