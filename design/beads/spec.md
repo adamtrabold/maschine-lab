@@ -27,7 +27,7 @@ Each has a default, so nothing blocks the build.
 | 2 | **An ADSR on the synth's steady tone.** The module drones until you stop it. | ADSR on, `Drone` Off | He asked for an ADSR on Plaits, and pads need note-offs. `Drone` On is the module. |
 | 3 | **Velocity changes only the steady tone.** Grains keep the module's own level. | Velocity 60% | The module has no velocity, and grain level is set inside its code. Velocity can still be patched to any jack. |
 | 4 | **A held synth chord comes back too.** It isn't a recording: it's up to 32 sounding grains. | Save and restore them (see Saving) | His words cover it. *Not proven yet.* If the builder can't, Freeze reopens Off on the synth and he must be told. |
-| 5 | **The strip moves Wave** on the synth. | On until Strip is picked on a jack | Plaits and Rings give the strip a job. |
+| 5 | **The strip moves Wave** on the synth. | On until Strip is picked on a jack | Plates and Frings give the strip a job. |
 | 6 | **Names:** `Key/Fixed` for the repo's Pitch row (Beads has its own Pitch knob), and `LFO` for a jack's LFO shape (Beads has its own Shape knob). | as written | Two knobs can't share a name. |
 
 ## Beans FX: parameters
@@ -70,7 +70,7 @@ ID = row = display order, 8 per page. Never reorder; add at the end.
 | 28 | Size Src | source list A | Random | list | Size jack |
 | 29 | Size LFO | 7 LFO shapes | Sine | list | Size jack |
 | 30 | Size Rate | jack rate list | 1 bar | rate | Size jack |
-| 31 | LFO Phase | Free / Note | Free | list | as Plaits and Rings |
+| 31 | LFO Phase | Free / Note | Free | list | as Plates and Frings |
 | | **Page 5** | | | | |
 | 32 | Dens Src | source list B | Off | list | Density jack |
 | 33 | Dens Amt | ±100% | 0% | % | Density jack, linear |
@@ -131,7 +131,7 @@ The same positions as the FX wherever the control is the same.
 | 28 | Size Src | source list A | Random | list | Size jack |
 | 29 | Size LFO | 7 LFO shapes | Sine | list | Size jack |
 | 30 | Size Rate | jack rate list | 1 bar | rate | Size jack |
-| 31 | LFO Phase | Free / Note | Free | list | as Plaits and Rings |
+| 31 | LFO Phase | Free / Note | Free | list | as Plates and Frings |
 | | **Page 5** | | | | |
 | 32 | Dens Src | source list B | Off | list | Density jack |
 | 33 | Dens Amt | ±100% | 0% | % | Density jack, linear |
@@ -150,7 +150,7 @@ The same positions as the FX wherever the control is the same.
 | 45 | Bend | 0–24 st | 2 st | `2 st` | pitch bend range |
 | 46 | Drone | Off / On | Off | list | On = the steady tone never stops, as on the module |
 
-Page 6 ends with one free slot. The synth has no Pitch jack: the notes are what's plugged into PITCH, the same rule as V/OCT on Plaits and Rings.
+Page 6 ends with one free slot. The synth has no Pitch jack: the notes are what's plugged into PITCH, the same rule as V/OCT on Plates and Frings.
 
 ## Knob curves and texts
 - **Pitch:** the row stores knob travel, −1 to +1; the module's curve turns it into semitones, with its flat spots at 0, 1, 3, 4, 7, 12 and 24. The text shows the resulting semitones.
@@ -195,7 +195,7 @@ A default job stops as soon as that control is picked as a source on any jack, a
 
 **ADSR**
 - **Beans:** opens on each note-on from its current level, and releases when the last note is let go. It shapes only the steady tone, before the mix with the grains, so grains and reverb ring on. With `Drone` On the tone is always fully open.
-- **Beans FX:** a source only. It follows notes; without MIDI, each detected hit runs Attack → Decay → Release, as on Rings FX.
+- **Beans FX:** a source only. It follows notes; without MIDI, each detected hit runs Attack → Decay → Release, as on Frings FX.
 
 ## Jacks
 
@@ -206,7 +206,7 @@ A default job stops as soon as that control is picked as a source on any jack, a
 
 Source ranges, LFO shapes, the rate list and LFO Phase are as in the main spec.
 
-**What Amt does on Time/Wave, Size, Shape and Pitch.** This is the module's own knob, and it isn't the same as on Plaits and Rings:
+**What Amt does on Time/Wave, Size, Shape and Pitch.** This is the module's own knob, and it isn't the same as on Plates and Frings:
 
 | | `Random` | Any other source |
 |---|---|---|
@@ -369,5 +369,5 @@ Render at 48 kHz unless it says otherwise. "Matches" means byte-identical where 
 
 22. Names are 10 characters or fewer and unique; the exported table equals this spec.
 23. Validator 47/0, ctest and `plugin_checks.sh`, default and page-1 builds.
-24. Plaits, Rings and Rings FX render byte-identical to before.
+24. Plaits, Rings and Frings FX render byte-identical to before.
 25. No file under `plugins/third_party/` is edited.

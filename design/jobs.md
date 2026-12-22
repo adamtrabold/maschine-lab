@@ -1,5 +1,7 @@
 # Jobs — Plaits/Rings-style plug-ins on Maschine+
 
+> Names since 2026-12-21 (owner): the Plaits plug-in is **Plates**, the Rings instrument **Frings**, Rings FX **Frings FX**. Below, "Plaits" and "Rings" mean those plug-ins where they aren't the modules on the rack.
+
 Written from the owner's words (CONTEXT.md) before reading any spec or source.
 "Inferred" = not said by the owner; my reading of what the said jobs need.
 

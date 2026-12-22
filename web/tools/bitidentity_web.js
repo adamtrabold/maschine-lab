@@ -10,10 +10,10 @@
 //   CAPTURE=1     write the baseline corpus instead (done once, from 3051426; refuses to overwrite)
 //
 // Every case renders a WAV (bytes compared, header included) and the Host's messages (voice
-// allocation, strums: compared as JSON). Plaits, Rings, Rings FX; context rates 44.1 / 48 / 96 kHz;
+// allocation, strums: compared as JSON). Plates, Frings, Frings FX; context rates 44.1 / 48 / 96 kHz;
 // render calls of 128 frames (the worklet's) and odd sizes; every engine, mode, model, polyphony,
-// jack x source, the performance controls, Random Mod, Patch, the Rings FX sources (input, drum
-// loop, Plaits into Rings FX, none), host NaN input, resets.
+// jack x source, the performance controls, Random Mod, Patch, the Frings FX sources (input, drum
+// loop, Plates into Frings FX, none), host NaN input, resets.
 //
 // Determinism: the wasm reads LAB_TEST_WANDER_SEED through WASI environ (as the native tests do)
 // and its clock; the page's Host stubs both, so this harness answers them itself (seed 12345, a
@@ -21,9 +21,11 @@
 // Renders listed in plugins/tests/bitidentity_expected.txt (changes the owner asked for, with the
 // reason) may differ in audio, never in messages; each is reported, and a listed case that comes out
 // identical fails the run.
+// The baseline was captured under the names before the rename (plaits-…, rings-… case IDs):
+// plugins/tests/renamed.py maps case IDs and the case list between the two, and nothing else.
 // Exit status 0 = everything identical (or differing only as listed).
 'use strict';
-const fs = require('fs'), path = require('path'), os = require('os');
+const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
 const repo = path.resolve(__dirname, '../..');
 const argv = process.argv.slice(2);
 let worklet = path.join(repo, 'site/engine-worklet.js');
@@ -54,9 +56,9 @@ const { Host } = require(worklet);
 const wasm = fs.readFileSync(wasmPath);
 
 // ---- the cases (roles are plain values: see DEFAULTS in engine-worklet.js and the engines' Role enums)
-// Plaits roles == its VST3 param IDs (0 Engine .. 28 LFO Phase, jacks 29 + 4j: Src, Amt, Shape, Rate;
+// Plates roles == its VST3 param IDs (0 Engine .. 28 LFO Phase, jacks 29 + 4j: Src, Amt, Shape, Rate;
 //   jack order Timbre, Morph, Harmonics, FM, Model, Level; 53 Patch).
-// Rings / Rings FX roles: 0 Model 1 Structure 2 Brightness 3 Damping 4 Position 5 Polyphony 6 Velocity
+// Frings / Frings FX roles: 0 Model 1 Structure 2 Brightness 3 Damping 4 Position 5 Polyphony 6 Velocity
 //   7 Pressure 8 Vel Target 9 Tune 10 Bend 11 Note 12 Input dB 13 Mix 14 Fine 15-19 Random Mod 20 Clip
 //   21-24 ADSR 25 Pitch 26 Note Base 27 LFO Phase 28 Strum 29 Strum Rate, jacks 30 + 4j (Structure,
 //   Brightness, Damping, Position, FM), 50 Patch, 51 Pitch Hold.
@@ -71,68 +73,68 @@ const P = (area, roles, c = {}) => add(area, Object.assign({ pl: 'P', roles, not
 const R = (area, roles, c = {}) => add(area, Object.assign({ pl: 'R', roles, notes: RN, seconds: 1.5 }, c));
 const F = (area, roles, c = {}) => add(area, Object.assign({ pl: 'F', roles, notes: [], seconds: 2, source: 'mic', input: 'bursts' }, c));
 
-for (let e = 0; e < 24; e++) for (let m = 0; m < 4; m++) P('plaits-engine-mode-48k', { 0: e, 4: m, 1: .3, 2: .6, 3: .4 });
+for (let e = 0; e < 24; e++) for (let m = 0; m < 4; m++) P('plates-engine-mode-48k', { 0: e, 4: m, 1: .3, 2: .6, 3: .4 });
 for (let e = 0; e < 24; e++) {
-  P('plaits-engine-44k', { 0: e, 4: 1, 1: .3, 2: .6, 3: .4 }, { rate: 44100 });
-  P('plaits-engine-96k', { 0: e, 4: 0, 1: .3, 2: .6, 3: .4 }, { rate: 96000, seconds: 0.8 });
+  P('plates-engine-44k', { 0: e, 4: 1, 1: .3, 2: .6, 3: .4 }, { rate: 44100 });
+  P('plates-engine-96k', { 0: e, 4: 0, 1: .3, 2: .6, 3: .4 }, { rate: 96000, seconds: 0.8 });
 }
 const VN = [[48, 0, .6, 1], [52, .1, .6, .8], [55, .2, .6, .7], [59, .3, .6, .9], [62, .4, .6, .5], [64, .5, .6, 1], [48, .9, .3, .4], [72, 1, .4, 1]];
-for (let v = 0; v < 6; v++) for (const e of [8, 20]) P('plaits-voices', Object.assign({ 0: e, 10: v }, v < 2 ? { 16: .15 } : {}), { notes: VN, seconds: 1.5 });
+for (let v = 0; v < 6; v++) for (const e of [8, 20]) P('plates-voices', Object.assign({ 0: e, 10: v }, v < 2 ? { 16: .15 } : {}), { notes: VN, seconds: 1.5 });
 for (const e of [0, 8, 11, 15, 21, 14]) {
-  P('plaits-knobs', { 0: e, 1: .7, 2: .2, 3: .9, 5: .8, 6: .8, 7: -.6, 8: .9, 9: .5, 11: .4, 13: .6, 14: 6, 15: 7 }, { rate: 44100, seconds: 1.2 });
-  P('plaits-adsr', { 0: e, 4: 3, 22: .01, 23: .3, 24: .4, 25: .5, 5: .1 }, { seconds: 1.5 });
-  P('plaits-perf', { 0: e, 12: -.6, 15: 12, 4: 1 }, { perf: PERF, pressure: PRESS, seconds: 1.2 });
+  P('plates-knobs', { 0: e, 1: .7, 2: .2, 3: .9, 5: .8, 6: .8, 7: -.6, 8: .9, 9: .5, 11: .4, 13: .6, 14: 6, 15: 7 }, { rate: 44100, seconds: 1.2 });
+  P('plates-adsr', { 0: e, 4: 3, 22: .01, 23: .3, 24: .4, 25: .5, 5: .1 }, { seconds: 1.5 });
+  P('plates-perf', { 0: e, 12: -.6, 15: 12, 4: 1 }, { perf: PERF, pressure: PRESS, seconds: 1.2 });
 }
-for (const e of [6, 7, 14]) P('plaits-strip-chords', { 0: e }, { notes: [[48, 0, 1, 1]], perf: [[0.1, { mod: 0.1 }], [0.5, { mod: 0.6 }], [0.8, { mod: 1 }]], rate: 44100, seconds: 1.2 });
-for (const pitch of [0, 25, 49, 73]) P('plaits-pitch-notebase', { 0: 21, 26: pitch, 27: 36, 45: 3, 46: 1 }, { notes: [[36, 0, .3, 1], [60, .4, .3, 1], [61, .7, .2, 1]] });
+for (const e of [6, 7, 14]) P('plates-strip-chords', { 0: e }, { notes: [[48, 0, 1, 1]], perf: [[0.1, { mod: 0.1 }], [0.5, { mod: 0.6 }], [0.8, { mod: 1 }]], rate: 44100, seconds: 1.2 });
+for (const pitch of [0, 25, 49, 73]) P('plates-pitch-notebase', { 0: 21, 26: pitch, 27: 36, 45: 3, 46: 1 }, { notes: [[36, 0, .3, 1], [60, .4, .3, 1], [61, .7, .2, 1]] });
 for (let j = 0; j < 6; j++) {
   for (let s = 1; s < 8; s++) {
     const r = { 0: j === 4 ? 0 : 8, 4: 1 }; r[29 + 4 * j] = s; r[30 + 4 * j] = .7; r[31 + 4 * j] = s % 7; r[32 + 4 * j] = hz(3 + s);
     if (s === 2 && j % 2) r[28] = 1;
-    P('plaits-jacks', r, { perf: PERF, pressure: PRESS, seconds: 1.2 });
+    P('plates-jacks', r, { perf: PERF, pressure: PRESS, seconds: 1.2 });
   }
   const r = { 0: 8, 4: 1 }; r[29 + 4 * j] = 2; r[30 + 4 * j] = -.8; r[31 + 4 * j] = 4; r[32 + 4 * j] = .2;
-  P('plaits-jacks', r, { rate: 44100, seconds: 1.2 });
+  P('plates-jacks', r, { rate: 44100, seconds: 1.2 });
   const t = { 0: 8, 4: 1 }; t[29 + 4 * j] = 2; t[30 + 4 * j] = .4; t[31 + 4 * j] = 1; t[32 + 4 * j] = .3;
-  P('plaits-jacks', t, { transport: { playing: true, bpm: 132 }, seconds: 1.5 });
+  P('plates-jacks', t, { transport: { playing: true, bpm: 132 }, seconds: 1.5 });
 }
 for (const [clk, tr] of [[0, { playing: true, bpm: 120 }], [0, { playing: false, bpm: 97 }], [1, null], [2, null]])
-  for (const steps of [0, .5, 1]) P('plaits-random-mod', { 0: 2, 17: .8, 18: clk, 19: 11, 20: 5, 21: steps }, { transport: tr, seconds: 1.5 });
-for (let k = 0; k < 14; k++) P('plaits-patch', { 0: 8, 53: k }, { perf: [[0.3, { mod: .6 }]], pressure: PRESS, seconds: 1.2 });
+  for (const steps of [0, .5, 1]) P('plates-random-mod', { 0: 2, 17: .8, 18: clk, 19: 11, 20: 5, 21: steps }, { transport: tr, seconds: 1.5 });
+for (let k = 0; k < 14; k++) P('plates-patch', { 0: 8, 53: k }, { perf: [[0.3, { mod: .6 }]], pressure: PRESS, seconds: 1.2 });
 for (const [rate, block] of [[44100, 37], [48000, 1000], [96000, 1], [48000, 1024]])
-  P('plaits-blocks', { 0: 10, 10: 3, 17: .5, 18: 1 }, { rate, block, seconds: block === 1 ? 0.2 : 1 });
-P('plaits-reset', { 0: 15, 10: 5 }, { at: [[0.4, { t: 'reset', pl: 'P' }]], rate: 44100, seconds: 1.2 });
-P('plaits-role-changes', { 0: 8 }, { at: [[0.1, { t: 'role', pl: 'P', role: 1, v: .2 }], [0.3, { t: 'role', pl: 'P', role: 2, v: .9 }], [0.6, { t: 'role', pl: 'P', role: 0, v: 11 }]], seconds: 1.2 });
-P('plaits-alloff', { 0: 8, 10: 5 }, { at: [[0.2, { t: 'alloff', pl: 'P', frame: -1 }]] });
+  P('plates-blocks', { 0: 10, 10: 3, 17: .5, 18: 1 }, { rate, block, seconds: block === 1 ? 0.2 : 1 });
+P('plates-reset', { 0: 15, 10: 5 }, { at: [[0.4, { t: 'reset', pl: 'P' }]], rate: 44100, seconds: 1.2 });
+P('plates-role-changes', { 0: 8 }, { at: [[0.1, { t: 'role', pl: 'P', role: 1, v: .2 }], [0.3, { t: 'role', pl: 'P', role: 2, v: .9 }], [0.6, { t: 'role', pl: 'P', role: 0, v: 11 }]], seconds: 1.2 });
+P('plates-alloff', { 0: 8, 10: 5 }, { at: [[0.2, { t: 'alloff', pl: 'P', frame: -1 }]] });
 
 for (let m = 0; m < 12; m++) {
-  for (let poly = 1; poly <= 4; poly++) R('rings-model-poly-48k', { 0: m, 5: poly });
-  R('rings-model-44k', { 0: m }, { rate: 44100, seconds: 1.2 });
-  R('rings-model-96k', { 0: m }, { rate: 96000, seconds: 1 });
-  R('rings-knobs', { 0: m, 1: .8, 2: .3, 3: .9, 4: .6, 6: .9, 9: 7, 10: 5, 20: 0 }, { block: 64 });
+  for (let poly = 1; poly <= 4; poly++) R('frings-model-poly-48k', { 0: m, 5: poly });
+  R('frings-model-44k', { 0: m }, { rate: 44100, seconds: 1.2 });
+  R('frings-model-96k', { 0: m }, { rate: 96000, seconds: 1 });
+  R('frings-knobs', { 0: m, 1: .8, 2: .3, 3: .9, 4: .6, 6: .9, 9: 7, 10: 5, 20: 0 }, { block: 64 });
 }
 for (const m of [0, 2, 3, 6, 9]) for (let vt = 0; vt < 3; vt++)
-  R('rings-vel-target', { 0: m, 8: vt, 6: 1 }, { notes: [[48, 0, .2, 1], [48, .4, .2, .3], [55, .8, .2, .6]], seconds: 1.2 });
+  R('frings-vel-target', { 0: m, 8: vt, 6: 1 }, { notes: [[48, 0, .2, 1], [48, .4, .2, .3], [55, .8, .2, .6]], seconds: 1.2 });
 for (const m of [0, 1, 2, 4, 5, 7]) {
-  R('rings-perf', { 0: m, 7: .8, 10: 6 }, { perf: PERF, pressure: PRESS });
-  R('rings-strip', { 0: m }, { perf: [[0.1, { mod: .2 }], [0.5, { mod: .9 }]], notes: [[48, 0, .2, 1], [48, .4, .2, 1], [52, .8, .2, 1]], rate: 44100, seconds: 1.2 });
+  R('frings-perf', { 0: m, 7: .8, 10: 6 }, { perf: PERF, pressure: PRESS });
+  R('frings-strip', { 0: m }, { perf: [[0.1, { mod: .2 }], [0.5, { mod: .9 }]], notes: [[48, 0, .2, 1], [48, .4, .2, 1], [52, .8, .2, 1]], rate: 44100, seconds: 1.2 });
 }
-for (const pitch of [0, 25, 61]) R('rings-pitch-notebase', { 0: 2, 25: pitch, 26: 36, 30: 3, 31: .8 }, { notes: [[36, 0, .2, 1], [40, .4, .2, 1], [72, .8, .2, 1]], seconds: 1.2 });
+for (const pitch of [0, 25, 61]) R('frings-pitch-notebase', { 0: 2, 25: pitch, 26: 36, 30: 3, 31: .8 }, { notes: [[36, 0, .2, 1], [40, .4, .2, 1], [72, .8, .2, 1]], seconds: 1.2 });
 for (let j = 0; j < 5; j++) {
   for (let s = 1; s < 8; s++) {
     const r = { 0: 2 }; r[30 + 4 * j] = s; r[31 + 4 * j] = .7; r[32 + 4 * j] = s % 7; r[33 + 4 * j] = hz(2 + s);
     if (s === 2 && j % 2) r[27] = 1;
-    R('rings-jacks', r, { perf: PERF, pressure: PRESS });
+    R('frings-jacks', r, { perf: PERF, pressure: PRESS });
   }
   const r = { 0: 0 }; r[30 + 4 * j] = 2; r[31 + 4 * j] = -.8; r[32 + 4 * j] = 4; r[33 + 4 * j] = .3;
-  R('rings-jacks', r, { rate: 44100, transport: { playing: true, bpm: 110 } });
+  R('frings-jacks', r, { rate: 44100, transport: { playing: true, bpm: 110 } });
 }
-R('rings-adsr', { 0: 3, 21: .05, 22: .3, 23: .3, 24: .4, 46: 1, 47: .8, 34: 1, 35: -.6 });
+R('frings-adsr', { 0: 3, 21: .05, 22: .3, 23: .3, 24: .4, 46: 1, 47: .8, 34: 1, 35: -.6 });
 for (const [clk, tr] of [[0, { playing: true, bpm: 120 }], [0, { playing: false, bpm: 90 }], [1, null], [2, null]])
-  for (const steps of [0, 1]) R('rings-random-mod', { 0: 1, 15: .9, 16: clk, 17: 5, 18: 8, 19: steps }, { transport: tr });
-for (let k = 0; k < 12; k++) R('rings-patch', { 0: 2, 50: k }, { perf: [[0.3, { mod: .6 }]], seconds: 1.2 });
-for (const [rate, block] of [[44100, 37], [96000, 1000], [48000, 1]]) R('rings-blocks', { 0: 4, 5: 4 }, { rate, block, seconds: block === 1 ? 0.2 : 1 });
-R('rings-reset', { 0: 8, 5: 4 }, { at: [[0.5, { t: 'reset', pl: 'R' }]], rate: 44100 });
+  for (const steps of [0, 1]) R('frings-random-mod', { 0: 1, 15: .9, 16: clk, 17: 5, 18: 8, 19: steps }, { transport: tr });
+for (let k = 0; k < 12; k++) R('frings-patch', { 0: 2, 50: k }, { perf: [[0.3, { mod: .6 }]], seconds: 1.2 });
+for (const [rate, block] of [[44100, 37], [96000, 1000], [48000, 1]]) R('frings-blocks', { 0: 4, 5: 4 }, { rate, block, seconds: block === 1 ? 0.2 : 1 });
+R('frings-reset', { 0: 8, 5: 4 }, { at: [[0.5, { t: 'reset', pl: 'R' }]], rate: 44100 });
 
 for (let m = 0; m < 6; m++) {
   for (const rate of [44100, 48000, 96000]) F('fx-model-rate', { 0: m }, { rate });
@@ -228,15 +230,20 @@ function render(c) {
 
 // ---- run
 const caseText = Buffer.from(cases.map(c => JSON.stringify(c)).join('\n') + '\n');
+// The corpus keeps the baseline's names (plugins/tests/renamed.py): each case's ID there, and the
+// case list as the baseline's under the current names.
+const MAP = path.join(repo, 'plugins/tests/renamed.py');
+const baseIds = execFileSync('python3', ['-I', MAP, 'old'], { input: cases.map(c => c.id).join('\n') + '\n' }).toString().split('\n');
+const baseId = new Map(cases.map((c, i) => [c.id, baseIds[i]]));
 let status = 0;
 if (CAPTURE) {
   if (fs.existsSync(C)) { console.log(`${C} exists: refusing to overwrite a baseline corpus`); process.exit(2); }
   fs.mkdirSync(path.join(C, 'wav'), { recursive: true });
   fs.copyFileSync(wasmPath, path.join(C, 'mi.wasm')); fs.copyFileSync(worklet, path.join(C, 'engine-worklet.js'));
-  fs.writeFileSync(path.join(C, 'cases.jsonl'), caseText);
+  fs.writeFileSync(path.join(C, 'cases.jsonl'), execFileSync('python3', ['-I', MAP, 'old'], { input: caseText }));
 } else {
   if (!fs.existsSync(path.join(C, 'wav'))) { console.log(`no baseline corpus in ${C} (see ${BASE}/README.md)`); process.exit(2); }
-  if (!fs.readFileSync(path.join(C, 'cases.jsonl')).equals(caseText)) { console.log('FAIL: the case list differs from the baseline\'s (cases.jsonl): the harness changed after capture'); status = 1; }
+  if (!execFileSync('python3', ['-I', MAP, 'text', path.join(C, 'cases.jsonl')]).equals(caseText)) { console.log('FAIL: the case list differs from the baseline\'s (cases.jsonl): the harness changed after capture'); status = 1; }
 }
 console.log(`web engine: ${wasmPath}\nworklet:    ${worklet}\nbaseline:   ${C}\n${cases.length} cases`);
 const byArea = {};
@@ -249,10 +256,10 @@ for (const c of cases) {
   const a = byArea[c.area] = byArea[c.area] || [0, 0];
   if (CAPTURE) {
     if (out.wav.toString('ascii', 0, 5) === 'ERROR') { console.log(`FAIL capture ${c.id}: ${out.wav}`); status = 1; }
-    fs.writeFileSync(path.join(C, 'wav', c.id + '.wav'), out.wav); fs.writeFileSync(path.join(C, 'wav', c.id + '.msgs.json'), out.msgs);
+    fs.writeFileSync(path.join(C, 'wav', baseId.get(c.id) + '.wav'), out.wav); fs.writeFileSync(path.join(C, 'wav', baseId.get(c.id) + '.msgs.json'), out.msgs);
     a[0]++; continue;
   }
-  const bw = path.join(C, 'wav', c.id + '.wav'), bm = path.join(C, 'wav', c.id + '.msgs.json');
+  const bw = path.join(C, 'wav', baseId.get(c.id) + '.wav'), bm = path.join(C, 'wav', baseId.get(c.id) + '.msgs.json');
   const okW = fs.existsSync(bw) && fs.readFileSync(bw).equals(out.wav), okM = fs.existsSync(bm) && fs.readFileSync(bm).equals(out.msgs);
   const why = EXPECTED.get(c.id);
   if (okW && okM) { same++; a[0]++; if (why) { status = 1; console.log(`FAIL: ${c.id} is listed as expected to differ but is identical (bitidentity_expected.txt)`); } }

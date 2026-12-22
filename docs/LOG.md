@@ -20,7 +20,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   - **Names:** the plug-ins are **Beans** and **Beans FX** (bundles, menu, tables, tests, docs). "Beads" stays where it means
     Mutable's module or its code, and in folder, file and C++ names (`plugins/NOTES.md` "Names"). Class IDs and state
     magics (`BEAD`, `BDFX`) are unchanged.
-  - **Merged with `main`** (spec v1.7 and later). Backlog items renumbered to 70–79, checks section 20 to 21.
+  - **Merged with `main`** (spec v1.7 and later). Backlog items renumbered (73–79, 85–87), checks section 20 to 21.
   - **Review blocker B1 fixed:** a frozen recording whose checksum is right always comes back; before, an odd value beside it
     (the long loops of an unclocked delay) made the loader drop it. Two more faults found and fixed on the way: a
     recording frozen by a clock was let go on opening behind a rate converter, and a delay saved while changing
@@ -29,8 +29,53 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 - **Why:** the owner: "The frozen recording has to save. If I save the project, close it, and open it up, it needs to be there
   with all the same settings and stuff"; "Great let’s change the name from beads to beans".
 - **Proof:** PROOF_HERE
-- **Open:** a review of the fix; the device test; the web page and the architecture page (BACKLOG 70, 71; `gen.py` refuses to
+- **Open:** a review of the fix; the device test; the web page and the architecture page (BACKLOG 85, 86; `gen.py` refuses to
   run until its pages are reviewed).
+
+## 2026-12-21 — Rename: Plates, Frings, Frings FX, new class IDs (landed, `feat/rename`)
+- **What:** Plaits → **Plates**, Rings → **Frings**, Rings FX → **Frings FX** everywhere they are
+  ours: host names (`kName`, `kInstrumentName`, `kEffectName`), bundles and `.so` (`Plates.vst3`,
+  `Frings.vst3`, `FringsFX.vst3`), CMake targets and ctests (`Plates_param_tables`,
+  `Frings_param_tables`), slugs and exported tables (`plates`, `frings`, `frings-fx`;
+  `plugins/tests/param_tables/**`), **new random class IDs**, the archive
+  (`dist/plates-frings-wip.tar.gz`), the playable page (tabs, headings, `LAB_PARAM_TABLES.plates`…,
+  `#plates`/`#frings`/`#frings-fx`; the older `#rings`, `#rings-fx` links still work), the generated
+  pages, the test scripts and the docs. Kept: upstream code and names (`plaits::`, `rings::`,
+  `mi_plaits`, `mi_rings`, `tools/mi_render`), credits and licences ("a port of Mutable Instruments
+  Plaits"), mentions of the hardware modules, owner quotes, history (this log, `REVIEW*.md`, dated
+  design notes; `plugins/NOTES.md`, `web/NOTES.md`, `site/NOTES.md` got a note at the top), the
+  state format, the folders, files and namespaces (`pvoice`, `resonator`). Shared code
+  (`core/`, gen.py, harness scripts, web tools): only lines that name these plug-ins changed; shared
+  identifiers with old names are listed in BACKLOG 71. Beans and Clowns untouched.
+- **State tags (follow-up):** the hidden tag at the start of every saved state is new too:
+  `PVOI` → `PLTS`, `RRES` → `FRNG`, `RRFX` → `FRFX`; saves of the earlier builds don't load (INSTALL,
+  spec v1.8). `renamed.py state` maps a baseline save's tag (bytes 0–3) and nothing else; checked on a
+  scratch copy of the baseline: one other byte flipped in a saved state makes the native harness fail.
+  BACKLOG 70 closed.
+- **Harnesses:** the 3051426 baseline keeps the old names. New `plugins/tests/renamed.py` maps its
+  names, case IDs, file names and class IDs to the current ones, and nothing else; both harnesses
+  and `bitidentity_expected.txt` use it (capture still writes the baseline's names).
+  `bitidentity_v14.sh` maps the v1.3 bundle names the same way.
+- **Spec:** v1.8 (names). STANDARDS §3 (names) and §4 (class IDs; the baseline map), STRUCTURE,
+  INSTALL (delete the old `.vst3` folders; old projects won't find the plug-ins), HANDOFF,
+  BUILDING (also: fidelity renders 34 cases, the page dump has 9,072 lines; both were stale).
+- **Owner:** 2026-12-21 (names; names, scope): "Change names of. plaits to plates, and rings to
+  frings", "Frings FX", "Everything, IDs too", "No read what I said. Plates and frings and frings fx
+  are done. You are fine to change everything there. Clowns and beans are in progress"; "The website
+  needs to be updated too"; state tag: "Change it too".
+- **Proof:** both builds: validator 47/0 × 3 each; ctest 4/4 × 2; exported tables differ from the
+  old ones only in slug, name and classId. `plugin_checks.sh`: ALL PLUG-IN CHECKS PASSED.
+  `bitidentity_refactor.sh`: tables + moduleinfo 12/12, renders 614 identical + 6 listed, states
+  18/18, new vst3render 62/62 (same as `main`). `bitidentity_web.js`: 595 identical + 6 listed.
+  `web/build.sh`: `site/mi.wasm` byte-identical; `param-tables.js` and `web/gen` changed in names
+  only. `fidelity.py` as before. Page dump: differs only in the names (every other changed word is
+  a kept module or credit mention); 26 panel stills: same sizes, changes only where names are
+  drawn; smoke `errors: none`; Impeccable 21 findings before and after. `gen.py` with `DESCRIBES`
+  bumped. Package: `dist/` rebuilt from a clean build.
+
+## 2026-12-21: standard: every plug-in gets a playable page
+
+- **What:** new STANDARDS §6 rule: every plug-in, Beans, Beans FX and Clowns included, gets a playable page on the site, and isn't finished until it plays there. Owner: "The website needs to be updated too - and future projects should always be added to the website for playgroundinf".
 
 ## 2026-12-21 — Status table in the README, kept up to date by every agent (landed, `main`)
 - **What:** `README.md` "Status": one row per plug-in, five stages. New rule: whoever moves a plug-in a stage updates its row on `main` right away (`CLAUDE.md` 6, `docs/PROCESS.md` "Keeping records", `docs/STANDARDS.md` §8). Recorded: Plates, Frings and Frings FX work on the owner's Maschine+.
@@ -50,9 +95,9 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   the project, close it, and open it up, it needs to be there with all the same settings and stuff".
 - **Proof:** `design/beads/handback.md` lists the spec's 25 checks one by one. In short: 20 renders identical to
   upstream sample for sample; frozen recordings and held chords come back; no report from the address,
-  undefined-behaviour and thread checkers beyond BACKLOG 72; validator 47/0 × 5 in both builds, ctest 6/6,
+  undefined-behaviour and thread checkers beyond BACKLOG 87; validator 47/0 × 5 in both builds, ctest 6/6,
   `plugin_checks.sh` passes; Plaits, Rings and Rings FX `.so` files byte-identical to `dist/`.
-- **Open:** a fresh review; the device test; the web page and the architecture page (BACKLOG 70, 71).
+- **Open:** a fresh review; the device test; the web page and the architecture page (BACKLOG 85, 86).
 
 ## 2026-12-21 — Beads DSP spike (branch `beads/dsp-spike`, exploratory)
 - **What:** `mi_beads` in `plugins/upstream/CMakeLists.txt` (upstream unmodified, two small stand-ins in
@@ -579,7 +624,3 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   Replaced by the Custom VSTs route once OS 2.4 allowed third-party plug-ins.
 - **Owner:** 2026-11-11: "i'd say plaits and rings are top…" (the rest of that order is no longer
   current, per 2026-12-21).
-
-## 2026-12-21: standard: every plug-in gets a playable page
-
-- **What:** new STANDARDS §6 rule: every plug-in, Beans, Beans FX and Clowns included, gets a playable page on the site, and isn't finished until it plays there. Owner: "The website needs to be updated too - and future projects should always be added to the website for playgroundinf".

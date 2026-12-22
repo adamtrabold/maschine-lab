@@ -25,14 +25,14 @@ Maschine+. "Render" means the offline test host on this machine.
 | 14 | Saving while Freeze flips | **pass** | 400 saves with a recording, none torn; thread checker clean on the short run. The first version of this test couldn't see a torn save; this one finds about 190 of 400 with the lock broken on purpose |
 | 15 | State cut at 20 places | **pass** | also one wrong bit, and 300 states per plug-in with wrong values under a right checksum |
 | 16 | Held chord on the synth | **pass** | see below |
-| 17 | The three faults, checkers on | **pass** | one known report outside Beads (`docs/BACKLOG.md` 72). The checkers ran the short version of the tests |
+| 17 | The three faults, checkers on | **pass** | one known report outside Beads (`docs/BACKLOG.md` 87). The checkers ran the short version of the tests |
 | 18 | 10 minutes of random settings | **pass** | both plug-ins, without the checkers; 1 minute with them |
 | 19 | Rates, pitch, latency | **pass** | latency 188 samples at 48 kHz, 175 at 44.1, 376 at 96, the same for every quality |
 | 20 | Clock on the sample and the beat | **pass** | 60, 120, 174 BPM; ÷4 after stops and jumps. Exact samples checked on the FX at 48 kHz. On the synth, the first tick after PLAY can be up to 11 samples late (from the code) |
 | 21 | Two instances | **pass** | side by side, and on two threads at once |
 | 22 | Names and tables | **pass** | all 47 rows of both compared with the spec by script |
 | 23 | Validator, ctest, `plugin_checks.sh` | **pass** | 47/0 × 5, 6/6, in both builds |
-| 24 | Plaits, Rings, Rings FX unchanged | **pass** | their `.so` files are byte-identical to `dist/`. Since the merge with `main` both bit-identity harnesses pass too |
+| 24 | Plaits, Rings, Frings FX unchanged | **pass** | their `.so` files are byte-identical to `dist/`. Since the merge with `main` both bit-identity harnesses pass too |
 | 25 | `third_party/` untouched | **pass** | `git status` clean in each checkout |
 
 Not run at all: the seven device tests, any listening, the web build.
@@ -71,9 +71,9 @@ All 32 grains are saved in full (3.8 KB) and go on from the moment Freeze caught
 
 - Beads' objects don't clear their own memory. The first build sounded different from one instance to the next; fixed, and
   checked with a heap full of old values.
-- CPU here: Beans FX up to 3.1% of a core at 44.1 kHz, Beans 3.6%, Rings FX 1.7%. The Atom is untested.
+- CPU here: Beans FX up to 3.1% of a core at 44.1 kHz, Beans 3.6%, Frings FX 1.7%. The Atom is untested.
 
 ## Next
 
 A fresh review, then the device tests in `INSTALL.md` section 6. The web page and the architecture page are open
-(`docs/BACKLOG.md` 70 and 71). Checks: `docs/BUILDING.md` §5 and §6.
+(`docs/BACKLOG.md` 85 and 86). Checks: `docs/BUILDING.md` §5 and §6.

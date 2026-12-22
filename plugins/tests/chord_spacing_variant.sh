@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds Rings with the optional 3 ms gap between the strums of a chord
+# Builds Frings with the optional 3 ms gap between the strums of a chord
 # (-DRESONATOR_CHORD_SPACING=144, see ResonatorConfig.h) and checks the coordinator's B2 test on
 # it: a 3-note chord at Polyphony 4 has every note at its pitch, within 1 dB of the same notes
 # played 20 ms apart. The default build (no gap) does not meet the 1 dB part; NOTES.md, B2.
@@ -8,14 +8,14 @@ set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 B=$here/out/chord-spacing-3ms
 cmake --preset maschine-plus-zig -B "$B" -DRESONATOR_CHORD_SPACING=144 -DLAB_BUILD_TESTS=OFF >/dev/null
-cmake --build "$B" --target Rings >/dev/null
+cmake --build "$B" --target Frings >/dev/null
 R=$here/out/maschine-plus/bin/Release/vst3render
 T=$(mktemp -d)
 status=0
 for m in 0 1 3; do
     nm=$(python3 -c "print($m/11)")
-    "$R" --rate 44100 --out "$T/ct.wav" --seconds 1.5 --plugin "$B/VST3/Release/Rings.vst3" --params "0=$nm,5=1,8=1" --notes "48:0.1:1:1,55:0.1:1:1,64:0.1:1:1" >/dev/null
-    "$R" --rate 44100 --out "$T/cs.wav" --seconds 1.5 --plugin "$B/VST3/Release/Rings.vst3" --params "0=$nm,5=1,8=1" --notes "48:0.1:1:1,55:0.12:1:1,64:0.14:1:1" >/dev/null
+    "$R" --rate 44100 --out "$T/ct.wav" --seconds 1.5 --plugin "$B/VST3/Release/Frings.vst3" --params "0=$nm,5=1,8=1" --notes "48:0.1:1:1,55:0.1:1:1,64:0.1:1:1" >/dev/null
+    "$R" --rate 44100 --out "$T/cs.wav" --seconds 1.5 --plugin "$B/VST3/Release/Frings.vst3" --params "0=$nm,5=1,8=1" --notes "48:0.1:1:1,55:0.12:1:1,64:0.14:1:1" >/dev/null
     python3 -I "$here/tools/notelevels.py" "$T/ct.wav" 0.2 1.2 48 55 64 > "$T/ct.txt"
     python3 -I "$here/tools/notelevels.py" "$T/cs.wav" 0.2 1.2 48 55 64 > "$T/cs.txt"
     python3 -I - "$T/ct.txt" "$T/cs.txt" "$m" <<'PY' || status=1

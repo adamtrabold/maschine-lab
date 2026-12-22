@@ -14,8 +14,7 @@ Mutable Instruments modules as Linux VST3 plug-ins for the Maschine+ (OS 2.4 Cus
 | **Clowns** | [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds), played from the pads | instrument |
 | **Clowns FX** | [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds), processing your sound | effect |
 
-The original modules are by Émilie Gillet / Mutable Instruments. The files, the plug-in menu and the
-site still say Plaits, Rings and Rings FX until the rename lands.
+The original modules are by Émilie Gillet / Mutable Instruments.
 
 ## Status
 

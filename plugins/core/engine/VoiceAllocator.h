@@ -14,7 +14,7 @@
 //   held note as a pitch change, without a new trigger (Action::Repitch); releasing the last
 //   held note releases the voice.
 //
-// Spec v1.1 (Plaits "Voices"): oldest first, Mono retriggers, Legato doesn't. The details the
+// Spec v1.1 (Plates "Voices"): oldest first, Mono retriggers, Legato doesn't. The details the
 // spec left open (returning to a held note, legato velocity) are listed in NOTES.md, "Builder
 // choices"; the code keeps the rules in this one file.
 

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 #
-# Spec v1.7 "Outputs": the A > B knob (Plaits' Out > Aux, Rings' Odd > Even), Spread and the
+# Spec v1.7 "Outputs": the A > B knob (Plates' Out > Aux, Frings' Odd > Even), Spread and the
 # automatic level matching, at settings other than their defaults (the defaults are covered by the
 # bit-identity harness). Renders with vst3render and checks: the corners do what the spec says
 # (exact where the gain law is exact), Spread -100 % mirrors +100 %, a blend's level is within 1 dB
@@ -24,10 +24,10 @@ V = os.path.join(B, 'VST3', 'Release')
 failed = []
 STEPS = []
 PEAKS = []
-# The one sound whose blend swings between cancelling and adding within each hit (Rings FX Modal,
+# The one sound whose blend swings between cancelling and adding within each hit (Frings FX Modal,
 # Polyphony 4, percussive input): the boost made up on the cancelling part carries into the adding
 # part for its 20 ms fall. Measured +0.7 dB over the whole render; allowed up to 1.0 (BACKLOG 67).
-OVER = {'RingsFX 0=0,8=1': 1.0}
+OVER = {'FringsFX 0=0,8=1': 1.0}
 
 
 def check(ok, text):
@@ -41,9 +41,9 @@ def db(x):
 
 
 # Plug-in -> (A > B id, Spread id). Spread's normalized value is (s + 1) / 2.
-IDS = {'Plaits': (13, 53), 'Rings': (44, 45), 'RingsFX': (45, 46)}
-NOTES = {'Plaits': '48:0:1.2:0.9,55:0.4:1.2:0.8,60:0.8:1.2:0.9,67:1.2:1.2:0.8',
-         'Rings': '48:0:1.2:0.9,55:0.4:1.2:0.8,60:0.8:1.2:0.9,67:1.2:1.2:0.8'}
+IDS = {'Plates': (13, 53), 'Frings': (44, 45), 'FringsFX': (45, 46)}
+NOTES = {'Plates': '48:0:1.2:0.9,55:0.4:1.2:0.8,60:0.8:1.2:0.9,67:1.2:1.2:0.8',
+         'Frings': '48:0:1.2:0.9,55:0.4:1.2:0.8,60:0.8:1.2:0.9,67:1.2:1.2:0.8'}
 count = [0]
 
 
@@ -51,10 +51,10 @@ def render(plugin, params, seconds=2.6, extra=()):
     count[0] += 1
     out = os.path.join(T, 'o%d.wav' % count[0])
     args = [R, '--rate', '48000', '--seconds', str(seconds), '--out', out]
-    if plugin == 'RingsFX':
+    if plugin == 'FringsFX':
         args += ['--in', inp]
     args += ['--plugin', os.path.join(V, plugin + '.vst3'), '--params', params] + list(extra)
-    if plugin != 'RingsFX':
+    if plugin != 'FringsFX':
         args += ['--notes', NOTES[plugin]]
     subprocess.run(args, check=True, capture_output=True)
     return read_wav(out)[1]
@@ -65,7 +65,7 @@ def p(plugin, a, s, more=''):
     return '%d=%r,%d=%r%s' % (ia, a, isp, (s + 1) / 2, more)
 
 
-# Rings FX input: decaying noise bursts, the same both sides.
+# Frings FX input: decaying noise bursts, the same both sides.
 rng = np.random.default_rng(3)
 x = np.zeros(int(48000 * 2.6))
 for k in range(10):
@@ -77,18 +77,18 @@ sys.path.insert(0, os.path.join(here, '..', 'tools'))
 from wavstats import write_wav  # noqa: E402
 write_wav(inp, 48000, np.stack([x, x], 1))
 
-# Plaits: VA VCF, VA, Waveshape (its blend loses most), Chords, Swarm, Modal. Rings: the 6 models at
-# Polyphony 1, two at 4. Rings FX: the 6 models on the percussive input, two at Polyphony 4.
-SOUNDS = {'Plaits': ['0=%r' % (e / 23) for e in (0, 8, 9, 14, 16, 20)],
-          'Rings': ['0=%r,5=0' % (m / 5) for m in range(6)] + ['0=0.4', '0=0.8'],
-          'RingsFX': ['0=%r,8=0' % (m / 5) for m in range(6)] + ['0=0,8=1', '0=1,8=1']}
+# Plates: VA VCF, VA, Waveshape (its blend loses most), Chords, Swarm, Modal. Frings: the 6 models at
+# Polyphony 1, two at 4. Frings FX: the 6 models on the percussive input, two at Polyphony 4.
+SOUNDS = {'Plates': ['0=%r' % (e / 23) for e in (0, 8, 9, 14, 16, 20)],
+          'Frings': ['0=%r,5=0' % (m / 5) for m in range(6)] + ['0=0.4', '0=0.8'],
+          'FringsFX': ['0=%r,8=0' % (m / 5) for m in range(6)] + ['0=0,8=1', '0=1,8=1']}
 
 
 def gains(a, s):   # core/engine/OutputPair.h pairGains
     q = min(a, 1 - a) * s
     return (1 - a) + q, a - q, (1 - a) - q, a + q
 
-for plugin in ('Plaits', 'Rings', 'RingsFX'):
+for plugin in ('Plates', 'Frings', 'FringsFX'):
     print('-- %s' % plugin)
     for snd in SOUNDS[plugin]:
         pre = ',' + snd

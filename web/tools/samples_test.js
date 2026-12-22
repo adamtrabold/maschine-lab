@@ -1,4 +1,4 @@
-// Samples source: open a folder, kit mapping, play into Rings FX, reassign, loop. Screens at 390 and 1440.
+// Samples source: open a folder, kit mapping, play into Frings FX, reassign, loop. Screens at 390 and 1440.
 // node web/tools/samples_test.js <folder of WAVs with subfolders, e.g. sd/Kit A, sd/Kit B>
 const {chromium}=require('playwright');
 const DIR=process.argv[2]||'/tmp/sd';
@@ -8,7 +8,7 @@ for(const [w,h,tag] of [[390,844,'phone'],[1440,900,'desk']]){
  const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,hasTouch:w<600,isMobile:w<600});const p=await ctx.newPage();
  p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')errs.push(tag+': '+m.text())});p.on('pageerror',e=>errs.push(tag+' '+e.message));
  await p.addInitScript(()=>{try{localStorage.setItem('ml-sound','off')}catch(e){}});   // no first-visit Sound dialog
- await p.goto((process.env.URL||'http://localhost:8765/index.html')+'#rings-fx');await p.evaluate(()=>document.fonts.ready);
+ await p.goto((process.env.URL||'http://localhost:8765/index.html')+'#frings-fx');await p.evaluate(()=>document.fonts.ready);
  await p.click('#dk-snd');await p.waitForTimeout(1000);
  await p.click('#dk-srcsel button[data-s="samples"]');await p.waitForTimeout(200);
  await p.screenshot({path:`${OUT}${tag}-16-samples-empty.png`});

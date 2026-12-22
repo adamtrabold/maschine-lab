@@ -36,7 +36,7 @@ at edb3122 plus this round's fixes).
    show" on, look at page 1: the note says "Page 1 with Random Mod swapped in. … moves to the
    front of page 2", but the slot shows **Patch**. *Design call* (wording); not changed. (int;
    final B)
-3b. **Rings FX Vel Target: page and worklet disagree.** `ROLEDEF` in `site/index.html` sets it to
+3b. **Frings FX Vel Target: page and worklet disagree.** `ROLEDEF` in `site/index.html` sets it to
    2, `NO_KNOB` in `site/engine-worklet.js` to 0. Inaudible today: the effect forces Vel Target
    off. Fixed for good by item 14. (int; final B)
 3c. **The page hard-depends on `site/param-tables.js`.** Delete or rename it and load the page:
@@ -99,12 +99,12 @@ Move to "Done" once `fix/code` lands on `main`.
 15. **stmlib `Random` is one static shared by all instances**: a benign data race if the host runs
     instances on parallel threads; Random Mod doesn't use it. Upstream, can't be edited. (p; HO)
 16. **`wanderSeed`'s static counter isn't thread-safe** (constructor only; benign). (R2 nit)
-17. **`kMaxParams` is 64** (`core/params/ParamTable.h`); Plaits uses 54 (55 with Patch, since spec v1.7). Why: headroom
+17. **`kMaxParams` is 64** (`core/params/ParamTable.h`); Plates uses 54 (55 with Patch, since spec v1.7). Why: headroom
     for new rows. (map)
 18. **Comment merged onto one line**, `plugins/plugins/resonator/ResonatorEngine.h`
     (`nonFiniteResets_` comment after `testNanAtBlock_`). (R4 round 2 nit)
 19. **`plugin_checks.sh` §15 no longer shows the FX Clip cutting** (the input clip leaves nothing
-    over full scale); Rings' Clip test covers the shared path. (R2 nit; R4)
+    over full scale); Frings' Clip test covers the shared path. (R2 nit; R4)
 20. **Random Mod checks pass by fixing the seed**, not by making `tools/steps.py` robust. (R2 nit)
 21. **Test 17a counts strums but not their times.** (R3 nit)
 22. **Synced LFOs aren't bit-exact across host block sizes** (re-lock to song position every
@@ -133,22 +133,22 @@ Move to "Done" once `fix/code` lands on `main`.
     does (same LOG entry). (fix/docs round)
 
 74. ~~**Beads: guard three upstream faults in the future engine shim**~~ fixed on `beads/build` (`plugins/plugins/beads/DelayGuard.h`, `BeadsCore.cpp`).
-75. ~~**Site pages don't cover the Beads spike.**~~ now item 71.
+75. ~~**Site pages don't cover the Beads spike.**~~ now item 86.
 
 ### Owner / design decisions waiting (flag, don't decide)
 59. ~~**Should the published site include `site/NOTES.md`?**~~ closed 2026-12-21: the owner
     answered "Keep them off (Recommended)" (house rules Q7, `design/owner.md`); `docs/BUILDING.md`
     §10 now leaves every `.md` in `site/` out of the publish, and the site was republished
     without it (`docs/LOG.md`, "House rules adopted"). (final code re-review)
-25. **Rings FX has no bypass parameter** (validator note). *Parked by the owner.* (p; HO; R1)
-26. **Freeze names, class IDs and row order before sharing**; rename (Mutable asks derivatives not
-    to keep the module names). *Parked until after the device test.* (p; HO)
-27. **Plaits level**: −18 dB per voice (one voice peaks around −20 dBFS); quiet on a phone. (R1;
+25. **Frings FX has no bypass parameter** (validator note). *Parked by the owner.* (p; HO; R1)
+26. **Freeze names, class IDs and row order before sharing.** Renamed 2026-12-21 (Plates, Frings,
+    Frings FX, new class IDs); freezing is *parked until after the device test.* (p; HO)
+27. **Plates level**: −18 dB per voice (one voice peaks around −20 dBFS); quiet on a phone. (R1;
     w; p)
-28. **Plaits over full scale at non-48 kHz host rates** (inter-sample peaks via the resampler; up
+28. **Plates over full scale at non-48 kHz host rates** (inter-sample peaks via the resampler; up
     to 1.49 at 88.2 k with random automation). Not a bug (R4); level is the owner's call. (R3; R4;
     HO)
-29. **Rings FX category is `Fx|Modulation`**; `Fx|Filter` or `Fx|Reverb` might fit better. Ask
+29. **Frings FX category is `Fx|Modulation`**; `Fx|Filter` or `Fx|Reverb` might fit better. Ask
     whether the Maschine+ sorts by it. (R1 finding 7; R2)
 30. **Velocity does nothing on the Peace models at Vel Target = Strike.** (R2 finding 3)
 31. **"Amt 50 %" means different things per jack** (curves differ per input). Designers should
@@ -164,12 +164,12 @@ Move to "Done" once `fix/code` lands on `main`.
 36. **Builder choices the spec left open** (12 items in `plugins/NOTES.md` "Builder choices"):
     confirm or change. (p)
 
-62. ~~**Rings' blend polarity is a trade-off**~~ decided by the owner, 2026-12-21: automatic level
+62. ~~**Frings' blend polarity is a trade-off**~~ decided by the owner, 2026-12-21: automatic level
     matching ("Yes do it for any settings  that get quieter"); with it the plain ODD + EVEN keeps
     more of the sound than the inverted one, so the blend adds them as the module does (spec v1.7
     "Outputs"). (outputs, 2026-12-21)
 63. **The page-1 build's IDs differ from the default build's after Patch** (*owner*, before that
-    build is ever used). Patch kept its ID (Plaits 53, Rings 44, Rings FX 45) so no ID moved and the
+    build is ever used). Patch kept its ID (Plates 53, Frings 44, Frings FX 45) so no ID moved and the
     harnesses stay byte-identical; Spread and Odd > Even come after it there. A project saved with
     one build and opened in the other reads those IDs as different knobs. Neither build of v1.7 has
     shipped; the alternative (Patch always last, after the new rows) would need old page-1 saves
@@ -181,16 +181,16 @@ Move to "Done" once `fix/code` lands on `main`.
     the peak cap (2026-12-21, "Yes, remove the cap"), so blends now match in full. (outputs)
 66. ~~**The peak rule ducks hits.**~~ closed with 65: no peak cap, no ducking. What is left is the
     boost itself falling over 20 ms where a blend stops cancelling (largest applied-gain step 3.9 dB
-    per 10 ms, Rings String Polyphony 2; median 1.4 dB). (outputs)
-67. **Level matching overshoots on one sound** (Rings FX Modal, Polyphony 4, percussive input):
+    per 10 ms, Frings String Polyphony 2; median 1.4 dB). (outputs)
+67. **Level matching overshoots on one sound** (Frings FX Modal, Polyphony 4, percussive input):
     within each hit the blend swings between cancelling and adding, and the boost made up on the
     first part carries into the second for its 20 ms fall: +0.7 dB above the outputs heard
     separately over the whole render (the check allows this one sound up to +1.0 dB, elsewhere
     +0.5). A shorter fall leaves other sounds short; no setting tried met both (simulated over 22
     sounds). (outputs, 2026-12-21)
-68. **Matched blends can peak above full scale on Plaits** (no clip switch there): the peak cap is
+68. **Matched blends can peak above full scale on Plates** (no clip switch there): the peak cap is
     gone by the owner's choice, and the measured peaks go up to +5.7 dB above the louder output.
-    Plaits' 1/8 voice gain leaves 18 dB of room for one voice, so overs need several loud voices.
+    Plates' 1/8 voice gain leaves 18 dB of room for one voice, so overs need several loud voices.
     (outputs, 2026-12-21)
 69. **The checks don't pin the level matching's own numbers** (fresh review of 29653b7).
     `plugins/tests/bitidentity_expected.txt` lets a listed render change by any amount (halving the
@@ -199,14 +199,27 @@ Move to "Done" once `fix/code` lands on `main`.
     (100 ms power, 100 ms rise, 20 ms fall, 10 ms warm start) or the +12 dB limit themselves. Why: a
     later change to them would pass unnoticed. Fix: record each listed render's expected level (or
     hash) and test the constants and the limit directly. (review, 2026-12-21)
+70. ~~**The rename kept the state magics `RRES`, `RRFX` (and `PVOI`).**~~ Decided by the owner,
+    2026-12-21: "Change it too" → the tags are `PLTS`, `FRNG`, `FRFX`; saves of the earlier builds
+    don't load; `tests/renamed.py` maps the baseline's tags for the harness (only bytes 0–3).
+    (rename, 2026-12-21)
+71. **Old names left in shared identifiers**, not renamed so the Beans and Clowns branches merge
+    cleanly (owner: "I'll have them deal with the internals"): `plaits_flow`, `rings_flow` and the
+    `{{PLAITS}}` / `{{RINGS}}` placeholders in `web/tools/site_pages/gen.py` and
+    `architecture.body.html`; the web glue's `rr_*` exports. Rename when nobody else is editing
+    them. (rename, 2026-12-21)
+72. **The renamed build hasn't been on the Maschine+.** Plates, Frings and Frings FX were ticked as
+    working on the builds before the rename; the new class IDs mean a fresh RESCAN, and the old
+    `Plaits.vst3`, `Rings.vst3`, `RingsFX.vst3` folders should be deleted from the card
+    (`INSTALL.md` §3). (rename, 2026-12-21)
 
-### Beads (`beads/build`, 2026-12-21; numbered 62–67 there until the merge with `main`)
-70. **Beans on the web playground.** STRUCTURE "Adding a plug-in" step 9. Not started: the owner asked for the
+### Beads (`beads/build`, 2026-12-21; renumbered at the merges with `main`)
+85. **Beans on the web playground.** STRUCTURE "Adding a plug-in" step 9. Not started: the owner asked for the
     Maschine plug-ins first. `site/param-tables.js` doesn't have their tables yet. (coordinator)
-71. **Architecture page: Beans, `MultiRateAdapter`, `StateSection`** aren't on `site/architecture.html`, and
+86. **Architecture page: Beans, `MultiRateAdapter`, `StateSection`** aren't on `site/architecture.html`, and
     `DESCRIBES` in `gen.py` is behind; the generator refuses to run until both are done. Open, as
     STANDARDS §6 allows. (`beads/build`)
-72. **Marbles' LagProcessor reads one value past its curve** when a phase rounds to 1.0
+87. **Marbles' LagProcessor reads one value past its curve** when a phase rounds to 1.0
     (`marbles/random/lag_processor.cc`, `lut_raised_cosine`): every plug-in, Random LFO shape and Random
     Mod. Multiplied by 0, so silent. Reproduce: `tests/beads_sanitizers.sh quick` (the known report). Fix:
     keep the phase below 1 in `engine/Wander.h` and `LfoVoice`; the shared `.so` bytes change. (`beads/build`)
@@ -240,7 +253,7 @@ Move to "Done" once `fix/code` lands on `main`.
 37a. **Beans device test** (`INSTALL.md` "Beans"): above all, save, close and reopen with a frozen Beans FX;
     a state is 785 KB. (design/beads/spec.md)
 37. **Device test** (`INSTALL.md`; HANDOFF Job 2): page 2+ visible?, per-note pressure, MIDI into
-    an insert effect, label redraw, tempo/song position, CPU on the Atom, transport cutting Rings
+    an insert effect, label redraw, tempo/song position, CPU on the Atom, transport cutting Frings
     tails, Pitch Hold by ear, pad 1's note number, note-name octave (R3 finding 5), whether the
     Maschine+ sends 0-sample blocks (R1). (p; HO; R1; R3)
 38. **Then, by result:** if only page 1 shows, the page-1 plan (Macros if test 6 passes, else the
@@ -261,7 +274,7 @@ Fixed by the refactor and integration (2026-12-21, `refactor/integrate`):
 - `dist/` and `mi.wasm` were 3051426's builds → rebuilt from the refactored code, **05290c6**.
 - zig not pinned in the native build → **71755e8**.
 - Page and worklet typed their own knob tables → `site/param-tables.js`, **906859a**; web glue's
-  copy of the Rings FX Mix → `core/engine/DryWetMix.h`, **0d44d71**.
+  copy of the Frings FX Mix → `core/engine/DryWetMix.h`, **0d44d71**.
 - `build-prof.sh` wrong file and flags → `web/build.sh --prof`, **d002aa5**; `package.sh` wrote
   `plugins/dist/` → top-level `dist/`, **d002aa5**.
 - `LAB_PAGE1_PATCH` scope, `lab_mi` linking the VST3 SDK, a stale `rate_tests.cpp` comment →
