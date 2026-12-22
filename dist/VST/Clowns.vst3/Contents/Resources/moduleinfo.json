@@ -1,0 +1,32 @@
+{
+  "Name": "Clowns",
+  "Version": "0.1.0",
+  "Factory Info": {
+    "Vendor": "WIP Lab",
+    "URL": "",
+    "E-Mail": "",
+    "Flags": {
+      "Unicode": true,
+      "Classes Discardable": false,
+      "Component Non Discardable": false,
+    },
+  },
+  "Classes": [
+    {
+      "CID": "F29BDA98B9DDA677EA9ACA22A74D9EBF",
+      "Category": "Audio Module Class",
+      "Name": "Clowns",
+      "Vendor": "WIP Lab",
+      "Version": "0.1.0",
+      "SDKVersion": "VST 3.8.1",
+      "Sub Categories": [
+        "Instrument",
+        "Synth",
+      ],
+      "Class Flags": 0,
+      "Cardinality": 2147483647,
+      "Snapshots": [
+      ],
+    },
+  ],
+}

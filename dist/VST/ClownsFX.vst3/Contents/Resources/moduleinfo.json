@@ -1,0 +1,32 @@
+{
+  "Name": "ClownsFX",
+  "Version": "0.1.0",
+  "Factory Info": {
+    "Vendor": "WIP Lab",
+    "URL": "",
+    "E-Mail": "",
+    "Flags": {
+      "Unicode": true,
+      "Classes Discardable": false,
+      "Component Non Discardable": false,
+    },
+  },
+  "Classes": [
+    {
+      "CID": "E4B54E6CB65207D99B60F083E7EEDC37",
+      "Category": "Audio Module Class",
+      "Name": "Clowns FX",
+      "Vendor": "WIP Lab",
+      "Version": "0.1.0",
+      "SDKVersion": "VST 3.8.1",
+      "Sub Categories": [
+        "Fx",
+        "Modulation",
+      ],
+      "Class Flags": 0,
+      "Cardinality": 2147483647,
+      "Snapshots": [
+      ],
+    },
+  ],
+}
