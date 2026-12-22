@@ -28,8 +28,10 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   (`web/NOTES.md`). `bitidentity_web.js`: Plaits, Rings and Rings FX as before (595 identical, 6 as listed).
   `page_dump.js`: those three differ only in the header, picker and credits; 24 of 26 `panel_shots.js` stills identical,
   the other two show the header. No console errors, no new sideways scroll. `ctest` 6/6. Architecture page regenerated.
-- **Not run:** WebKit (its download is blocked here) and a real iPhone. Impeccable: one more finding (22, was 21), the
-  10.5 px section heading every section uses.
+- **Not run:** WebKit (its download is blocked here) and a real iPhone. Impeccable: 22 findings, was 21. The extra one is
+  inherited, not new styling: the site's existing 10.5 px section heading (`h2.sec`), on the new Grains section. Left as it is.
+- **Jacks notes per plug-in:** Beans and Beans FX have their own (Random, both halves of Amt, Note; `design/beads/spec.md` "Jacks")
+  and don't show the Plaits drum kit. Plaits' and Rings' are unchanged.
 
 ## 2026-12-21 — Status table in the README, kept up to date by every agent (landed, `main`)
 - **What:** `README.md` "Status": one row per plug-in, five stages. New rule: whoever moves a plug-in a stage updates its row on `main` right away (`CLAUDE.md` 6, `docs/PROCESS.md` "Keeping records", `docs/STANDARDS.md` §8). Recorded: Plates, Frings and Frings FX work on the owner's Maschine+.

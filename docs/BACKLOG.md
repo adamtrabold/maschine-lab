@@ -221,8 +221,8 @@ Move to "Done" once `fix/code` lands on `main`.
 83. **Beans' Pitch reads "-0.0 st"** just left of the middle (travel -0.056 to -0.070): `formatPitchTravel` in
     `BeadsParams.h` rounds a tiny negative. The page shows "+0.0 st". (`beans/web`)
 84. *Design calls:* newest sound at the diagram's **left** (as Time reads; `design/beads/concepts/shared.md` says right,
-    `jam.md` turn 2 left); whether Freeze also belongs by the pads; the Jacks section's side notes still speak of Plaits
-    (Takeover, "a kit from one Plaits"). (`beans/web`)
+    `jam.md` turn 2 left); whether Freeze also belongs by the pads. Coordinator,
+    2026-12-21: keep both as built while the owner looks at the stills. (`beans/web`)
 
 ## Next up
 

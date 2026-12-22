@@ -592,17 +592,26 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <h2 class="sec">Jacks: patch cables</h2>
       <div class="lh"><b>Src · Amt · Shape · Rate</b><span class="ink2" id="j-code">Plaits pages 4–6</span></div>
       <div class="lf">One source per input, like one cable per jack</div>
+      <div id="j-notes">
       <div class="slip top"><b>Env / Off</b>unpatched · exactly the module</div>
       <div class="slip"><b>Takeover</b>Plaits Timbre, Morph, FM: a cable stops that Env knob</div>
       <div class="slip"><b>LFO</b>each jack its own · Phase Free or Note</div>
       <div class="slip"><b>Note</b>each pad its own value · a kit from one Plaits</div>
+      </div>
+      <div id="j-notesB" hidden>
+      <div class="slip top"><b>Random</b>unpatched · the module’s own randomness</div>
+      <div class="slip"><b>Amt right</b>unpatched: even randomness · patched: how much of the source</div>
+      <div class="slip"><b>Amt left</b>unpatched: mostly small changes · patched: the source sets how much randomness</div>
+      <div class="slip"><b>Off</b>Density and Assign start unpatched · their Amt is a plain amount</div>
+      <div class="slip"><b>Note</b><span id="j-noteB"></span></div>
+      </div>
       <p class="oneline" id="j-line"></p>
     </div>
     <div class="work">
       <div class="fig"><svg id="jackview" height="10" role="img" aria-label="Which source is patched into which input"></svg></div>
       <div class="legend"><span>Lines are cables · the label is Amt · tap a source box, then an input, to patch it; tap an input to unpatch</span></div>
       <div class="mini-h" style="margin-top:22px">Note as a source <span class="ink2" style="font-weight:500">· pads from Note Base up</span></div>
-      <div class="figrow">
+      <div class="figrow" id="kit-row">
         <button class="btn" id="kit-load">Load the drum kit (Plaits)</button>
         <span class="ink2" style="font-size:12.5px" id="kit-t">Engine Kick · Model Src Note 100% · Pitch C2</span>
       </div>
@@ -2116,7 +2125,9 @@ function drawJacks(){
       txt(svg,x1-6,y1-(RH-8)/2-3,lab,{size:10.5,anchor:'end'})}
   });
   const take=CUR==='P'?'Timbre, Morph and FM: a cable takes over from that Env knob (voice.cc). Level: a tremolo that only moves a sounding note.':'Each jack adds to its knob, as cv_scaler.cc.';
-  $('#j-line').textContent=isBeans(CUR)?'Random is unpatched: the module’s own randomness, set by Amt. A cable takes its place.':take;$('#j-code').textContent=PL[CUR].code+' pages 4–6';
+  $('#j-line').textContent=isBeans(CUR)?'A cable takes the place of the randomness.':take;$('#j-code').textContent=PL[CUR].code+' pages 4–6';
+  $('#j-notes').hidden=$('#kit-row').hidden=isBeans(CUR);$('#j-notesB').hidden=!isBeans(CUR);
+  $('#j-noteB').textContent=CUR==='BX'?'at Amt 100%, pads 1–16 spread Time from now to the oldest sound · Pitch moves a semitone per note':'at Amt 100%, pads 1–16 spread Wave across the bank · Assign to Bank moves one bank per note';
   drawPads();
 }
 const KIT=['Kick','Snare','Hi-Hat'];
