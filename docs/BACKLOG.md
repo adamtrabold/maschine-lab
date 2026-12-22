@@ -132,6 +132,15 @@ Move to "Done" once `fix/code` lands on `main`.
     the owner's skill (design-buds) and keeps only this project's specifics, as `docs/PROCESS.md`
     does (same LOG entry). (fix/docs round)
 
+62. **Beads: guard three upstream faults in the future engine shim** (`design/beads/tech.md`, "Faults to
+    guard"). Two crash the host (a clock tick right after delay mode starts, or very fast ticks, while
+    frozen; density CV fully down at one knob spot while frozen); one reads past the wave table.
+    Reproduce the first: `beads_render granular --size 1 --density 0 --seconds 3 --freeze 1:3
+    --seed-at 1.498,1.998 --out x.wav`. (beads spike)
+63. **Site pages don't cover the Beads spike.** `plugins/` changed (a library and two tools), so
+    `web/tools/site_pages/gen.py` will refuse to run until the pages and `DESCRIBES` are updated; do it
+    when Beads becomes a plug-in or the spike lands. (beads spike)
+
 ### Owner / design decisions waiting (flag, don't decide)
 59. ~~**Should the published site include `site/NOTES.md`?**~~ closed 2026-12-21: the owner
     answered "Keep them off (Recommended)" (house rules Q7, `design/owner.md`); `docs/BUILDING.md`

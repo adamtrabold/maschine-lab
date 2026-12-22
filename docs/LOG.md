@@ -15,6 +15,16 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Beads DSP spike (branch `beads/dsp-spike`, exploratory)
+- **What:** `mi_beads` in `plugins/upstream/CMakeLists.txt` (upstream unmodified, two small stand-ins in
+  `upstream/beads_shim/`); `tools/beads_render` (reference renderer and CPU bench) and `beads_probe`
+  (single-fact checks). No plug-in, no parameters, no web change.
+- **Why:** facts for the designers before Beads is designed; findings are in `design/beads/tech.md`
+  (on the Beads design branch).
+- **Owner:** 2026-12-21: "let’s build another module — mutable instruments’ beads. Get a team goin."
+- **Proof:** the three plug-ins rebuild byte-identical to `dist/` (`.so` sha256), validator 47/0 × 3,
+  ctest 4/4; 37 Beads renders repeat byte for byte with no NaN; ASan/UBSan run on the same cases.
+
 ## 2026-12-21 — Two-output pattern recorded on main ahead of the outputs change
 - **What:** STANDARDS §4 row and STRUCTURE "Patterns" for modules with two different outputs (A > B knob, Spread −100..+100, last page, defaults reproduce the module, automatic level matching where a blend gets quieter).
 - **Why:** the owner started new module teams from main; the pattern lives on `feat/outputs` until it lands, so it is recorded here first. The code and gain law follow when that branch lands.

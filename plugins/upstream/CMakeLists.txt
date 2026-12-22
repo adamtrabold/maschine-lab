@@ -53,6 +53,22 @@ mi_dsp_library(mi_marbles
     ${MI_ROOT}/marbles/resources.cc)
 target_link_libraries(mi_marbles PUBLIC mi_stmlib)
 
+# Beads (spike, 2026-12-21): the granular processor and its wavetable synth, plus the firmware's input
+# gain stage (gain_control.cc, not in dsp/ but part of the sound). beads_shim/ stands in for the one
+# driver header that file includes and silences a debug print; see the comments there.
+mi_dsp_library(mi_beads
+    ${MI_ROOT}/beads/dsp/delay_clock.cc
+    ${MI_ROOT}/beads/dsp/delay_controller.cc
+    ${MI_ROOT}/beads/dsp/mu_law.cc
+    ${MI_ROOT}/beads/dsp/processor.cc
+    ${MI_ROOT}/beads/dsp/synth.cc
+    ${MI_ROOT}/beads/dsp/trigger_generator.cc
+    ${MI_ROOT}/beads/gain_control.cc
+    ${MI_ROOT}/beads/resources.cc)
+target_include_directories(mi_beads BEFORE PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/beads_shim)
+target_compile_options(mi_beads PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/beads_shim/quiet_test_build.h)
+target_link_libraries(mi_beads PUBLIC mi_stmlib)
+
 # The sample-rate converter between the DSP's fixed 48 kHz and the host's rate:
 # the resampler of SpeexDSP (BSD-3-Clause), single-precision float, SSE inner loops (no AVX).
 set(SPEEX_ROOT ${CMAKE_SOURCE_DIR}/third_party/speexdsp)
