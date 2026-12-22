@@ -131,3 +131,54 @@ It answers job 8 at a glance, fits a phone and uses the page's existing inks. Dr
 - **Director:** is the string the heart of the page, or decoration?
 
 NEXT: design director — judge the column-aligned pages, the renames and FX-first before concepts.
+
+## Turn 3: design director, 2026-12-21
+
+Random draw: tide tables / turn it upside down / the opposite job.
+
+### The direction: one loop becomes a kit
+Everyone uses Beads to dissolve sound into fog. Do the opposite: **catch a loop and play it as hits.**
+
+He already asked for this: *"i could hit a kick then snare then hi hat or whatever with one cable and one module."* On Plaits the answer was the **Note** source. On Beads FX:
+- Freeze. Seed = Pads, Density in the middle, Time Src = Note.
+- Each pad plays its own place in the caught sound. Raise Size and Reverb: fog again.
+
+So the numbered pads need no feature of their own: they're a jack we already have. In Delay, frozen, that jack picks the slice.
+
+**Tide-table version:** with Seed on Clock, pads count *steps ago*, not sixteenths of the memory, which only land on the beat at a few tempos. Builder: possible?
+
+Pads must reach effects (device test 3). Fallback: a synced S&H on Time shuffles the caught loop, hands off.
+
+### Rulings
+- **Two plug-ins: yes**, like Rings and Rings FX; he said *"I want rings fx too."* Show them as one module.
+- **FX first: yes**, for design and first listen; both land together.
+- **Page 2 under page 1: yes.**
+- **Freeze goes on the instrument's page 1.** Turn 2 calls it the reason the instrument exists, then hides it. It takes slot 1 on both; Bank moves to page 2, slot 1. If only page 1 shows, Bank replaces Reverb.
+- **Bank and Wave: yes.** His test for a label: *"i just want to know what the word means."* Feedback doesn't fit a wave bank at all.
+- **Grains becomes `Osc>Grains`** (10 characters). "Grains" reads as a count, which is Density's job. It's a mix inside the sound, so still no Spread.
+- **`Random` as the unpatched source: yes.**
+- **Dropping Random Mod: yes, but tell him.** He asked for it, with clock sync. Built-in randomness covers change per grain; Random and S&H LFOs cover the clocked part.
+- **Saving the catch in the project: yes**, if the builder can. The module keeps its own.
+
+### Dropped
+- **The `Grains / Delay` knob.** Switching takes 1.5 s, so it can't be punched in. Park Size at the top; Freeze is the punch.
+
+### A hole in "play over your frozen chord"
+The steady tone and the grains leave the engine already mixed (synth.cc:119). An ADSR after that closes both and cuts the reverb tail. Grains end by themselves, so **only the steady tone needs the ADSR.** Builder: can we shape it alone, from our own folder, without editing upstream? If not, this shrinks to a held chord with no lead.
+
+### The string: heart, on one condition
+It's the heart if you can **play it**; otherwise it's decoration. Drag along the line for Time, stretch a bead for Size, lift it for Pitch. The knobs still do everything alone. He said *"the visual is helpful"* and *"text is hard."*
+
+The page already takes a microphone and samples, so the first five seconds are: say something, hit Freeze, play your voice on the pads.
+
+The instrument has no recording, so its line must look different: a row of waves, no "newest" end.
+
+### Only he can decide
+Ask with buttons, beside something he can hear:
+1. **Loudness at Dry/Wet 0%.** The module drops a loop about 2.5 dB. Match the original, or keep the drop? He's said *"just do it like the actual module does"* and, about Rings' blend, to fix *"any settings  that get quieter."* I'd match.
+2. **Chords on the instrument.** The module plays one pitch at a time. Share held notes among the grains, or last note only? I'd share, but it's our invention.
+
+### Verdict
+No second pass. Go to `jobs.md`, adding **"play a caught loop as hits."** Concepts should differ in kind: **Kit** (pads first), **Hold** (freeze and play over it), **String** (the page as the instrument).
+
+NEXT: builder — measure the ADSR split, steps-ago pads, live grain reporting and saving the catch, while the systems designer writes `jobs.md`.
