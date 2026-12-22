@@ -26,7 +26,9 @@ using lab::params::Scale;
 #endif
 
 inline constexpr const char *kModeNames[kNumModes] = {"Granular", "Stretch", "Loop", "Spectral", "Oliverb", "Resonestor"};
-inline constexpr const char *kQualityNames[4] = {"1s Stereo", "2s Mono", "4s Lofi St", "8s Lofi Mo"};
+inline constexpr const char *kQualityNames[Firmware::kNumQualities] = {"1s Stereo", "2s Mono", "4s Lofi St", "8s Lofi Mo",   // the module's
+                                                                     "4s Stereo", "4s Mono", "8s Lofi St"};
+inline constexpr const char *kAutoFreezeNames[kNumAutoFreeze] = {"Off", "4 bars", "2 bars", "1 bar", "1/2", "Gaps"};
 inline constexpr const char *kStringQualityNames[4] = {"Stereo", "Mono", "Lofi St", "Lofi Mo"};   // Clowns records nothing
 inline constexpr const char *kBlendToNames[4] = {"Dry/Wet", "Spread", "Feedback", "Reverb"};
 inline constexpr const char *kOffOnNames[2] = {"Off", "On"};
@@ -62,7 +64,7 @@ inline constexpr P kFeedbackRow = percentRow("Feedback", 0, kRoleFeedback);
 inline constexpr P kSpreadRow = percentRow("Spread", 0.5, kRoleSpread);
 inline constexpr P kReverbRow = percentRow("Reverb", 0, kRoleReverb);
 inline constexpr P kBlendToRow = listRow("Blend To", 3, kBlendToNames, 0, kRoleBlendTo);
-inline constexpr P kQualityRow = listRow("Quality", 3, kQualityNames, 0, kRoleQuality);
+inline constexpr P kQualityRow = listRow("Quality", Firmware::kNumQualities - 1, kQualityNames, 0, kRoleQuality);
 
 inline constexpr P kModeRow = listRow("Mode", kNumModes - 1, kModeNames, kEffectStartMode, kRoleMode);
 inline constexpr P kStringQualityRow = listRow("Quality", 3, kStringQualityNames, 0, kRoleQuality);
@@ -134,8 +136,9 @@ enum EffectParamId : int32_t {
     kFxJacks = kFxBlendJack + 4,                                                                      // pages 4-7
     kFxLfoPhase = kFxJacks + 7 * 4,                                                                   // 52
     kFxBend,                                                                                          // 53
+    kFxAutoFreeze, kFxStripFreeze,                                                                    // 54-55
 #if LAB_PAGE1_PATCH
-    kFxPatch,                                                                                         // 54, page-1 build only
+    kFxPatch,                                                                                         // 56, page-1 build only
 #endif
     kNumEffectParams
 };
@@ -149,7 +152,9 @@ inline const auto kEffectParams = lab::params::concat(
     blendJackRows(lab::mi::kSrcNamesFx),                                                      // 20-23
     jackRowsAfterBlend(lab::mi::kSrcNamesFx),                                                 // 24-51
     rows::lfoPhase(kRoleLfoPhase),                                                            // 52
-    rows::bendRange(kRoleBendRange)                                                           // 53
+    rows::bendRange(kRoleBendRange),                                                          // 53
+    std::array{listRow("AutoFreeze", kNumAutoFreeze - 1, kAutoFreezeNames, kAutoOff, kRoleAutoFreeze),   // 54
+               listRow("Strip Frz", 1, kOffOnNames, 0, kRoleStripFreeze)}                      // 55
 #if LAB_PAGE1_PATCH
     , std::array{listRow("Patch", kNumFxPatchPresets - 1, patchNames(), 0, kRolePatch)}
 #endif
@@ -174,7 +179,7 @@ constexpr auto makeDisplayOrder(int count, int patch, int texture)
     return order;
 }
 inline constexpr auto kInstrumentDisplayOrder = makeDisplayOrder(kNumInstrumentParams, LAB_PAGE1_PATCH ? kInJacksEnd + 1 : -1, kInTexture);
-inline constexpr auto kEffectDisplayOrder = makeDisplayOrder(kNumEffectParams, LAB_PAGE1_PATCH ? kFxBend + 1 : -1, kFxTexture);
+inline constexpr auto kEffectDisplayOrder = makeDisplayOrder(kNumEffectParams, LAB_PAGE1_PATCH ? kFxStripFreeze + 1 : -1, kFxTexture);
 static_assert(kNumInstrumentParams <= lab::params::kMaxParams && kNumEffectParams <= lab::params::kMaxParams);
 static_assert(lab::params::isValidDisplayOrder(std::span<const uint32_t>(kInstrumentDisplayOrder.data(), kNumInstrumentParams),
                                                kNumInstrumentParams));

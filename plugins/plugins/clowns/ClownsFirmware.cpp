@@ -218,26 +218,58 @@ public:
         State *s = state_.get();
         s->~State();
         s = new (s) State();
-        s->processor.Init(s->large, sizeof(s->large), s->small, sizeof(s->small));
+        size_ = buffers(quality);
+        s->processor.Init(s->large, size_.large, s->small, size_.small);
         steps_.reset();
         random_ = kFirstRandom;
         mode_ = -1;
+        quality_ = quality;
         select(mode, quality);
     }
 
     void select(int mode, int quality) override
     {
         GranularProcessor &p = state_->processor;
-        if (mode == mode_ && quality == p.quality())
+        if (mode == mode_ && quality == quality_)
             return;
+        if (buffers(quality).large != size_.large) {   // another memory: from the start
+            start(mode, quality);
+            return;
+        }
         steps_.reset();
         p.set_playback_mode(static_cast<clouds::PlaybackMode>(mode));
-        p.set_quality(quality);
+        p.set_quality(moduleQuality(quality));
         mode_ = mode;
+        quality_ = quality;
         withRandom([&] { p.Prepare(); });
     }
     int mode() const override { return mode_; }
-    int quality() const override { return state_->processor.quality(); }
+    int quality() const override { return quality_; }
+
+    int recordingBlocks() const override { return static_cast<int>(samples() / (kBlock >> (lofi() ? 1 : 0))); }
+
+    float positionOf(float blocks, const FirmwareInputs &k) const override
+    {
+        const float back = blocks * static_cast<float>(kBlock >> (lofi() ? 1 : 0)), size = static_cast<float>(samples());
+        const float ratio = stmlib::SemitonesToRatio(k.pitch);
+        float start = 0.f, range = 1.f;   // Position p plays what is start + p x range samples back
+        if (mode_ == clouds::PLAYBACK_MODE_GRANULAR) {   // granular_sample_player.h ScheduleGrain()
+            float grain = stmlib::Interpolate(clouds::lut_grain_size, k.size, 256.0f);
+            if (ratio > 1.f)
+                grain = std::min(grain, size * 0.25f / ratio);
+            start = grain * ratio;
+            range = size - grain * ratio - grain;
+        } else if (mode_ == clouds::PLAYBACK_MODE_STRETCH) {   // wsola_sample_player.h ScheduleAlignedWindow()
+            const float window = stmlib::SemitonesToRatio((k.size - 1.f) * 60.f) * static_cast<float>(clouds::kMaxWSOLASize);
+            start = window;
+            range = size - 2.f * window / ratio - 2.f * window;
+        } else {   // looping_sample_player.h Play(), frozen: the loop ends there, so it starts with this spot
+            const float longest = size - clouds::kCrossfadeDuration;
+            start = clouds::kCrossfadeDuration + (0.01f + 0.99f * k.size * k.size * k.size) * longest;
+            range = longest * 15.f / 16.f;
+        }
+        return range > 1.f ? std::clamp((back - start) / range, 0.f, 0.9999f) : 0.f;
+    }
 
     bool process(const FirmwareInputs &k, const int16_t *in, int16_t *out) override
     {
@@ -263,7 +295,7 @@ public:
         withRandom([&] {
             p.Process(input, output, kBlock);
             if (mode_ == clouds::PLAYBACK_MODE_SPECTRAL)
-                steps_.run(p.*get(ProcessorVocoder()), *d, quality() & 1 ? 1 : 2, !spread_);
+                steps_.run(p.*get(ProcessorVocoder()), *d, mono() ? 1 : 2, !spread_);
             else
                 p.Prepare();
         });
@@ -279,16 +311,15 @@ public:
 
     size_t recordingSize() const override
     {
-        const bool mono = quality() & 1;
-        return mono ? 2 * 8 + sizeof(clouds::PersistentState) + kLargeBuffer
-                    : 3 * 8 + sizeof(clouds::PersistentState) + 2 * kSmallBuffer;
+        return mono() ? 2 * 8 + sizeof(clouds::PersistentState) + size_.large
+                      : 3 * 8 + sizeof(clouds::PersistentState) + 2 * size_.small;
     }
 
     size_t saveRecording(uint32_t *data) override
     {
         GranularProcessor &p = state_->processor;
         if (steps_.busy())
-            withRandom([&] { steps_.run(p.*get(ProcessorVocoder()), p.parameters(), quality() & 1 ? 1 : 2, true); });
+            withRandom([&] { steps_.run(p.*get(ProcessorVocoder()), p.parameters(), mono() ? 1 : 2, true); });
         clouds::PersistentBlock blocks[4];
         size_t count = 0;
         p.PreparePersistentData();
@@ -309,13 +340,12 @@ public:
             return false;
         clouds::PersistentState saved;
         std::memcpy(&saved, data + 2, sizeof(saved));
-        const bool spectral = mode_ == clouds::PLAYBACK_MODE_SPECTRAL, mono = quality() & 1;
-        const size_t memory = mono ? kLargeBuffer : kSmallBuffer;
-        const int32_t samples = static_cast<int32_t>(quality() & 2 ? memory : memory / 2) - kInterpolationTail;
-        if (saved.quality != quality() || (saved.spectral != 0) != spectral)
+        const bool spectral = mode_ == clouds::PLAYBACK_MODE_SPECTRAL;
+        const int32_t heads = static_cast<int32_t>(samples());
+        if (saved.quality != moduleQuality(quality_) || (saved.spectral != 0) != spectral)
             return false;
-        for (int i = 0; i < (mono ? 1 : 2) && !spectral; ++i)
-            if (saved.write_head[i] < 0 || saved.write_head[i] >= samples)
+        for (int i = 0; i < (mono() ? 1 : 2) && !spectral; ++i)
+            if (saved.write_head[i] < 0 || saved.write_head[i] >= heads)
                 return false;
         // The tags and sizes (LoadPersistentData checks them too, but half way through).
         const uint32_t *d = data;
@@ -340,9 +370,19 @@ private:
     {
         GranularProcessor processor;
         static_assert(kChannelMemory % 8 == 0);
-        alignas(8) uint8_t large[kLargeBuffer];
-        alignas(8) uint8_t small[kSmallBuffer];
+        alignas(8) uint8_t large[kMostMemory.large];
+        alignas(8) uint8_t small[kMostMemory.small];
     };
+    static_assert(buffers(5).large <= kMostMemory.large && buffers(5).small <= kMostMemory.small);
+    static_assert(buffers(6).large <= kMostMemory.large && buffers(6).small <= kMostMemory.small);
+    bool mono() const { return moduleQuality(quality_) & 1; }
+    bool lofi() const { return moduleQuality(quality_) & 2; }
+    /// Samples per channel (audio_buffer.h Init()).
+    size_t samples() const
+    {
+        const size_t bytes = mono() ? size_.large : size_.small;
+        return (lofi() ? bytes : bytes / 2) - kInterpolationTail;
+    }
     static constexpr uint32_t kFirstRandom = 0x21;   // stmlib/utils/random.cc
 
     // stmlib's random generator is one number for the whole process. Each engine keeps its own copy
@@ -359,6 +399,8 @@ private:
     SpectralSteps steps_;
     uint32_t random_ = kFirstRandom;
     int mode_ = -1;   // -1: not started
+    int quality_ = 0;
+    Buffers size_ = buffers(0);
     bool spread_ = true;
 };
 

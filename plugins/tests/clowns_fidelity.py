@@ -59,7 +59,7 @@ def main():
                             for name, value in k.items():
                                 ref += ['--' + name, value]
                             bundle = os.path.join(BUILD, 'VST3', 'Release', plugin + '.vst3')
-                            knobs = ([f'0={mode / 5}'] if fx else []) + [f'{ids["quality"]}={quality / 3}'] + [f'{ids[n]}={v}' for n, v in k.items()]
+                            knobs = ([f'0={mode / 5}'] if fx else []) + [f'{ids["quality"]}={quality / (6 if fx else 3)}'] + [f'{ids[n]}={v}' for n, v in k.items()]
                             plug = [os.path.join(BIN, 'vst3render'), '--rate', 32000, '--block', 32, '--seconds', SECONDS, '--out', tmp + '/plg.wav']
                             if fx:
                                 ref += ['--in', tmp + '/in.wav']

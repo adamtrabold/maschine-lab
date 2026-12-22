@@ -22,7 +22,7 @@
   const PANEL=['pos','size','ptch','dens','text','frz'],ENV=['eatk','edec','esus','erel'];
   const CLKEY={
     C:[...PANEL,'fb','dw','spr','rev','bto','qual','pitch','nbase','bend','lfoph',...ENV,...JACKS,'patch'],
-    G:['mode',...PANEL,'dw','spr','fb','rev','bto','ingain','qual','pitch','nbase',...ENV,...JACKS,'lfoph','bend','patch']};
+    G:['mode',...PANEL,'dw','spr','fb','rev','bto','ingain','qual','pitch','nbase',...ENV,...JACKS,'lfoph','bend','auto','sfrz','patch']};
   TABLE.C=LAB_PARAM_TABLES.clowns;TABLE.G=LAB_PARAM_TABLES['clowns-fx'];
   Object.assign(ROWKEY,CLKEY);
 
@@ -37,7 +37,7 @@
   // The texts that follow the mode (ClownsParams.h formatForMode).
   const CHORD=['Unison','Fat','Superfat','Fat Power','Fat Oct','Octaves','Power','Major','Major 7','Minor 7','Minor','Sus2','Major','Minor 9','Major 9','Min + 10','Maj + 10'];
   const chord=v=>{const x=v*16,i=Math.floor(x);return CHORD[i+(x-i>=.25&&i<16?1:0)]};
-  const GRAN=0,OLI=4,RES=5;
+  const GRAN=0,SPEC=3,OLI=4,RES=5,GAPS=5;
   const at=S=>S.mode??RES;   // Clowns has no Mode knob: it is Resonestor
   const word=words=>(v,S)=>PCT(v)+(!NO_REDRAW&&words[at(S)]?' '+words[at(S)]:'');
   const densText=(v,S)=>NO_REDRAW||at(S)!==GRAN?PCT(v):v>.47&&v<.53?'Trig only':PCT(v)+(v<.5?' even':' random');
@@ -88,12 +88,20 @@
       ...jack('jg','TRIG jack · going high is a Trig'),
     ];
     if(pl==='G')L.push(int('ingain',v=>(v>0?'+':v<0?MINUS:'')+Math.abs(v)+' dB',MINUS+'18…+6 dB','the INPUT GAIN pot',{q:[1]}));
+    if(pl==='G'){
+      const no=S=>S.mode===RES&&'not in Resonestor: it holds nothing';
+      L.push(en('auto','added, not on the module · holds the sound by itself',{dim:no,note:S=>[S.auto===GAPS?'You hear what comes in. When it stops for a beat, the last beat hangs until it starts again.'
+        :S.auto?'It listens for a beat, then holds that beat until the time is up. Freeze or the strip takes over while it holds.':'Bars: catches one beat and holds it for the rest. Gaps: fills the silences.',
+        ...(S.auto&&S.mode<SPEC?['While it holds, Position picks a spot in the caught beat, skipping the quiet parts.']:[])]}));
+      L.push(en('sfrz','added, not on the module · the touch strip holds the sound',{dim:no,note:S=>['Touch the strip past its first fifth: the sound holds. '+(S.mode<SPEC?'Slide to pick the spot, newest to oldest, skipping the quiet parts. ':'')+'Slide home to let go.']}));
+    }
     L.push(en('patch','page-1 fallback: a named patching setup',{fb:true}));
     return fromTable(pl,L);
   }
 
-  let held=false;   // the module's Freeze light, from the engine
-  globalThis.clownsHeld=on=>{held=on;updScreens();if(PL[CUR].how)PL[CUR].how()};
+  let held=0;   // who holds the sound, from the engine (Engine::heldBy())
+  const HOLDER=['','Held.','Held by the strip.','Held by AutoFreeze.'];
+  globalThis.clownsHeld=by=>{held=by;if(isFx(CUR)&&S().auto===GAPS&&by===3)return;updScreens()};   // Gaps holds between hits: too quick to read
 
   const jacksView=[['jp','Position'],['jz','Size'],['jd','Density'],['jt','Texture'],['jv','V/Oct'],['jb','Blend'],['jr','Freeze'],['jg','Trig']];
   const noteLabel=(k,a,i)=>k==='jv'?ST(Math.round(i*Math.sign(a)*a*a*a*a*10)/10)
@@ -125,7 +133,7 @@
   function engline(){
     const st=S();
     if(CUR==='C')return `<b>Each pad plays a chord.</b> Size picks it. For a drone, turn Density above 86%: the strings never stop.${held?' <b>Held.</b>':''}`;
-    return `<b>${mode()}</b> · A note: ${DOES.trig[st.mode]}. <b>${held?'Held.':st.frz?'Not held: a change emptied the memory. Turn Freeze Off and On again.':''}</b>`;
+    return `<b>${mode()}</b> · A note: ${DOES.trig[st.mode]}. <b>${held?(held===3&&st.auto===GAPS?'':HOLDER[held]):st.frz?'Not held: a change emptied the memory. Turn Freeze Off and On again.':''}</b>`;
   }
   // "How it plays": what every knob does in the chosen mode, and Freeze as a switch.
   function how(){
@@ -140,7 +148,9 @@
       <div class="slip top"><b>Note</b>${fx?'a Trig, with its pitch on V/OCT':'plucks the strings at that pitch'}</div>
       <div class="slip"><b>Note off</b>the sound carries on: the module has no VCA</div>
       ${fx?`<div class="slip"><b>Freeze</b>holds what is in the memory</div>
-      <div class="slip"><b>Memory</b>1 to 8 s, by Quality</div>
+      <div class="slip"><b>AutoFreeze</b>holds by itself, in time or in the gaps</div>
+      <div class="slip"><b>Strip Frz</b>the touch strip holds, and picks the spot</div>
+      <div class="slip"><b>Memory</b>1 to 8 s, by Quality · 4 s in full quality</div>
       <p class="oneline">The first four modes record what comes in and play it back. Oliverb and Resonestor work on it as it arrives.</p>`
       :`<div class="slip"><b>Drone</b>Density above 86%</div>`}
     </div><div class="work">
@@ -158,9 +168,11 @@
     pv:'Plates plays into Clowns FX. Pads play Plates (its knobs as set on the Plates tab).',
     mic:AUD.mic?'Microphone in. Use headphones, or it will feed back.':'Microphone: allow access when asked. Use headphones.',
     samples:'Your samples into Clowns FX, like the plug-in inserted on a Sound. Pads play their sample.'}[AUD.src]);
+  // The strip while Strip Frz is on: its first fifth is live (ClownsHolds.h kStripLive).
+  const stripNote=()=>S().sfrz&&S().mode!==RES&&!JACKS.some(k=>k.endsWith('src')&&S()[k]===4)?(PLAY.strip/127<.2?'live':'holding'):'';
   const common={tight:true,wires,engline,how,noteLabel,jacks:jacksView,howName:'modes',jackPages:'pages 3–7',
     jackLine:'Blend, Position, Size, Density, Texture and V/Oct add to their knob. Freeze and Trig are gates.'};
   PL.C={roledef:{0:RES,16:0},code:'Clowns',kind:'instrument · the Clouds module’s strings',line:'Plucked chords, or drones that never stop, played from the pads.',...common,howName:'knobs in detail'};
-  PL.G={code:'Clowns FX',kind:'effect · the Clouds module',fx:true,srcNote,line:'Records what comes in and plays it back in pieces, or rings and echoes with it.',...common};
+  PL.G={stripNote,code:'Clowns FX',kind:'effect · the Clouds module',fx:true,srcNote,line:'Records what comes in and plays it back in pieces, or rings and echoes with it.',...common};
   PL.C.params=clKnobs('C');PL.G.params=clKnobs('G');
 });

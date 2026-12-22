@@ -7,7 +7,8 @@
 //
 // In a saved project it is a section after the knobs (core/vst/StateSection.h: tag 'REC1', a version, a size,
 // a checksum). Its content, version 1, little-endian and permanent:
-//     uint32: mode (0-3), quality (0-3), the module's large and small buffer sizes in bytes; then the data
+//     uint32: mode (0-3), quality (0-6), that quality's large and small buffer sizes in bytes; then the data
+// (Qualities 4-6, the longer memories, came on 2026-12-22. An older build refuses them, as it refuses other sizes.)
 // A state without it has no recording, and opens unfrozen. `data` is what the module itself writes to its flash
 // memory when you press its save button.
 
@@ -82,7 +83,8 @@ inline std::vector<uint8_t> recordingToBytes(const Recording &r)
         for (int shift = 0; shift < 32; shift += 8)
             out.push_back(static_cast<uint8_t>(word >> shift));
     };
-    for (const uint32_t word : {r.mode, r.quality, uint32_t(Firmware::kLargeBuffer), uint32_t(Firmware::kSmallBuffer)})
+    const Firmware::Buffers size = Firmware::buffers(static_cast<int>(r.quality));
+    for (const uint32_t word : {r.mode, r.quality, uint32_t(size.large), uint32_t(size.small)})
         put(word);
     for (uint32_t i = 0; i < r.bytes / 4; ++i)
         put(r.data[i]);
@@ -99,7 +101,8 @@ inline bool recordingFromBytes(const std::vector<uint8_t> &in, Recording &r)
             | static_cast<uint32_t>(b[3]) << 24;
     };
     if (in.size() <= kRecordingHeader || in.size() % 4 != 0 || in.size() > kRecordingHeader + sizeof(r.data)
-        || word(0) > uint32_t(kSpectral) || word(1) > 3 || word(2) != Firmware::kLargeBuffer || word(3) != Firmware::kSmallBuffer)
+        || word(0) > uint32_t(kSpectral) || word(1) >= uint32_t(Firmware::kNumQualities) || word(2) != Firmware::buffers(static_cast<int>(word(1))).large
+        || word(3) != Firmware::buffers(static_cast<int>(word(1))).small)
         return false;
     r.mode = word(0);
     r.quality = word(1);

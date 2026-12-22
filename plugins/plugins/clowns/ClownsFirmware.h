@@ -31,18 +31,36 @@ class Firmware
 public:
     static constexpr int kBlock = 32;     // clouds.cc: codec.Start(32, ...)
     static constexpr int kRate = 32000;   // clouds.cc: codec.Init(..., 32000)
-    /// The memory of one stereo channel, in bytes: the one number that sets the recording time. The
-    /// module's own size (clouds.cc block_ccm): 1 s in stereo, 8 s in mono lo-fi. Granular can't
-    /// use more than 262,142 (design/clouds/feasibility.md, "Memory length"). A recording saved
-    /// with another size is refused.
+    /// The memory of one stereo channel, in bytes: the module's own size (clouds.cc block_ccm): 1 s in
+    /// stereo, 8 s in mono lo-fi. A recording saved with another size than its quality has is refused.
     static constexpr size_t kChannelMemory = 65536 - 128;
     /// The module's two buffers: one channel, and the other channel plus the workspace of the
     /// diffuser, reverb and pitch shifter (clouds.cc block_mem, 118784 bytes in all). In mono the
     /// larger one holds the recording.
     static constexpr size_t kSmallBuffer = kChannelMemory;
     static constexpr size_t kLargeBuffer = kChannelMemory + 53376;
+
+    /// Qualities 0-3 are the module's. 4-6 are 0-2 again with a longer memory: 4 s stereo, 4 s mono, 8 s lo-fi stereo,
+    /// the most Granular can address (131,071 samples; design/clouds/feasibility.md, "Memory length").
+    static constexpr int kNumQualities = 7, kModuleQualities = 4;
+    static constexpr int moduleQuality(int quality) { return quality < kModuleQualities ? quality : quality - kModuleQualities; }
+    static constexpr size_t kLongSamples = 131064;
+    struct Buffers
+    {
+        size_t large, small;   // bytes, as the module's two
+    };
+    static constexpr Buffers buffers(int quality)
+    {
+        switch (quality) {
+        case 4: return {2 * kLongSamples + kLargeBuffer - kSmallBuffer, 2 * kLongSamples};   // 16 bits, two channels
+        case 5: return {2 * kLongSamples, kSmallBuffer};                                     // 16 bits, mono
+        case 6: return {kLongSamples + kLargeBuffer - kSmallBuffer, kLongSamples};           // 8 bits, two channels
+        default: return {kLargeBuffer, kSmallBuffer};
+        }
+    }
+    static constexpr Buffers kMostMemory{2 * kLongSamples + kLargeBuffer - kSmallBuffer, 2 * kLongSamples};   // of any quality
     /// The most saveRecording() writes: a tag and a size per block, the 12-byte state, the memory.
-    static constexpr size_t kMaxRecording = 3 * 8 + 12 + 2 * kSmallBuffer;
+    static constexpr size_t kMaxRecording = 3 * 8 + 12 + 2 * kMostMemory.small;
     static_assert(2 * kSmallBuffer >= kLargeBuffer);
 
     virtual ~Firmware() = default;
@@ -58,6 +76,11 @@ public:
     /// One block, interleaved left/right. Returns false if the engine's own output has become
     /// NaN or infinite: the caller must start() it again.
     virtual bool process(const FirmwareInputs &inputs, const int16_t *in, int16_t *out) = 0;
+
+    /// How much the recording holds, in blocks (Granular, Stretch, Loop).
+    virtual int recordingBlocks() const = 0;
+    /// The Position that plays what was recorded `blocks` before the newest sound, with these controls.
+    virtual float positionOf(float blocks, const FirmwareInputs &inputs) const = 0;
 
     /// The module's "save" button: what its flash memory would hold, at most kMaxRecording bytes, a
     /// multiple of 4. Not for the modes without a recording (Oliverb, Resonestor).

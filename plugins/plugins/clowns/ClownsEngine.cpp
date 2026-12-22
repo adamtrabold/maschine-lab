@@ -59,7 +59,7 @@ Engine::Engine(bool effect)
 }
 
 int Engine::targetMode() const { return std::clamp(static_cast<int>(std::lround(targets_[kRoleMode])), 0, kNumModes - 1); }
-int Engine::targetQuality() const { return std::clamp(static_cast<int>(std::lround(targets_[kRoleQuality])), 0, 3); }
+int Engine::targetQuality() const { return std::clamp(static_cast<int>(std::lround(targets_[kRoleQuality])), 0, Firmware::kNumQualities - 1); }
 
 void Engine::reset()
 {
@@ -99,12 +99,14 @@ void Engine::reset()
         lfos_[j].reset();
     }
     follower_.reset();
+    holds_.reset();
 }
 
 void Engine::setTransport(const lab::mi::Transport &transport)
 {
     for (int j = 0; j < kNumJacks; ++j)
         clocks_[j].beginHostBlock(transport, jackSettings(j).rate);
+    holds_.clock().setTransport(transport);
 }
 
 lab::mi::JackSettings Engine::jackSettings(int jack) const
@@ -228,8 +230,10 @@ void Engine::change(int mode, int quality)
         firmware().start(mode, quality);
     else
         firmware().select(mode, quality);
-    if (wipes)
+    if (wipes) {
         frozen_ = false;
+        holds_.clear();
+    }
 }
 
 /// A project's recording (or the news that it has none) is waiting in loaded_.
@@ -254,6 +258,7 @@ void Engine::openRecording()
         change(fits ? targetMode() : static_cast<int>(r.mode), static_cast<int>(r.quality));
         firmware().start(mode_, quality_);
         frozen_ = firmware().loadRecording(r.data, r.bytes);
+        holds_.clear();
     });
     if (!done)
         return;
@@ -368,13 +373,15 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
     int16_t in[2 * kBlock], out[2 * kBlock];
     const bool haveInput = effect_ && inLeft && inRight;
     const float gain = haveInput ? std::pow(10.f, smoothed_[kRoleInGain] / 20.f) : 0.f;
-    float mono[kBlock] = {};
+    float mono[kBlock] = {}, dry[2][kBlock] = {}, power = 0.f;
     for (int s = 0; s < kBlock; ++s)
         for (int c = 0; c < 2; ++c) {
             float x = haveInput ? (c ? inRight : inLeft)[s] : 0.f;
             if (!std::isfinite(x))
                 x = 0.f;
             mono[s] += 0.5f * x;
+            dry[c][s] = std::clamp(x * gain, -1.f, 1.f);
+            power += dry[c][s] * dry[c][s];
             x = x * gain + kInputNoisePeak * (2.f * noise_.uniform() - 1.f);
             in[2 * s + c] = static_cast<int16_t>(std::lrint(std::clamp(x * 32768.f, -32768.f, 32767.f)));
         }
@@ -463,6 +470,19 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
     const float vOct = arrival.vOct + (bendTaken ? 0.f : bend_ * targets_[kRoleBendRange]) + jack[kJackVOct];
     k.pitch = std::clamp(pitchFromKnob(smoothed_[kRolePitch]) + smoothedVOct(vOct), -48.f, 48.f);
     k.freeze = frozen_;
+    Holds::Block hold;
+    if (effect_) {
+        // Resonestor has nothing to hold: there Freeze only stops its voices alternating.
+        const bool can = mode_ != kResonestor;
+        const bool strip = can && targets_[kRoleStripFreeze] >= 0.5f && !lab::mi::jackUse(jacks, kNumJacks).strip;
+        hold = holds_.next(can ? static_cast<int>(std::lround(targets_[kRoleAutoFreeze])) : kAutoOff, strip ? stripLp_ : 0.f, k.position, frozen_,
+                           power / (2 * kBlock), firmware().recordingBlocks(), blockSeconds);
+        k.freeze = k.freeze || hold.hold;
+        if (mode_ < kSpectral && hold.blocksBack >= 0.f)
+            k.position = firmware().positionOf(hold.blocksBack, k);
+        else if (mode_ < kSpectral && hold.listening && !frozen_)
+            k.position = 0.f;
+    }
     k.trigger = arrival.trig;
     k.gate = arrival.gate;
     trigs_ += arrival.trig;
@@ -479,11 +499,19 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
         return;
     }
     keepRecording();
+    const float levelStep = (hold.level - holdLevel_) / kBlock;
 
     constexpr float kFull = kChangeFadeBlocks > 0 ? static_cast<float>(kChangeFadeBlocks * kBlock) : 1.f;
     for (int s = 0; s < kBlock; ++s) {
         outLeft[s] = static_cast<float>(out[2 * s]) / 32768.f;
         outRight[s] = static_cast<float>(out[2 * s + 1]) / 32768.f;
+        if (hold.gaps || dryLevel_ > 0.f) {   // Gaps: what comes in goes straight out, the held sound between
+            holdLevel_ += levelStep;
+            dryLevel_ = std::clamp(dryLevel_ + (hold.gaps ? 1.f : -1.f) / 320.f, 0.f, 1.f);
+            const float level = 1.f - dryLevel_ * (1.f - holdLevel_);
+            outLeft[s] = outLeft[s] * level + dry[0][s] * dryLevel_;
+            outRight[s] = outRight[s] * level + dry[1][s] * dryLevel_;
+        }
         if (fadeFrom != kChangeFadeBlocks || fade_ != kChangeFadeBlocks) {
             const float level = static_cast<float>(fadeFrom * kBlock + (fade_ - fadeFrom) * (s + 1)) / kFull;
             outLeft[s] *= level;

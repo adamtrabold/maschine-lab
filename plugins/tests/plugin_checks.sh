@@ -22,7 +22,7 @@
 #            Note 1), W Div (index/16; 1 bar = 3/16, 1/8 = 11/16), W Rate (log 0.02..20 Hz), W Steps
 #   Spec v1.7: Plates 53 Spread ((s+1)/2; 13 is Out>Aux); Frings 44 Odd>Even, 45 Spread; Frings FX 45 Odd>Even,
 #            46 Spread (page-1 build: Plates 54, Frings 45-46, Frings FX 46-47; tests/outputs_check.py)
-#   Clowns, Clowns FX: named in tests/clowns_checks.py (FX: 0 Mode m/5; Quality q/3 at 13, Clowns 11)
+#   Clowns, Clowns FX: named in tests/clowns_checks.py (FX: 0 Mode m/5; Quality q/6 at 13, Clowns q/3 at 11)
 #   hidden:  65536 pitch bend, 65537 mod wheel (CC1), 65538 channel pressure
 set -u
 # Wander's random sequence is fixed in tests (Wander.h, wanderSeed), so every run is the same.
@@ -83,7 +83,7 @@ for m in 0 1 2 3 4 5; do
 done
 for m in 0 1 2 3 4 5; do for q in 0 1 2 3; do
     [ "$m" != 5 ] || pert "Clowns quality $q" --rate 44100 --seconds 0.6 --plugin "$CL" --params "11=$(n $q/3),6=0.8,9=0.5" --notes "48:0:0.4:1,55:0.1:0.4:0.7"
-    pert "Clowns FX mode $m quality $q" --rate 44100 --seconds 0.6 --in "$T/exc_44100.wav" --plugin "$CF" --params "0=$(n $m/5),13=$(n $q/3),9=0.8,6=1@0.3" --notes "60:0.1:0.2:1"
+    pert "Clowns FX mode $m quality $q" --rate 44100 --seconds 0.6 --in "$T/exc_44100.wav" --plugin "$CF" --params "0=$(n $m/5),13=$(n $q/6),9=0.8,6=1@0.3" --notes "60:0.1:0.2:1"
 done; done
 echo "perturbed heap: Plates 8 engines x 4 modes, Frings 12 models, Frings FX 6 models, Clowns 4 qualities, Clowns FX 6 modes x 4 qualities"
 if command -v valgrind >/dev/null; then

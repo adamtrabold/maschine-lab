@@ -24,7 +24,8 @@ MODES = ['Granular', 'Stretch', 'Loop', 'Spectral', 'Oliverb', 'Resonestor']
 # Parameter IDs (ClownsParams.h). Jacks: Src, Amt, Shape, Rate from the first ID.
 # Clowns has no Mode: it is Resonestor. Its jacks have the same IDs as the effect's.
 C = dict(pos=0, size=1, pitch=2, dens=3, text=4, freeze=5, fb=6, dw=7, spread=8, reverb=9, quality=11, voct=12, bend=14)
-G = dict(mode=0, pos=1, size=2, pitch=3, dens=4, text=5, freeze=6, dw=7, spread=8, fb=9, reverb=10, gain=12, quality=13, voct=14)
+G = dict(mode=0, pos=1, size=2, pitch=3, dens=4, text=5, freeze=6, dw=7, spread=8, fb=9, reverb=10, gain=12, quality=13, voct=14, auto=54, strip=55)
+LONG = 6   # the FX's Quality list: 0-3 the module's, 4-6 the longer memories
 JPOS, JFREEZE, JTRIG = 24, 44, 48
 STRIP = 65537
 failures = 0
@@ -105,8 +106,8 @@ def recording():
     x = np.concatenate([tone(1.5), np.zeros((22050, 2))])
     ok = quiet = same = True
     for mode in range(4):
-        for quality in range(4):
-            p = [(G['mode'], mode / 5), (G['quality'], quality / 3), (G['pos'], 0.1)]
+        for quality in range(7):
+            p = [(G['mode'], mode / 5), (G['quality'], quality / LONG), (G['pos'], 0.1)]
             render('ClownsFX', p + [(G['freeze'], 1, 1.4)], seconds=1.6, x=x, state=tmp + '/a')
             loaded = render('ClownsFX', preset=tmp + '/a', seconds=2, state=tmp + '/b')
             level = rms(loaded[44100:])
@@ -116,7 +117,7 @@ def recording():
                 print(f'        {MODES[mode]} quality {quality}: {level:.1f} dBFS after loading')
             render('ClownsFX', p, seconds=1.6, x=x, state=tmp + '/n')
             quiet &= os.path.getsize(tmp + '/n') < 1000
-    check(ok, 'loads and sounds with nothing coming in: 4 modes x 4 qualities')
+    check(ok, 'loads and sounds with nothing coming in: 4 modes x 7 qualities')
     check(same, 'saves again as the same bytes')
     check(quiet, 'not frozen: only the knobs are saved')
     # From here on Granular, 1s Stereo.
@@ -149,7 +150,7 @@ def recording():
         'absurd length': good[:at + 8] + struct.pack('<I', 0xfffffff0) + good[at + 12:],
         'version 2': section(content, version=2), 'empty': section(b''), 'only its header': section(content[:16]),
         'not whole words': section(content[:-3]), 'shorter than its mode needs': section(content[:-4]),
-        'longer than any': section(content + bytes(200000)), 'mode 4': word(0, 4), 'mode 99': word(0, 99), 'quality 4': word(1, 4),
+        'longer than any': section(content + bytes(200000)), 'mode 4': word(0, 4), 'mode 99': word(0, 99), 'quality 4 with the short memory': word(1, 4), 'quality 7': word(1, 7),
         'other buffer sizes': word(2, 262144)}
     for name, data in damaged.items():
         open(tmp + '/d', 'wb').write(data)
@@ -185,7 +186,7 @@ def freeze():
     check(rms(held[3 * 44100:]) > -45 and rms(free[3 * 44100:]) < -75, f'Freeze holds the sound ({rms(held[3 * 44100:]):.1f} against {rms(free[3 * 44100:]):.1f} dBFS)')
     y = render('ClownsFX', p + [(G['freeze'], 1, 1.4), (G['mode'], 0.4, 2)], seconds=4, x=x)
     check(rms(y[3 * 44100:]) > -45, 'Granular to Loop keeps it')
-    for what, change in (('Quality', (G['quality'], 1 / 3, 2)), ('Spectral', (G['mode'], 0.6, 2)), ('Oliverb', (G['mode'], 0.8, 2))):
+    for what, change in (('Quality', (G['quality'], 1 / LONG, 2)), ('Spectral', (G['mode'], 0.6, 2)), ('Oliverb', (G['mode'], 0.8, 2))):
         y = render('ClownsFX', p + [(G['freeze'], 1, 1.4), change], seconds=4, x=x)
         check(rms(y[int(3.4 * 44100):]) < -60, f'{what} empties it')
     strip = p + [(JFREEZE, 4 / 8), (JFREEZE + 1, 1)]
@@ -204,10 +205,10 @@ def freeze():
     x = tone(2, hz=110)
     worst = 0
     for a in range(6):
-        for change in [(G['mode'], b / 5, 1.5) for b in range(6) if b != a] + [(G['quality'], 1 / 3, 1.5)]:
+        for change in [(G['mode'], b / 5, 1.5) for b in range(6) if b != a] + [(G['quality'], q / LONG, 1.5) for q in (1, 4)]:
             y = render('ClownsFX', p + [(G['mode'], a / 5), change], seconds=2, x=x)
             worst = max(worst, np.abs(np.diff(y[int(1.495 * 44100):int(1.512 * 44100)], axis=0)).max())
-    check(worst < 0.02, f'30 mode changes and 6 quality changes: no cut (largest step {worst:.3f}, tone level 0.3)')
+    check(worst < 0.02, f'30 mode changes and 12 quality changes: no cut (largest step {worst:.3f}, tone level 0.3)')
 
 
 def drones():
@@ -239,6 +240,69 @@ def host():
     check(np.array_equal(a, b), 'a host sending more than it announced')
 
 
+def drums(seconds, bpm=120, stop=None, rate=44100):
+    n, beat = int(seconds * rate), 60 / bpm
+    x, t, rng = np.zeros(n), np.arange(int(0.35 * rate)) / rate, np.random.default_rng(3)
+    kick = 0.8 * np.sin(2 * np.pi * (50 * t + 3 * (1 - np.exp(-t * 30)))) * np.exp(-t * 14)
+    snare = 0.5 * (0.7 * rng.uniform(-1, 1, len(t)) + 0.5 * np.sin(2 * np.pi * 190 * t)) * np.exp(-t * 22)
+    hat = 0.18 * rng.uniform(-1, 1, len(t)) * np.exp(-t * 70)
+    for k in range(int((stop or seconds) / beat * 2)):
+        for hit in ([kick] if k % 4 == 0 else [snare] if k % 4 == 2 else []) + [hat]:
+            a = int(k * beat / 2 * rate)
+            m = min(len(hit), n - a)
+            x[a:a + m] += hit[:max(m, 0)]
+    return np.repeat(x[:, None], 2, 1)
+
+
+def additions():
+    print('-- 22h. AutoFreeze, the strip, the longer memory')
+    S = 44100
+
+    def level(y, a, b):
+        return rms(y[int(a * S):int(b * S)])
+    x = drums(8)
+    plain = render('ClownsFX', seconds=8, x=x, extra=['--tempo', 120])
+    off = render('ClownsFX', [(G['auto'], 0), (G['strip'], 0), (STRIP, 1, 1)], seconds=8, x=x, extra=['--tempo', 120])
+    check(np.array_equal(plain, off), 'both Off: the strip changes nothing')
+    # The loop stops 1.2 beats into bar 2 (2.6 s): what is still there came from the hold.
+    for a, name, until in ((1, '4 bars', 7.9), (2, '2 bars', 3.9), (3, '1 bar', 3.9), (4, '1/2', 2.9)):
+        for bpm in (90, 120, 174):
+            k = 120 / bpm
+            y = render('ClownsFX', [(G['auto'], a / 5), (G['dens'], 0.95)], seconds=10 * k, x=drums(10 * k, bpm, stop=(0.6 if a in (1, 2) else 2.6) * k), extra=['--tempo', bpm])
+            start = 1.0 if a in (1, 2) else 2.7
+            held = min(level(y, t * k, (t + 0.1) * k) for t in np.arange(start, until - 0.1, 0.1))
+            check(held > -50, f'AutoFreeze {name} at {bpm} BPM: held until the time is up (quietest 0.1 s {held:.0f} dBFS)')
+            if a != 1:
+                gone = level(y, (until + 2.3) * k, (until + 3.3) * k)
+                check(gone < held - 20, f'   and lets go ({gone:.0f} dBFS)')
+    x = drums(8, stop=4)
+    for mode in range(5):
+        y = render('ClownsFX', [(G['mode'], mode / 5), (G['auto'], 1)], seconds=8, x=x, extra=['--tempo', 120])
+        dry = np.roll(x, 167, 0)
+        check(level(y - dry, 0.5, 3.4) < -25 and min(level(y, t, t + 0.5) for t in np.arange(5, 8, 0.5)) > -45,
+              f'Gaps, {MODES[mode]}: the loop goes straight through, then its last beat hangs ({level(y, 5, 8):.0f} dBFS)')
+    # The strip: ten places along it, each must have sound.
+    for quality in (0, 2, 4, 5, 6):
+        for mode in range(3):
+            levels = [level(render('ClownsFX', [(G['strip'], 1), (G['quality'], quality / LONG), (G['mode'], mode / 5), (STRIP, v, 5.1)], seconds=7.5,
+                                   x=drums(7.5, stop=5.1)), 6.3, 7.5) for v in np.linspace(0.22, 1, 8)]
+            check(min(levels) > -50, f'the strip, {MODES[mode]}, quality {quality}: every place has sound ({min(levels):.0f} to {max(levels):.0f} dBFS)')
+    y = render('ClownsFX', [(G['strip'], 1), (STRIP, 0.6, 3), (STRIP, 0.1, 5)], seconds=9, x=drums(9, stop=3.5))
+    check(level(y, 4, 5) > -50 and level(y, 7.5, 9) < -80, f'the strip holds, and its first fifth lets go ({level(y, 4, 5):.0f}, then {level(y, 7.5, 9):.0f} dBFS)')
+    a = render('ClownsFX', [(G['mode'], 1), (G['auto'], 1), (G['strip'], 1), (STRIP, 1, 1)], seconds=3, x=noise(3))
+    b = render('ClownsFX', [(G['mode'], 1), (STRIP, 1, 1)], seconds=3, x=noise(3))
+    check(np.array_equal(a, b), 'Resonestor: neither does anything')
+    # How long each quality records: Loop with no feedback, Position 100 %, is a delay of the whole memory.
+    x = np.zeros((11 * S, 2))
+    x[S:S + 4410] = tone(0.1, hz=440, level=0.5)
+    got = []
+    for quality, want in enumerate((1.02, 1.86, 4.09, 7.42, 4.1, 4.1, 8.19)):
+        y = render('ClownsFX', [(G['quality'], quality / LONG), (G['mode'], 0.4), (G['pos'], 1), (G['size'], 0)], seconds=11, x=x)
+        loud = [i for i in range(int(1.4 * S), len(y) - 441, 441) if rms(y[i:i + 441]) > -40]
+        got.append(loud[-1] / S - 1.09 if loud else 0)
+        check(abs(got[-1] - want) < 0.12, f'quality {quality} records {got[-1]:.2f} s')
+
+
 def stress():
     print('-- 22f. Extreme knobs, hot input, NaN')
     x = noise(1.2, level=1.0)
@@ -248,13 +312,13 @@ def stress():
     bad, total, peak = [], 0, 0
     for plugin, ids in (('Clowns', C), ('ClownsFX', G)):
         for mode in range(6) if plugin == 'ClownsFX' else [5]:
-            for quality in range(4):
+            for quality in range(7 if plugin == 'ClownsFX' else 4):
                 corners = [np.zeros(9), np.ones(9)] + [rng.integers(0, 2, 9) for _ in range(6)]
                 for corner in corners:
-                    p = ([(ids['mode'], mode / 5)] if plugin == 'ClownsFX' else []) + [(ids['quality'], quality / 3)] + [(ids[k], v) for k, v in zip(knobs, corner)]
+                    p = ([(ids['mode'], mode / 5)] if plugin == 'ClownsFX' else []) + [(ids['quality'], quality / (LONG if plugin == 'ClownsFX' else 3))] + [(ids[k], v) for k, v in zip(knobs, corner)]
                     p += [(ids['freeze'], 1, 0.7), (ids['freeze'], 0, 0.9)]
                     if plugin == 'ClownsFX':
-                        p.append((ids['gain'], 1))
+                        p += [(ids['gain'], 1), (ids['auto'], (mode + quality) % 6 / 5), (ids['strip'], quality % 2), (STRIP, 0.9, 0.6), (STRIP, 0, 0.8)]
                     y = render(plugin, p, '24:0.1:0.3:1,108:0.3:0.3:1,60:0.5:0.1:1', seconds=1.2, x=x if plugin == 'ClownsFX' else None)
                     total += 1
                     peak = max(peak, np.abs(np.nan_to_num(y)).max())
@@ -262,7 +326,7 @@ def stress():
                         bad.append(f'{plugin} {MODES[mode]} q{quality} {corner}')
     check(not bad, f'{total} knob corners, every mode and quality: finite, highest peak {20 * np.log10(peak):+.1f} dBFS' + ''.join('\n        ' + b for b in bad[:5]))
     bad = 0
-    for plugin, count in (('Clowns', 52), ('ClownsFX', 54)):   # every row jumping about, every 20 ms
+    for plugin, count in (('Clowns', 52), ('ClownsFX', 56)):   # every row jumping about, every 20 ms
         for seed in range(6):
             r = np.random.default_rng(seed)
             p = [(int(r.integers(0, count)), float(r.choice([0, 1, r.uniform()])), round(t, 3)) for t in np.arange(0.02, 6, 0.004)]
@@ -297,7 +361,7 @@ def page1():
     check(np.array_equal(b, c), 'and is the same as patching the Trig jack by hand')
 
 
-for part in (notes_and_pitch, recording, freeze, drones, host, stress, page1):
+for part in (notes_and_pitch, recording, freeze, drones, additions, host, stress, page1):
     part()
 subprocess.run(['rm', '-rf', tmp])
 print(f'Clowns checks: {failures} failure(s)' if failures else 'Clowns checks: all ok')
