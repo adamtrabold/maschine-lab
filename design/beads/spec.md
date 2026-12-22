@@ -30,8 +30,24 @@ Each has a default, so nothing blocks the build.
 | 5 | **The strip moves Wave** on the synth. | On until Strip is picked on a jack | Plates and Frings give the strip a job. |
 | 6 | **Names:** `Key/Fixed` for the repo's Pitch row (Beads has its own Pitch knob), and `LFO` for a jack's LFO shape (Beads has its own Shape knob). | as written | Two knobs can't share a name. |
 
+## Knob order on the pages (v1.3, 2026-12-22)
+The owner: "Make sure knob order follows patterns from other plugins and is logical. I’ve noticed between you and clowns … the model/engine/bank are all in different places." The tables below stay in ID order, and their page headings are the old layout; **this is the order on the device and the web page.** IDs, saves and sound don't change.
+
+| Page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Bank · *FX:* Feedback | Wave · *FX:* Time | Size | Pitch | Density | Shape | Freeze | Dry/Wet |
+| 2 | Quality | Wave Amt · *FX:* Time Amt | Size Amt | Pitch Amt | Seed Latch | Shape Amt | Velocity · *FX:* Input Gain | Reverb |
+| 3 | Env Attack | Env Decay | Env Sus | Env Rel | Seed Src | Seed Rate | Frz Src | Frz Rate |
+| 4 | Wave Src · *FX:* Time Src | Wave LFO · *FX:* Time LFO | Wave Rate · *FX:* Time Rate | Note Base | Size Src | Size LFO | Size Rate | LFO Phase |
+| 5 | Dens Src | Dens Amt | Dens LFO | Dens Rate | Assign Src | Assign Amt | Assign LFO | Assign Rt |
+| 6 | Assign To | Shape Src | Shape LFO | Shape Rate | Key/Fixed · *FX:* Pitch Src | Bend · *FX:* Pitch LFO | Drone · *FX:* Pitch Rate | |
+
+- **Knob 1 is what kind of sound it is,** as Engine, Model and Mode are. Beads has nothing like that with sound coming in; the owner chose Feedback there, the same knob on the module, so knobs 2–8 match Beans and Clowns FX.
+- **Page 2:** each Amt sits under its own knob on page 1.
+- **Page-1 fallback:** Patch in slot 8 and Shape first on page 2, as before.
+
 ## Beans FX: parameters
-ID = row = display order, 8 per page. Never reorder; add at the end.
+ID = row. Never reorder; add at the end. The order on the pages is above.
 
 | ID | Name | Range | Default | Display | Drives |
 |---|---|---|---|---|---|

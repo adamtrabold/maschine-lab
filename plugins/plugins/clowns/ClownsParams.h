@@ -71,7 +71,7 @@ inline constexpr P kQualityRow = listRow("Quality", Firmware::kNumQualities - 1,
 inline constexpr P kModeRow = listRow("Mode", kNumModes - 1, kModeNames, kEffectStartMode, kRoleMode);
 inline constexpr P kStringQualityRow = listRow("Quality", 3, kStringQualityNames, 0, kRoleQuality);
 
-constexpr std::array<P, 6> panelRows()   // Clowns 0-5, Clowns FX 1-6
+constexpr std::array<P, 6> panelRows()   // 1-6 in both
 {
     return {{
         percentRow("Position", 0.5, kRolePosition),
@@ -106,7 +106,8 @@ inline constexpr rows::EnvelopeRoles kEnvelopeRoles = {kRoleEnvAttack, kRoleEnvD
 
 enum InstrumentParamId : int32_t {
     // No Mode: Clowns is Resonestor, the one mode that notes play with nothing coming in (ClownsConfig.h).
-    kInPosition, kInSize, kInPitch, kInDensity, kInTexture, kInFreeze, kInFeedback, kInDryWet,        // page 1
+    // Feedback has its place, so page 1 is Clowns FX's knob for knob (docs/STANDARDS.md, "Knob order").
+    kInFeedback, kInPosition, kInSize, kInPitch, kInDensity, kInTexture, kInFreeze, kInDryWet,        // page 1
     kInSpread, kInReverb, kInBlendTo, kInQuality, kInVOct, kInNoteBase, kInBend, kInLfoPhase,         // page 2
     kInEnvAttack, kInBlendJack = kInEnvAttack + 4,                                                    // page 3
     kInJacks = kInBlendJack + 4,                                                                      // pages 4-7
@@ -117,8 +118,8 @@ enum InstrumentParamId : int32_t {
     kNumInstrumentParams
 };
 inline const auto kInstrumentParams = lab::params::concat(
-    panelRows(),                                                                              // 0-5
-    std::array{kFeedbackRow, kDryWetRow, kSpreadRow, kReverbRow, kStringBlendToRow, kStringQualityRow},   // 6-11
+    std::array{kFeedbackRow}, panelRows(),                                                    // 0-6
+    std::array{kDryWetRow, kSpreadRow, kReverbRow, kStringBlendToRow, kStringQualityRow},     // 7-11
     kVOctRows,                                                                                // 12-13
     rows::bendRange(kRoleBendRange),                                                          // 14
     rows::lfoPhase(kRoleLfoPhase),                                                            // 15

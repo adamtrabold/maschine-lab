@@ -31,8 +31,8 @@ with tempfile.TemporaryDirectory() as T:
     rng = np.random.default_rng(1)
     write_wav(T + '/i.wav', 32000, np.stack([.4 * np.sin(1382 * t) * np.exp(-3 * (t % .5)), .2 * rng.uniform(-1, 1, 96000)], 1))
     freeze = (48000 - 48000 % 128) / 32000
-    for pl, name, fb, quality in (('C', 'Clowns', 6, 11), ('G', 'ClownsFX', 9, 13)):   # Clowns has no Mode: Resonestor
-        reverb, frz = (9, 5) if pl == 'C' else (10, 6)
+    for pl, name, fb, quality in (('C', 'Clowns', 0, 11), ('G', 'ClownsFX', 9, 13)):   # Clowns has no Mode: Resonestor
+        reverb, frz = (9, 6) if pl == 'C' else (10, 6)
         for m in range(6) if pl == 'G' else [5]:
             for q in range(4):
                 fx = ['--in', T + '/i.wav'] if pl == 'G' else []

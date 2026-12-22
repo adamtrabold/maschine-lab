@@ -82,12 +82,12 @@ for m in 0 1 2 3 4 5; do
     pert "Frings FX model $m" --rate 44100 --seconds 0.6 --in "$T/exc_44100.wav" --plugin "$FX" --params "0=$(n $m/5)"
 done
 for m in 0 1 2 3 4 5; do for q in 0 1 2 3; do
-    [ "$m" != 5 ] || pert "Clowns quality $q" --rate 44100 --seconds 0.6 --plugin "$CL" --params "11=$(n $q/3),6=0.8,9=0.5" --notes "48:0:0.4:1,55:0.1:0.4:0.7"
+    [ "$m" != 5 ] || pert "Clowns quality $q" --rate 44100 --seconds 0.6 --plugin "$CL" --params "11=$(n $q/3),0=0.8,9=0.5" --notes "48:0:0.4:1,55:0.1:0.4:0.7"
     pert "Clowns FX mode $m quality $q" --rate 44100 --seconds 0.6 --in "$T/exc_44100.wav" --plugin "$CF" --params "0=$(n $m/5),13=$(n $q/6),9=0.8,6=1@0.3" --notes "60:0.1:0.2:1"
 done; done
 echo "perturbed heap: Plates 8 engines x 4 modes, Frings 12 models, Frings FX 6 models, Clowns 4 qualities, Clowns FX 6 modes x 4 qualities"
 if command -v valgrind >/dev/null; then
-    for p in "Plates:0=$(n 7/23),4=$(n 2/3)" "Plates:0=$(n 8/23),4=$(n 1/3)" "Frings:0=$(n 6/11),5=1" "Frings:0=$(n 3/11)" "FringsFX:0=1.0" "Clowns:3=1" "Clowns:11=1" "ClownsFX:0=0,6=1@0.1" "ClownsFX:0=$(n 1/5)" "ClownsFX:0=$(n 4/5),0=$(n 2/5)@0.08"; do
+    for p in "Plates:0=$(n 7/23),4=$(n 2/3)" "Plates:0=$(n 8/23),4=$(n 1/3)" "Frings:0=$(n 6/11),5=1" "Frings:0=$(n 3/11)" "FringsFX:0=1.0" "Clowns:4=1" "Clowns:11=1" "ClownsFX:0=0,6=1@0.1" "ClownsFX:0=$(n 1/5)" "ClownsFX:0=$(n 4/5),0=$(n 2/5)@0.08"; do
         name=${p%%:*}; params=${p#*:}
         in=""; case "$name" in *FX) in="--in $T/exc_44100.wav" ;; esac
         valgrind -q --error-exitcode=99 --track-origins=no "$R" --rate 44100 --seconds 0.15 $in --plugin "$V/$name.vst3" \
@@ -825,7 +825,7 @@ MALLOC_MMAP_THRESHOLD_=200000000 MALLOC_PERTURB_=165 "$B/bin/Release/beads_tests
 echo "-- 21d. The texts worked out from the knobs"
 texts() {   # plugin, params -> "Density, Size, Pitch"
     "$R" --plugin "$1" --out "$T/x.wav" --seconds 0.02 --params "$2" --state-out "$T/x.state" >/dev/null
-    "$R" --plugin "$1" --out "$T/x.wav" --seconds 0.02 --preset "$T/x.state" --show-params | sed -n 's/^  [024] [A-Z][a-z]* = \(.*\) ([0-9.]*)$/\1/p' | paste -sd, -
+    "$R" --plugin "$1" --out "$T/x.wav" --seconds 0.02 --preset "$T/x.state" --show-params | sort -n | sed -n 's/^  [024] [A-Z][a-z]* = \(.*\) ([0-9.]*)$/\1/p' | paste -sd, -
 }
 want() { [ "$1" = "$2" ] && echo "   $1" || fail "texts: $1, expected $2"; }
 want "$(texts "$BX" "0=0.3,2=0,4=0")" "Even 40%,Rev 4.0 s,-24.0 st"

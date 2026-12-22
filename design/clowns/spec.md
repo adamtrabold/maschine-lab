@@ -27,20 +27,20 @@ heard, or run on a Maschine+. Unmarked statements are read.
 ### Clowns (instrument): 52 knobs, ids 0-51
 
 Id order = page order, 8 per page. Pots have no factory setting, so their defaults are ours
-(marked *ours*); the rest come from `settings.cc:47-53`. What each knob does: section 2, Resonestor. The ids changed on 2026-12-22,
-when Mode went, and with them the class ID.
+(marked *ours*); the rest come from `settings.cc:47-53`. What each knob does: section 2, Resonestor. Page 1 is Clowns FX's knob for knob, with
+Feedback in Mode's place, as the owner chose for Beans FX (`docs/STANDARDS.md`, "Knob order"). The ids changed on 2026-12-22, when Mode went, and with them the class ID.
 
 **Page 1: the panel**
 
 | id | Name | Range | Default | Reads as | Feeds |
 |---|---|---|---|---|---|
-| 0 | Position | 0-100 % | 50 % *ours* | % | `position`, `cv_scaler.cc:140`. **In Clowns, kept within 13-97 %** (knob and jack together): the ends are silent on the module (section 2) |
-| 1 | Size | 0-100 % | 50 % *ours* | chord name | `size`, `cv_scaler.cc:151-153` |
-| 2 | Pitch | knob travel 0-1 | 0.5 = 0 st (pot at noon) | semitones, from the curve: "+7.0 st" | `pitch` through `lut_quantized_pitch`, `cv_scaler.cc:180-183` |
-| 3 | Density | 0-100 % | 70 % *ours* | % | `density`, `cv_scaler.cc:147-149` |
-| 4 | Texture | 0-100 % | 50 % *ours* | % | `texture`, `cv_scaler.cc:142-145` |
-| 5 | Freeze | Off / On | Off | Off / On | `freeze`, `ui.cc:216-220` |
-| 6 | Feedback | 0-100 % | 0 % | "40% harm" | `feedback`, `cv_scaler.cc:170-173` |
+| 0 | Feedback | 0-100 % | 0 % | "40% harm" | `feedback`, `cv_scaler.cc:170-173` |
+| 1 | Position | 0-100 % | 50 % *ours* | % | `position`, `cv_scaler.cc:140`. **In Clowns, kept within 13-97 %** (knob and jack together): the ends are silent on the module (section 2) |
+| 2 | Size | 0-100 % | 50 % *ours* | chord name | `size`, `cv_scaler.cc:151-153` |
+| 3 | Pitch | knob travel 0-1 | 0.5 = 0 st (pot at noon) | semitones, from the curve: "+7.0 st" | `pitch` through `lut_quantized_pitch`, `cv_scaler.cc:180-183` |
+| 4 | Density | 0-100 % | 70 % *ours* | % | `density`, `cv_scaler.cc:147-149` |
+| 5 | Texture | 0-100 % | 50 % *ours* | % | `texture`, `cv_scaler.cc:142-145` |
+| 6 | Freeze | Off / On | Off | Off / On | `freeze`, `ui.cc:216-220` |
 | 7 | Dry/Wet | 0-100 % | 100 % | "40% dist", "100% clean" | `dry_wet`, `cv_scaler.cc:159-163` |
 
 **Page 2: the rest of the panel | keys**

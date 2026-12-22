@@ -26,7 +26,7 @@ SECONDS = 3
 DELAY = 0.005   # Trig, gate and V/Oct reach the module 5 blocks after the key
 KNOBS = dict(position=0.37, size=0.61, density=0.83, texture=0.58, blend=0.9, spread=0.7, feedback=0.45, reverb=0.3)
 # Clowns has no Mode: it is Resonestor.
-IDS = {'Clowns': dict(position=0, size=1, density=3, texture=4, freeze=5, feedback=6, blend=7, spread=8, reverb=9, quality=11),
+IDS = {'Clowns': dict(feedback=0, position=1, size=2, density=4, texture=5, freeze=6, blend=7, spread=8, reverb=9, quality=11),
        'ClownsFX': dict(position=1, size=2, density=4, texture=5, freeze=6, blend=7, spread=8, feedback=9, reverb=10, quality=13)}
 # (pitch, start, length): single notes, then two at once (sent 2 blocks apart)
 NOTES = [(60, 0.1, 0.2), (67, 0.5, 0.3), (55, 1.0, 0.4), (62, 1.0, 0.4), (72, 2.2, 0.3)]

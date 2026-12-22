@@ -23,7 +23,7 @@ os.environ.setdefault('LAB_TEST_WANDER_SEED', '12345')
 MODES = ['Granular', 'Stretch', 'Loop', 'Spectral', 'Oliverb', 'Resonestor']
 # Parameter IDs (ClownsParams.h). Jacks: Src, Amt, Shape, Rate from the first ID.
 # Clowns has no Mode: it is Resonestor. Its jacks have the same IDs as the effect's.
-C = dict(pos=0, size=1, pitch=2, dens=3, text=4, freeze=5, fb=6, dw=7, spread=8, reverb=9, quality=11, voct=12, bend=14)
+C = dict(fb=0, pos=1, size=2, pitch=3, dens=4, text=5, freeze=6, dw=7, spread=8, reverb=9, quality=11, voct=12, bend=14)
 G = dict(mode=0, pos=1, size=2, pitch=3, dens=4, text=5, freeze=6, dw=7, spread=8, fb=9, reverb=10, gain=12, quality=13, voct=14, auto=54, strip=55)
 LONG = 6   # the FX's Quality list: 0-3 the module's, 4-6 the longer memories
 JPOS, JFREEZE, JTRIG = 24, 44, 48

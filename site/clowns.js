@@ -21,7 +21,7 @@
   const JACKS=['jb','jp','jz','jd','jt','jv','jr','jg'].flatMap(JACK4);   // Blend, Position, Size, Density, Texture, V/Oct, Freeze, Trig
   const PANEL=['pos','size','ptch','dens','text','frz'],ENV=['eatk','edec','esus','erel'];
   const CLKEY={
-    C:[...PANEL,'fb','dw','spr','rev','bto','qual','pitch','nbase','bend','lfoph',...ENV,...JACKS,'patch'],
+    C:['fb',...PANEL,'dw','spr','rev','bto','qual','pitch','nbase','bend','lfoph',...ENV,...JACKS,'patch'],
     G:['mode',...PANEL,'dw','spr','fb','rev','bto','ingain','qual','pitch','nbase',...ENV,...JACKS,'lfoph','bend','auto','sfrz','patch']};
   TABLE.C=LAB_PARAM_TABLES.clowns;TABLE.G=LAB_PARAM_TABLES['clowns-fx'];
   Object.assign(ROWKEY,CLKEY);

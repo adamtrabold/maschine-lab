@@ -26,7 +26,8 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 - **Proof:** `clowns_checks.py` 22h; `clowns_fidelity.py` identical in every mode and quality; the page equals the plug-ins. Not tested: listening, a Maschine+, Safari.
 
 ## 2026-12-22 — Clowns is only what pads can play; on/off knobs switch with a tap; two rules for every plug-in (landing)
-- **What, plug-in:** Clowns (the instrument) is always Resonestor: no Mode knob, 52 knobs. LFO Phase moves to page 2, so the ADSR and jacks
+- **What, plug-in:** Clowns (the instrument) is always Resonestor: no Mode knob, 52 knobs. Feedback takes Mode's place as knob 1, so page 1
+  matches Clowns FX and Beans FX (the knob-order standard). LFO Phase moves to page 2, so the ADSR and jacks
   still start on page 3 with the same ids. Quality's names lose the seconds. Position (knob and jack) stays within 13 to 97 %, because the ends are silent. Blend To starts on Feedback, so the Blend jack does something. Freeze survives a new Quality.
   **New class ID and state tag** (`CLNS`), as every id on pages 1 and 2 moved; it had been on no Maschine+ that we know of. Dry/Wet in Resonestor reads "100% clean" at both ends. **Clowns FX** keeps
   all six modes; its sound, ids and class ID don't change.
@@ -39,6 +40,14 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 - **Proof:** Clowns and Clowns FX equal the unmodified firmwares sample for sample (`clowns_fidelity.py`); the page equals the plug-ins, 28 of 28;
   a pad is heard at every Position, also with Texture at its ends; Density 92 % still rings after 20 s on all 16 pads; `tap_switches.js` 40 taps, no failures; all 16 pads sound on the page at
   phone and desktop size. Not tested: listening, a Maschine+, Safari.
+## 2026-12-22 — Standard: knob order for new plug-ins (landed, `main`)
+- **What:** seven rules in `docs/STANDARDS.md` §4 "Knob order", pointed to from `STRUCTURE` "Adding a plug-in". Docs only; existing plug-ins unchanged (BACKLOG 93 lists where they differ).
+- **Owner:** 2026-12-22 (knob-order rules).
+
+## 2026-12-22 — Beans and Beans FX: knob order like the other plug-ins (landed, `main`; site published)
+- **What:** only `displayOrder` (`BeadsParams.h`). Bank is knob 1 on Beans, Feedback on Beans FX; page 1 matches Clowns FX knob for knob; page 2 has each Amt under its knob; page 3 starts with the envelope; Assign To follows the Assign jack. `design/beads/spec.md` v1.3 has the pages. `dist/` repackaged.
+- **Why:** the owner: "Make sure knob order follows patterns from other plugins and is logical."
+- **Proof:** the four exported tables are identical apart from page and slot. The other five `.so` files are byte-identical to `dist/`. Validator 47/0 × 7 and ctest 8/8 in both builds. 80 random-setting renders, old against new: 60 identical; the other 20 use the module's randomness, and the old build differs from itself there too. `plugin_checks.sh`: its Beans text check read knobs in page order and now sorts by ID. Page dump: only Beans and Beans FX lines differ; `smoke.js` no errors. Self-checked; no separate review (order only).
 
 ## 2026-12-22 — The page: the clock switch says what it does, Clowns says why it's silent (landed, `main`; site published)
 - **What:** page only; no engine, table or plug-in change.
