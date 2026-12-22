@@ -685,3 +685,84 @@ My reading from turn 4 stands: its two voices take turns, so an A > B knob would
 - **Two-output rule:** the report notes one exception, that Spectral's glitch differs per side in stereo. It's still one glitching stereo sound, so I'd leave the rule out there.
 
 NEXT: design director — the seed holds, page 1 is settled and `jobs.md` is written. Close the jam: which sheets go ahead, and whether the growing sound gets one.
+
+## Design director — turn 7, closing the jam
+
+Still no scores: there are no sheets to score yet. Scores and my opinion go on every sheet once they're drawn, including the ones I'd reject.
+
+### The draw
+
+Python's `secrets`, lists written first: strategy 7 of 8, **"Repetition is a form of change"**; field 10 of 10, **signal boxes**; twist 4 of 4, **it must be explained in five words**. I used the twist: every sheet's title below is five words or fewer.
+
+### Does strike-to-drone survive the seed results? Not as drawn. Upside down, yes.
+
+Sheet 4 said every strike feeds the cloud. The numbers say the first note wins and a second one ends 20 dB or more below it. Play a phrase and most of your strikes vanish into the first. As drawn, it's out.
+
+But read that result the other way: **a drone that ignores what you play over it is exactly what a drone is for.** Plant one note, then play Parasites on top. That's the bagpipe, the hurdy-gurdy, the tanpura. It also takes "I want both" at its word: both *at the same time*, not one or the other. So this replaces sheet 4.
+
+### The answering patch isn't a second effect. This is.
+
+I agree with both designers: answering is a patch, and two effect sheets that share an engine and a page 1 aren't a choice. A real rival has to disagree with sheet 1 about something, and there is something: **who works Freeze.** Sheet 1 says your hand, with automation by cable on later pages, which may not show on the device. The rival puts the automation on page 1.
+
+### The four sheets
+
+| Sheet | In five words | Verdict |
+|---|---|---|
+| **1. Clouds FX, by hand** | You freeze it. Patch anything. | **Keep.** Freeze is a switch, every input has a jack. |
+| **2. Clouds FX, by itself** | It freezes in time. | **Replaces** "answering", which becomes one of its settings. |
+| **3. Clouds, pick a sound** | Parasites or Drone. Switch. | **Keep.** |
+| **4. Clouds, both at once** | Plant a drone, play over. | **Replaces** "one sound that grows". |
+
+He makes two choices: 1 or 2, then 3 or 4. Both by button.
+
+**Sheet 2, enough to draw it.** Page 1 is sheet 1's, except that Texture gives way to one knob for who works Freeze: `Hand` · `4 bars` · `2 bars` · `1 bar` · `1/2` · `1/4` · `Gaps`. Freeze stays Off / On and works at `Hand`. With a time chosen, it listens at the start of each one and holds the rest. `Gaps` holds what you just played when you stop, and is silent while you play. The knob needs a plain name of 10 characters or fewer. It starts on `1 bar`, so a drum loop does something with nothing touched.
+
+**Sheet 4, enough to draw it.** With no drone living, the first pad plants one. Later pads strike Parasites over it. Those strikes don't feed the cloud, so nothing can disturb the drone. Feedback down kills it, and the next pad plants a new one. Page 1 needs a balance knob between the two, and Sound goes.
+
+### What each has to prove, and what keeps it under 9
+
+| | Has to prove | Under 9 if |
+|---|---|---|
+| **1** | Freeze and Feedback read as *kept* and *alive* in one drawing. It's a cloud before he touches anything. | It's just the module's panel on knobs. Or the best parts sit past page 1 with no answer for a page-1-only device. |
+| **2** | Something musical on a drum loop in ten seconds, and `Gaps` on a phrase with rests. | It sounds like a stutter effect and not like Clouds. Or the reverb swelling on fast settings is seasick. Or he'd rather have Texture back. |
+| **3** | Both sounds are good alone, matched in level, and the knobs that change meaning say so. | It's two plug-ins sharing a box. Or the half-second handover makes Drone feel broken. |
+| **4** | You can tell which pad plants and which strikes, without a manual. The two sounds sit together. | He plants by accident, or can't change the drone's note without stopping. Or two engines are too much for the device. |
+
+**On 3 and 4 both: the drone doesn't go low.** Notes below about G2 are lost. "Why won't it go low?" is the first thing I'd expect him to say. Print the limit on the sheet. Before the sheets go out, try growing at C3, freezing, and pitching down an octave: that gave 105 Hz from a 220 Hz seed in turn 4. It would be low but frozen, and so no longer alive.
+
+**On every sheet:** measured, estimated and unheard things are labelled as such. If a clip doesn't exist, the sheet says so and doesn't imply a sound.
+
+### Rulings on what was left
+
+- **Stretch is a working mode,** on the strength of the fix being tested. If it fails, it leaves the Mode list and nothing else changes.
+- **Drone starts in Granular.** Spectral is the second choice until its processor lumps are spread out.
+- **Separate settings per sound** on sheet 3: yes. A switch that lands on silence is a bug to a player.
+- **"Parasites" means Resonestor,** because that's what the question offered him. Sheet 3 names it, so he can correct us.
+- **The rest of the mods.** He asked for that research, so he should see what we left out. A short strip under the sheets: Oliverb (a big shimmer reverb, and our researcher's impression of the best loved) and Beat-Repeat (clocked slicing). Not in this module; good candidates for their own.
+- **Alive on the effect** stays inside sheets 1 and 2.
+
+### The stereo question: my recommendation
+
+**Keep the mod's own control, and don't call it Spread.** I checked its code (`clouds/dsp/granular_processor.cc:231-272`, `clouds/dsp/resonestor.h:255-283` in Parasites). It's one knob with mono in the middle:
+
+| Turned | You hear |
+|---|---|
+| Fully left | one pad on the right, the next on the left, taking turns |
+| Middle | everything in both sides |
+| Fully right | each chord's strings split between the sides |
+
+- **A > B would break it.** The two voices are the same instrument taking turns, so either end silences every other pad. His rule is for two *different sounds*, and these aren't.
+- **Spread would mislead.** On his other plug-ins, negative swaps the sides. Here, negative does something else. One word with two meanings is what he keeps catching us on.
+- So call it **Stereo**, −100 to +100 %, with values like `Pads 60%` · `Mono` · `Chord 60%`, on the last page.
+- **What he gives up:** the same two knobs in every module. That's a fair thing to want, so it's his choice. Two buttons and a short clip of each end: *Keep Parasites' stereo knob (recommended)* or *Use A > B and Spread*. If he picks the second, `OutputPair.h` hooks in straight after Resonestor, with its voices fully separated.
+- **Sheet 4 raises it again, for real.** Parasites and Drone *are* two different sounds. A balance knob named `Drone > Para` and his own Spread fit there exactly as written, and `OutputPair.h` would do the work. The one exception is that the balance belongs on page 1, not the last page, and that needs his yes. The drone and Resonestor are each stereo already, so an engineer must say whether `OutputPair` can take stereo pairs.
+
+### Before he sees anything
+
+1. Quick low-fidelity line sketches, readable on a phone.
+2. My score, my opinion and what I'd change, on every sheet.
+3. Clips where they can be rendered. Sheet 2's one-bar freeze on a drum loop and sheet 4's drone with strikes over it matter most, because both are arguments only an ear can settle.
+
+The jam is closed.
+
+NEXT: product designer (visual focus) — draw the four sheets, starting with 2 and 4. They're the new ones, and if either can't be drawn in one picture, I'd rather know before the other two are polished.

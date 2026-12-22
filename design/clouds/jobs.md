@@ -39,7 +39,7 @@ The other inferred jobs come from what the module does and how Maschine is playe
 
 ## Flows: Clouds FX
 
-**1. Make a cloud.** Put Clouds FX on a sound. It's already a cloud, with nothing touched. Mix sets how much of the original you hear.
+**1. Make a cloud.** Put Clouds FX on a sound. It's already a cloud, with nothing touched. Mix sets how much of the original you hear. The original is mixed in outside the module, so it stays at full level and quality; through the module it would come back 9 dB quieter.
 
 **2. Freeze a moment.** Turn Freeze on.
 - If there's sound in the memory, it holds straight away.
@@ -50,6 +50,7 @@ The other inferred jobs come from what the module does and how Maschine is playe
 **3. Let it carry on.** Turn Feedback up, and the sound keeps going after the input stops. Turn Feedback down, and it dies in under a second.
 - In Granular this works near the ends of Density, not in the middle.
 - Keep Pitch at 0. Anywhere else, it slides away or dies out.
+- Whether Stretch can carry on by itself isn't known yet. The earlier test hit a bug.
 
 **4. Make it move.** Patch the Freeze input.
 - **In time:** Freeze on, source LFO, shape Saw Up, one bar. It listens on beat 1 and holds for the other three.
@@ -73,11 +74,16 @@ The other inferred jobs come from what the module does and how Maschine is playe
 - FX: Freeze · Position · Size · Pitch · Density · Texture · Feedback · Mix
 - Clouds: Freeze · Position · Size · Sound · Density · Texture · Feedback · Reverb
 
+**8b. Change the mode.** On the effect, page 2 has all four: Granular, Stretch, Loop and Spectral.
+- Moving among Granular, Stretch and Loop keeps the memory and Freeze.
+- **Going into or out of Spectral, or changing Memory, empties the memory and lets go of Freeze.** While frozen, the change waits and reads `Unfreeze>`, so a caught sound isn't lost by accident.
+- With Freeze off it happens at once. Expect a short gap, from under a tenth of a second to about 1.6 s, and sometimes a click.
+
 **9. Patch it.** Go to the input's page, pick a source, set the amount.
 
 **10. Know what it's doing.** Text appears only where the ear can't tell: `Waiting`, `Rev 65%`, `Unfreeze>`. In the browser, a strip shows the memory: still when frozen, moving when alive.
 
-**11. Reopen a project.** Every knob comes back. If it was saved while frozen, the caught sound comes back too. That's possible (about 120 to 130 KB per sound) but not built yet.
+**11. Reopen a project.** Every knob comes back. If it was saved while frozen, the caught sound comes back too, still frozen and in the same mode. Each one adds 119 to 131 KB to the project. Saving and reloading was tested on the module's code; it isn't built into the plug-in yet.
 
 **12. Try it.** The playground plays the same engine, starting with a phrase that has nothing to set up.
 
@@ -87,11 +93,12 @@ The other inferred jobs come from what the module does and how Maschine is playe
 |---|---|
 | Pads don't reach effects on the device | Jobs 1 to 4 still work from knobs and patches |
 | Only page 1 shows | One knob, Patch, replaces Texture and loads whole setups |
+| Spectral overloads the device | Use fewer copies of it, or a mono Memory setting, which halves its peak. The engineer may be able to spread the work out. |
 | Two sounds won't fit the processor at once | `Sound` runs one at a time, so they don't have to |
 
 ## Not known yet
 
 - How any of this sounds. The flows rest on code and measurements.
-- What the Parasites sound costs the processor. Granular and Loop are light; Spectral comes in heavy bursts.
-- Whether Stretch, one of the four modes, can be used. It's silent in the published code because of a bug, and a fix is untested.
+- What the Parasites sound costs the processor. Granular and Loop are light. Spectral is light on average, but its peak is estimated at 55 to 85 % of one audio buffer in stereo.
+- How Stretch behaves. It's silent in the published code because of a bug, and a fix from our side is being tested. These flows assume it works.
 - Whether pads reach an effect, and whether pages past page 1 show. Both are device tests.

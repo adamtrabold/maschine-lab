@@ -35,3 +35,44 @@ Concept phase, jam pass 1, turn 3 done. No scores yet, no concepts yet. `mods.md
 
 ## Next
 Systems designer takes pass 2. After it, check that A, B and C still differ in kind, and that page 1 stands alone with no pads.
+
+---
+
+# Update: jam closed (turn 7)
+
+**Owner since my last turn:** "Yes but I want both parasites and drone iptions". So an effect plus an instrument. Every question goes to him with buttons.
+
+## Sheets going forward (no scores yet, nothing drawn)
+1. Clouds FX, by hand: Freeze switch, jacks everywhere.
+2. Clouds FX, by itself: who works Freeze is a page-1 knob, times plus Gaps. Mine; replaces the answering sheet.
+3. Clouds, pick a sound: Parasites / Drone switch. The literal answer to what he asked.
+4. Clouds, both at once: plant a drone, strike Parasites over it. Mine; replaces "one that grows", which the seed results killed (first note wins by 20 dB or more).
+
+He sees all four, rejected ones included, with score, opinion and changes. His stated preference for early concepts.
+
+## Bias check
+Sheets 2 and 4 are mine. Score them harder. Neither has been heard. If 3 is simply better, say so: it's what he asked for.
+
+## Scoring tests to hold myself to
+- 1: more than the panel on knobs? Survives page 1 only?
+- 2: sounds like Clouds and not a stutter? Worth losing Texture?
+- 3: one instrument, or two in a box? Handover speed?
+- 4: plant versus strike obvious? Can the drone's note change without stopping? Processor?
+
+## Likely objections
+- "Why won't the drone go low?" Lost below about G2.
+- "What does this word mean?"
+- "Does the actual module do that?" The seed and planting are ours; Resonestor is a mod.
+
+## Stereo recommendation
+Keep Resonestor's own knob, named Stereo, not Spread: its negative side alternates pads, where his Spread swaps sides. A > B would mute every other pad. His call. On sheet 4, Drone > Para plus Spread does fit his rule, with the balance on page 1 as an exception he must approve.
+
+## Open
+- Can OutputPair take two stereo pairs?
+- Resonestor's processor cost; two engines at once.
+- Grow at C3, freeze, pitch down: a usable low drone?
+- Stretch fix. Device tests: MIDI to an effect, pages past page 1.
+- Name for sheet 2's knob.
+
+## Next
+Visual designer draws 2 and 4 first. Then I steer, then score all four in one pass.

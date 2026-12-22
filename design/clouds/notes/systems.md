@@ -13,7 +13,10 @@
 - Answering is a patch: `Gaps` as a jack source, Rate sets how long a silence counts, Position skips the silence.
 - Freeze shuts at once if any sound is in the memory; otherwise `Waiting`.
 - A project saved while frozen comes back with its sound.
-- Stretch stays off the lists until its upstream bug has a working fix outside upstream code.
+- Stretch is designed as a working mode, on the coordinator's instruction; a fix from our side is being tested. This replaces "Stretch stays off the lists" at the end of my turn 6 in `../jam.md`, which I was asked not to edit.
+- No Stretch result of mine stands: I only read its code. `self-oscillation.md`'s Stretch column is invalid too.
+- Mix happens outside the module; through it the dry sound loses 9 dB.
+- Changing Memory, or entering or leaving Spectral, wipes the memory, so it waits while frozen. The saved sound must also store its mode.
 - Freeze jack: shut when Freeze + Amt x source >= 0.5.
 - Eight jacks, eight pages on the effect. Blend To picks what the Blend jack reaches.
 - Fallback: Patch replaces Texture on both plug-ins.
