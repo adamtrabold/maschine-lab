@@ -1,4 +1,4 @@
-# Parameter spec — Plaits / Rings plug-ins for Maschine+ (v1.6, 2026-12-19)
+# Parameter spec — Plaits / Rings plug-ins for Maschine+ (v1.7, 2026-12-21)
 
 Plug-ins: **Plaits** (instrument), **Rings** (instrument), **Rings FX**
 (effect). These are your names; you'll rename them before publishing.
@@ -7,7 +7,11 @@ rings/cv_scaler.cc, ui.cc, part.cc, strummer.h, marbles/random (in
 `design/ref/`).
 
 ## Your calls
-None open. Both v1.4 questions are answered: the Rings strip steps through
+One, from v1.7: Rings' blend inverts EVEN (see **Outputs**, "Polarity"). It helps the
+instrument's String and Sym Chord, and costs Rings FX's Modal on a percussive input. Keep it,
+use the module's plain sum, or make it a choice?
+
+Earlier ones are answered. Both v1.4 questions are answered: the Rings strip steps through
 chords ("yes"), and Plaits gets a Level jack for tremolo ("sure").
 
 ## Changes asked of the builder (designer's view, most important first)
@@ -52,6 +56,14 @@ chords ("yes"), and Plaits gets a Level jack for tremolo ("sure").
    the same note from every pad for a plug-in Sound.
 
 ## Changelog
+- **v1.7 (2026-12-21):** outputs. You asked for "the same separate 0-100 control for each
+  out", named for the module's own outputs, plus Spread from −100 % to +100 %. See
+  **Outputs**.
+  - Rings and Rings FX get **Odd > Even** (0–100 %, default 50 %) and **Spread** (default
+    +100 %); Plaits gets **Spread** (default 0 %). All on the last page.
+  - The defaults sound exactly as v1.6.
+  - Ids: Plaits 53; Rings 44–45; Rings FX 45–46. In the page-1 fallback build Patch keeps its
+    id, and these come after it.
 - **v1.6 (2026-12-19):** Rings FX gets a new knob, **Pitch Hold** (Off /
   On, default **On**, id 44, the last control on page 6). You asked for the
   choice about the pitch after a short pad tap to be "a knob choice".
@@ -322,8 +334,8 @@ FM Rate
 Model Src · Model Amt · Model Shp · Model Rate · Level Src · Level Amt ·
 Level Shp · Level Rate
 
-**Page 7: Random Mod** (existing ids, moved)
-Random Mod · Rnd Clock · Rnd Div · Rnd Rate · Rnd Steps
+**Page 7: Random Mod** (existing ids, moved) **| Spread** (new in v1.7, id 53)
+Random Mod · Rnd Clock · Rnd Div · Rnd Rate · Rnd Steps · Spread (see **Outputs**)
 
 **What Amt 100% does on each Plaits jack:**
 
@@ -405,8 +417,9 @@ Brt Shape · Brt Rate
 Damp Src · Damp Amt · Damp Shape · Damp Rate · Pos Src · Pos Amt ·
 Pos Shape · Pos Rate
 
-**Page 6: FM jack**
-FM Src · FM Amt · FM Shape · FM Rate (4 knobs free for later)
+**Page 6: FM jack | outputs**
+FM Src · FM Amt · FM Shape · FM Rate · **Odd > Even** (id 44) · **Spread** (id 45), both new in
+v1.7 (see **Outputs**); 2 knobs free for later
 
 **What Amt 100% does on each Rings jack:**
 
@@ -441,7 +454,9 @@ Mod block
 Env Sus · Env Rel · LFO Phase
 
 **Pages 4–6:** the same jacks as the Rings instrument. The Src list adds
-**Follower**. Page 6 also ends with **Pitch Hold** (id 44).
+**Follower**. Page 6 then has **Pitch Hold** (id 44), **Odd > Even** (id 45) and **Spread**
+(id 46); the last two are new in v1.7 and act on the Rings sound only, before Mix (see
+**Outputs**).
 
 | id | Name | Values | Default | What it does |
 |---|---|---|---|---|
@@ -472,6 +487,55 @@ that breaks the audio.
 not from Note Base.
 
 ---
+
+## Outputs (all three, v1.7)
+
+The modules have two outputs that are different sounds, not a stereo pair: Plaits OUT and
+AUX, Rings ODD and EVEN. Each plug-in has a 0–100 % knob between its two outputs, named for
+them, and **Spread**, on the last page. Owner, 2026-12-21: "Don’t call them the same thing —
+but have it be the same separate 0-100 control for each out"; "Yes and also let spread go
+negative 100 which would flip left right signal".
+
+| Plug-in | Knob | id | Range | Default | Page |
+|---|---|---|---|---|---|
+| Plaits | Out > Aux (existing) | 13 | 0–100 % | 0 % (OUT only) | 2 |
+| Plaits | **Spread** | 53 | −100 % to +100 % | 0 % | 7 |
+| Rings | **Odd > Even** | 44 | 0–100 % | 50 % | 6 |
+| Rings | **Spread** | 45 | −100 % to +100 % | +100 % | 6 |
+| Rings FX | **Odd > Even** | 45 | 0–100 % | 50 % | 6 |
+| Rings FX | **Spread** | 46 | −100 % to +100 % | +100 % | 6 |
+
+- **A > B:** 0 % = the first output only, 100 % = the second only, in between both, weighted.
+- **Spread:** with both outputs heard, +100 % puts OUT / ODD toward the left and AUX / EVEN
+  toward the right; 0 % = the same blend in both channels; −100 % = the mirror (OUT / ODD
+  right). At A > B 0 % or 100 % only one output is heard, so Spread has nothing to spread
+  (the page dims it).
+- **Defaults = the sound before v1.7, bit for bit.** Plaits: Spread 0 % is the old code path.
+  Rings: 50 % with +100 % is exactly ODD left, EVEN right (gains 1 and 0); the code passes the
+  outputs through untouched there.
+- **Gain law** (`plugins/core/engine/OutputPair.h`): with `a` = A > B (0–1), `s` = Spread
+  (−1…1), `q = min(a, 1 − a)`:
+  `left = (1 − a)·A + a·B + s·q·(A − B)`, `right = (1 − a)·A + a·B − s·q·(A − B)`.
+  The first part is the blend; the second moves A and B apart. In each channel the two gains
+  are ≥ 0 and add up to 1, so no setting peaks above the louder output.
+  - At a = 50 %: Spread +100 % = A left, B right, exactly.
+  - At a = 25 %, Spread +100 %: left = A, right = half A, half B (B is fully right, A only as
+    far as keeps each side's total at 1).
+- **Smoothing:** both knobs are smoothed like the module's pots (one-pole, 0.01 per DSP
+  block), so a sweep doesn't click. Plaits applies it per voice.
+- **Polarity (Rings and Rings FX):** wherever ODD and EVEN are blended, EVEN is inverted.
+  - Why: measured on the plug-in, ODD + EVEN partly cancels on the instrument's String
+    (−7.1 dB against each output on its own side) and Sym Chord (−6.5 to −7.2 dB); ODD − EVEN
+    loses about 1 dB there. On Modal both lose about 3 dB.
+  - The cost: on Rings FX with a percussive input, Modal at Polyphony 1 goes the other way
+    (ODD − EVEN −9.6 dB, ODD + EVEN −0.5 dB), and Sympathetic at Polyphony 4 −6.0 against
+    −1.3 dB. This is open: see **Your calls**.
+  - At Spread exactly ±100 % EVEN keeps its own polarity (that is the pre-v1.7 sound). Moving
+    Spread off or onto ±100 % fades EVEN's polarity over 10 ms, so it doesn't click; between,
+    EVEN is inverted. So at Spread +100 % with A > B away from 50 %, the side that has both
+    outputs adds them plainly.
+- **Rings FX:** the knobs act on the Rings sound only, before Mix. The dry signal keeps its
+  own stereo.
 
 ## Random Mod (existing, kept)
 It's unchanged from v1.3 and stays a layer that **adds to the knobs**:
@@ -537,7 +601,10 @@ removal and before Mix. Default **On**.
 ## Page-1 fallback (if test 1 shows only page 1)
 1. If **Macros** can reach knobs beyond page 1 (test 6), use them. Nothing
    else changes.
-2. If not, one page-1 knob, **Patch** (id 53 on Plaits, 45 on Rings FX), replaces slot 8:
+2. If not, one page-1 knob, **Patch** (id 53 on Plaits, 44 on Rings, 45 on Rings FX), replaces slot 8.
+   It keeps that id in v1.7: the Outputs knobs come after it in that build (Plaits 54, Rings
+   45–46, Rings FX 46–47), so no id moves in either build. That build has never shipped; a
+   project saved in one build and opened in the other would read those ids differently.
    - Plaits: Morph Env
    - Rings: Pressure
    - FX: Input
@@ -559,6 +626,8 @@ removal and before Mix. Default **On**.
 - Everything is a parameter, saved with a format version (bumped to 1.4).
 - Existing ids are unchanged; new ids are added after them. Page order is
   display only.
+- v1.7: a save without the Outputs knobs loads them at their defaults, which are the v1.6
+  sound (format version unchanged).
 - **New knobs default to the v1.3 sound.** Every jack's Src is Env or Off,
   Mode is Ping, Pitch is Key and LFO Phase is Free. So older saves sound the
   same, with one exception: the chord remap on chord engines (see

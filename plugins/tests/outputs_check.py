@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 #
-# Spec v1.6 "Outputs": the A > B knob (Plaits' Out > Aux, Rings' Odd > Even) and Spread, at settings
+# Spec v1.7 "Outputs": the A > B knob (Plaits' Out > Aux, Rings' Odd > Even) and Spread, at settings
 # other than their defaults (the defaults are covered by the bit-identity harness). Renders with
 # vst3render and checks: the corners do what the spec says (exact where the gain law is exact),
 # Spread -100 % mirrors +100 %, no setting peaks above the louder single output, Rings' blend
@@ -104,7 +104,7 @@ for plugin in ('Plaits', 'Rings', 'RingsFX'):
         rms = lambda y: np.sqrt(np.mean(y ** 2))
         lv = db(rms(mono[:, 0])) - db(np.sqrt((rms(apart[:, 0]) ** 2 + rms(apart[:, 1]) ** 2) / 2))
         # Measured, not a pass mark: two uncorrelated outputs blend 3 dB down; correlated ones more or
-        # less, by their polarity (spec v1.6 "Outputs": EVEN is inverted in Rings' blend, which helps the
+        # less, by their polarity (spec v1.7 "Outputs": EVEN is inverted in Rings' blend, which helps the
         # instrument's String and Sym Chord and hurts Rings FX Modal on a percussive input, about -10 dB).
         # The check only catches a near-total cancellation.
         check(lv > -12, '%s %s: blend at Spread 0 is %+.1f dB against each output on its own side' % (plugin, snd, lv))

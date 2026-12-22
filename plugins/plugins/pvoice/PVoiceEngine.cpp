@@ -258,7 +258,7 @@ void Engine::render(float *left, float *right)
     const float velocityAmount = targets_[kRoleVelocity];
     const float pressureAmount = targets_[kRolePressure];
     const float outAux = std::clamp(smoothed_[kRoleOutAux], 0.f, 1.f);
-    // Spread (spec v1.6, engine/OutputPair.h): at exactly 0 the code below is the pre-v1.6 code,
+    // Spread (spec v1.7, engine/OutputPair.h): at exactly 0 the code below is the pre-v1.7 code,
     // so a project without Spread sounds bit for bit as before.
     const bool spread = smoothed_[kRoleSpread] != 0.f;
     const lab::mi::PairGains gains = lab::mi::pairGains(outAux, smoothed_[kRoleSpread]);

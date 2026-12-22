@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 //
 // The parameter table of Plaits: design/params-spec.md v1.5, section 1.
-// IDs 0-21 are the v1.3 knobs, unchanged; 22-52 are new in v1.4 (49-52: the Level jack); then Spread (v1.6): 53.
+// IDs 0-21 are the v1.3 knobs, unchanged; 22-52 are new in v1.4 (49-52: the Level jack); then Spread (v1.7): 53.
 // In LAB_PAGE1_PATCH builds the page-1 fallback's Patch keeps 53 and Spread is 54: no ID moves in either build
-// (spec v1.6, "Outputs"; the page-1 build never shipped, so the two builds' 53 differing hurts no saved project). The knob pages follow kDisplayOrder (spec page order), not the IDs.
+// (spec v1.7, "Outputs"; the page-1 build never shipped, so the two builds' 53 differing hurts no saved project). The knob pages follow kDisplayOrder (spec page order), not the IDs.
 // Row index = VST3 parameter ID = what saved projects refer to: append rows, never reorder.
 // Each row's `role` names the engine input it drives (PVoiceEngine.h).
 // Engine is a List row saved by stable ID (= plaits engine index, voice.cc order), so the list
@@ -50,9 +50,9 @@ enum ParamId : int32_t {
     kParamAfterJacks = kParamJackFirst + 24,          // 53, after the Level jack (49-52)
 #if LAB_PAGE1_PATCH
     kParamPatch = kParamAfterJacks,                   // 53: the page-1 fallback's Patch (since v1.4)
-    kParamSpread,                                     // 54: v1.6, page 7
+    kParamSpread,                                     // 54: v1.7, page 7
 #else
-    kParamSpread = kParamAfterJacks,                  // 53: v1.6, page 7
+    kParamSpread = kParamAfterJacks,                  // 53: v1.7, page 7
 #endif
     kNumParams
 };
@@ -111,7 +111,7 @@ inline const auto kParams = lab::params::concat(
     std::array{P{"Patch", "Patch", "", Scale::Linear, Display::List, 0, kNumPatchPresets - 1, 0, kNumPatchPresets - 1,
                  patchNames(), kRolePatch}},
 #endif
-    // v1.6, page 7: Spread (owner, 2026-12-21). 0 % = the blend in both channels, as before.
+    // v1.7, page 7: Spread (owner, 2026-12-21). 0 % = the blend in both channels, as before.
     rows::spread(0, kRoleSpread)
 );
 static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kParams)>> == kNumParams);
@@ -129,7 +129,7 @@ inline constexpr uint32_t kDisplayOrder[] = {
     29, 30, 31, 32, 33, 34, 35, 36,                        // page 4: Timbre | Morph jacks
     37, 38, 39, 40, 41, 42, 43, 44,                        // page 5: Harmonics | FM jacks
     45, 46, 47, 48, 49, 50, 51, 52,                        // page 6: Model jack | Level jack
-    17, 18, 19, 20, 21, kParamSpread,                      // page 7: Random Mod | Spread (v1.6)
+    17, 18, 19, 20, 21, kParamSpread,                      // page 7: Random Mod | Spread (v1.7)
 };
 static_assert(sizeof(kDisplayOrder) / sizeof(kDisplayOrder[0]) == kNumParams);
 static_assert(lab::params::isValidDisplayOrder(kDisplayOrder, kNumParams));

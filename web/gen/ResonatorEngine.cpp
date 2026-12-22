@@ -36,7 +36,7 @@ float smoothingCoefficient(int role)
     case kRoleNote:        // FREQUENCY pot (V/OCT unpatched: continuous)
     case kRoleFine:
     case kRoleInputGain:   // not a pot on the module; smoothed like one
-    case kRoleOddEven:     // spec v1.6; not on the module either, smoothed like a pot so a sweep doesn't zipper
+    case kRoleOddEven:     // spec v1.7; not on the module either, smoothed like a pot so a sweep doesn't zipper
     case kRoleSpread:
         return 0.01f;
     case jackRole(kJackStructure, kJackAmt):   // jack amounts: attenuverters (cv_scaler.cc, 0.005)
@@ -483,8 +483,8 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
         outRight[s] = dcY_[1];   // AUX (even)
     }
 
-    // Odd > Even and Spread (spec v1.6, engine/OutputPair.h). At their defaults (50 %, +100 %, EVEN
-    // at its own polarity) the outputs above pass untouched: bit for bit the pre-v1.6 sound.
+    // Odd > Even and Spread (spec v1.7, engine/OutputPair.h). At their defaults (50 %, +100 %, EVEN
+    // at its own polarity) the outputs above pass untouched: bit for bit the pre-v1.7 sound.
     const float balance = smoothed_[kRoleOddEven], spread = smoothed_[kRoleSpread];
     if (balance == 0.5f && spread == 1.f && evenPolarity_.settled() && evenPolarity_.value() == 1.f)
         return;

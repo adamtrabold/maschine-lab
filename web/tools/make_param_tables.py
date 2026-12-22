@@ -17,7 +17,7 @@ Output, one global (browser, AudioWorklet) or module.exports (Node):
     row = the exported entry without page/slot (id, title, units, scale, display, min, max,
           default, defaultNormalized, stepCount, role, texts?, stableIds?, formatter?)
 
-The page-1 build keeps Patch at the ID it had when it was added; rows added after it (spec v1.6:
+The page-1 build keeps Patch at the ID it had when it was added; rows added after it (spec v1.7:
 Spread, Odd > Even) come after Patch there, so their IDs in that build are one higher than in the
 default build. The page has one list of rows for both builds, so Patch gets the page's last row
 ID and the page-1 layout is translated to it. `row.id` is always the default build's ID (Patch's:

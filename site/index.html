@@ -669,8 +669,8 @@ const ROWKEY={
      'eatk','edec','esus','erel','pitch','nbase','lfoph',...['js','jb','jd','jp','jf'].flatMap(JACK4),'oddeven','spread','patch'],
   F:['model','struct','bright','damp','pos','note','input','mix','voices','fine','bend','wamt','wclk','wdiv','wrate','wsteps','clip',
      'strum','srate','eatk','edec','esus','erel','lfoph',...['js','jb','jd','jp','jf'].flatMap(JACK4),'phold','oddeven','spread','patch']};
-// Spec v1.6: the patch row stays last on the page; in the page-1 build it keeps its own ID, before
-// the v1.6 rows (web/tools/make_param_tables.py maps that build's layout onto these keys).
+// Spec v1.7: the patch row stays last on the page; in the page-1 build it keeps its own ID, before
+// the v1.7 rows (web/tools/make_param_tables.py maps that build's layout onto these keys).
 function rowOf(pl,key){const r=TABLE[pl].params[ROWKEY[pl].indexOf(key)];if(!r)throw new Error('no table row for '+pl+' '+key);return r}
 // A knob's value on the page -> the plug-in's plain value (what the engine gets). Lists, and knobs
 // marked fromMin, count from the row's minimum; exponential knobs keep their position 0–1 here.
@@ -764,7 +764,7 @@ function wander(dest){return [
   {id:'wrate',t:'c',fmtPlain:fmtHz,range:'0.02–20 Hz, log',dsp:'rate when Rnd Clock is Free or Note',q:[1],dim:S=>S.wclk===0&&'only used when Rnd Clock is Free or Note'},
   pct('wsteps','shape: glide → steps (Marbles STEPS, left half)',{fmt:v=>v<=0.004?'Smooth':v>=.996?'Steps':PCT(v),q:[1]})
 ]}
-// Spec v1.6, the module's two different outputs (core/engine/OutputPair.h): the A > B blend and Spread.
+// Spec v1.7, the module's two different outputs (core/engine/OutputPair.h): the A > B blend and Spread.
 const spreadK=(a,b,key)=>bip('spread',a+' toward the left, '+b+' toward the right · '+MINUS+' swaps the sides · 0 = the blend in both',
   {dim:S=>(S[key]===0||S[key]===1)&&'nothing to spread: only '+(S[key]===0?a:b)+' is heard'});
 const ODDEVEN=()=>[

@@ -83,7 +83,7 @@ enum InstrumentParamId : int32_t {
     kInPatch = kInAfterJacks,                                                                                 // 44, page-1 build only
     kInOddEven,                                                                                               // 45-46 there
 #else
-    kInOddEven = kInAfterJacks,                                                                               // 44-45, page 6, v1.6
+    kInOddEven = kInAfterJacks,                                                                               // 44-45, page 6, v1.7
 #endif
     kInSpread,
     kNumInstrumentParams
@@ -118,7 +118,7 @@ inline const auto kInstrumentParams = lab::params::concat(
     std::array{P{"Patch", "Patch", "", Scale::Linear, Display::List, 0, kNumPatchPresets - 1, 0, kNumPatchPresets - 1,
                  patchNames(false), kRolePatch}},
 #endif
-    // v1.6, page 6 (owner, 2026-12-21): 44-45 (page-1 build: 45-46). Defaults: ODD left, EVEN right, as before.
+    // v1.7, page 6 (owner, 2026-12-21): 44-45 (page-1 build: 45-46). Defaults: ODD left, EVEN right, as before.
     std::array{rows::outputBalance("Odd > Even", 0.5, kRoleOddEven)},
     rows::spread(1, kRoleSpread)
 );
@@ -135,7 +135,7 @@ enum EffectParamId : int32_t {
 #if LAB_PAGE1_PATCH
     kFxPatch,                                                                                   // 45, page-1 build only
 #endif
-    kFxOddEven, kFxSpread,                                                                      // 45-46 (page-1: 46-47), page 6, v1.6
+    kFxOddEven, kFxSpread,                                                                      // 45-46 (page-1: 46-47), page 6, v1.7
     kNumEffectParams
 };
 
@@ -174,7 +174,7 @@ inline const auto kEffectParams = lab::params::concat(
     std::array{P{"Patch", "Patch", "", Scale::Linear, Display::List, 0, kNumFxPatchPresets - 1, 0, kNumFxPatchPresets - 1,
                  patchNames(true), kRolePatch}},
 #endif
-    // v1.6, page 6: as on Rings; they act on the Rings sound only, before Mix
+    // v1.7, page 6: as on Rings; they act on the Rings sound only, before Mix
     std::array{rows::outputBalance("Odd > Even", 0.5, kRoleOddEven)},
     rows::spread(1, kRoleSpread)
 );

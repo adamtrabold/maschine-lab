@@ -68,8 +68,8 @@ enum Role : int32_t {
     kRoleJackLast = kRoleJackFirst + 5 * 4 - 1,
     kRolePatch,       // page-1 fallback (LAB_PAGE1_PATCH builds only)
     kRolePitchHold,   // effect: 0 Off, 1 On (owner, Review 3 finding 2): MIDI pitch stays after release
-    kRoleOddEven,     // 0..1 (spec v1.6): 0 ODD only .. 1 EVEN only; engine/OutputPair.h
-    kRoleSpread,      // -1..1 (spec v1.6): ODD toward the left, EVEN toward the right
+    kRoleOddEven,     // 0..1 (spec v1.7): 0 ODD only .. 1 EVEN only; engine/OutputPair.h
+    kRoleSpread,      // -1..1 (spec v1.7): ODD toward the left, EVEN toward the right
     kNumRoles
 };
 
@@ -118,7 +118,7 @@ constexpr float kRoleDefaults[kNumRoles] = {
     0.f,    // Patch: Unpatched
     1.f,    // Pitch Hold: On (Rings FX)
     0.5f,   // Odd > Even 50 % with
-    1.f,    // Spread +100 %: ODD left, EVEN right, as before v1.6
+    1.f,    // Spread +100 %: ODD left, EVEN right, as before v1.7
 };
 static_assert(sizeof(kRoleDefaults) / sizeof(kRoleDefaults[0]) == kNumRoles);
 
@@ -199,7 +199,7 @@ private:
     int samplesSinceStrum_ = 1 << 20;
     float inLevel_ = 0.f;     // rings.cc noise-gate follower (effect)
     float dcX_[2] = {}, dcY_[2] = {};
-    lab::mi::EvenPolarity evenPolarity_;   // spec v1.6: EVEN's sign where it is blended with ODD
+    lab::mi::EvenPolarity evenPolarity_;   // spec v1.7: EVEN's sign where it is blended with ODD
     lab::mi::WanderClock wanderClock_;
     lab::mi::WanderNotePhase wanderNote_;
     lab::mi::WanderRandom wanderRandom_;
