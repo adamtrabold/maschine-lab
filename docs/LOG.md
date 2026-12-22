@@ -15,6 +15,14 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Status table in the README, kept up to date by every agent (landed, `main`)
+- **What:** `README.md` "Status": one row per plug-in, five stages. New rule: whoever moves a plug-in a stage updates its row on `main` right away (`CLAUDE.md` 6, `docs/PROCESS.md` "Keeping records", `docs/STANDARDS.md` §8). Recorded: Plates, Frings and Frings FX work on the owner's Maschine+.
+- **Owner:** 2026-12-21 (status).
+
+## 2026-12-21 — Plug-in names and table in the README (landed, `main`)
+- **What:** `README.md` lists every plug-in and the module it replicates, with the owner's names: Plates, Frings, Frings FX, Beans, Beans FX, Clowns. Docs only: bundles, menu names and the site still say Plaits, Rings and Rings FX until the rename lands (branch `beads/integrate`; Clowns is being designed on its own branch).
+- **Owner:** 2026-12-21 (names; README).
+
 ## 2026-12-21 — Beads and Beads FX (branch `beads/build`, to be reviewed)
 - **What:** two plug-ins from one source, `plugins/plugins/beads/`: Beads (the module's synth mode) and Beads FX
   (cloud and delay), 47 knobs each (48 in the page-1 build), from `design/beads/spec.md` v1. Shared code:

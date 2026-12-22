@@ -1,15 +1,35 @@
 # maschine-lab
 
-Mutable Instruments Plaits, Rings and Beads as Linux VST3 plug-ins for the Maschine+ (OS 2.4 Custom VSTs), built by agents from the unmodified, MIT-licensed upstream DSP.
+Mutable Instruments modules as Linux VST3 plug-ins for the Maschine+ (OS 2.4 Custom VSTs), built by agents from the unmodified, MIT-licensed upstream DSP.
 
-Plug-ins (module names for now; to be renamed before sharing — see plugins/NOTES.md):
-- **Plaits** — instrument
-- **Rings** — instrument
-- **Rings FX** — effect
-- **Beans** — instrument (the module's synth mode)
-- **Beans FX** — effect (grains and delay; a frozen recording saves with the project)
+## The plug-ins
 
-Status: in progress. Plaits has loaded and played on a Maschine+; the full device test is still to do, and Beans hasn't been on one.
+| Plug-in | Replicates | What it does | Compared with the module |
+|---|---|---|---|
+| **Plates**<br>instrument | [Plaits](https://github.com/pichenettes/eurorack/tree/master/plaits) | 24 synth engines, from analog to FM to drums | Adds up to 8 voices, an ADSR, an LFO per jack, Random Mod |
+| **Frings**<br>instrument | [Rings](https://github.com/pichenettes/eurorack/tree/master/rings) | plucked strings and struck objects | Adds velocity, an ADSR, an LFO per jack, Random Mod |
+| **Frings FX**<br>effect | [Rings](https://github.com/pichenettes/eurorack/tree/master/rings) | makes your sound ring those strings | Adds Mix, Pitch Hold, a clock for strums; no easter-egg models |
+| **Beans**<br>instrument | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads), nothing plugged in | a wavetable tone and clouds of its grains | Adds an ADSR, velocity, an LFO per jack |
+| **Beans FX**<br>effect | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads) | breaks your sound into grains, or echoes it | A frozen recording saves with the project; no trigger output |
+| **Clowns**<br>in the works | [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds) | – | – |
+
+The original modules are by Émilie Gillet / Mutable Instruments; their code is under the MIT licence. These
+are not official Mutable Instruments products.
+
+## Status
+
+| Plug-in | Designed | Built | Reviewed | Works on Maschine+ | Web page |
+|---|---|---|---|---|---|
+| **Plates** | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Frings** | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Frings FX** | ✓ | ✓ | ✓ | ✓ | ✓ |
+| **Beans** | ✓ | ✓ | in progress | – | – |
+| **Beans FX** | ✓ | ✓ | in progress | – | – |
+| **Clowns** | in progress | – | – | – | – |
+
+Updated 2026-12-21. ✓ done · – not started. "Works on Maschine+" is ticked only when Adam says so;
+the detailed device tests are in [`INSTALL.md`](INSTALL.md). Every agent keeps this table true as it
+works ([`docs/PROCESS.md`](docs/PROCESS.md), "Keeping records").
 
 ## Start here
 

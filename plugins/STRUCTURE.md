@@ -225,7 +225,7 @@ inverting EVEN removed more of the sound on some models than it saved on others)
 ## Adding a plug-in
 
 A new plug-in touches the native side, the packaging and the web playground. Steps 1–7 give a
-built, tested plug-in; 8 ships it; 9–10 put it on the page.
+built, tested plug-in; 8 ships it; 9 puts it on the page; 10–11 are the records.
 
 1. Copy `plugins/pvoice/` (an instrument) or `plugins/resonator/` (an effect) to a new folder
    and rename the files. Add the folder to `plugins/CMakeLists.txt` (`add_subdirectory`).
@@ -267,7 +267,9 @@ built, tested plug-in; 8 ships it; 9–10 put it on the page.
    `web/src/web_glue.cpp`; `SLUG` and `NO_KNOB` entries in `site/engine-worklet.js`; and in
    `site/index.html`, the `TABLE`, `PL`, `ROWKEY` and `ROLEDEF` entries plus the knob
    explanations. Run `web/build.sh`, then the page checks (`docs/BUILDING.md` §8).
-10. Update `site/architecture.html` through its generator and bump `DESCRIBES`
+10. Give the plug-in its rows in both `README.md` tables when its design starts, and keep them true
+    (`docs/PROCESS.md`, "Keeping records").
+11. Update `site/architecture.html` through its generator and bump `DESCRIBES`
     (`web/tools/site_pages/`), and add the `docs/LOG.md` entry.
 
 ## Checking a change
