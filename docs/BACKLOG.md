@@ -212,6 +212,14 @@ Move to "Done" once `fix/code` lands on `main`.
     keep the phase below 1 in `engine/Wander.h` and `LfoVoice`; the shared `.so` bytes change. (`beads/build`)
 73. **Tools need a clean build after a new header in `upstream/beads_shim/`**: ninja doesn't notice a header that
     now comes first on the include path. (`beads/build`)
+76. **Listen for a dropout when Quality changes** on Beans FX, at the smallest buffer: the change costs about 0.1 ms in one
+    block here, perhaps 0.5 ms on the Atom, inside the fade. (review 2026-12-21, F3)
+77. **A short blip is possible on undo with Beans playing**: the old engine plays on with the new knob values for the few
+    ms the new one takes to build. Read in the code, not heard. (review, F4)
+78. **`DelayGuard::sinceTick_` has no upper limit**: about 12 hours in Delay with Seed patched and no tick overflow it. Fix:
+    stop counting at `kSpacing`. (review, nit)
+79. **Beans FX, small:** a delay saved unfrozen with Size between 98 and 99 % reopens as a cloud; the engine replaced by a
+    load (about 1 MB) stays in memory until the next save or load. (review, nits)
 
 ## Next up
 

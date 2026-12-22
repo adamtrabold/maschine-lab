@@ -146,7 +146,9 @@ glibc ≤ 2.35, no AVX/BMI, NEEDED libraries, three exports); the validator; and
 build; section 20: spec v1.7's Out > Aux / Odd > Even and Spread away from their defaults,
 `tests/outputs_check.py`; section 21: Beans). Deterministic: two runs give the same log.
 Section 21 is Beans and Beans FX: every sample against upstream (`tests/beads_reference.py`), then
-`tests/beads_tests.cpp` in full (`beads_tests Beans.vst3 BeansFX.vst3 [quick] [number]` runs one group).
+`tests/beads_tests.cpp` in full (`beads_tests Beans.vst3 BeansFX.vst3 [quick|sweep] [number]` runs one group).
+`beads_tests … 26` is the rule that a frozen sound always comes back; run it with `sweep` (steps of 1 % of Density, about half
+an hour) after any change to what Freeze saves or loads.
 
 Beans under the address, undefined-behaviour and thread checkers (needs g++; about 5 minutes):
 ```sh

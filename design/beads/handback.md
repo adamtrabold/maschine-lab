@@ -16,13 +16,13 @@ Maschine+. "Render" means the offline test host on this machine.
 | 5 | 12 banks | **pass** | the same from below and from above, all different |
 | 6 | Seed table | **pass** | 14 rows counted. The random rows are only checked to lie in a range |
 | 7 | Last note, and back | **pass** | 261.6, 392.0, 261.8 Hz; no new grain |
-| 8 | Save, new instance, save again | **pass** | byte-identical in all 4 qualities, stereo and mono, cloud and delay |
+| 8 | Save, new instance, save again | **pass now; the first hand-back was wrong** | it passed only at the settings it tried. The review found frozen delays with Density near the middle that lost their recording. Fixed, and swept since: see "After the review" |
 | 9 | Two copies for 10 s | **pass** | identical in the same 16 cases |
 | 10 | Original against reopened | **pass on three, partly on Dirty Tape** | grains identical on Digital, Vintage and Clean Tape. Dirty Tape matches in level only: its tape wobble is random and isn't saved |
 | 11 | Frozen Delay reopened | **pass** | full level from the first loop. Clocked: right from the first repeat, within the module's own 1 ms tolerance (14,389 samples for 14,400), then it follows the clock |
 | 12 | Quality change waiting | **pass** | old recording kept; letting go changes and wipes |
 | 13 | Not frozen: knobs only | **pass** | 576 bytes |
-| 14 | Saving while Freeze flips | **pass** | 400 saves with a recording, none torn; thread checker clean on the short run |
+| 14 | Saving while Freeze flips | **pass** | 400 saves with a recording, none torn; thread checker clean on the short run. The first version of this test couldn't see a torn save; this one finds about 190 of 400 with the lock broken on purpose |
 | 15 | State cut at 20 places | **pass** | also one wrong bit, and 300 states per plug-in with wrong values under a right checksum |
 | 16 | Held chord on the synth | **pass** | see below |
 | 17 | The three faults, checkers on | **pass** | one known report outside Beads (`docs/BACKLOG.md` 72). The checkers ran the short version of the tests |
@@ -32,7 +32,7 @@ Maschine+. "Render" means the offline test host on this machine.
 | 21 | Two instances | **pass** | side by side, and on two threads at once |
 | 22 | Names and tables | **pass** | all 47 rows of both compared with the spec by script |
 | 23 | Validator, ctest, `plugin_checks.sh` | **pass** | 47/0 × 5, 6/6, in both builds |
-| 24 | Plaits, Rings, Rings FX unchanged | **pass** | their `.so` files are byte-identical to `dist/`. The bit-identity harness **wasn't run**: its baseline folder isn't on this machine |
+| 24 | Plaits, Rings, Rings FX unchanged | **pass** | their `.so` files are byte-identical to `dist/`. Since the merge with `main` both bit-identity harnesses pass too |
 | 25 | `third_party/` untouched | **pass** | `git status` clean in each checkout |
 
 Not run at all: the seven device tests, any listening, the web build.
@@ -49,6 +49,16 @@ All 32 grains are saved in full (3.8 KB) and go on from the moment Freeze caught
 2. **Fault 2's guard is a different one.** −4.8 V doesn't help: 22 of 150 runs crashed, as many as with no guard. The
    plug-in limits the loop to the recording's length instead. 300 runs, no crash. Shorter loops should sound the same (worked out, not measured).
 3. **No fade-in, almost:** the synth's first quarter of a millisecond after opening is a ramp.
+
+## After the review (`docs/reviews/2026-12-21-beads.md`)
+
+- **B1, recordings lost:** the loader refused a good recording if any small value beside it was odd. Now only a wrong size, a
+  wrong checksum, or a missing quality or channel count refuses it; everything else is brought into range. The held chord follows
+  the same rule. F1, the badly timed save, is closed twice over: the values are also read as one set.
+- **Found while testing it, both fixed:** a recording frozen by a clock was let go within milliseconds of opening whenever the
+  rate converter is in use (at 44.1 kHz, always); and a delay saved while it was changing clock opened at the old length.
+- **Test:** `beads_tests 26` saves and reopens 2,064 frozen settings; `beads_tests sweep 26` does it in steps of 1 % of Density.
+- **Open, logged:** F3, F4 and the nits are `docs/BACKLOG.md` 76–79.
 
 ## Gaps the spec leaves open
 

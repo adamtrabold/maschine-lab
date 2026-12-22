@@ -637,6 +637,7 @@ void flipping(bool quick)
         }
     });
     int held = 0, torn = 0, saves = 0;
+    std::string first;
     const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(60);
     for (const int wanted = quick ? 60 : 400; held < wanted && std::chrono::steady_clock::now() < end; ++saves) {
         const auto state = fx.save();
@@ -649,14 +650,20 @@ void flipping(bool quick)
         std::vector<int16_t> samples(2 * 192000);
         std::memcpy(samples.data(), section + 88, samples.size() * 2);
         const int newest = samples[2 * ((at + 1) % 192000)];
+        if (newest == 0) {   // nothing recorded yet: an empty memory can't show a tear
+            --held;
+            continue;
+        }
         int overwritten = 0;
         for (uint32_t back = 0; back < 256; back += 16)
             overwritten += (samples[2 * ((at + 192000 - back) % 192000)] - newest + kLevels) % kLevels < 50 * kStep;
-        torn += overwritten >= 4;
+        if (overwritten >= 4 && torn++ == 0)
+            first = text("; first: save %d, newest level %d, the next places %d %d %d", held, newest, samples[2 * at], samples[2 * ((at + 192000 - 128) % 192000)],
+                         samples[2 * ((at + 192000 - 240) % 192000)]);
     }
     stop = true;
     audio.join();
-    check(14, held >= 60 && torn == 0 && gaps == 0, text("%d saves while Freeze flips every block: %d with a recording, %d torn, %d bad blocks", saves, held, torn, gaps.load()));
+    check(14, held >= 60 && torn == 0 && gaps == 0, text("%d saves while Freeze flips every block: %d with a recording, %d torn, %d bad blocks", saves, held, torn, gaps.load()) + first);
 }
 
 uint32_t crc32(const char *data, size_t size)
@@ -757,10 +764,10 @@ void everyFrozenSetting(bool quick)
                     fx.set(DryWet, 1);
                     fx.set(Shape, 0);   // loops without a fade: as loud from their first sample
                     fx.set(Size, delay ? 1 : 0.6);
-                    fx.set(FrzSrc, held * 0.5);
                     fx.set(FrzRate, division(3));
                     fx.playing = true;
                     fx.play(kLength[q] * (mono ? 2.2 : 1.1), noise);   // the whole recording: a long loop may start anywhere in it
+                    fx.set(FrzSrc, held * 0.5);
                     for (int seed = 0; seed < 3; ++seed)
                         for (const bool latched : {true, false}) {
                             const bool dense = delay && seed == 0 && latched;   // Density alone sets the loop's length here

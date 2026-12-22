@@ -15,6 +15,23 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-21 — Beans and Beans FX: review fixed, merged with `main`, renamed from Beads (landing, `beads/integrate`)
+- **What:**
+  - **Names:** the plug-ins are **Beans** and **Beans FX** (bundles, menu, tables, tests, docs). "Beads" stays where it means
+    Mutable's module or its code, and in folder, file and C++ names (`plugins/NOTES.md` "Names"). Class IDs and state
+    magics (`BEAD`, `BDFX`) are unchanged.
+  - **Merged with `main`** (spec v1.7 and later). Backlog items renumbered to 70–79, checks section 20 to 21.
+  - **Review blocker B1 fixed:** a frozen recording whose checksum is right always comes back; before, an odd value beside it
+    (the long loops of an unclocked delay) made the loader drop it. Two more faults found and fixed on the way: a
+    recording frozen by a clock was let go on opening behind a rate converter, and a delay saved while changing
+    clock opened at the old length.
+  - **Spec v1.1–v1.2** (`design/beads/spec.md`): Dirty Tape's level at Dry/Wet 0 %, fault 2's guard, the names.
+- **Why:** the owner: "The frozen recording has to save. If I save the project, close it, and open it up, it needs to be there
+  with all the same settings and stuff"; "Great let’s change the name from beads to beans".
+- **Proof:** PROOF_HERE
+- **Open:** a review of the fix; the device test; the web page and the architecture page (BACKLOG 70, 71; `gen.py` refuses to
+  run until its pages are reviewed).
+
 ## 2026-12-21 — Status table in the README, kept up to date by every agent (landed, `main`)
 - **What:** `README.md` "Status": one row per plug-in, five stages. New rule: whoever moves a plug-in a stage updates its row on `main` right away (`CLAUDE.md` 6, `docs/PROCESS.md` "Keeping records", `docs/STANDARDS.md` §8). Recorded: Plates, Frings and Frings FX work on the owner's Maschine+.
 - **Owner:** 2026-12-21 (status).
