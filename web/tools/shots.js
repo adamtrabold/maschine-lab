@@ -18,8 +18,8 @@ const OUT=require('path').join(__dirname,'../out/shots/');require('fs').mkdirSyn
     const hold=async(i,dy=0)=>{const pad=await p.$(`.pd[data-i="${i}"]`);await pad.scrollIntoViewIfNeeded();const bb=await pad.boundingBox();await p.mouse.move(bb.x+bb.width/2,bb.y+8);await p.mouse.down();if(dy)await p.mouse.move(bb.x+bb.width/2,bb.y+8-dy,{steps:4});};
     await p.screenshot({path:OUT+tag+'-00-page-top.png'});
     await deck('01-deck-sound-off');
-    // first visit: the page asks (#snd-ask); answering Sound on starts the audio
-    console.log(tag,'asks on first visit',await p.evaluate(()=>document.querySelector('#snd-ask').open));await p.click('#snd-yes');await p.waitForTimeout(1200);
+    // no Sound button: the first tap anywhere starts the audio
+    await p.click('header .name');await p.waitForTimeout(1200);
     // P-Voice: hold a pad with pressure
     await hold(5,40);await p.waitForTimeout(600);
     await deck('02-pvoice-pad-held-pressure');

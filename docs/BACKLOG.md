@@ -89,6 +89,8 @@ at edb3122 plus this round's fixes).
   wrong side. (Clowns review 4, 2026-12-22)
 - **Clowns FX's Density text "100% random" doesn't fit its screen on a phone** (Clowns review 4). (2026-12-22)
 
+94. **`web/tools/page_dump.js` fails on main** (found 2026-12-22): `page.evaluate: TypeError: Cannot read properties of undefined (reading 'includes')` in `fbToggle`, called from the dump's `setFB` for the first plug-in. So the page-change proof in BUILDING §8 can't be run until the dump is fixed. Repro: serve `site/`, `node web/tools/page_dump.js http://localhost:$PORT/index.html`.
+
 ## Open tasks
 
 - **Beans and Clowns still do some things twice.** They share the saved section (`StateSection.h`) and the rate adapters. Kept

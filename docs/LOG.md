@@ -36,6 +36,18 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   dump: only Plates, Frings and Frings FX lines differ; smoke `errors: none`; Impeccable 22, as before. Self-checked; no separate
   review (order and names only). **Not tested:** a Maschine+.
 
+## 2026-12-22 — Playground header: only the "code on GitHub" link under the title (landed, `main`)
+
+- **What:** the line under "Maschine+ plug-ins" now holds only the repo link. Owner: "Remove everything but the code on GitHub link in the copy underneath the site title".
+- **Checked:** smoke at 390 and 1440, `errors: none`; still shown to the owner before publishing.
+
+## 2026-12-22 — Playground: no Sound button, sound always on (landed, `tweak/sound-always`)
+
+- **What:** removed the Sound button, its on/off toggle and the "Play sound on this page?" dialog; the first tap or key anywhere starts the audio. Status line before that: "Sound starts with your first tap or key". Tests that pressed the button (`smoke`, `shots`, `probe`, `samples_test`, `clowns_loudness`, `tap_switches`, `page_dump`, `panel_shots`) now tap the header. Owner: "I’m tired of the sound button just remove it and have sound always on".
+- **Then (owner: "I don’t need the status line. I do need a link to the repo somewhere."):** the status line under the panel is hidden; it shows only when something needs you (an error, the device pausing the sound, the phone voice cap with its "lift" link). A "code on GitHub" link to the repo is in the header line. `clowns_loudness.js` reads the peak from the engine instead of the line.
+- **Checked:** smoke at 390 and 1440, every tab sounds, `errors: none`; Impeccable 22 before and after; stills before/after shown to the owner.
+- **Not checked:** `page_dump.js` fails on main too (`fbToggle` at page load, pre-existing): BACKLOG.
+
 ## 2026-12-22 — Clowns FX: AutoFreeze and Gaps, the strip on Freeze, 4 seconds in full quality (landed, `main`; site published)
 - **What:** two knobs at the end of the table, **AutoFreeze** (54) and **Strip Frz** (55), both Off, and three longer memories at the end of the Quality
   list. New file `ClownsHolds.h`. Off, the sound is the module's, sample for sample. Spec section 9.
