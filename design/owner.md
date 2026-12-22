@@ -65,3 +65,5 @@
 - 2026-12-21 (Clouds, asked how he wants to use it: both effect and instrument / effect only / instrument only): "Does it come with a sound source?" → answered: no, it only processes incoming sound; use not decided yet, team works on an effect first until he says otherwise
 - 2026-12-21 (Clouds, sound source, follow-up): "It doesn’t self oscillate?" → measured: yes, with feedback up, in Granular, Spectral and Loop delay, once any sound or hiss gets in; never from exact digital silence (`design/clouds/notes/self-oscillation.md`). Corrects the earlier answer.
 - 2026-12-21 (Clouds, mods): "Have the team also research popular mods"
+- 2026-12-21 (Clouds, a pad-played version as well as the effect? with Resonestor / with the feedback drone / just the effect): "Yes but I want both parasites and drone iptions" → Clouds is an effect plus an instrument played from the pads; the instrument offers both the Parasites sound (Resonestor) and the feedback drone
+- 2026-12-21 (questions, again): "Why are you not asking with buttons" → house rule TALK-1 stands: every question to him uses buttons
