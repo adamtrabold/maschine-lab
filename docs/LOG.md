@@ -28,7 +28,14 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   - **Spec v1.1–v1.2** (`design/beads/spec.md`): Dirty Tape's level at Dry/Wet 0 %, fault 2's guard, the names.
 - **Why:** the owner: "The frozen recording has to save. If I save the project, close it, and open it up, it needs to be there
   with all the same settings and stuff"; "Great let’s change the name from beads to beans".
-- **Proof:** PROOF_HERE
+- **Proof:** on the tree merged with the rename and the web page. Validator 47/0 × 5 in both builds, ctest 6/6 × 2,
+  `plugin_checks.sh` all passed (Beans: 0 of 97 checks failed), `beads_reference.py` all identical. Plates, Frings and
+  Frings FX `.so` files byte-identical to `main`'s `dist/`. Both bit-identity harnesses pass (native 12/12, 614 + 6 as listed,
+  states 18/18, 62/62; web 595 + 6 as listed); `fidelity.py` 44 cases. Before the fix the new test lost 99 of 2,064 frozen
+  settings; after it, `beads_tests sweep 26` reopened all 29,088. Address, undefined-behaviour and thread checkers: only the
+  known report (BACKLOG 87), run before these two merges, which don't touch Beans' code. `beads_guards 300`: 108 of 900 runs
+  crash unguarded, 0 guarded. Page: 10,356 dump lines and 42 stills differ from `beans/web` only in the names; no console errors.
+  Not run: anything on the Maschine+, listening, WebKit, Impeccable after the merge
 - **Open:** the final review; the device test.
 
 ## 2026-12-21 — Beans and Beans FX on the playable page (landing, `beads/integrate`)

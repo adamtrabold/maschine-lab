@@ -16,7 +16,7 @@ from svg import chain, legend, Svg, WARN, E, draw, arrow_between
 import incmap
 from css import page_css
 
-DESCRIBES = 'be1636e'   # update together with the pages when the code they describe changes
+DESCRIBES = '2c0a792'   # update together with the pages when the code they describe changes
 CODE_PATHS = ['plugins', 'web', 'site/index.html', 'site/engine-worklet.js', 'site/param-tables.js', 'site/mi.wasm',
               ':(exclude)web/tools/site_pages', ':(exclude,glob)**/*.md']   # notes and docs don't count as code
 
@@ -289,7 +289,7 @@ build_flow = [
                  ref=f"{R('plugins/core/CMakeLists.txt','add_library(lab::dsp ALIAS lab_dsp)')} · {R('plugins/core/CMakeLists.txt','add_library(lab::vst ALIAS lab_vst)')} · {R('plugins/core/CMakeLists.txt','add_library(core_layer_check OBJECT')}"),
             dict(k='ni', t=['lab_add_plugin()'], s=['Plates · Frings · FringsFX', 'Beans · BeansFX', '+ validator, moduleinfo'],
                  ref=f"{R('plugins/cmake/AddPlugin.cmake','function(lab_add_plugin target)')} · {R('plugins/cmake/AddPlugin.cmake','COMMAND validator')}"),
-            dict(t=['lab_add_param_export()'], s=['Plaits_, Rings_, Beans_params', '→ out/<preset>/params', '+ a ctest per folder'],
+            dict(t=['lab_add_param_export()'], s=['Plates_, Frings_, Beans_params', '→ out/<preset>/params', '+ a ctest per folder'],
                  ref=f"{R('plugins/cmake/AddPlugin.cmake','function(lab_add_param_export name)')} · {R(RS+'CMakeLists.txt','lab_add_param_export(Frings')}"),
             dict(t=['tools/package.sh'], s=['every bundle built', '→ dist/VST + licences'], ref=f"{R('plugins/tools/package.sh','set -- "$B"/VST3/Release/*.vst3')} · {R('plugins/tools/package.sh','dist=$(cd')}"),
             dict(k='ni', na=True, t=['Also built: tools, tests'], s=['vst3render · mi_render', 'common_tests · mi_tests', '(vst3render, common_tests: NI)'],
@@ -322,7 +322,7 @@ def statefig():
         s.text(x + cw / 2, y + 32, sz, size=11, anchor='middle')
         x += cw + 4
     y += 52
-    s.text(10, y + 6, 'magic and version come from PluginInfo: PVOI · RRES · RRFX, v2; BEAD · BDFX, v1', size=11.5)
+    s.text(10, y + 6, 'magic and version come from PluginInfo: PLTS · FRNG · FRFX, v2; BEAD · BDFX, v1', size=11.5)
     y += 22
     steps = [
         dict(k='ext', t=['Host loads a project or preset'], s=[]),
@@ -473,7 +473,7 @@ def filelist():
 
 tests = [
     ('core_layer_check (build)', 'every core/dsp, params and engine header compiles alone without the VST3 SDK'),
-    ('ctest (6)', 'common_tests, mi_tests, beads_tests, and Plaits_, Rings_ and Beans_param_tables: each exported table equals its committed copy'),
+    ('ctest (6)', 'common_tests, mi_tests, beads_tests, and Plates_, Frings_ and Beans_param_tables: each exported table equals its committed copy'),
     ('validator (every build)', 'Steinberg’s 47 conformance tests on each bundle; a failure fails the build'),
     ('tests/plugin_checks.sh [build] [page-1 build]', 'end-to-end behaviour: fidelity to the upstream DSP, pitch, block sizes, state, headroom, modes, jacks, Random Mod, NaN guard; §17d needs the page-1 build (a given dir that’s missing fails; none found: SKIPPED)'),
     ('tests/bitidentity_refactor.sh', 'the refactor gate: tables, 620 renders, saved states and vst3render against the 3051426 baseline, byte for byte'),
@@ -595,7 +595,7 @@ patterns = [
 ]
 rules_never = [
     ('Parameter IDs', 'a row’s position is its ID: add at the end, never reorder or remove.'),
-    ('Class IDs and state magics', 'PVOI, RRES, RRFX, BEAD, BDFX never change.'),
+    ('Class IDs and state magics', 'PLTS, FRNG, FRFX, BEAD, BDFX never change.'),
     ('Stored meaning', 'if a stored value changes meaning, raise stateVersion and convert in migrateState.'),
     ('Engine role numbers', 'append only: the page and its tests set engines by number.'),
     ('Sound in a refactor', 'byte-identical to the 3051426 baseline, native and web. A change meant to change the sound is a design decision.'),
