@@ -5,7 +5,7 @@
 // rings/cv_scaler.cc CvScaler::Read), with MIDI in place of the CV and trigger inputs as
 // design/params-spec.md v1 describes. One Part, as on the module: Polyphony is Rings' own.
 //
-//   module                                   Rings (instrument)            Rings FX (effect)
+//   module                                   Frings (instrument)           Frings FX (effect)
 //   IN jack                                  unpatched: internal exciter   host audio, mono, noise gate
 //   STRUM                                    patched: note-on              unpatched: onset detector;
 //                                                                          once MIDI arrives: note-on
@@ -90,7 +90,7 @@ constexpr float kRoleDefaults[kNumRoles] = {
     0.5f,   // brightness
     0.6f,   // damping
     0.3f,   // position
-    2.f,    // polyphony (Rings; Rings FX's row defaults to 1)
+    2.f,    // polyphony (Frings; Frings FX's row defaults to 1)
     0.6f,   // velocity
     0.4f,   // pressure
     0.f,    // vel target: Strike
@@ -116,7 +116,7 @@ constexpr float kRoleDefaults[kNumRoles] = {
     0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,
     0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,
     0.f,    // Patch: Unpatched
-    1.f,    // Pitch Hold: On (Rings FX)
+    1.f,    // Pitch Hold: On (Frings FX)
     0.5f,   // Odd > Even 50 % with
     1.f,    // Spread +100 %: ODD left, EVEN right, as before v1.7
 };

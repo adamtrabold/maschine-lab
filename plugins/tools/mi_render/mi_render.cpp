@@ -28,9 +28,9 @@
 //       Without --in: internal exciter, a strum at each --strum time (STRUM patched). Without
 //       --tonic: tonic = note, note = 0 (V/OCT unpatched). With --tonic T: V/OCT patched,
 //       tonic = T, note = --note - T (Rings). --strike a: a one-sample click of height a in the
-//       input on each strum (Rings Vel Target Strike). With --in: external exciter from the left
+//       input on each strum (Frings Vel Target Strike). With --in: external exciter from the left
 //       channel of a 48 kHz WAV through rings.cc's noise gate, onset-detector strums.
-//       --clip: hard clip at +-1.0 (rings.cc's Clip16), before --dc-block, as Rings's Clip On.
+//       --clip: hard clip at +-1.0 (rings.cc's Clip16), before --dc-block, as Frings's Clip On.
 //       --dc-block: the plug-ins' 10 Hz first-order DC blocker on the outputs.
 //       Output: OUT left, AUX right.
 

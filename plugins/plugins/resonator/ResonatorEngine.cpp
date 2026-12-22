@@ -229,7 +229,7 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
     // The strip's default job: add to Position; on Sym Chord and the Peace models step through
     // Structure's chords (ResonatorConfig.h kStripStepsChords, owner question 1).
     const bool stripChords = kStripStepsChords && chordModel && !usesStrip && !effect_;
-    // Whole chords from the strip's latest value, not the smoothed one (as Plaits, Review 3 finding 1).
+    // Whole chords from the strip's latest value, not the smoothed one (as Plates, Review 3 finding 1).
     const float stripChordOffset = stripChords ? std::floor(modWheel_ * rings::kNumChords + 1e-4f) * 0.1f : 0.f;
     const float stripPosition = !effect_ && !usesStrip && !stripChords ? modWheelLp_ : 0.f;
 
@@ -292,7 +292,7 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
     }
     ps.strum = onsets && clockStrum;
 
-    // rings.cc FillBuffer: the strummer first. With STRUM unpatched (Rings FX without MIDI) it is
+    // rings.cc FillBuffer: the strummer first. With STRUM unpatched (Frings FX without MIDI) it is
     // the firmware's onset detector, 10 ms inhibit included. MIDI strums don't go through it: the
     // owner asked that notes played together all strike (no 10 ms lockout between them).
     if (p.easterEgg)

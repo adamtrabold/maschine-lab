@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 #
-# Plaits and Rings (Mutable Instruments, unmodified upstream DSP) as VST3 plug-ins for Maschine+.
+# Plates and Frings: Mutable Instruments' Plaits and Rings (unmodified upstream DSP) as VST3 plug-ins for Maschine+.
 # Built on NI's Maschine+ SDK example project (cmake/, core/dsp, core/vst, tools/vst3render: MIT, inMusic NI
 # GmbH), with the Mutable code compiled from third_party/eurorack. See NOTES.md and LICENSES.md.
 

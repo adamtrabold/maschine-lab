@@ -24,7 +24,7 @@ namespace lab::params {
 inline constexpr const char *kVendor = "WIP Lab";
 
 /// Four ASCII characters as a 32-bit value, the first in the lowest byte, so that it reads as
-/// text in a hex dump of a state (e.g. "PVOI").
+/// text in a hex dump of a state (e.g. "PLTS").
 constexpr uint32_t fourCharCode(char a, char b, char c, char d)
 {
     return static_cast<uint32_t>(static_cast<uint8_t>(a)) | static_cast<uint32_t>(static_cast<uint8_t>(b)) << 8
@@ -33,7 +33,7 @@ constexpr uint32_t fourCharCode(char a, char b, char c, char d)
 
 struct PluginInfo
 {
-    const char *slug;          // a file-name-safe key, e.g. "rings-fx": names the exported table
+    const char *slug;          // a file-name-safe key, e.g. "frings-fx": names the exported table
     const char *name;          // what the host lists
     const char *vendor;
     const char *category;      // VST3 sub-categories, e.g. "Instrument|Synth" or "Fx|Modulation"

@@ -1,5 +1,5 @@
 {
-  "Name": "Plaits",
+  "Name": "Plates",
   "Version": "0.2.0",
   "Factory Info": {
     "Vendor": "WIP Lab",
@@ -13,9 +13,9 @@
   },
   "Classes": [
     {
-      "CID": "3E9A5C217B4D4F189C02A6E351D7B941",
+      "CID": "3764A824E8032515942DABFE84FAF0F9",
       "Category": "Audio Module Class",
-      "Name": "Plaits",
+      "Name": "Plates",
       "Vendor": "WIP Lab",
       "Version": "0.2.0",
       "SDKVersion": "VST 3.8.1",

@@ -15,7 +15,7 @@
 //
 //  - Generator (instruments): renders on demand. No added latency beyond the converter's, and that
 //    one is cancelled at reset with skip_zeros(). A note starts at the next DSP block after the
-//    host's event offset: up to kBlock / 48 kHz later (0.25 ms Plaits, 0.5 ms Rings), and the
+//    host's event offset: up to kBlock / 48 kHz later (0.25 ms Plates, 0.5 ms Frings), and the
 //    hardware quantizes its trigger inputs to the same blocks.
 //  - Processor (effects): input has to collect into whole DSP blocks first, so the output is
 //    delayed by a fixed number of samples, latencySamples(), which the plug-in reports to the host.

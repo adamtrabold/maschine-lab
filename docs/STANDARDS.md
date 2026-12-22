@@ -30,7 +30,7 @@ built to best practices…"; written into every refactor brief).
 |---|---|
 | How the team works (roles, rounds, reviews, what the owner sees, questions) is the owner's skill, currently **design-buds**; its authoritative copy is github.com/adamtrabold/design-buds (use it when a local copy differs). This repo doesn't restate it; [`PROCESS.md`](PROCESS.md) holds only this project's specifics. | `CLAUDE.md` 1; `owner` 2026-12-21 (process docs) |
 | `design/params-spec.md` is the source of truth for what a plug-in does (knobs, ranges, behaviour); `plugins/STRUCTURE.md` for how the code is put together. | `CLAUDE.md` 2; `STRUCTURE` |
-| The 2026-11-11 build order (hurdy-gurdy, drone, chords) is **not current**; the work is Plaits, Rings, Rings FX and the web playground. | `owner` 2026-12-21 (Job 3) |
+| The 2026-11-11 build order (hurdy-gurdy, drone, chords) is **not current**; the work is Plates, Frings, Frings FX and the web playground. | `owner` 2026-12-21 (Job 3) |
 
 ## 2. Upstream and licences
 
@@ -43,7 +43,7 @@ built to best practices…"; written into every refactor brief).
 
 | Rule | Source |
 |---|---|
-| "Plaits", "Rings", "Rings FX" are **temporary** module names; the owner renames before putting them on the device for real or publishing. Names and class IDs are **not frozen** yet; freezing them is the owner's call (parked until after the device test). | `owner` 2026-12-18 (names); `HANDOFF`; `BACKLOG` 26 |
+| The plug-ins are named **Plates**, **Frings** and **Frings FX** (ports of Mutable Instruments Plaits and Rings; credits and licences still name the modules). Renamed 2026-12-21 with **new class IDs** (old projects don't find them). Names and class IDs are **not frozen** yet; freezing them is the owner's call (parked until after the device test). | `owner` 2026-12-21 (names): "Change names of. plaits to plates, and rings to frings", "Frings FX", "Everything, IDs too"; `BACKLOG` 26 |
 | A new plug-in gets **new random class IDs** and a new four-letter state magic; never reuse another's. | `STRUCTURE` "Adding a plug-in" |
 
 ## 4. What never moves (IDs, state, sound)
@@ -51,13 +51,13 @@ built to best practices…"; written into every refactor brief).
 | Rule | Source |
 |---|---|
 | A parameter's **ID is its row position** in the table. Add rows at the end; never reorder or remove one. Knob order on the device is `displayOrder`, separate from IDs. | `STRUCTURE` "What never changes" |
-| Class IDs and state magics (`PVOI`, `RRES`, `RRFX`) never change. | `STRUCTURE`; guard rails |
+| Class IDs and state tags (magics: `PLTS`, `FRNG`, `FRFX`) never change, unless the owner decides otherwise: the rename gave Plates, Frings and Frings FX new class IDs and new tags (they were `PVOI`, `RRES`, `RRFX`), so saves of the earlier builds don't load (2026-12-21). | `STRUCTURE`; guard rails; `owner` 2026-12-21: "Everything, IDs too", "Change it too" |
 | If a stored value changes meaning, raise `stateVersion` and convert in `migrateState`. Lists save by stable ID. | `STRUCTURE` |
-| A state saved by the 3051426 build must load into any later build with identical values. | guard rails |
+| A state saved by the 3051426 build must load into any later build with identical values, once its tag is the current one (the rename changed the tags on purpose; the harness changes bytes 0–3 and nothing else, `plugins/tests/renamed.py`). | guard rails; `owner` 2026-12-21: "Change it too" |
 | Engine **role numbers** are append-only (the web build and its tests set engines by role number; only roles no knob drives are listed by number: `ROLEDEF` in `site/index.html`, `NO_KNOB` in `site/engine-worklet.js`). | `STRUCTURE` |
 | **Two different outputs** (not a stereo pair, like Plaits OUT / AUX, Rings ODD / EVEN): an "A > B" knob, 0–100 %, named for the module's own outputs, plus **Spread**, −100 % to +100 % (negative swaps left and right), both on the last page, with defaults that reproduce the module's usual sound. Where a blend comes out quieter than the two outputs heard separately, the level is matched automatically: within 1 dB of them and at most 0.5 dB above (one measured exception, Rings FX Modal at Polyphony 4 on a percussive input, +0.7 dB: BACKLOG 67), with no peak cap (overs are the user's to turn down). Shared code: `core/engine/OutputPair.h`; pattern: `STRUCTURE` "Two different outputs". | `owner` 2026-12-21: "Log this in architecture and patterns — when there are two separate outs that are different than standard stereo out it should work like this"; level matching: "Yes do it for any settings  that get quieter"; no peak cap: "Wait maybe clipping is fine and the user should just turn it fown", "Yes, remove the cap" |
 | A spec change that **appends rows** passes the bit-identity harness only if they are its sole difference in tables and saves, each at its default (`plugins/tests/appended_rows.py`, run by `bitidentity_refactor.sh`); every render, an old save's included, must still be byte-identical, except renders the owner's own change moves, each listed with its reason in `plugins/tests/bitidentity_expected.txt` (a listed one that comes out identical fails). | guard rails; spec v1.7 (LOG 2026-12-21, "Outputs"); `owner` 2026-12-21: "Yes do it for any settings  that get quieter" |
-| A **refactor changes nothing you can hear or see**: every render byte-identical to the 3051426 baseline, native and web (`tests/bitidentity_refactor.sh`, `web/tools/bitidentity_web.js`, all sections 100 %). Differences and changes meant to change the sound: `HR` QA-1. | guard rails; `STRUCTURE`; `HR` QA-1 |
+| A **refactor changes nothing you can hear or see**: every render byte-identical to the 3051426 baseline, native and web (`tests/bitidentity_refactor.sh`, `web/tools/bitidentity_web.js`, all sections 100 %). The baseline was captured under the names before the rename: `plugins/tests/renamed.py` maps its names, case IDs, class IDs and each saved state's tag (bytes 0–3) to the current ones and nothing else. Differences and changes meant to change the sound: `HR` QA-1. | guard rails; `STRUCTURE`; `HR` QA-1 |
 
 ## 5. Code
 
