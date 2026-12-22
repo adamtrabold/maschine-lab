@@ -1,6 +1,6 @@
 # How the plug-ins are built
 
-This folder builds three VST3 plug-ins for Maschine+ — Plaits, Rings and Rings FX — from
+This folder builds five VST3 plug-ins for Maschine+ — Plaits, Rings, Rings FX, Clowns and Clowns FX — from
 Mutable Instruments' original code. The same structure is meant to carry the next plug-in. This
 page is the map: where things live, the rules that keep it tidy, and how to check a change.
 
@@ -23,8 +23,10 @@ plugins/
 │                 plug-in class (NotePlugin), the factory, linker settings
 ├── plugins/
 │   ├── pvoice/               Plaits
-│   └── resonator/            Rings and Rings FX (one source, built twice)
-├── upstream/                 compiles Mutable's code (third_party/, never edited)
+│   ├── resonator/            Rings and Rings FX (one source, built twice)
+│   └── clowns/               Clowns and Clowns FX (one source, built twice): Clouds, with two Parasites modes
+├── upstream/                 compiles Mutable's code (third_party/, never edited); shim/ holds our
+│                             wrapper around one Clouds header
 ├── cmake/                    lab_add_plugin, lab_add_param_export (AddPlugin.cmake),
 │                             lab_target_warnings (LabWarnings.cmake), the VST3 SDK (Vst3Sdk.cmake),
 │                             running the built SDK tools in a cross build (TargetLauncher.cmake)
@@ -135,7 +137,7 @@ Breaking these breaks people's projects.
   added later come after it there, so their IDs in that build are one higher (spec v1.7;
   `web/tools/make_param_tables.py` maps that build's layout for the page). The knob order on the device is separate (`displayOrder`), so knobs can
   move between pages without touching IDs.
-- **Class IDs** (`PluginInfo::classId`) and the **state magic** (`PVOI`, `RRES`, `RRFX`).
+- **Class IDs** (`PluginInfo::classId`) and the **state magic** (`PVOI`, `RRES`, `RRFX`, `CLWN`, `CLFX`).
 - **The meaning of a stored value.** If a range or a list changes meaning, raise
   `stateVersion` and convert old values in `migrateState` (Plaits does this for its chords).
   Lists are saved by stable ID (`valueIds`), so a list can be reordered without a new version.
@@ -146,7 +148,10 @@ Breaking these breaks people's projects.
   role numbers.
 
 The state format itself is in `core/vst/State.h`: magic, version, then (ID, value) pairs. A
-newer plug-in reads an older state; unknown IDs are skipped and missing ones get defaults.
+newer plug-in reads an older state; unknown IDs are skipped and missing ones get defaults. A
+plug-in may write its own data after the pairs: Clowns puts a frozen recording there
+(`ClownsRecording.h`), with a tag, its sizes and a checksum. Read it after `NotePlugin::setState()`, and
+open without it if anything is wrong.
 
 ## How a block of sound gets made
 
@@ -156,8 +161,8 @@ newer plug-in reads an older state; unknown IDs are skipped and missing ones get
 2. pass pitch bend, mod wheel, pressure and the host's tempo/transport (`startBlock`);
 3. render up to each MIDI event, then apply it (`render`, `noteOn`, `noteOff`, `polyPressure`).
 
-The engine runs at the module's own 48 kHz in the module's own block size (Plaits 12 samples,
-Rings 24); `core/engine/RateAdapter.h` converts to the host's rate. The sound itself is
+The engine runs at the module's own rate and block size (Plaits 48 kHz, 12 samples; Rings 48 kHz, 24;
+Clowns 32 kHz, 32); `core/engine/RateAdapter.h` converts to the host's rate. The sound itself is
 Mutable's code, unchanged.
 
 ## Patterns
@@ -206,6 +211,16 @@ the module's pots. Blend the outputs as they come out of the module (Rings: ODD 
 inverting EVEN removed more of the sound on some models than it saved on others). Spec:
 `design/params-spec.md`, "Outputs".
 
+### Two firmwares with the same names (Clowns)
+
+Clouds and Parasites use the same class, file and namespace names. `upstream/CMakeLists.txt` compiles
+Parasites with `clouds=clouds_parasites`, which renames its namespace only. `ClownsFirmware.cpp` is compiled
+once against each, behind one plain interface (`ClownsFirmware.h`), and those two libraries keep the
+upstream headers private. Nothing else includes `clouds/...`. The web build does the same (`web/build.sh`).
+
+Work that comes in bursts (Spectral's FFT, once in 32 blocks) is cut into steps by `SpectralSteps` in the same
+file; `clowns_tests` proves the output is the same as doing it at once.
+
 ## Adding a plug-in
 
 A new plug-in touches the native side, the packaging and the web playground. Steps 1–7 give a
@@ -251,6 +266,8 @@ built, tested plug-in; 8 ships it; 9–10 put it on the page.
    `web/src/web_glue.cpp`; `SLUG` and `NO_KNOB` entries in `site/engine-worklet.js`; and in
    `site/index.html`, the `TABLE`, `PL`, `ROWKEY` and `ROLEDEF` entries plus the knob
    explanations. Run `web/build.sh`, then the page checks (`docs/BUILDING.md` §8).
+   Put a new plug-in's page code in its own file, as `site/clowns.js` and `web/src/web_clowns.cpp` do: the
+   page calls it through `LAB_PLUGINS`, and the top of `clowns.js` lists what an entry can bring.
 10. Update `site/architecture.html` through its generator and bump `DESCRIBES`
     (`web/tools/site_pages/`), and add the `docs/LOG.md` entry.
 

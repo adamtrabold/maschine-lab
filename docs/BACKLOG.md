@@ -47,12 +47,30 @@ at edb3122 plus this round's fixes).
   "Jacks": nothing is drawn, because `setPlugin()` in `site/index.html` never calls `drawJacks()`.
   Clowns draws it from its own file. Found 2026-12-21 while adding Clowns.
 
+- **Clowns drones can go over full scale.** Granular, Density 20 %, Feedback 100 %: the engine peaks at
+  -1.2 dBFS at its own 32 kHz, but +5.0 dBFS after conversion to 44.1 kHz (+4.9 at 48). Render:
+  `vst3render --rate 44100 --seconds 12 --plugin Clowns.vst3 --params "0=0,4=0.2,7=1" --out x.wav`. The
+  clipped wave swings past its samples between them. Whether to trim, clip or leave it to the user is a
+  *design call*. (2026-12-21)
+- **Clowns: Freeze still says On after a wipe.** Clowns FX, Freeze On, then change Quality (or go into or out of
+  Spectral, Oliverb or Resonestor): the memory is emptied and nothing is held, as on the module, but the
+  knob can't move itself. Off and On again holds. The playground says so under the screens; the
+  Maschine+ can't. *Design call.* (spec section 7; 2026-12-21)
+- **Upstream: Stretch is silent in Mutable's published Clouds** since March 2023, at our pinned commit too.
+  Two commits (fbb53ba, 0e3756f) each removed one of two duplicate `done_ = false;` lines in
+  `clouds/dsp/window.h`, and their merge (d1d8839) lost both. We wrap the header
+  (`plugins/upstream/shim/`), so Clowns is fine. *Owner's call*: whether to report it to Mutable.
+
 ## Open tasks
 
-- **Clowns, still to do on `clowns/build`** before it lands: checks in `plugin_checks.sh` (state round trip
-  with a frozen sound, NaN and extreme knobs, perturbed heap, `tests/clowns_fidelity.py`), Clowns cases in
-  `web/tools/fidelity.py`, packaging, and `STRUCTURE.md`, `BUILDING.md`, `INSTALL.md`, `HANDOFF.md`,
-  `web/README.md`, and the architecture page with `DESCRIBES`.
+- **The architecture and principles pages don't cover Clowns** (`site/architecture.html`,
+  `site/principles.html`; `DESCRIBES` in `web/tools/site_pages/gen.py` is still 2415b45, so the generator
+  refuses to run). Left for one pass after the rename and Beans land, because all three change the code
+  map. To add: `plugins/clowns/`, the shim and Parasites in the build map, `site/clowns.js`,
+  `web/src/web_clowns.cpp`, the recording after the knobs in the saved state.
+- **Clowns has no cases in `web/tools/fidelity.py`.** The page's worklet can't be given a fixed random seed
+  there, and Clowns' input noise is random. Checked once by hand with a seeded wrapper (48 cases, 32 kHz,
+  identical); make that a script.
 
 ### Fixed on `fix/code` (final review, 2026-12-21; merged into `fix/docs`)
 Move to "Done" once `fix/code` lands on `main`.

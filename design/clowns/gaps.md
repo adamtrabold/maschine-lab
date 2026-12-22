@@ -3,7 +3,7 @@
 Each is one constant or a few lines, easy to change.
 
 1. **Mode and quality changes fade (5 ms out, 5 ms in).** The spec says "No fade added"; the build brief says
-   "without clicks". Built with the fade. `kChangeFadeBlocks = 0` in `ClownsConfig.h` gives the module's click.
+   "without clicks". Built with the fade, and kept. `kChangeFadeBlocks = 0` in `ClownsConfig.h` gives the module's click.
 2. **A frozen sound survives a stop and start.** Hosts reset a plug-in around transport changes. The module has no
    such thing; losing a held sound there would surprise, so it is put back.
 3. **Note source before any note:** 0, as an empty jack. (Rings starts from C4.)

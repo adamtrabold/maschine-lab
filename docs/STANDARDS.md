@@ -51,7 +51,7 @@ built to best practices…"; written into every refactor brief).
 | Rule | Source |
 |---|---|
 | A parameter's **ID is its row position** in the table. Add rows at the end; never reorder or remove one. Knob order on the device is `displayOrder`, separate from IDs. | `STRUCTURE` "What never changes" |
-| Class IDs and state magics (`PVOI`, `RRES`, `RRFX`) never change. | `STRUCTURE`; guard rails |
+| Class IDs and state magics (`PVOI`, `RRES`, `RRFX`, `CLWN`, `CLFX`) never change. | `STRUCTURE`; guard rails |
 | If a stored value changes meaning, raise `stateVersion` and convert in `migrateState`. Lists save by stable ID. | `STRUCTURE` |
 | A state saved by the 3051426 build must load into any later build with identical values. | guard rails |
 | Engine **role numbers** are append-only (the web build and its tests set engines by role number; only roles no knob drives are listed by number: `ROLEDEF` in `site/index.html`, `NO_KNOB` in `site/engine-worklet.js`). | `STRUCTURE` |
@@ -90,7 +90,7 @@ build enforces the layers. Only what breaks the device or the proof is repeated 
 
 | Rule | Source |
 |---|---|
-| Before anything lands, both builds (default and page-1) pass: validator **47/0** for each of the three plug-ins, `ctest`, `plugins/tests/plugin_checks.sh`; `site/mi.wasm` rebuilt with `web/build.sh` matches what's committed unless the engine changed on purpose. Refactors also need both bit-identity harnesses (§4). Commands: [`BUILDING.md`](BUILDING.md). | guard rails; `STRUCTURE`; `web/README` |
+| Before anything lands, both builds (default and page-1) pass: validator **47/0** for each plug-in, `ctest`, `plugins/tests/plugin_checks.sh`; `site/mi.wasm` rebuilt with `web/build.sh` matches what's committed unless the engine changed on purpose. Refactors also need both bit-identity harnesses (§4). Commands: [`BUILDING.md`](BUILDING.md). | guard rails; `STRUCTURE`; `web/README` |
 
 ## 8. Commits, records, landing
 

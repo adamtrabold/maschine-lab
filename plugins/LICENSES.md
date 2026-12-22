@@ -20,7 +20,7 @@ Code written for this project (`common/mi/`, `plugins/`, `upstream/`, `tools/mi_
 `tests/plugin_checks.sh`, `toolchain/`): MIT.
 
 Not used: upstream's desktop test drivers `plaits/test/plaits_test.cc` and `rings/test/rings_test.cc`
-(GPL-3). `tools/mi_render` was written from scratch from the firmware files (`plaits.cc`, `ui.cc`,
+(GPL-3), and `clouds/test/clouds_test.cc` of Clouds and Parasites (MIT, not needed). `tools/mi_render` was written from scratch from the firmware files (`plaits.cc`, `ui.cc`,
 `rings.cc`, `cv_scaler.cc`), which are MIT.
 
 ## Mutable Instruments' guidelines for derivative works (eurorack/README.md)
