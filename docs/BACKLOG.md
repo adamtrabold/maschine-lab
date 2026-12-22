@@ -165,6 +165,15 @@ Move to "Done" once `fix/code` lands on `main`.
     matching ("Yes do it for any settings  that get quieter"); with it the plain ODD + EVEN keeps
     more of the sound than the inverted one, so the blend adds them as the module does (spec v1.7
     "Outputs"). (outputs, 2026-12-21)
+63. **The page-1 build's IDs differ from the default build's after Patch** (*owner*, before that
+    build is ever used). Patch kept its ID (Plaits 53, Rings 44, Rings FX 45) so no ID moved and the
+    harnesses stay byte-identical; Spread and Odd > Even come after it there. A project saved with
+    one build and opened in the other reads those IDs as different knobs. Neither build of v1.7 has
+    shipped; the alternative (Patch always last, after the new rows) would need old page-1 saves
+    converted. (outputs, 2026-12-21)
+64. **`tests/outputs_check.py` tests at 48 kHz only**, one note pattern; the knobs' smoothing and the
+    level matching run at 48 kHz inside the engine, so other host rates should match, but no check
+    says so. (outputs, 2026-12-21)
 65. ~~**Level matching is held short by the peak rule on some sounds**~~ closed: the owner removed
     the peak cap (2026-12-21, "Yes, remove the cap"), so blends now match in full. (outputs)
 66. ~~**The peak rule ducks hits.**~~ closed with 65: no peak cap, no ducking. What is left is the
@@ -180,6 +189,13 @@ Move to "Done" once `fix/code` lands on `main`.
     gone by the owner's choice, and the measured peaks go up to +5.7 dB above the louder output.
     Plaits' 1/8 voice gain leaves 18 dB of room for one voice, so overs need several loud voices.
     (outputs, 2026-12-21)
+69. **The checks don't pin the level matching's own numbers** (fresh review of 29653b7).
+    `plugins/tests/bitidentity_expected.txt` lets a listed render change by any amount (halving the
+    +12 dB limit still passed both harnesses), and `testOutputPair` in `mi_tests` checks what the
+    timings do (level within −1 / +0.5 dB, boost steps ≤ 0.5 dB per 10 ms), not the timing constants
+    (100 ms power, 100 ms rise, 20 ms fall, 10 ms warm start) or the +12 dB limit themselves. Why: a
+    later change to them would pass unnoticed. Fix: record each listed render's expected level (or
+    hash) and test the constants and the limit directly. (review, 2026-12-21)
 
 ## Next up
 

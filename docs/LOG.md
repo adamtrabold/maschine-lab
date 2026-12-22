@@ -54,6 +54,11 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   - **Docs:** spec v1.7 "Outputs"; STRUCTURE "Patterns: Two different outputs" (merged with main's
     9057141 copy: one copy, with the gain law and level matching); STANDARDS §4; BUILDING §6–7;
     PROCESS; web/README; HANDOFF; BACKLOG 62 closed, 63–66; the architecture and principles pages.
+- **Review fixes (fresh review of 29653b7, docs only):** BACKLOG 63 and 64 restored (deleted by
+  mistake in 7ae1728); spec "Clip" says Clip also acts after the matching and Plaits' matched blend
+  can go over; the `PVoiceConfig.h` comment no longer says no clipping is possible; STANDARDS §4
+  states the measured tolerance (BACKLOG 67); BACKLOG 69 added (the checks don't pin the matching's
+  own numbers).
 - **Changes the sound of old projects:** Plaits saved with Out > Aux between 0 and 100 % (where the
   blend lost level). In the harnesses: 6 render cases (Out > Aux 60 %, 44.1 kHz) RMS +0.23 to
   +4.23 dB, peaks +0.41 to +4.12 dB; 4 saved states (Out > Aux 60 %) RMS +0.37 to +2.41 dB, peaks

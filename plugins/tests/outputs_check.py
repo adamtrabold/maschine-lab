@@ -26,7 +26,7 @@ STEPS = []
 PEAKS = []
 # The one sound whose blend swings between cancelling and adding within each hit (Rings FX Modal,
 # Polyphony 4, percussive input): the boost made up on the cancelling part carries into the adding
-# part for its 20 ms fall. Measured +0.8 dB over the whole render; allowed up to 1.0 (BACKLOG 67).
+# part for its 20 ms fall. Measured +0.7 dB over the whole render; allowed up to 1.0 (BACKLOG 67).
 OVER = {'RingsFX 0=0,8=1': 1.0}
 
 

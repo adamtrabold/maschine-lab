@@ -569,12 +569,16 @@ envelope keeps working.
 ## Clip (Rings and Rings FX)
 Unchanged from v1.2. A hard clip at ±1.0 of the module's own output level,
 on L and R separately, after Rings sums its voices. It comes before DC
-removal and before Mix. Default **On**.
+removal and before Mix. Default **On**. Since v1.7 it also acts after Odd > Even's level matching
+(see **Outputs**): with Clip On, a matched blend is cut at full scale again; with Clip Off it can
+go over.
 - Correction: the Peace models actually peak at −4.8 to −10.3 dBFS. The
   +0.37 dBFS reading was a click from Strike leaking through, and it has
   been fixed.
 - Plaits has no Clip: every voice is already clipped inside the unchanged
-  upstream code, and at 1/8 per voice the sum can't clip.
+  upstream code, and at 1/8 per voice the plain sum can't clip. Since v1.7 a level-matched Out >
+  Aux blend (up to +12 dB) can go over full scale with several loud voices; turning it down is
+  the user's (owner: "Wait maybe clipping is fine and the user should just turn it fown").
 
 ---
 
