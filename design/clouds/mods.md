@@ -208,3 +208,5 @@ Options, not recommendations.
 ## Second check: does Resonestor really make its own sound?
 
 Checked separately by reading the code (not run, not heard). Yes: a trigger starts a burst timer (`dsp/resonestor.h`, "initiate burst if trigger"), and the burst is the code's own random noise (`Random::GetFloat()`, "burst noise generation") sent into the tuned strings. It doesn't use the audio input, so exact digital silence shouldn't stop it. How it sounds, and its level and CPU, are still unknown.
+
+**Then run, with the owner's yes (2026-12-21).** Input exact digital silence. Without triggers: exact silence out for 16 s. With triggers: sound at about -25 dBFS RMS, peak 0.49, no build-up. The first four notes' partials match a 261.6 Hz base (C4, not the manual's 220 Hz) and follow the pitch setting. Best quality, one group of settings, levels and pitch only. Code: `notes/resonestor-test.cc`. CPU not measured.
