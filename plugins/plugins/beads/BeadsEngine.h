@@ -159,6 +159,7 @@ private:
     GateClock seedClock_, freezeClock_;
     stmlib::GateFlags seedFlags_ = stmlib::GATE_FLAG_LOW;
     bool heldFromSave_ = false;   // held by a loaded project, though nothing patched into Freeze says so yet
+    bool transportSeen_ = false;   // the host's tempo and position have arrived
 
     Pot density_, time_, size_, shape_, pitch_, amounts_[4], mix_[3], densityAmount_, assignAmount_;
     ControlBlock control_;

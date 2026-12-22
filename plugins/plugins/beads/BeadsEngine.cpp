@@ -151,6 +151,7 @@ void Engine::readGates(int n)
             const Event &event = events_[firstEvent_];
             apply(event);
             if (event.type == Event::kTransport) {
+                transportSeen_ = true;
                 const double late = std::clamp(static_cast<double>(now_ + i) - event.at, 0.0, 256.0);
                 seedClock_.set(transport_, knobs_[kRoleSeedRate], sampleRate(), late);
                 freezeClock_.set(transport_, knobs_[kRoleFrzRate], sampleRate(), late);
@@ -163,7 +164,10 @@ void Engine::readGates(int n)
         GateClock::Sample seedClock{false, false}, freezeClock{false, false};
         if (!settling_) {
             seedClock = seedClock_.next();
-            freezeClock = freezeClock_.next();
+            // Behind a rate converter the host's first transport comes a few ms after the first sample. A clock
+            // that ran before it would tick at once and then stop, and let go of a reopened recording.
+            if (transportSeen_ || !heldFromSave_)
+                freezeClock = freezeClock_.next();
         }
         const bool seed = seedFrom == kGateNotes ? notes : (seedFrom == kGateClock && seedClock.gate);
         if (seedFrom == kGateClock && seedClock.tick)

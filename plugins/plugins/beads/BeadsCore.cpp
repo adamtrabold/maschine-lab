@@ -38,11 +38,12 @@ struct Writer
         u32(bits);
     }
 };
+/// Reads values beside a recording or a chord. One that is out of range is brought into it, never a reason
+/// to refuse the rest: the content's size and checksum are right by now, and what Freeze held must come back.
 struct Reader
 {
     std::span<const uint8_t> in;
     size_t at = 0;
-    bool good = true;
     uint32_t u32()
     {
         uint32_t v = 0;
@@ -50,20 +51,13 @@ struct Reader
             v |= static_cast<uint32_t>(in[at++]) << (8 * i);
         return v;
     }
-    /// A value outside [low, high], or not a number, marks the content as wrong.
-    int integer(int low, int high)
-    {
-        const auto v = static_cast<int32_t>(u32());
-        good = good && v >= low && v <= high;
-        return v;
-    }
+    int integer(int low, int high) { return std::clamp(static_cast<int32_t>(u32()), low, high); }
     float number(float low, float high)
     {
         const uint32_t bits = u32();
         float v;
         std::memcpy(&v, &bits, 4);
-        good = good && std::isfinite(v) && v >= low && v <= high;
-        return v;
+        return std::isnan(v) ? std::clamp(0.f, low, high) : std::clamp(v, low, high);
     }
 };
 
@@ -207,10 +201,17 @@ void FxCore::note(float timeKnob)
     const beads::DelayClock &clock = controller.*reach(ClockOf());
     const auto &slicers = controller.*reach(SlicersOf());
     size_t i = 0;
-    const auto put = [&](uint32_t v) { noted_[i++].store(v, std::memory_order_relaxed); };
+    // One set at a time: odd while it is being written, and save() reads again if it saw that or a change.
+    const uint32_t before = notedCount_.load(std::memory_order_relaxed);
+    notedCount_.store(before + 1, std::memory_order_relaxed);
+    const auto put = [&](uint32_t v) { noted_[i++].store(v, std::memory_order_release); };
     put((*processor_).*reach(TransitionOf()) > 0.f ? 1 : 0);
-    put(bitsOf((clock.*reach(IntervalsOf()))[0]));
-    put(bitsOf((clock.*reach(IntervalsOf()))[1]));
+    // The clock keeps a new length waiting while it still fades to the one before. What a project comes back to
+    // is the length it was on its way to.
+    const auto &lengths = clock.*reach(IntervalsOf());
+    const bool due = clock.*reach(ChangeDueOf()) && clock.fade() < 1.f;
+    put(bitsOf(due ? lengths[1] : lengths[0]));
+    put(bitsOf(due ? clock.*reach(AverageOf()) : lengths[1]));
     put(bitsOf(clock.*reach(AverageOf())));
     put(bitsOf(timeKnob));
     put(bitsOf((controller.*reach(DensityFilterOf())).value()));
@@ -227,6 +228,7 @@ void FxCore::note(float timeKnob)
         put(static_cast<uint32_t>(s.num_steps()));
         put(static_cast<uint32_t>(s.quantized_value()));
     }
+    notedCount_.store(before + 2, std::memory_order_release);
 }
 
 // Section "BREC", version 1, little-endian 32-bit fields: quality, mono, write position, then the
@@ -239,8 +241,16 @@ void FxCore::save(std::vector<uint8_t> &out) const
     w.u32(static_cast<uint32_t>(quality()));
     w.u32(mono() ? 1 : 0);
     w.u32(static_cast<uint32_t>(*processor_->mutable_delay_write_ptr()));
-    for (const auto &v : noted_)
-        w.u32(v.load(std::memory_order_relaxed));
+    std::array<uint32_t, kNoted> noted;
+    for (int tries = 0; tries < 1000; ++tries) {   // written in well under a microsecond, once per block
+        const uint32_t count = notedCount_.load(std::memory_order_acquire);
+        for (size_t i = 0; i < kNoted; ++i)
+            noted[i] = noted_[i].load(std::memory_order_acquire);
+        if (count % 2 == 0 && notedCount_.load(std::memory_order_relaxed) == count)
+            break;
+    }
+    for (const uint32_t v : noted)
+        w.u32(v);
     out.insert(out.end(), recording_.begin(), recording_.begin() + kRecordingBytes);
 }
 
@@ -249,13 +259,19 @@ bool FxCore::load(std::span<const uint8_t> in, float &timeKnob)
     if (in.size() != sectionSize())
         return false;
     Reader r{in};
-    const int quality = r.integer(0, 3);
-    const bool mono = r.integer(0, 1) != 0;
-    const int writeAt = r.integer(0, 1 << 22);
+    const uint32_t quality = r.u32(), mono = r.u32();
+    if (quality > 3 || mono > 1)
+        return false;   // without these two nobody can tell what the bytes mean
+    configure(static_cast<int>(quality), mono != 0);
+    beads::DelayController &controller = (*processor_).*reach(DelayOf());
+    const int longest = controller.*reach(MaxDelayOf());
+    const int writeAt = r.integer(0, longest / processor_->ratio() - 1);
     const bool delay = r.integer(0, 1) != 0;
+    // Without a clock, Density sets the loop: up to the whole recording. Longer would be no slices at all,
+    // and shorter than the guard's spacing could end in a loop of 0 samples (DelayGuard.h).
     float clock[3], filters[2];
     for (float &v : clock)
-        v = std::max<float>(r.number(0.f, 192000.f), DelayGuard::kSpacing);   // the clock ignores 4 s and longer
+        v = r.number(DelayGuard::kSpacing, static_cast<float>(longest));
     const float time = r.number(0.f, 1.f);
     for (float &v : filters)
         v = r.number(-1.f, 2.f);
@@ -267,12 +283,6 @@ bool FxCore::load(std::span<const uint8_t> in, float &timeKnob)
         s[0] = r.integer(1, 1 << 20);
         s[1] = r.integer(0, s[0] - 1);
     }
-    if (!r.good)
-        return false;
-    configure(quality, mono);
-    beads::DelayController &controller = (*processor_).*reach(DelayOf());
-    if (writeAt >= controller.*reach(MaxDelayOf()) / processor_->ratio())
-        return false;
     std::memcpy(recording_.data(), in.data() + kFxHeader, kRecordingBytes);
     *processor_->mutable_delay_write_ptr() = writeAt;
     beads::DelayClock &c = controller.*reach(ClockOf());
@@ -444,67 +454,51 @@ bool SynthCore::load(std::span<const uint8_t> in)
 {
     if (in.size() != sectionSize())
         return false;
-    // Twice over the same fields: first only to check them, so that wrong content changes nothing.
-    for (const bool apply : {false, true}) {
-        Reader r{in};
-        beads::WavetableGranularPlayer &player = p_->grains;
-        auto &grains = player.*reach(WaveGrainsOf());
-        auto &order = player.*reach(WaveOrderOf());
-        for (beads::Limiter *limiter : {&p_->beforeReverb, &p_->output})
-            for (float *level : {&((*limiter).*reach(PeakOf())), &((*limiter).*reach(SmoothPeakOf()))}) {
-                const float v = r.number(0.f, 40.f);   // limiter.h's own limit
-                if (apply)
-                    *level = v;
-            }
-        const int since = r.integer(0, 1 << 24);
-        uint32_t seen = 0;
-        for (auto &slot : order) {
-            const int index = r.integer(0, kGrains - 1);
-            seen |= r.good ? 1u << index : 0;
-            if (apply)
-                slot = &grains[index];
-        }
-        r.good = r.good && seen == 0xFFFFFFFFu;   // each grain once
-        if (apply)
-            player.*reach(SinceGrainOf()) = since;
-        const auto set = [apply](auto &member, auto value) {
-            if (apply)
-                member = static_cast<std::remove_reference_t<decltype(member)>>(value);
-        };
-        for (beads::WavetableGrain &g : grains) {
-            beads::GrainEnvelope &fade = g.*reach(FadeOf());
-            beads::VoiceStealingEnvelope &steal = g.*reach(StealOf());
-            beads::Differentiator &slope = g.*reach(WaveSlopeOf());
-            set(g.*reach(TimeLeftOf()), r.integer(-(1 << 24), 1 << 24));   // below 0 while a short grain fades
-            set(fade.*reach(FadeStageOf()), r.integer(0, 3));
-            set(fade.*reach(FadePhaseOf()), r.number(0.f, 1e6f));
-            for (float &step : fade.*reach(FadeStepsOf()))
-                set(step, r.number(0.f, 1.f));
-            set(fade.*reach(FadeSmoothOf()), r.number(-2.f, 2.f));
-            set(steal.*reach(StealValueOf()), r.number(-1.f, 1.f));
-            set(steal.*reach(StealStepOf()), r.number(0.f, 1.f));
-            // A grain also reads the wave after its own, so the very last one can't be its own.
-            const int wave = r.integer(0, beads::kNumBanks * 16 - 2);
-            set(g.*reach(WaveTableOf()), beads::wav_integrated_waves + wave * kWaveSize);
-            set(g.*reach(WaveIndexOf()), wave % 16);
-            set(g.*reach(WaveBetweenOf()), r.number(0.f, 1.f));
-            const float phase = r.number(0.f, 1.f);
-            r.good = r.good && phase < 1.f;
-            set(g.*reach(WavePhaseOf()), phase);
-            set(g.*reach(WaveFrequencyOf()), r.number(0.f, 0.25f));
-            set(g.*reach(WaveLevelOf()), r.number(-1.f, 1.f));
-            set(g.*reach(WaveScaleUpOf()), r.number(1.f, 65536.f));
-            set(g.*reach(WaveScaleDownOf()), r.number(0.f, 1.f));
-            set(g.*reach(WaveLeftOf()), r.number(-1.f, 1.f));
-            set(g.*reach(WaveRightOf()), r.number(-1.f, 1.f));
-            set(slope.*reach(SlopePreviousOf()), r.number(-1e6f, 1e6f));
-            set(slope.*reach(SlopeLp1Of()), r.number(-1e6f, 1e6f));
-            set(slope.*reach(SlopeLp2Of()), r.number(-1e6f, 1e6f));
-            set(slope.*reach(SlopeCutoffOf()), r.number(0.f, 1.f));
-            set(slope.*reach(SlopeScaleOf()), r.number(0.f, 1e6f));
-        }
-        if (!r.good)
-            return false;
+    Reader r{in};
+    beads::WavetableGranularPlayer &player = p_->grains;
+    auto &grains = player.*reach(WaveGrainsOf());
+    auto &order = player.*reach(WaveOrderOf());
+    for (beads::Limiter *limiter : {&p_->beforeReverb, &p_->output})
+        for (float *level : {&((*limiter).*reach(PeakOf())), &((*limiter).*reach(SmoothPeakOf()))})
+            *level = r.number(0.f, 40.f);   // limiter.h's own limit
+    player.*reach(SinceGrainOf()) = r.integer(0, 1 << 24);
+    // Which grain is reused next. Every grain must be in the list once; if not, any order will do.
+    uint32_t seen = 0;
+    int indices[kGrains];
+    for (int &index : indices)
+        seen |= 1u << (index = r.integer(0, kGrains - 1));
+    for (int i = 0; i < kGrains; ++i)
+        order[i] = &grains[seen == 0xFFFFFFFFu ? indices[i] : i];
+    const auto set = [](auto &member, auto value) { member = static_cast<std::remove_reference_t<decltype(member)>>(value); };
+    for (beads::WavetableGrain &g : grains) {
+        beads::GrainEnvelope &fade = g.*reach(FadeOf());
+        beads::VoiceStealingEnvelope &steal = g.*reach(StealOf());
+        beads::Differentiator &slope = g.*reach(WaveSlopeOf());
+        set(g.*reach(TimeLeftOf()), r.integer(-(1 << 24), 1 << 24));   // below 0 while a short grain fades
+        set(fade.*reach(FadeStageOf()), r.integer(0, 3));
+        set(fade.*reach(FadePhaseOf()), r.number(0.f, 1e6f));
+        for (float &step : fade.*reach(FadeStepsOf()))
+            set(step, r.number(0.f, 1.f));
+        set(fade.*reach(FadeSmoothOf()), r.number(-2.f, 2.f));
+        set(steal.*reach(StealValueOf()), r.number(-1.f, 1.f));
+        set(steal.*reach(StealStepOf()), r.number(0.f, 1.f));
+        // A grain also reads the wave after its own, so the very last one can't be its own.
+        const int wave = r.integer(0, beads::kNumBanks * 16 - 2);
+        set(g.*reach(WaveTableOf()), beads::wav_integrated_waves + wave * kWaveSize);
+        set(g.*reach(WaveIndexOf()), wave % 16);
+        set(g.*reach(WaveBetweenOf()), r.number(0.f, 1.f));
+        set(g.*reach(WavePhaseOf()), r.number(0.f, 0x1.fffffep-1f));   // below 1: it picks a place in the wave
+        set(g.*reach(WaveFrequencyOf()), r.number(0.f, 0.25f));
+        set(g.*reach(WaveLevelOf()), r.number(-1.f, 1.f));
+        set(g.*reach(WaveScaleUpOf()), r.number(1.f, 65536.f));
+        set(g.*reach(WaveScaleDownOf()), r.number(0.f, 1.f));
+        set(g.*reach(WaveLeftOf()), r.number(-1.f, 1.f));
+        set(g.*reach(WaveRightOf()), r.number(-1.f, 1.f));
+        set(slope.*reach(SlopePreviousOf()), r.number(-1e6f, 1e6f));
+        set(slope.*reach(SlopeLp1Of()), r.number(-1e6f, 1e6f));
+        set(slope.*reach(SlopeLp2Of()), r.number(-1e6f, 1e6f));
+        set(slope.*reach(SlopeCutoffOf()), r.number(0.f, 1.f));
+        set(slope.*reach(SlopeScaleOf()), r.number(0.f, 1e6f));
     }
     return true;
 }
