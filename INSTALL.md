@@ -102,3 +102,5 @@ should: every pad sends the same note there)? On page 6, set **Level Src = LFO**
 
 If anything crashes or misbehaves, note what you did just before. Everything goes back to normal by
 switching **Custom VSTs** off.
+
+If **PLAY and STOP stop responding** (the buttons don't even light): **SETTINGS → MIDI → MIDI Sync** is probably set to **Receive Clock**, which hands the transport to another device. Set it to Off. (Seen on the owner's unit, 2026-12-21; not caused by the plug-ins.)
