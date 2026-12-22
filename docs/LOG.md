@@ -15,6 +15,12 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-22 — Playground: no Sound button, sound always on (landed, `tweak/sound-always`)
+
+- **What:** removed the Sound button, its on/off toggle and the "Play sound on this page?" dialog; the first tap or key anywhere starts the audio. Status line before that: "Sound starts with your first tap or key". Tests that pressed the button (`smoke`, `shots`, `probe`, `samples_test`, `clowns_loudness`, `tap_switches`, `page_dump`, `panel_shots`) now tap the header. Owner: "I’m tired of the sound button just remove it and have sound always on".
+- **Checked:** smoke at 390 and 1440, every tab sounds, `errors: none`; Impeccable 22 before and after; stills before/after shown to the owner.
+- **Not checked:** `page_dump.js` fails on main too (`fbToggle` at page load, pre-existing): BACKLOG.
+
 ## 2026-12-22 — Clowns FX: AutoFreeze and Gaps, the strip on Freeze, 4 seconds in full quality (landed, `main`; site published)
 - **What:** two knobs at the end of the table, **AutoFreeze** (54) and **Strip Frz** (55), both Off, and three longer memories at the end of the Quality
   list. New file `ClownsHolds.h`. Off, the sound is the module's, sample for sample. Spec section 9.

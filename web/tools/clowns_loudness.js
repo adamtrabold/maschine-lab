@@ -11,7 +11,7 @@ process(i){const L=i[0][0],R=i[0][1]||L;if(!L)return true;for(let k=0;k<L.length
 const l=Math.max(-1,Math.min(1,L[k])),r=Math.max(-1,Math.min(1,R[k]));this.s+=(l*l+r*r)/2;if(++this.n===Math.round(sampleRate/10)){this.port.postMessage([this.s/this.n,this.p,this.o]);this.s=this.n=this.p=this.o=0}}return true}})`;
 const db=x=>x>1e-10?10*Math.log10(x):-100;
 (async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const p=await(await b.newContext({viewport:{width:1440,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto(URL+'#clowns');await p.waitForTimeout(300);await p.click('#snd-yes');await p.waitForTimeout(1200);
+await p.goto(URL+'#clowns');await p.waitForTimeout(300);await p.click('header .name');await p.waitForTimeout(1200);
 await p.evaluate(async T=>{await AUD.ctx.audioWorklet.addModule('data:text/javascript,'+encodeURIComponent(T));const t=new AudioWorkletNode(AUD.ctx,'tap');window.R=[];t.port.onmessage=e=>R.push(e.data);AUD.node.connect(t);t.connect(AUD.ctx.destination)},TAP);
 const set=(pl,o)=>p.evaluate(([pl,o])=>{if(CUR!==pl)setPlugin(pl);for(const q of PL[pl].params)STATE[pl][q.id]=q.def;Object.assign(STATE[pl],o);emit('x');R.length=0},[pl,o]);
 const get=()=>p.evaluate(()=>R.slice());const rep=(n,r,x='')=>{const v=r.map(q=>db(q[0]));let jump=0;for(let i=1;i<v.length;i++)if(v[i]>-40)jump=Math.max(jump,v[i]-Math.max(v[i-1],-60));

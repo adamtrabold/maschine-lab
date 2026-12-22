@@ -24,7 +24,6 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
   const errs = [];
   p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.text()); });
   p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
-  await p.addInitScript(() => { try { localStorage.setItem('ml-sound', 'off'); } catch (e) {} });   // no Sound dialog
   await p.goto(URL);
   await p.evaluate(() => document.fonts.ready);
   await p.waitForTimeout(300);
