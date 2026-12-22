@@ -163,6 +163,10 @@ Move to "Done" once `fix/code` lands on `main`.
 
 ## Next up
 
+60. **Presets: a way to save them, then show them in the Maschine+ browser** (NKS presets, previews,
+    artwork). The plug-ins load from the plug-in menu only; the browser lists presets and ours ship
+    none. Next on the roadmap after the device test (owner 2026-12-21, verbatim in
+    `design/owner.md`; HANDOFF Job 3).
 0. ~~**Land the refactor**~~ done 2026-12-21: merged to `main` (99d7367; owner decision logged at
    9d1031c), pushed, site published. (HANDOFF)
 58. **Mark the VST3 SDK headers as system headers** (`SYSTEM` include directories), so the build

@@ -56,6 +56,10 @@ Then fix what the device shows, under the team process:
 - **Transport reset:** whether stopping or starting the transport cuts Rings tails.
 - **Pitch Hold** (E2).
 
+### Then: Job 3 — saving presets, then presets in the Maschine+ browser
+
+Owner, 2026-12-21: "Someday — I’d need to make presets and stuff. Would be cool to have a way too we should make it the next task on the roadmap. I’d like a way to save presets." First a way for Adam to save presets; later, presets that show in the Maschine+ browser (NKS files, previews, artwork). Starts with a design pass with Adam (how saving works on the unit), after Job 2.
+
 Everything else open is in `docs/BACKLOG.md`.
 
 ## Prompt to paste into a new session
