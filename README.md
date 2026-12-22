@@ -22,7 +22,7 @@ site still say Plaits, Rings and Rings FX until the rename lands.
 |---|---|---|---|---|---|
 | **Plates** | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Frings** | ✓ | ✓ | ✓ | ✓ | ✓ |
-| **Frings FX** | ✓ | ✓ | ✓ | to test | ✓ |
+| **Frings FX** | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Beans** | ✓ | ✓ | in progress | – | – |
 | **Beans FX** | ✓ | ✓ | in progress | – | – |
 | **Clowns** | in progress | – | – | – | – |
