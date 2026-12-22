@@ -111,3 +111,4 @@
 - 2026-12-22 (knob-order rules): "What rules can we write about knob order so all of our plugins follow a similar ux pattern" → seven rules proposed; asked whether to make them a standard → "Yes, for new plug-ins (Recommended)" → `docs/STANDARDS.md` §4 "Knob order"; the older plug-ins stay as they are (BACKLOG 93)
 - 2026-12-22 (playground sound): "I’m tired of the sound button just remove it and have sound always on"
 - 2026-12-22 (playground): "I don’t need the status line. I do need a link to the repo somewhere."
+- 2026-12-22 (playground header): "Remove everything but the code on GitHub link in the copy underneath the site title"

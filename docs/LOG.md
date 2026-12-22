@@ -15,6 +15,11 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-22 — Playground header: only the "code on GitHub" link under the title (landed, `main`)
+
+- **What:** the line under "Maschine+ plug-ins" now holds only the repo link. Owner: "Remove everything but the code on GitHub link in the copy underneath the site title".
+- **Checked:** smoke at 390 and 1440, `errors: none`; stills shown after publishing.
+
 ## 2026-12-22 — Playground: no Sound button, sound always on (landed, `tweak/sound-always`)
 
 - **What:** removed the Sound button, its on/off toggle and the "Play sound on this page?" dialog; the first tap or key anywhere starts the audio. Status line before that: "Sound starts with your first tap or key". Tests that pressed the button (`smoke`, `shots`, `probe`, `samples_test`, `clowns_loudness`, `tap_switches`, `page_dump`, `panel_shots`) now tap the header. Owner: "I’m tired of the sound button just remove it and have sound always on".
