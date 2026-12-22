@@ -19,7 +19,6 @@ fs.mkdirSync(OUT, { recursive: true });
     const p = await ctx.newPage();
     p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(tag + ': ' + m.text()); });
     p.on('pageerror', e => errs.push(tag + ' PAGEERR ' + e.message));
-    await p.addInitScript(() => { try { localStorage.setItem('ml-sound', 'off'); } catch (e) {} });
     await p.goto(URL);
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(400);

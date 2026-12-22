@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');const URL=process.argv[2]||'http://localhost:8765/index.html';
 (async()=>{const b=await chromium.launch();let bad=0,done=0;
 for(const touch of [true,false]){const p=await(await b.newContext(touch?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}:{viewport:{width:1440,height:900}})).newPage();
-  p.on('pageerror',e=>{bad++;console.log('FAIL page error',e.message)});await p.goto(URL);await p.click('#snd-no');
+  p.on('pageerror',e=>{bad++;console.log('FAIL page error',e.message)});await p.goto(URL);;
   for(const pl of await p.evaluate(()=>Object.keys(PL))){await p.evaluate(k=>setPlugin(k),pl);
     const found=await p.evaluate(()=>pagesFor(CUR).flatMap((ids,g)=>ids.filter(i=>isSwitch(prm(i))).map(i=>[i,g])));
     for(const [id,page] of found){await p.evaluate(g=>goPage(g),page);

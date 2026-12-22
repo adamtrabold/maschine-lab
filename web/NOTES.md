@@ -118,6 +118,7 @@ lines, the ink "window" is our own drawing. No NI graphics, logos, legends or st
   coarse below ~1 %), output peak, MIDI devices.
 
 ### Sound on / iOS
+2026-12-22 (owner: "I’m tired of the sound button just remove it and have sound always on"): the Sound button and the first-visit dialog are gone; sound is always on and starts with the first tap or key anywhere on the page (browsers only start audio from one). The notes below are history.
 Audio starts only from the **Sound on** tap (AudioContext created and resumed in the tap
 handler). One line under it: "no sound on iPhone? flip the silent switch". Tapping again
 suspends/resumes.

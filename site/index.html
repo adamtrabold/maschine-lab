@@ -98,7 +98,7 @@ a.q:hover{border-color:var(--ink);color:var(--ink)}
 
 /* range (line-drawn) */
 html,body,button,a,input,select,label,.pd,.pad,.kc,.wcell,.strip{touch-action:manipulation}
-.kc,.wcell,.pd,.pad,.strip,.dk,#dk-snd,#dk-play{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.kc,.wcell,.pd,.pad,.strip,.dk,#dk-play{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y}
 input[type=range]::-webkit-slider-runnable-track{height:1.5px;background:var(--ink)}
 input[type=range]::-moz-range-track{height:1.5px;background:var(--ink)}
@@ -226,16 +226,8 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 .deck{background:var(--paper);border:1.5px solid var(--ink);padding:12px;display:grid;gap:12px;min-width:0}
 .dk-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .dk-head .sp,.dk-row .sp{flex:1}
-#dk-snd{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-left:auto}
-.snd-ask{border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:20px;width:min(320px,calc(100vw - 32px));margin:auto}
-.snd-ask::backdrop{background:rgba(27,27,25,.35)}
-.snd-ask p{margin:0 0 16px;font-weight:600;font-size:17px}
-.snd-ask .row{display:flex;gap:8px;justify-content:flex-end}
-.snd-ask .ghost{background:transparent}
-#snd-yes{background:var(--ink);color:var(--paper)}
-#dk-snd.on{background:var(--ink);color:var(--paper)}
-#dk-snd.on .lamp{background:var(--on);border:0}
-.dk-stat{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums;min-height:19px}
+.dk-stat{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.dk-stat[hidden]{display:none}
 .dk-stat b{color:var(--ink);font-weight:600}
 .dk-wins{display:grid;gap:12px}
 @media(min-width:1024px){.dk-wins{grid-template-columns:1fr 1fr;gap:16px}}
@@ -328,16 +320,11 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   <div class="hgrid">
     <div>
       <div class="name">Maschine+ plug-ins</div>
-      <div class="sub">Plates, Frings, Beans and Clowns, plus an FX of the last three · seven plug-ins · playable here with the real engine code</div>
+      <div class="sub">Plates, Frings, Beans and Clowns, plus an FX of the last three · seven plug-ins · playable here with the real engine code · <a class="u" href="https://github.com/adamtrabold/maschine-lab">code on GitHub</a></div>
     </div>
-    <button class="btn" id="dk-snd" role="switch" aria-checked="false" aria-label="Sound"><i class="lamp standby" aria-hidden="true"></i><span>Sound off</span></button>
   </div>
 
 </header>
-<dialog class="snd-ask" id="snd-ask" aria-labelledby="snd-q">
-  <p id="snd-q">Play sound on this page?</p>
-  <div class="row"><button class="btn ghost" id="snd-no">Not now</button><button class="btn on" id="snd-yes" autofocus>Sound on</button></div>
-</dialog>
 
 <nav class="filters" id="nav" aria-label="Plug-in">
   <div class="navin">
@@ -366,7 +353,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <h2 class="sec">Play it</h2>
       <div class="lh"><b id="k-code">Plates</b><span id="k-kind" class="ink2">instrument</span></div>
       <div class="lf">The real Plaits, Rings, Beads and Clouds code, running in this page · laid out like the unit: two screens, 8 knobs, pads</div>
-      <div class="slip top"><b>Sound on</b>tap first · no sound on iPhone? flip the silent switch</div>
+      <div class="slip top"><b>Sound</b>starts with your first tap · no sound on iPhone? flip the silent switch</div>
       <div class="slip"><b>Pads</b>tap higher on a pad = louder</div>
       <div class="slip"><b>Pressure</b>hold a pad, slide up</div>
       <div class="slip"><b>Knobs</b>drag up or down · tap an on/off one to switch it · tap any screen value for details</div>
@@ -380,7 +367,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
           <div class="seg" id="dk-pl" role="tablist" aria-label="Plug-in" hidden></div>
           <span class="sp"></span>
         </div>
-        <div class="dk-stat" id="dk-stat" aria-live="polite">Sound is off · the pads still move the diagrams below</div>
+        <div class="dk-stat" id="dk-stat" aria-live="polite" hidden></div>
         <div class="dk-wins" id="screens"></div>
         <div class="dk-row">
           <button class="btn sq" id="dk-pgl" aria-label="Previous page">&#9664;</button>
@@ -1841,28 +1828,15 @@ async function setSrc(s){
 }
 
 /* ---- sound ---- */
-function sndPref(v){try{if(v===undefined)return localStorage.getItem('ml-sound');localStorage.setItem('ml-sound',v)}catch(e){return null}}
-function sndAsk(){
-  const ask=$('#snd-ask'),pref=sndPref();
-  $('#snd-yes').onclick=()=>{ask.close();soundOn()};
-  $('#snd-no').onclick=()=>{ask.close();sndPref('off')};
-  ask.addEventListener('cancel',()=>sndPref('off'));
-  if(pref==='on'){ // browsers only start audio from a tap or key, so start on the first one
-    const go=e=>{if(e.target.closest&&e.target.closest('#dk-snd'))return;removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(!AUD.node)soundOn()};
-    addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);
-    AUD.armed=true;{const b=$('#dk-snd');b.querySelector('span').textContent='Sound on';b.setAttribute('aria-checked','true')}
-  }else if(pref!=='off'){try{ask.showModal()}catch(e){}}
+function sndArm(){ // sound is always on; browsers only start audio from a tap or key, so start on the first one
+  const go=()=>{removeEventListener('pointerdown',go,true);removeEventListener('keydown',go,true);if(!AUD.node)soundOn()};
+  addEventListener('pointerdown',go,true);addEventListener('keydown',go,true);
 }
 async function soundOn(){
-  const btn=$('#dk-snd');
-  if(AUD.node){ // toggle
-    if(AUD.on){await AUD.ctx.suspend();AUD.on=false}else{post({t:'resume'});await AUD.ctx.resume();AUD.on=true}
-    btn.classList.toggle('on',AUD.on);btn.setAttribute('aria-checked',AUD.on);btn.querySelector('span').textContent=AUD.on?'Sound on':'Sound off';sndPref(AUD.on?'on':'off');updStat();return;
-  }
+  if(AUD.node)return;
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC||!('AudioWorkletNode' in window)){AUD.err='This browser can’t run the engines (no AudioWorklet).';updStat();return}
   const ctx=ensureCtx();ctx.resume();
-  btn.querySelector('span').textContent='Starting…';
   try{
     const [bytes]=await Promise.all([fetch('mi.wasm').then(r=>{if(!r.ok)throw new Error('mi.wasm '+r.status);return r.arrayBuffer()}),ctx.audioWorklet.addModule('param-tables.js').then(()=>ctx.audioWorklet.addModule('engine-worklet.js'))]);   // the worklet reads the tables
     const node=new AudioWorkletNode(ctx,'mi-engines',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});
@@ -1871,10 +1845,9 @@ async function soundOn(){
     node.port.postMessage({t:'init',wasm:bytes},[bytes]);
     for(const pl in PL)pushRoles(pl);
     post({t:'active',pl:CUR});post({t:'source',src:AUD.src});post({t:'transport',playing:TR.playing,bpm:TR.bpm});perfChanged();watchGrains();
-    AUD.rate=ctx.sampleRate;AUD.on=true;sndPref('on');
-    btn.classList.add('on');btn.setAttribute('aria-checked','true');btn.querySelector('span').textContent='Sound on';
+    AUD.rate=ctx.sampleRate;AUD.on=true;
     if(isFx(CUR)&&AUD.src==='loop'&&!TR.playing)setTransport(true);
-  }catch(e){AUD.err='Couldn’t start: '+e.message;btn.querySelector('span').textContent='Sound off'}
+  }catch(e){AUD.err='Couldn’t start: '+e.message}
   updStat();startMidi();
 }
 function onEngine(m){
@@ -1893,18 +1866,13 @@ function onEngine(m){
   }
 }
 const FXHITS=[];
-function updStat(){
+function updStat(){ // shows only when something needs you; otherwise empty and hidden
   const s=$('#dk-stat');
-  if(AUD.err){s.innerHTML=`<b>${AUD.err}</b>`;return}
-  if(!AUD.ctx&&AUD.armed){s.textContent='Sound is on · it starts with your first tap or key';return}
-  if(!AUD.ctx){s.textContent=COARSE?'Sound is off · tap Sound on · no sound on iPhone? flip the silent switch':'Sound is off · tap Sound on · the pads still move the diagrams below';return}
-  if(!AUD.ready){s.textContent='Starting the engines…';return}
-  if(!AUD.on){s.textContent='Sound off (paused)';return}
-  if(AUD.ctx.state!=='running'){s.textContent='Your device paused the sound · tap any pad to start it again';return}
-  const pk=AUD.peak>1e-6?(20*Math.log10(AUD.peak)).toFixed(0)+' dB':'silent';
-  const cap=CUR==='P'&&VCOUNT[STATE.P.voices]>VOICECAP?` · <b>phone cap: playing ${VOICECAP} voices</b> <a class="u" href="#" id="dk-lift">lift</a>`:'';
-  s.innerHTML=`<b>Sound on</b> · ${(AUD.rate/1000).toFixed(1)} kHz · engine load <b>${AUD.load<.1?(AUD.load*100).toFixed(1):Math.round(AUD.load*100)}%</b> of the audio thread · peak ${pk}`+(AUD.trim<.94?` · <b>loud: this page turns it down ${Math.round(-20*Math.log10(AUD.trim))} dB</b>`:'')+(AUD.midiNames.length?` · MIDI: ${AUD.midiNames.join(', ')}`:'')+cap;
-  const l=$('#dk-lift');if(l)l.onclick=e=>{e.preventDefault();VOICECAP=8;pushRoles('P');updStat()};
+  const say=h=>{s.innerHTML=h;s.hidden=!h};
+  if(AUD.err)return say(`<b>${AUD.err}</b>`);
+  if(AUD.ctx&&AUD.ready&&AUD.on&&AUD.ctx.state!=='running')return say('Your device paused the sound · tap any pad to start it again');
+  if(AUD.ready&&CUR==='P'&&VCOUNT[STATE.P.voices]>VOICECAP){say(`<b>Phone cap: playing ${VOICECAP} voices</b> <a class="u" href="#" id="dk-lift">lift</a>`);$('#dk-lift').onclick=e=>{e.preventDefault();VOICECAP=8;pushRoles('P');updStat()};return}
+  say('');
 }
 
 /* ---- MIDI (desktop browsers with Web MIDI; Safari has none) ---- */
@@ -2101,7 +2069,7 @@ function buildDeck(){
   const s=$('#dk-pl');s.innerHTML='';
   for(const k in PL){const b=document.createElement('button');b.textContent=PL[k].code;b.dataset.pl=k;b.setAttribute('role','tab');b.onclick=()=>setPlugin(k);s.appendChild(b)}
   const ss=$('#dk-srcsel');[['loop','Drum loop'],['pv','Plates'],['mic','Microphone'],['samples','Samples']].forEach(([k,w])=>{const b=document.createElement('button');b.textContent=w;b.dataset.s=k;b.onclick=()=>setSrc(k);ss.appendChild(b)});
-  $('#dk-snd').onclick=soundOn;sndAsk();
+  sndArm();
   $('#dk-pgl').onclick=()=>goPage(PAGE-1);$('#dk-pgr').onclick=()=>goPage(PAGE+1);
   $('#dk-play').onclick=()=>setTransport(!TR.playing);
   $('#dk-bpm').addEventListener('input',e=>setTempo(+e.target.value));
