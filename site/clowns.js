@@ -56,8 +56,8 @@
     rev:['reverb','reverb','reverb','reverb','depth of the movement','scatter: late strings, new at each Trig'],
     trig:['one grain now','jumps to the oldest sound, then travels to Position','sets the delay to the time between Trigs · frozen: restarts the loop','a glitch while held','the clock for Position','swaps to the other voice and fires a burst of noise'],
   };
-  const POSC='the burst: longer and darker left, shorter and brighter right';
-  const doing=(pl,id,S)=>pl==='C'&&id==='pos'?POSC:DOES[id][at(S)];
+  const DOESC={pos:'the pluck: longer and darker left, shorter and brighter right · below 13% and above 97% it stays the same',frz:'every note plays on one voice, instead of two taking turns'};
+  const doing=(pl,id,S)=>pl==='C'&&DOESC[id]||DOES[id][at(S)];
   const inMode=(pl,id,S)=>{const t=doing(pl,id,S)+'.';return pl==='C'?t[0].toUpperCase()+t.slice(1):'In '+PL[pl].byId.mode.list[S.mode]+': '+t};
   const WIPES='A new Quality, or a mode other than Granular, Stretch and Loop, empties the memory and lets go of Freeze, as on the module.';
   function clKnobs(pl){
@@ -72,7 +72,7 @@
       pct('text','texture',does('text')),
       en('frz','the FREEZE button',{note:S=>[inMode(pl,'frz',S),...(pl==='G'?['If a mode or quality change let go of it, turn it Off and On again.']:[])]}),
       pct('fb','feedback',does('fb',{q:pl==='G'?[1,4]:[4],fmt:word({[OLI]:'rate',[RES]:'harm'})})),
-      pct('dw','dry_wet · the dry sound goes through the module, so it is quieter and duller, as there',does('dw',{q:pl==='C'?[1,4]:[4],fmt:(v,S)=>PCT(v)+(!NO_REDRAW&&at(S)===RES?(v<.024||v>.976?' clean':' dist'):'')})),
+      pct('dw',pl==='C'?'dry_wet · here it is distortion: a wobble of the strings':'dry_wet · the dry sound goes through the module, so it is quieter and duller, as there',does('dw',{q:pl==='C'?[1,4]:[4],fmt:(v,S)=>PCT(v)+(!NO_REDRAW&&at(S)===RES?(v<.024||v>.976?' clean':' dist'):'')})),
       pct('spr','stereo_spread',does('spr',{q:[1,4],fmt:word({[OLI]:'diff'}),dim:S=>S.mode>0&&S.mode<4&&'does nothing in this mode'})),
       pct('rev','reverb',does('rev',{q:[1,4],fmt:word({[OLI]:'depth',[RES]:'scat'})})),
       en('bto','which of the four Blend settings the Blend jack moves',{q:[1]}),
@@ -124,7 +124,7 @@
   }
   function engline(){
     const st=S();
-    if(CUR==='C')return `<b>Each pad plays a chord.</b> Size picks it. For a drone, turn Density above 86%: the strings never stop.${held?' <b>Held.</b>':''}`;
+    if(CUR==='C')return `<b>Each pad plays a chord.</b> Size picks it. For a drone, turn Density above 86%: the strings never stop.${st.frz?' <b>Freeze is on: every note plays on one voice.</b>':''}`;
     return `<b>${mode()}</b> · A note: ${DOES.trig[st.mode]}. <b>${held?'Held.':st.frz?'Not held: a change emptied the memory. Turn Freeze Off and On again.':''}</b>`;
   }
   // "How it plays": what every knob does in the chosen mode, and Freeze as a switch.

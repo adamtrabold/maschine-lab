@@ -34,7 +34,7 @@ when Mode went, and with them the class ID.
 
 | id | Name | Range | Default | Reads as | Feeds |
 |---|---|---|---|---|---|
-| 0 | Position | 0-100 % | 50 % *ours* | % | `position`, `cv_scaler.cc:140`. **In Clowns, kept within 4-97 %** (knob and jack together): the ends are silent on the module (section 2) |
+| 0 | Position | 0-100 % | 50 % *ours* | % | `position`, `cv_scaler.cc:140`. **In Clowns, kept within 13-97 %** (knob and jack together): the ends are silent on the module (section 2) |
 | 1 | Size | 0-100 % | 50 % *ours* | chord name | `size`, `cv_scaler.cc:151-153` |
 | 2 | Pitch | knob travel 0-1 | 0.5 = 0 st (pot at noon) | semitones, from the curve: "+7.0 st" | `pitch` through `lut_quantized_pitch`, `cv_scaler.cc:180-183` |
 | 3 | Density | 0-100 % | 70 % *ours* | % | `density`, `cv_scaler.cc:147-149` |
@@ -49,7 +49,7 @@ when Mode went, and with them the class ID.
 |---|---|---|---|---|---|
 | 8 | Spread | 0-100 % | 50 % | % | `stereo_spread`, `cv_scaler.cc:175-178` |
 | 9 | Reverb | 0-100 % | 0 % | "40% scat" | `reverb`, `cv_scaler.cc:165-168` |
-| 10 | Blend To | Dry/Wet, Spread, Feedback, Reverb | Dry/Wet | name | which setting the Blend jack moves: `blend_parameter_`, `cv_scaler.cc:87-91` |
+| 10 | Blend To | Dry/Wet, Spread, Feedback, Reverb | Feedback in Clowns (*ours*: Dry/Wet starts full, so a cable could only turn it down), Dry/Wet in Clowns FX | name | which setting the Blend jack moves: `blend_parameter_`, `cv_scaler.cc:87-91` |
 | 11 | Quality | Stereo, Mono, Lofi St, Lofi Mo | Stereo | name | `set_quality(0..3)`, `dsp/granular_processor.h:125-128`. No seconds in the names: Clowns records nothing |
 | 12 | V/Oct | Key, or a fixed C0-C6 | Key | "Key" or "G1" | the note in the V/OCT jack (section 3) |
 | 13 | Note Base | MIDI 0-127 | C3 (48) | note name | family row |
@@ -245,8 +245,8 @@ Parasites manual's, except three that don't match the notes in the code:
   ringing Resonestor voice jumps to the new note. Keep the 5 in one constant. The Freeze gate isn't delayed.
 - **Velocity and pressure do nothing by themselves.** The module has no such inputs. Both are
   sources on every jack.
-- **Letting go doesn't stop the sound:** the module has no VCA. For a drone that follows the keys:
-  Dry/Wet 0 %, Blend To Dry/Wet, Blend Src ADSR, Blend Amt 100 %.
+- **Letting go doesn't stop the sound:** the module has no VCA. In Clowns FX, for a drone that follows the keys:
+  Dry/Wet 0 %, Blend To Dry/Wet, Blend Src ADSR, Blend Amt 100 %. In Clowns, Density sets how long it rings.
 
 In **Clowns FX**, MIDI notes do the same if they reach the effect. Until one does, V/Oct is 0.
 
@@ -337,7 +337,8 @@ Every CV and gate input on the module has one. Default Src Off, Amt 0 %.
 
 - All knobs are parameters, saved in the family's format. New random class IDs and new magics, one per plug-in.
   Mode and Quality are saved by stable id.
-- **A frozen recording is saved with the project** in modes 0-3, as the firmware's own save blocks
+- **Clowns saves its knobs only:** it records nothing. Its state tag is `CLNS` (the first Clowns, with a Mode knob, was `CLWN`; its saves are refused).
+- **In Clowns FX, a frozen recording is saved with the project** in modes 0-3, as the firmware's own save blocks
   (`gp:289-315`): 119-131 KB, saved and loaded back identically in all 16 mode and quality cases
   (measured, `feasibility.md`). Not frozen: nothing is saved but the knobs.
 - **Format** (2026-12-22, permanent once projects exist): the shared section after the knobs
@@ -356,7 +357,7 @@ Every CV and gate input on the module has one. Default Src Off, Amt 0 %.
 |---|---|
 | Among Granular, Stretch, Loop | kept |
 | Into or out of Spectral, Oliverb or Resonestor | wiped, Freeze off |
-| Any Quality change | wiped, Freeze off |
+| Any Quality change | wiped, Freeze off (Clowns has no recording: its Freeze stays as the knob says) |
 
 If Mode or Quality moves in the same block as Freeze, do Mode and Quality first.
 
@@ -398,7 +399,7 @@ As Frings: if only page 1 shows and Macros can't reach the rest, one knob, **Pat
 | The V/Oct and Trig jacks add to the played notes | on the module, one cable each |
 | Size jack reaches the full range | the firmware counts Texture and Blend CV double but Size CV once (`cv_scaler.cc:143, 152, 157`). Whether the circuit makes up for it wasn't checked |
 | Oliverb and Resonestor use Mutable's Pitch curve | one knob can't change its curve with the mode. Parasites' has no wide zero and two steps at +12 (P:`resources/lookup_tables.py:148`) |
-| Clowns' Position stops at 4 and 97 % | the module's ends are silent with nothing coming in, and an instrument's knob shouldn't switch it off (owner, 2026-12-22). Clowns FX reaches both |
+| Clowns' Position stops at 13 and 97 % | the module's ends are silent with nothing coming in, and an instrument's knob shouldn't switch it off (owner, 2026-12-22). Clowns FX reaches both |
 | No load/save slots | the project does this |
 | Nothing for calibration, bypass or the meter lights | module upkeep |
 

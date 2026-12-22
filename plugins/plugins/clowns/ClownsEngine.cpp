@@ -228,7 +228,7 @@ void Engine::change(int mode, int quality)
         firmware().start(mode, quality);
     else
         firmware().select(mode, quality);
-    if (wipes)
+    if (wipes && effect_)   // Clowns has no recording to lose: there its knob stays true
         frozen_ = false;
 }
 

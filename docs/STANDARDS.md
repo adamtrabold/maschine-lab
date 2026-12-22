@@ -52,7 +52,8 @@ built to best practices…"; written into every refactor brief).
 |---|---|
 | **No setting that does nothing.** Every mode, option and knob in a plug-in does something you can hear, in the way that plug-in is used. | owner 2026-12-22: "Any mode should not give me settings that don’t do anything." |
 | **If a mode or knob can't work for what the plug-in is, leave it out.** An instrument is played from pads with nothing coming in, so a mode that only processes sound isn't in the instrument; it goes in the FX. Being on the original module isn't a reason to keep it. (Clowns lost five of its six modes to this.) | owner 2026-12-22: "it shouldn’t be there at all" |
-| **A knob that another setting switches off is fine**, if some setting of the plug-in makes it work. Dim it on the page while it's off, and say which setting turns it on. | owner 2026-12-22: "It’s fine if there are disabled ones sometimes that turn on when another setting is set a certain way" |
+| **A knob that another setting switches off is fine**, if some setting of the plug-in makes it work. | owner 2026-12-22: "It’s fine if there are disabled ones sometimes that turn on when another setting is set a certain way" |
+| Dim such a knob on the page while it's off. | how the page already does it (ours, not his words) |
 | **A knob's travel doesn't end in silence by surprise.** If the module goes silent at an end only because nothing comes in, the instrument stops short of it. | from the rules above (Clowns' Position) |
 | **Check it, don't assume it:** before review, play a pad (or run the drum loop, for an FX) in every mode at the defaults, and move every knob in each. Anything silent or unchanged is a finding. | 2026-12-22: Clowns passed three reviews with five silent modes |
 

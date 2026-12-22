@@ -62,6 +62,8 @@ inline constexpr P kFeedbackRow = percentRow("Feedback", 0, kRoleFeedback);
 inline constexpr P kSpreadRow = percentRow("Spread", 0.5, kRoleSpread);
 inline constexpr P kReverbRow = percentRow("Reverb", 0, kRoleReverb);
 inline constexpr P kBlendToRow = listRow("Blend To", 3, kBlendToNames, 0, kRoleBlendTo);
+// Clowns' Blend jack starts on Feedback (harmonics, at 0): Dry/Wet starts full, where a cable could only turn it down.
+inline constexpr P kStringBlendToRow = listRow("Blend To", 3, kBlendToNames, 2, kRoleBlendTo);
 inline constexpr P kQualityRow = listRow("Quality", 3, kQualityNames, 0, kRoleQuality);
 
 inline constexpr P kModeRow = listRow("Mode", kNumModes - 1, kModeNames, kEffectStartMode, kRoleMode);
@@ -114,7 +116,7 @@ enum InstrumentParamId : int32_t {
 };
 inline const auto kInstrumentParams = lab::params::concat(
     panelRows(),                                                                              // 0-5
-    std::array{kFeedbackRow, kDryWetRow, kSpreadRow, kReverbRow, kBlendToRow, kStringQualityRow},   // 6-11
+    std::array{kFeedbackRow, kDryWetRow, kSpreadRow, kReverbRow, kStringBlendToRow, kStringQualityRow},   // 6-11
     kVOctRows,                                                                                // 12-13
     rows::bendRange(kRoleBendRange),                                                          // 14
     rows::lfoPhase(kRoleLfoPhase),                                                            // 15
@@ -216,7 +218,7 @@ inline bool formatForMode(int32_t role, int mode, float value, char *text, size_
 inline const lab::params::PluginInfo kInstrumentInfo = {
     "clowns", kInstrumentName, lab::params::kVendor, "Instrument|Synth", /*effect*/ false,
     {0x1783E7C8, 0x0472DF4B, 0xD79ADFAA, 0x8F2543AF},
-    lab::params::fourCharCode('C', 'L', 'W', 'N'), /*stateVersion*/ 1,
+    lab::params::fourCharCode('C', 'L', 'N', 'S'), /*stateVersion*/ 1,
     kInstrumentParams, std::span<const uint32_t>(kInstrumentDisplayOrder.data(), kNumInstrumentParams),
 };
 inline const lab::params::PluginInfo kEffectInfo = {
