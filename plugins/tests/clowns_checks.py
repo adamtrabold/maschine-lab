@@ -3,7 +3,7 @@
 
     python3 -I tests/clowns_checks.py <build dir> [page-1 build dir]
 
-Run by tests/plugin_checks.sh, section 21. That the sound is the firmwares' own is
+Run by tests/plugin_checks.sh, section 22. That the sound is the firmwares' own is
 tests/clowns_fidelity.py; the engine without VST3 is tests/clowns_tests.cpp. Exit status 0: all ok.
 """
 import os
@@ -11,6 +11,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import zlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
 import numpy as np  # noqa: E402
@@ -79,7 +80,7 @@ def noise(seconds, rate=44100, level=0.3, seed=1):
 
 
 def notes_and_pitch():
-    print('-- 21a. Notes')
+    print('-- 22a. Notes')
     x = render('Clowns', notes='60:0.05:0.3:1')
     check(-25 < 20 * np.log10(np.abs(x).max()) < 0, f'one pad at the defaults is heard (peak {20 * np.log10(np.abs(x).max()):.1f} dBFS)')
     unison = [(C['size'], 0), (C['dens'], 0.8)]
@@ -94,7 +95,7 @@ def notes_and_pitch():
 
 
 def recording():
-    print('-- 21b. A frozen sound in the saved project')
+    print('-- 22b. A frozen sound in the saved project')
     x = np.concatenate([tone(1.5), np.zeros((22050, 2))])
     ok = quiet = same = True
     for mode in range(4):
@@ -119,20 +120,58 @@ def recording():
     check(rms(kept[int(1.3 * 44100):]) > -60, 'still held after the host stops and starts the plug-in')
     after = render('ClownsFX', [(G['freeze'], 0, 0.5)], preset=tmp + '/a', seconds=3)
     check(rms(after[int(2.2 * 44100):]) < -75, 'Freeze Off lets go: silence once the memory has run out')
+    # The layout: core/vst/StateSection.h and ClownsRecording.h. Kept by hand here, so a change to it fails.
     at = good.index(b'REC1')
+    version, size, checksum, mode, quality, large, small = struct.unpack('<7I', good[at + 4:at + 32])
+    content = good[at + 16:]
+    check((version, size, checksum) == (1, len(content), zlib.crc32(content)) and (mode, quality, large, small) == (0, 0, 118784, 65408),
+          f'saved as section REC1 version 1: {size} bytes, checksum, mode, quality and buffer sizes')
+    check(good.count(b'REC1') == 1, 'once')
+
+    def section(content, tag=b'REC1', version=1):
+        return good[:at] + tag + struct.pack('<III', version, len(content), zlib.crc32(content)) + content
+
+    def word(i, value):
+        return section(content[:4 * i] + struct.pack('<I', value) + content[4 * i + 4:])
+    unknown = b'XTRA' + struct.pack('<III', 1, 5, zlib.crc32(b'hello')) + b'hello'
+    for name, data in {'as saved': section(content), 'after a section it does not know': good[:at] + unknown + good[at:]}.items():
+        open(tmp + '/d', 'wb').write(data)
+        check(rms(render('ClownsFX', preset=tmp + '/d', seconds=1.5)[22050:]) > -60, f'recording {name}: loads')
+    # Damaged, then well-formed but not for this build.
     damaged = {
         'cut short': good[:-1000], 'cut in its header': good[:at + 9], 'one byte wrong': good[:-5000] + bytes([good[-5000] ^ 1]) + good[-4999:],
-        'other buffer sizes': good[:at + 12] + struct.pack('<I', 262144) + good[at + 16:],
-        'absurd length': good[:at + 20] + struct.pack('<I', 0xfffffff0) + good[at + 24:],
-        'unknown mode': good[:at + 4] + struct.pack('<I', 99) + good[at + 8:]}
+        'absurd length': good[:at + 8] + struct.pack('<I', 0xfffffff0) + good[at + 12:],
+        'version 2': section(content, version=2), 'empty': section(b''), 'only its header': section(content[:16]),
+        'not whole words': section(content[:-3]), 'shorter than its mode needs': section(content[:-4]),
+        'longer than any': section(content + bytes(200000)), 'mode 4': word(0, 4), 'mode 99': word(0, 99), 'quality 4': word(1, 4),
+        'other buffer sizes': word(2, 262144)}
     for name, data in damaged.items():
         open(tmp + '/d', 'wb').write(data)
         y = render('ClownsFX', preset=tmp + '/d', seconds=1.5)
         check(np.isfinite(y).all() and rms(y[22050:]) < -75, f'recording {name}: opens unfrozen, no crash')
+    # Whatever is in there: 60 random ones, a third with a checksum that is right for the damage.
+    random = np.random.default_rng(1)
+    fine = True
+    for i in range(60):
+        if i % 3 == 0:
+            data = good[:random.integers(0, len(good))]
+        else:
+            head = bytearray(good if i % 3 == 1 else content)
+            for _ in range(random.integers(1, 20)):
+                head[random.integers(0, min(len(head), 400) if random.random() < .5 else len(head))] = random.integers(0, 256)
+            data = bytes(head) if i % 3 == 1 else section(bytes(head))
+        open(tmp + '/d', 'wb').write(data)
+        try:
+            fine &= bool(np.isfinite(render('ClownsFX', preset=tmp + '/d', seconds=0.5)).all())
+        except SystemExit as e:   # damaged knobs may be refused (exit 1); a crash is a negative exit status
+            if 'exit -' in str(e):
+                fine = False
+                print(f'        case {i}: {e}')
+    check(fine, '60 random damages: no crash, all finite')
 
 
 def freeze():
-    print('-- 21c. Freeze, wipes, jacks')
+    print('-- 22c. Freeze, wipes, jacks')
     x = np.concatenate([tone(1.5), np.zeros((int(2.5 * 44100), 2))])
     p = [(G['pos'], 0.1)]
     held = render('ClownsFX', p + [(G['freeze'], 1, 1.4)], seconds=4, x=x)
@@ -166,7 +205,7 @@ def freeze():
 
 
 def drones():
-    print('-- 21d. The drone, from the input noise alone')
+    print('-- 22d. The drone, from the input noise alone')
     for mode, seconds in ((0, 12), (1, 30), (2, 35), (3, 14)):
         x = render('Clowns', [(C['mode'], mode / 5), (C['dens'], 0.2), (C['fb'], 1)], seconds=seconds)
         level = rms(x[-44100:])
@@ -176,7 +215,7 @@ def drones():
 
 
 def host():
-    print('-- 21e. The host: latency, rates, block sizes')
+    print('-- 22e. The host: latency, rates, block sizes')
     for rate, want in ((44100, 167), (48000, 180), (96000, 360)):
         x = np.zeros((rate // 2, 2))
         x[rate // 10] = 0.5
@@ -192,7 +231,7 @@ def host():
 
 
 def stress():
-    print('-- 21f. Extreme knobs, hot input, NaN')
+    print('-- 22f. Extreme knobs, hot input, NaN')
     x = noise(1.2, level=1.0)
     x[:, 1] = np.sign(x[:, 1])
     knobs = ['pos', 'size', 'pitch', 'dens', 'text', 'fb', 'dw', 'spread', 'reverb']
@@ -239,9 +278,9 @@ def stress():
 
 def page1():
     if not PAGE1:
-        print('-- 21g. SKIPPED: no page-1 build')
+        print('-- 22g. SKIPPED: no page-1 build')
         return
-    print('-- 21g. Page-1 build: Patch')
+    print('-- 22g. Page-1 build: Patch')
     a = render('Clowns', [(C['dens'], 0.4)], seconds=3, build=PAGE1, extra=['--tempo', 120])
     b = render('Clowns', [(C['dens'], 0.4), (53, 9 / 9)], seconds=3, build=PAGE1, extra=['--tempo', 120])
     c = render('Clowns', [(C['dens'], 0.4), (JTRIG, 2 / 7), (JTRIG + 1, 1), (JTRIG + 2, 4 / 6), (JTRIG + 3, 8.5 / 34)], seconds=3, extra=['--tempo', 120])

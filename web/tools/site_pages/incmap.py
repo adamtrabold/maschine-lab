@@ -5,19 +5,21 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]   # the repo root (web/tools/
 
 GROUP_FILES = {
     'PLUG': ['plugins/plugins/pvoice/PVoicePlugin.cpp', 'plugins/plugins/resonator/ResonatorPlugin.cpp',
-             'plugins/plugins/clowns/ClownsPlugin.cpp'],
+             'plugins/plugins/beads/BeadsPlugin.cpp', 'plugins/plugins/clowns/ClownsPlugin.cpp'],
     'TAB': ['plugins/plugins/pvoice/PVoiceParams.h', 'plugins/plugins/resonator/ResonatorParams.h',
             'plugins/plugins/pvoice/ExportParams.cpp', 'plugins/plugins/resonator/ExportParams.cpp',
+            'plugins/plugins/beads/BeadsParams.h', 'plugins/plugins/beads/ExportParams.cpp',
             'plugins/plugins/clowns/ClownsParams.h', 'plugins/plugins/clowns/ExportParams.cpp'],
     'SHIM': ['plugins/plugins/pvoice/PVoiceEngine.h', 'plugins/plugins/pvoice/PVoiceEngine.cpp',
              'plugins/plugins/resonator/ResonatorEngine.h', 'plugins/plugins/resonator/ResonatorEngine.cpp',
-             'plugins/plugins/clowns/ClownsEngine.h', 'plugins/plugins/clowns/ClownsEngine.cpp',
-             'plugins/plugins/clowns/ClownsFirmware.h', 'plugins/plugins/clowns/ClownsFirmware.cpp',
-             'plugins/plugins/clowns/ClownsRecording.h',
-             'web/gen/ResonatorEngine.h', 'web/gen/ResonatorEngine.cpp'],
+             'web/gen/ResonatorEngine.h', 'web/gen/ResonatorEngine.cpp',
+             *('plugins/plugins/beads/' + f for f in ('BeadsEngine.h', 'BeadsEngine.cpp', 'BeadsCore.h', 'BeadsCore.cpp',
+                                                      'BeadsUpstream.h', 'DelayGuard.h', 'GateClock.h')),
+             *('plugins/plugins/clowns/' + f for f in ('ClownsEngine.h', 'ClownsEngine.cpp', 'ClownsFirmware.h', 'ClownsFirmware.cpp',
+                                                       'ClownsRecording.h'))],
     'CFG': ['plugins/plugins/pvoice/PVoiceConfig.h', 'plugins/plugins/resonator/ResonatorConfig.h',
-            'plugins/plugins/clowns/ClownsConfig.h'],
-    'WEB': ['web/src/web_glue.cpp', 'web/src/web_pvoice.cpp', 'web/src/web_clowns.cpp'],
+            'plugins/plugins/beads/BeadsConfig.h', 'plugins/plugins/clowns/ClownsConfig.h'],
+    'WEB': ['web/src/web_glue.cpp', 'web/src/web_pvoice.cpp', 'web/src/web_beads.cpp', 'web/src/web_clowns.cpp'],
 }
 for layer, key in [('vst', 'VST'), ('engine', 'ENG'), ('params', 'PAR'), ('dsp', 'DSP')]:
     GROUP_FILES[key] = sorted(str(p.relative_to(ROOT)) for p in (ROOT / 'plugins/core' / layer).iterdir()
@@ -26,7 +28,7 @@ for layer, key in [('vst', 'VST'), ('engine', 'ENG'), ('params', 'PAR'), ('dsp',
 FILE_GROUP = {f: g for g, fs in GROUP_FILES.items() for f in fs}
 PLAIN = {'PVoiceEngine.h': 'SHIM', 'PVoiceEngine.cpp': 'SHIM', 'ResonatorEngine.h': 'SHIM', 'ClownsEngine.h': 'SHIM',
          'PVoiceParams.h': 'TAB', 'ResonatorParams.h': 'TAB', 'PVoiceConfig.h': 'CFG', 'ResonatorConfig.h': 'CFG',
-         'speex_resampler.h': 'UP'}
+         'BeadsEngine.h': 'SHIM', 'BeadsParams.h': 'TAB', 'BeadsConfig.h': 'CFG', 'speex_resampler.h': 'UP'}
 
 def resolve(src, inc):
     top = inc.split('/')[0]
@@ -34,7 +36,7 @@ def resolve(src, inc):
         return {'engine': 'ENG', 'vst': 'VST', 'params': 'PAR', 'dsp': 'DSP'}[top]
     if top in ('pluginterfaces', 'public.sdk', 'base'):
         return 'SDK'
-    if top in ('plaits', 'rings', 'clouds', 'stmlib', 'marbles'):
+    if top in ('plaits', 'rings', 'clouds', 'stmlib', 'marbles', 'beads'):
         return 'UP'
     if inc in PLAIN:
         return PLAIN[inc]

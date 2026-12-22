@@ -30,6 +30,7 @@ to `site/mi.wasm` means it rebuilt byte for byte), or `sha256sum site/mi.wasm`.
 | `build.sh` | the build. Like a recipe: compile each source file, then link them into one `.wasm` |
 | `sources.sh` | **the list of what gets compiled** and where it lives. If the plug-in folders move, edit this file only |
 | `src/web_glue.cpp` | the functions the page calls (`engine-worklet.js` → `mi.wasm`); does the job the VST3 classes do in the plug-ins |
+| `src/web_beads.cpp` | the same job as `web_glue.cpp` for Beans and Beans FX, plus the picture of the sounding grains the page draws |
 | `src/web_clowns.cpp` | the same for Clowns and Clowns FX (`cl_*`, matching the `rr_*` functions). Its page code is `site/clowns.js` |
 | `src/web_pvoice.cpp` | the Plates engine plus one web-only function (clears tiny numbers browsers are slow at) |
 | `tools/make_param_tables.py` | writes `site/param-tables.js` (below); run by `build.sh` |
@@ -102,7 +103,8 @@ plays the same engine:
 3. `web/src/web_glue.cpp`: export the engine's functions for the worklet, like Plates' `pv_*`
    and Frings' `rr_*` (`_new`, `_reset`, `_set`, `_note_on`, `_note_off`, render…), with the
    `EXPORT` macro. If the engine needs a web-only wrapper, add it as `web/src/web_<name>.cpp`
-   like `web_pvoice.cpp`.
+   like `web_pvoice.cpp` (or, for a plug-in with a glue of its own, `web_beads.cpp`). Check the load for
+   20 s after the sound stops: wasm has no flush-to-zero (`flushDenormals()` there).
 4. `site/engine-worklet.js`: the plug-in's `SLUG` entry, its `NO_KNOB` entry (roles no knob
    drives, by number), and creating its engine with the new exports.
 5. `site/index.html` (edit in place): the `TABLE`, `PL`, `ROWKEY` and `ROLEDEF` entries, and each

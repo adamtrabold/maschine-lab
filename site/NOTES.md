@@ -82,6 +82,12 @@ the notes. Linked from the footer of `index.html` (one edit there, nothing else 
   11.5 px legend, Inter, the ground colour). Native build + ctest 4/4 and `web/build.sh` re-run on
   the branch: tables, `dist/` bundles and `site/mi.wasm` reproduce exactly.
 
+# Beans and Beans FX (2026-12-21, `beans/web`)
+
+Picker entries, knobs, wiring, jacks and the "Grains" section (`#grains`, in the place of "how it plays"; Random Mod is hidden,
+Beans has the module's own randomness). System pieces reused: label + slips, `.btn` switch as Clock, `.fig`, `.log`.
+New: `.wcell .vl.long`, a smaller value text where a phone cell would cut it ("Random 60%"). Details: `web/NOTES.md`.
+
 # Clowns and Clowns FX (2026-12-21)
 
 - Their page code is `clowns.js`, loaded before the page's script; `index.html` calls it once its own plug-in

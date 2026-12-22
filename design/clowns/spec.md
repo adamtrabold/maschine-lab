@@ -224,7 +224,7 @@ reverb (P:`gp:407, 421`), but **keeps the final soft clip** (P:`gp:434-437`): bu
 | Position | the burst: longer and darker left, shorter and brighter right. **Silent at 0 and 100 %** without input (measured) |
 | Size | chord, below |
 | Pitch, V/Oct | root. 0 st = 261.6 Hz, C4 (measured) |
-| Density | ring time. Feedback reaches 1 at about 86 %; measured, it never dies away above about 95 % |
+| Density | ring time. From about 86 % the strings never die away: 58 s after a note, -35 to -44 dBFS at 86 %, -24 to -27 at 88 %, but below -74 at 85 % (measured, notes C3, C4, C5) |
 | Texture | low-pass left; 50 % = open; band-pass, narrowing, right |
 | Dry/Wet | distortion: random wobble of the string length. None at 0 or 100 %, so the default is clean |
 | Spread | 50 % = centre. Up: spreads each voice's strings left and right. Down: one voice left, the other right |
@@ -362,6 +362,9 @@ Every CV and gate input on the module has one. Default Src Off, Amt 0 %.
 - **A frozen recording is saved with the project** in modes 0-3, as the firmware's own save blocks
   (`gp:289-315`): 119-131 KB, saved and loaded back identically in all 16 mode and quality cases
   (measured, `feasibility.md`). Not frozen: nothing is saved but the knobs.
+- **Format** (2026-12-22, permanent once projects exist): the shared section after the knobs
+  (`core/vst/StateSection.h`), tag `REC1`, version 1; its content is mode, quality, the module's two buffer sizes,
+  then the firmware's own save (`ClownsRecording.h`). Damaged or not for this build: the knobs load, the sound opens unfrozen.
 - The firmware's save only knows "Spectral or not" (`gp:295`), so take the mode from the Mode knob.
 - **Load order:** Mode and Quality, `Prepare()`, the recording, then the saved Freeze state. Without a
   recording, start unfrozen.

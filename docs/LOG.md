@@ -15,6 +15,74 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-22 — Clowns and Clowns FX on top of Beans: seven plug-ins together (landing, `clowns/finish`)
+- **What:** `main` with Beans and Beans FX merged in. One build, one `mi.wasm`, one page with seven tabs (two rows on a phone).
+  - **How a frozen Clowns recording is saved is settled:** the shared section (`core/vst/StateSection.h`), tag `REC1`,
+    version 1, instead of Clowns' own tag and checksum. No project had the old one. From now on it is permanent.
+  - Clowns uses the shared rate adapters. What stays apart from Beans, and why: `docs/BACKLOG.md`.
+  - Review 2 (`docs/reviews/2026-12-22-clowns-2.md`): INSTALL warns that drones are loud; Resonestor's strings never stop
+    from about 86 % Density, not 95 % (measured again); a NaN no longer silences `PageLevel` for good.
+  - Checks: Beans stays section 21 of `plugin_checks.sh`, Clowns is 22, with 14 damaged or foreign recordings and 60 random damages.
+- **Why:** the owner about Beans and Clowns: "I don't want their code fucked".
+- **Proof:** @@
+- **Not checked:** nobody has listened, and nothing of Clowns has run on a Maschine+.
+
+## 2026-12-22 — Beans and Beans FX (landed, `main`; page published)
+- **What:** the two plug-ins, their page on the playground, and `dist/` with all five. README status updated; INSTALL §6 says to test in an empty project.
+- **Why:** the owner: "I want to just build the module for maschine"; "Playground on the website when it’s ready"; the page's stills: "Yes, publish it".
+- **Proof:** `docs/reviews/2026-12-21-beans-final-plugins.md` (Pass), `…-final-web.md` (blocked on two), `…-final-web-delta.md` (Pass). Not tested: a Maschine+, Safari, listening.
+
+## 2026-12-21 — Final web review: fixes (branch `beans/web`)
+- **What:** `#frings` and `#frings-fx` open their own tabs again (the merge had dropped main's line; `smoke.js` now reloads every
+  plug-in's address). On the generated pages and in `plugins/STRUCTURE.md`, statements that Beans made untrue: the
+  DSP's rate, five files per folder, the block sizes, who uses which shared code, the tests and tools list, the state's
+  section, "none is planned yet". Beans' texts on the page take every knob name from its exported table (Key/Fixed in the
+  Jacks caption).
+- **Why:** `docs/reviews/2026-12-21-beans-final-web.md`, blockers B1 and B2, finding 1.
+- **Proof:** every statement on both pages re-read against the code; page checks as in `docs/BUILDING.md` §8. No code under
+  `plugins/` changed; `mi.wasm` unchanged.
+
+## 2026-12-21 — Beans and Beans FX: review fixed, merged with `main`, renamed from Beads (landed, `main`)
+- **What:**
+  - **Names:** the plug-ins are **Beans** and **Beans FX** (bundles, menu, tables, tests, docs). "Beads" stays where it means
+    Mutable's module or its code, and in folder, file and C++ names (`plugins/NOTES.md` "Names"). Class IDs and state
+    magics (`BEAD`, `BDFX`) are unchanged.
+  - **Merged with `main`** (spec v1.7 and later). Backlog items renumbered (73–79, 85–87), checks section 20 to 21.
+  - **Review blocker B1 fixed:** a frozen recording whose checksum is right always comes back; before, an odd value beside it
+    (the long loops of an unclocked delay) made the loader drop it. Two more faults found and fixed on the way: a
+    recording frozen by a clock was let go on opening behind a rate converter, and a delay saved while changing
+    clock opened at the old length.
+  - **Spec v1.1–v1.2** (`design/beads/spec.md`): Dirty Tape's level at Dry/Wet 0 %, fault 2's guard, the names.
+- **Why:** the owner: "The frozen recording has to save. If I save the project, close it, and open it up, it needs to be there
+  with all the same settings and stuff"; "Great let’s change the name from beads to beans".
+- **Proof:** on the tree merged with the rename and the web page. Validator 47/0 × 5 in both builds, ctest 6/6 × 2,
+  `plugin_checks.sh` all passed (Beans: 0 of 97 checks failed), `beads_reference.py` all identical. Plates, Frings and
+  Frings FX `.so` files byte-identical to `main`'s `dist/`. Both bit-identity harnesses pass (native 12/12, 614 + 6 as listed,
+  states 18/18, 62/62; web 595 + 6 as listed); `fidelity.py` 44 cases. Before the fix the new test lost 99 of 2,064 frozen
+  settings; after it, `beads_tests sweep 26` reopened all 29,088. Address, undefined-behaviour and thread checkers: only the
+  known report (BACKLOG 87), run before these two merges, which don't touch Beans' code. `beads_guards 300`: 108 of 900 runs
+  crash unguarded, 0 guarded. Page: 10,356 dump lines and 42 stills differ from `beans/web` only in the names; no console errors.
+  Not run: anything on the Maschine+, listening, WebKit, Impeccable after the merge
+- **Open:** the final review; the device test.
+
+## 2026-12-21 — Beans and Beans FX on the playable page (landing, `beads/integrate`)
+- **What:** two more entries in the page's picker, played by the plug-ins' own engine code in `site/mi.wasm`
+  (`web/src/web_beads.cpp`, `web/sources.sh`, `web/build.sh`), their knobs from the exported tables, wiring, jacks,
+  the page-1 switch, and the sources Frings FX has. One new diagram, "Grains": the recording as a line, each sounding
+  grain a bead on it (place Time, length Size, height Pitch); it stops when frozen. The synth shows its bank's 16 waves
+  instead. Drawn from the engine (`bd_picture()`), 30 times a second, only while on screen. A Freeze switch sits beside it.
+- **Why:** owner, 2026-12-21: "Playground on the website when it’s ready".
+- **Found on the way:** without flush-to-zero the effect took up to 56 % of a core here after its input went
+  silent (Vintage); `flushDenormals()` in `web_beads.cpp` keeps it under 10 %.
+- **Proof:** `fidelity.py`: ten Beans cases, five identical to the plug-ins, the rest 96 dB or more below the peak
+  (`web/NOTES.md`). `bitidentity_web.js`: Plates, Frings and Frings FX as before (595 identical, 6 as listed).
+  `page_dump.js`: those three differ only in the header, picker and credits; 24 of 26 `panel_shots.js` stills identical,
+  the other two show the header. No console errors, no new sideways scroll. `ctest` 6/6. Architecture page regenerated.
+- **Not run:** WebKit (its download is blocked here) and a real iPhone. Impeccable: 22 findings, was 21. The extra one is
+  inherited, not new styling: the site's existing 10.5 px section heading (`h2.sec`), on the new Grains section. Left as it is.
+- **Jacks notes per plug-in:** Beans and Beans FX have their own (Random, both halves of Amt, Note; `design/beads/spec.md` "Jacks")
+  and don't show the Plates drum kit. Plates' and Frings' are unchanged.
+
 ## 2026-12-21 — Clowns: review 1's fixes, on top of the rename (landing, `clowns/finish`)
 - **What:** `main` merged (Plates, Frings, Frings FX, new class IDs). Then the fixes of review 1
   (`docs/reviews/2026-12-21-clowns-1.md`), page and docs only; the engine and the plug-ins are unchanged:
@@ -108,6 +176,30 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 ## 2026-12-21 — Plug-in names and table in the README (landed, `main`)
 - **What:** `README.md` lists every plug-in and the module it replicates, with the owner's names: Plates, Frings, Frings FX, Beans, Beans FX, Clowns. Docs only: bundles, menu names and the site still say Plaits, Rings and Rings FX until the rename lands (branch `beads/integrate`; Clowns is being designed on its own branch).
 - **Owner:** 2026-12-21 (names; README).
+
+## 2026-12-21 — Beads and Beads FX (branch `beads/build`, to be reviewed)
+- **What:** two plug-ins from one source, `plugins/plugins/beads/`: Beads (the module's synth mode) and Beads FX
+  (cloud and delay), 47 knobs each (48 in the page-1 build), from `design/beads/spec.md` v1. Shared code:
+  `core/engine/MultiRateAdapter.h` (24, 32 and 48 kHz DSP at one latency), `core/vst/StateSection.h` (data after
+  the knobs in a state), `ParamEffect::setNormalized`, and a rate argument on `ProcessorAdapter`. Upstream unmodified;
+  `upstream/beads_shim/` now also gives each instance its own random state.
+- **Why:** the owner: "I want to just build the module for maschine", "The frozen recording has to save. If I save
+  the project, close it, and open it up, it needs to be there with all the same settings and stuff".
+- **Proof:** `design/beads/handback.md` lists the spec's 25 checks one by one. In short: 20 renders identical to
+  upstream sample for sample; frozen recordings and held chords come back; no report from the address,
+  undefined-behaviour and thread checkers beyond BACKLOG 87; validator 47/0 × 5 in both builds, ctest 6/6,
+  `plugin_checks.sh` passes; Plaits, Rings and Rings FX `.so` files byte-identical to `dist/`.
+- **Open:** a fresh review; the device test; the web page and the architecture page (BACKLOG 85, 86).
+
+## 2026-12-21 — Beads DSP spike (branch `beads/dsp-spike`, exploratory)
+- **What:** `mi_beads` in `plugins/upstream/CMakeLists.txt` (upstream unmodified, two small stand-ins in
+  `upstream/beads_shim/`); `tools/beads_render` (reference renderer and CPU bench) and `beads_probe`
+  (single-fact checks). No plug-in, no parameters, no web change.
+- **Why:** facts for the designers before Beads is designed; findings are in `design/beads/tech.md`
+  (on the Beads design branch).
+- **Owner:** 2026-12-21: "let’s build another module — mutable instruments’ beads. Get a team goin."
+- **Proof:** the three plug-ins rebuild byte-identical to `dist/` (`.so` sha256), validator 47/0 × 3,
+  ctest 4/4; 37 Beads renders repeat byte for byte with no NaN; ASan/UBSan run on the same cases.
 
 ## 2026-12-21 — Outputs: Odd > Even, Spread and level matching (spec v1.7) (landing, `feat/outputs`)
 - **What:**

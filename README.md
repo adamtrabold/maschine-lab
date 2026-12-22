@@ -23,12 +23,12 @@ The original modules are by Émilie Gillet / Mutable Instruments.
 | **Plates** | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Frings** | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Frings FX** | ✓ | ✓ | ✓ | ✓ | ✓ |
-| **Beans** | ✓ | ✓ | in progress | – | – |
-| **Beans FX** | ✓ | ✓ | in progress | – | – |
+| **Beans** | ✓ | ✓ | ✓ | to test | ✓ |
+| **Beans FX** | ✓ | ✓ | ✓ | to test | ✓ |
 | **Clowns** | in progress | in progress | – | – | – |
 | **Clowns FX** | in progress | in progress | – | – | – |
 
-Updated 2026-12-21. ✓ done · – not started. "Works on Maschine+" is ticked only when Adam says so;
+Updated 2026-12-22. ✓ done · – not started. "Works on Maschine+" is ticked only when Adam says so;
 the detailed device tests are in [`INSTALL.md`](INSTALL.md). Every agent keeps this table true as it
 works ([`docs/PROCESS.md`](docs/PROCESS.md), "Keeping records").
 
@@ -45,7 +45,7 @@ New to the repo (person or agent)? Read in this order:
    - [`HOUSE-RULES.md`](docs/HOUSE-RULES.md) — the owner's rules for all his projects, from [adamtrabold/housekeeping](https://github.com/adamtrabold/housekeeping)
    - [`LOG.md`](docs/LOG.md) — what changed, why, and the proof; add an entry with every change
    - [`BACKLOG.md`](docs/BACKLOG.md) — known bugs, open tasks, next up
-5. [`design/params-spec.md`](design/params-spec.md) — what the plug-ins do (source of truth)
+5. [`design/params-spec.md`](design/params-spec.md) — what the plug-ins do (source of truth); Beans and Beans FX: [`design/beads/spec.md`](design/beads/spec.md)
 6. [`plugins/STRUCTURE.md`](plugins/STRUCTURE.md) — how the code is put together
 
 On the site, generated from these files: the rules and way of working in short,

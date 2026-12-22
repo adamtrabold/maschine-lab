@@ -43,10 +43,6 @@ at edb3122 plus this round's fixes).
    the panel is dead. Since **bef6830** the page logs a clear console error and the worklet says
    what it needs; whether the page should also *show* a message is a *design call*. (final B)
 
-- **The jacks diagram is empty until a knob moves** (Plates, Frings, Frings FX): open the page, scroll to
-  "Jacks": nothing is drawn, because `setPlugin()` in `site/index.html` never calls `drawJacks()`.
-  Clowns draws it from its own file. Found 2026-12-21 while adding Clowns.
-
 - **Clowns drones can go over full scale.** Granular, Density 20 %, Feedback 100 %: the engine peaks at
   -1.2 dBFS at its own 32 kHz, but +5.0 dBFS after conversion to 44.1 kHz (+4.9 at 48). Render:
   `vst3render --rate 44100 --seconds 12 --plugin Clowns.vst3 --params "0=0,4=0.2,7=1" --out x.wav`. The
@@ -77,6 +73,13 @@ at edb3122 plus this round's fixes).
 
 ## Open tasks
 
+- **Longer recording in Clowns must still open today's projects.** A frozen recording is saved with the size of its
+  memory (section `REC1`, version 1), and a build with another size opens it unfrozen. So the change that
+  makes the memory longer has to convert version 1. (2026-12-22)
+- **Beans and Clowns still do some things twice.** They share the saved section (`StateSection.h`) and the rate adapters. Kept
+  apart, because sharing them would change Beans or do nothing for Clowns: how a loaded recording reaches the
+  audio thread (Beans swaps in a new engine, Clowns fills a slot), and `MultiRateAdapter` (Clowns has one rate). With no
+  recording to load, Beans turns its Freeze knob Off and Clowns leaves it On, unfrozen: a *design call*. (2026-12-22)
 - **Owner: should Clowns offer Oliverb at all?** It is a reverb, so with nothing coming in it is silent
   (spec section 3). The page says so; the Maschine+ can't. *Design call.* (review 1, 2026-12-21)
 
@@ -169,6 +172,9 @@ Move to "Done" once `fix/code` lands on `main`.
     the owner's skill (design-buds) and keeps only this project's specifics, as `docs/PROCESS.md`
     does (same LOG entry). (fix/docs round)
 
+74. ~~**Beads: guard three upstream faults in the future engine shim**~~ fixed on `beads/build` (`plugins/plugins/beads/DelayGuard.h`, `BeadsCore.cpp`).
+75. ~~**Site pages don't cover the Beads spike.**~~ now item 86.
+
 ### Owner / design decisions waiting (flag, don't decide)
 59. ~~**Should the published site include `site/NOTES.md`?**~~ closed 2026-12-21: the owner
     answered "Keep them off (Recommended)" (house rules Q7, `design/owner.md`); `docs/BUILDING.md`
@@ -247,6 +253,47 @@ Move to "Done" once `fix/code` lands on `main`.
     `Plaits.vst3`, `Rings.vst3`, `RingsFX.vst3` folders should be deleted from the card
     (`INSTALL.md` §3). (rename, 2026-12-21)
 
+### Beads (`beads/build`, 2026-12-21; renumbered at the merges with `main`)
+85. ~~**Beans on the web playground.**~~ done (`docs/LOG.md`, "Beans and Beans FX on the playable page").
+86. ~~**Architecture page: Beans, `MultiRateAdapter`, `StateSection`**~~ done (same entry).
+87. **Marbles' LagProcessor reads one value past its curve** when a phase rounds to 1.0
+    (`marbles/random/lag_processor.cc`, `lut_raised_cosine`): every plug-in, Random LFO shape and Random
+    Mod. Multiplied by 0, so silent. Reproduce: `tests/beads_sanitizers.sh quick` (the known report). Fix:
+    keep the phase below 1 in `engine/Wander.h` and `LfoVoice`; the shared `.so` bytes change. (`beads/build`)
+88. **Beans: the "change of clock" save test can't fail.** `beads_tests` saves about 10 ms after the change is over, so it
+    passes on the old, broken code too. Save during the change. (Beans final review, plug-ins)
+89. **Beans: the torn-copy test misses a broken lock in 2 of 6 runs.** Check 14 finds torn copies, but not every time. (same)
+90. **Beans FX: Freeze set while the plug-in is stopped, then saved before any sound has run, saves no recording.** Unlikely
+    on the Maschine+, whose engine runs all the time. (same)
+91. **The page's header and footer are old:** "Spec v1.2 · 18 Dec · not on the unit yet" and v1.4. Plates, Frings and Frings
+    FX work on the unit. (Beans final review, web)
+92. **Safari pausing the page's sound** (a call, a locked phone): the button still says Sound on and needs two taps. Read in the
+    code, not reproduced. (same)
+73. **Tools need a clean build after a new header in `upstream/beads_shim/`**: ninja doesn't notice a header that
+    now comes first on the include path. (`beads/build`)
+76. **Listen for a dropout when Quality changes** on Beans FX, at the smallest buffer: the change costs about 0.1 ms in one
+    block here, perhaps 0.5 ms on the Atom, inside the fade. (review 2026-12-21, F3)
+77. **A short blip is possible on undo with Beans playing**: the old engine plays on with the new knob values for the few
+    ms the new one takes to build. Read in the code, not heard. (review, F4)
+78. **`DelayGuard::sinceTick_` has no upper limit**: about 12 hours in Delay with Seed patched and no tick overflow it. Fix:
+    stop counting at `kSpacing`. (review, nit)
+79. **Beans FX, small:** a delay saved unfrozen with Size between 98 and 99 % reopens as a cloud; the engine replaced by a
+    load (about 1 MB) stays in memory until the next save or load. (review, nits)
+
+### Beans on the page (`beans/web`, 2026-12-21)
+80. **Test Beans on an iPhone in Safari**: load, sound, the Freeze switch, the diagram's smoothness. WebKit couldn't be
+    installed here. (`beans/web`)
+81. **`web_beads.cpp` copies the render steps of `BeadsPlugin.cpp`** (adapters, the fade around Quality, `ahead()`), about 60
+    lines, because they live in the VST3 class. Why: one source per fact. Move them to a header both use. (`beans/web`)
+82. **Jacks view isn't redrawn when the plug-in changes** between Plates, Frings and Frings FX, and is empty until a knob
+    moves. Reproduce: load the page, look at Jacks; or pick Frings, move a knob, pick Plates. Beans redraws it. Not fixed
+    because those three must stay unchanged in this work. (`beans/web`)
+83. **Beans' Pitch reads "-0.0 st"** just left of the middle (travel -0.056 to -0.070): `formatPitchTravel` in
+    `BeadsParams.h` rounds a tiny negative. The page shows "+0.0 st". (`beans/web`)
+84. *Design calls:* newest sound at the diagram's **left** (as Time reads; `design/beads/concepts/shared.md` says right,
+    `jam.md` turn 2 left); whether Freeze also belongs by the pads. Coordinator,
+    2026-12-21: keep both as built while the owner looks at the stills. (`beans/web`)
+
 ## Next up
 
 61. **Knob reset to default (parked, owner "Not now", 2026-12-21).** Maschine+ has no stock reset
@@ -263,6 +310,8 @@ Move to "Done" once `fix/code` lands on `main`.
 58. **Mark the VST3 SDK headers as system headers** (`SYSTEM` include directories), so the build
     stops printing the SDK's pre-existing `-Wpragma-pack` warnings around our own. Why: our
     warnings get lost in that noise. (final code re-review)
+37a. **Beans device test** (`INSTALL.md` "Beans"): above all, save, close and reopen with a frozen Beans FX;
+    a state is 785 KB. (design/beads/spec.md)
 37. **Device test** (`INSTALL.md`; HANDOFF Job 2): page 2+ visible?, per-note pressure, MIDI into
     an insert effect, label redraw, tempo/song position, CPU on the Atom, transport cutting Frings
     tails, Pitch Hold by ear, pad 1's note number, note-name octave (R3 finding 5), whether the

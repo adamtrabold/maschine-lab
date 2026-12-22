@@ -6,6 +6,7 @@ Everything the plug-ins are built from, with the exact upstream commits. All che
 | Component | What we use | Source, commit | License |
 |---|---|---|---|
 | Mutable Instruments eurorack | `plaits/dsp/**`, `plaits/resources.cc`, `rings/dsp/*.cc`, `rings/resources.cc`, `marbles/random/lag_processor.cc`, `marbles/resources.cc` (Wander's shape) (compiled unmodified, `-DTEST`) | github.com/pichenettes/eurorack @ `f4cfa7697095a28d292bff758beb51deb49b5a86` (2026-10-12) | MIT (STM32 projects), © Emilie Gillet |
+| Mutable Instruments eurorack, Beads | `beads/dsp/*.cc`, `beads/gain_control.cc`, `beads/resources.cc` and the headers they include (compiled unmodified, `-DTEST`; `upstream/beads_shim/` stands in for one driver header and for stmlib's `utils/random.h`); Beans FX also uses `rings/dsp/onset_detector.h` | same commit | MIT, © Emilie Gillet |
 | Clouds (same repository) | `clouds/dsp/*.cc`, `clouds/dsp/pvoc/*.cc`, `clouds/resources.cc`, headers (compiled unmodified, `-DTEST`) for Clowns; `upstream/shim/clouds/dsp/window.h` (ours) wraps one header | eurorack commit above | MIT, © Emilie Gillet |
 | Parasites | `clouds/dsp/*.cc`, `clouds/dsp/pvoc/*.cc`, `clouds/resources.cc`, headers (compiled unmodified, `-DTEST -Dclouds=clouds_parasites`) for Clowns' Parasites modes | github.com/mqtthiqs/parasites @ `32fa66f5acce1bff2f0a7bdd041e29bad3222557` (2021-02-18) | MIT (STM32 projects), © Emilie Gillet; firmware by Matthias Puech |
 | stmlib | `stmlib/dsp/units.cc`, `stmlib/dsp/atan.cc`, `stmlib/utils/random.cc`, headers | github.com/pichenettes/stmlib @ `e3bd7c9cc00e4364166f9905c0509b6ffd0535ec` (the submodule commit eurorack pins) | MIT, © Emilie Gillet |
@@ -35,7 +36,8 @@ publish it". So the first private test builds were called "Plaits", "Rings" and 
 "WIP Lab"), against the recommendation above. Owner decision (2026-12-21, verbatim): "Change names
 of. plaits to plates, and rings to frings", and "Frings FX": since then they are **Plates** (a port
 of Mutable Instruments Plaits), **Frings** and **Frings FX** (ports of Mutable Instruments Rings).
-"Mutable Instruments" is not used in their names.
+**Beans** and **Beans FX** (ports of Mutable Instruments Beads): "Great let’s change the name from beads to
+beans". "Mutable Instruments" is not used in their names.
 
 ## Notices that ship with the binaries
 

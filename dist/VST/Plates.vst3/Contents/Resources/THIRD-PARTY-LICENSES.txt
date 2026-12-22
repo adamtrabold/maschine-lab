@@ -1,4 +1,4 @@
-== Mutable Instruments eurorack (Plaits, Rings, Clouds) and stmlib: MIT, (c) Emilie Gillet
+== Mutable Instruments eurorack (Plaits, Rings, Beads, Clouds) and stmlib: MIT, (c) Emilie Gillet
 
 Except when noted otherwise, all code is copyright Emilie Gillet and is
 released under the MIT License with the following notice:

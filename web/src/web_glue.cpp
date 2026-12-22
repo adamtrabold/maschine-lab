@@ -85,6 +85,9 @@ struct RR
 
 } // namespace
 
+/// For web_beads.cpp (Beans and Beans FX).
+const lab::mi::Transport &webTransport() { return gTransport; }
+
 // ---------- shared ----------
 EXPORT(web_transport) void web_transport(int tempoValid, double tempo, int playing, int positionValid, double ppq,
                                          double barQuarters)

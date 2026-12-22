@@ -30,7 +30,7 @@ built to best practices…"; written into every refactor brief).
 |---|---|
 | How the team works (roles, rounds, reviews, what the owner sees, questions) is the owner's skill, currently **design-buds**; its authoritative copy is github.com/adamtrabold/design-buds (use it when a local copy differs). This repo doesn't restate it; [`PROCESS.md`](PROCESS.md) holds only this project's specifics. | `CLAUDE.md` 1; `owner` 2026-12-21 (process docs) |
 | `design/params-spec.md` is the source of truth for what a plug-in does (knobs, ranges, behaviour); `plugins/STRUCTURE.md` for how the code is put together. | `CLAUDE.md` 2; `STRUCTURE` |
-| The 2026-11-11 build order (hurdy-gurdy, drone, chords) is **not current**; the work is Plates, Frings, Frings FX and the web playground. | `owner` 2026-12-21 (Job 3) |
+| The 2026-11-11 build order (hurdy-gurdy, drone, chords) is **not current**; the work is Plates, Frings, Frings FX, Beans, Beans FX and the web playground. | `owner` 2026-12-21 (Job 3; Beads) |
 
 ## 2. Upstream and licences
 
@@ -43,7 +43,7 @@ built to best practices…"; written into every refactor brief).
 
 | Rule | Source |
 |---|---|
-| The plug-ins are named **Plates**, **Frings** and **Frings FX** (ports of Mutable Instruments Plaits and Rings; credits and licences still name the modules). Renamed 2026-12-21 with **new class IDs** (old projects don't find them). Names and class IDs are **not frozen** yet; freezing them is the owner's call (parked until after the device test). | `owner` 2026-12-21 (names): "Change names of. plaits to plates, and rings to frings", "Frings FX", "Everything, IDs too"; `BACKLOG` 26 |
+| The plug-ins are named **Plates**, **Frings**, **Frings FX**, **Beans** and **Beans FX** (ports of Mutable Instruments Plaits, Rings and Beads; credits and licences still name the modules). The first three were renamed 2026-12-21 with **new class IDs** (old projects don't find them). Names and class IDs are **not frozen** yet; freezing them is the owner's call (parked until after the device test). | `owner` 2026-12-21 (names): "Change names of. plaits to plates, and rings to frings", "Frings FX", "Everything, IDs too"; `BACKLOG` 26 |
 | A new plug-in gets **new random class IDs** and a new four-letter state magic; never reuse another's. | `STRUCTURE` "Adding a plug-in" |
 
 ## 4. What never moves (IDs, state, sound)
@@ -51,7 +51,7 @@ built to best practices…"; written into every refactor brief).
 | Rule | Source |
 |---|---|
 | A parameter's **ID is its row position** in the table. Add rows at the end; never reorder or remove one. Knob order on the device is `displayOrder`, separate from IDs. | `STRUCTURE` "What never changes" |
-| Class IDs and state tags (magics: `PLTS`, `FRNG`, `FRFX`, `CLWN`, `CLFX`) never change, unless the owner decides otherwise: the rename gave Plates, Frings and Frings FX new class IDs and new tags (they were `PVOI`, `RRES`, `RRFX`), so saves of the earlier builds don't load (2026-12-21). | `STRUCTURE`; guard rails; `owner` 2026-12-21: "Everything, IDs too", "Change it too" |
+| Class IDs and state tags (magics: `PLTS`, `FRNG`, `FRFX`, `BEAD`, `BDFX`, `CLWN`, `CLFX`; sections: `BREC`, `BRHD`, `REC1`) never change, unless the owner decides otherwise: the rename gave Plates, Frings and Frings FX new class IDs and new tags (they were `PVOI`, `RRES`, `RRFX`), so saves of the earlier builds don't load (2026-12-21). | `STRUCTURE`; guard rails; `owner` 2026-12-21: "Everything, IDs too", "Change it too" |
 | If a stored value changes meaning, raise `stateVersion` and convert in `migrateState`. Lists save by stable ID. | `STRUCTURE` |
 | A state saved by the 3051426 build must load into any later build with identical values, once its tag is the current one (the rename changed the tags on purpose; the harness changes bytes 0–3 and nothing else, `plugins/tests/renamed.py`). | guard rails; `owner` 2026-12-21: "Change it too" |
 | Engine **role numbers** are append-only (the web build and its tests set engines by role number; only roles no knob drives are listed by number: `ROLEDEF` in `site/index.html`, `NO_KNOB` in `site/engine-worklet.js`). | `STRUCTURE` |

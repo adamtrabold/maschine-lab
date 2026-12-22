@@ -4,8 +4,8 @@
 //   CLOWNS_EFFECT=0: Clowns. MIDI in, stereo out.
 //   CLOWNS_EFFECT=1: Clowns FX. Stereo (or mono) audio in, stereo out; MIDI too, if the host sends it.
 // What is here is Clowns' own on the VST3 side: the 32 kHz adapters, latency and tail, the display
-// texts that follow the Mode, and the frozen recording after the knobs in the saved state
-// (ClownsRecording.h). The rest is lab::vst::NotePlugin and ClownsParams.h; the sound is
+// texts that follow the Mode, and the frozen recording after the knobs in the saved state (a section,
+// vst/StateSection.h; its content, ClownsRecording.h). The rest is lab::vst::NotePlugin and ClownsParams.h; the sound is
 // ClownsEngine. The dry sound goes through the module, as on the module, so there is no DryWetMix.
 
 #include "ClownsEngine.h"
@@ -15,8 +15,7 @@
 #include "engine/RateAdapter.h"
 #include "vst/Factory.h"
 #include "vst/NotePlugin.h"
-
-#include "base/source/fstreamer.h"
+#include "vst/StateSection.h"
 
 #include <algorithm>
 #include <memory>
@@ -72,12 +71,7 @@ public:
         auto r = std::make_unique<Recording>();
         if (!engine_.saveRecording(*r))
             return kResultOk;
-        IBStreamer stream(state, kLittleEndian);
-        for (uint32 word : {kRecordingTag, r->mode, r->quality, uint32(Firmware::kLargeBuffer), uint32(Firmware::kSmallBuffer),
-                            r->bytes, recordingChecksum(*r)})
-            if (!stream.writeInt32u(word))
-                return kResultFalse;
-        return stream.writeRaw(r->data, static_cast<TSize>(r->bytes)) == static_cast<TSize>(r->bytes) ? kResultOk : kResultFalse;
+        return lab::vst::writeSection(state, kRecordingTag, kRecordingVersion, recordingToBytes(*r)) ? kResultOk : kResultFalse;
     }
 
     tresult PLUGIN_API setState(IBStream *state) override
@@ -88,15 +82,12 @@ public:
         // A recording that is missing, damaged or made with other buffer sizes isn't an error: the
         // knobs load, and the sound opens unfrozen.
         auto r = std::make_unique<Recording>();
-        IBStreamer stream(state, kLittleEndian);
-        uint32 tag = 0, large = 0, small = 0, bytes = 0, checksum = 0;
-        const bool ok = stream.readInt32u(tag) && tag == kRecordingTag && stream.readInt32u(r->mode) && stream.readInt32u(r->quality)
-                        && stream.readInt32u(large) && stream.readInt32u(small) && stream.readInt32u(bytes)
-                        && stream.readInt32u(checksum) && large == Firmware::kLargeBuffer && small == Firmware::kSmallBuffer
-                        && r->mode <= kSpectral && r->quality <= 3 && bytes > 0 && bytes % 4 == 0 && bytes <= sizeof(r->data)
-                        && stream.readRaw(r->data, static_cast<TSize>(bytes)) == static_cast<TSize>(bytes);
-        r->bytes = bytes;
-        engine_.loadRecording(ok && recordingChecksum(*r) == checksum ? r.get() : nullptr);
+        uint32_t version = 0;
+        std::vector<uint8_t> bytes;
+        const bool ok = lab::vst::readSection(state, kRecordingTag, kRecordingHeader + sizeof(r->data), version, bytes)
+                == lab::vst::SectionResult::Found
+            && version == kRecordingVersion && recordingFromBytes(bytes, *r);
+        engine_.loadRecording(ok ? r.get() : nullptr);
         return kResultOk;
     }
 

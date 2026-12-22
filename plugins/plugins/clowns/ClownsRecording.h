@@ -5,10 +5,10 @@
 // lock: a try...() that finds the other side in the slot returns false, and the audio thread simply
 // tries again on its next block.
 //
-// The bytes in a saved project follow the parameters (core/vst/State.h), little-endian like them:
-//     'R','E','C','1', then uint32: mode, quality, the module's two buffer sizes, bytes, checksum;
-//     then the data
-// A state without them has no recording, and opens unfrozen. `data` is what the module itself writes to its flash
+// In a saved project it is a section after the knobs (core/vst/StateSection.h: tag 'REC1', a version, a size,
+// a checksum). Its content, version 1, little-endian and permanent:
+//     uint32: mode (0-3), quality (0-3), the module's large and small buffer sizes in bytes; then the data
+// A state without it has no recording, and opens unfrozen. `data` is what the module itself writes to its flash
 // memory when you press its save button.
 
 #pragma once
@@ -18,6 +18,7 @@
 #include <atomic>
 #include <cstdint>
 #include <memory>
+#include <vector>
 
 namespace clowns {
 
@@ -70,13 +71,42 @@ private:
     std::unique_ptr<Recording> recording_;
 };
 
-/// FNV-1a over the data: a damaged project must not reach the engine.
-inline uint32_t recordingChecksum(const Recording &r)
+constexpr uint32_t kRecordingVersion = 1;
+constexpr size_t kRecordingHeader = 16;
+
+inline std::vector<uint8_t> recordingToBytes(const Recording &r)
 {
-    uint32_t hash = 2166136261u;
+    std::vector<uint8_t> out;
+    out.reserve(kRecordingHeader + r.bytes);
+    const auto put = [&](uint32_t word) {
+        for (int shift = 0; shift < 32; shift += 8)
+            out.push_back(static_cast<uint8_t>(word >> shift));
+    };
+    for (const uint32_t word : {r.mode, r.quality, uint32_t(Firmware::kLargeBuffer), uint32_t(Firmware::kSmallBuffer)})
+        put(word);
     for (uint32_t i = 0; i < r.bytes / 4; ++i)
-        hash = (hash ^ r.data[i]) * 16777619u;
-    return hash;
+        put(r.data[i]);
+    return out;
+}
+
+/// False, and `r` not to be used, if this build can't play it: another mode or quality than there is,
+/// or made with other buffer sizes.
+inline bool recordingFromBytes(const std::vector<uint8_t> &in, Recording &r)
+{
+    const auto word = [&](size_t i) {
+        const uint8_t *b = in.data() + 4 * i;
+        return static_cast<uint32_t>(b[0]) | static_cast<uint32_t>(b[1]) << 8 | static_cast<uint32_t>(b[2]) << 16
+            | static_cast<uint32_t>(b[3]) << 24;
+    };
+    if (in.size() <= kRecordingHeader || in.size() % 4 != 0 || in.size() > kRecordingHeader + sizeof(r.data)
+        || word(0) > uint32_t(kSpectral) || word(1) > 3 || word(2) != Firmware::kLargeBuffer || word(3) != Firmware::kSmallBuffer)
+        return false;
+    r.mode = word(0);
+    r.quality = word(1);
+    r.bytes = static_cast<uint32_t>(in.size() - kRecordingHeader);
+    for (uint32_t i = 0; i < r.bytes / 4; ++i)
+        r.data[i] = word(4 + i);
+    return true;
 }
 
 } // namespace clowns

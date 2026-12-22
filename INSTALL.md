@@ -1,10 +1,11 @@
-# Installing Plates, Frings, Frings FX, Clowns and Clowns FX on your Maschine+
+# Installing Plates, Frings, Beans, Clowns and their FX on your Maschine+
 
 Plates is a port of Mutable Instruments Plaits; Frings and Frings FX are ports of Mutable
-Instruments Rings (as an instrument, and processing your sound); Clowns and Clowns FX are the same for Clouds, with two modes from
-Matthias Puech's Parasites firmware.
+Instruments Rings (as an instrument, and processing your sound). Beans and Beans FX are ports of
+Mutable Instruments Beads, in the same way; Clowns and Clowns FX of Mutable Instruments Clouds, with
+two modes from Matthias Puech's Parasites firmware.
 
-These are test builds. Nothing here can damage your sounds or projects, but the one-time unlock
+These are test builds. Your sounds are safe (try Beans in an empty project first, section 6), but the one-time unlock
 in step 2 is NI's own warning-protected setting, so read its notice.
 
 You need: the Maschine+, its SD card, a computer with a card reader, and the file
@@ -24,10 +25,11 @@ You need: the Maschine+, its SD card, a computer with a card reader, and the fil
 ## 3. Copy the plug-ins
 1. Unpack the archive on your computer. On a Mac, double-click it. On Windows, use 7-Zip (free)
    or open it with "Extract all" on Windows 11 (`.tar.gz` files may need opening twice). You get a
-   folder `VST` with five folders inside: `Plates.vst3`, `Frings.vst3`, `FringsFX.vst3`, `Clowns.vst3`, `ClownsFX.vst3`.
+   folder `VST` with seven folders inside: `Plates.vst3`, `Frings.vst3`, `FringsFX.vst3`, `Beans.vst3`,
+   `BeansFX.vst3`, `Clowns.vst3`, `ClownsFX.vst3`.
 2. Put the Maschine+ SD card in your computer. Open `Native Instruments`, then `VST` (create the
    `VST` folder if it isn't there).
-3. Copy the `.vst3` folders into it, as they are. Don't open or rename anything inside them.
+3. Copy the seven `.vst3` folders into it, as they are. Don't open or rename anything inside them.
    **If you installed an earlier build:** delete the old `Plaits.vst3`, `Rings.vst3` and
    `RingsFX.vst3` folders from this `VST` folder first. They are the same plug-ins under the names
    they had before 2026-12-21; delete them so only the new ones are scanned.
@@ -43,20 +45,21 @@ set the knobs again.
 1. **SETTINGS** → **SYSTEM** → **ADVANCED**. Select **Custom VSTs** with the 4-D encoder and switch
    it on (Button 5 or Knob 5).
 2. Press **RESCAN** (Button 6), wait for it to finish.
-3. Press **LIST** (Button 7). You should see the five plug-ins from **WIP Lab**. If one says it
+3. Press **LIST** (Button 7). You should see the seven plug-ins from **WIP Lab**. If one says it
    couldn't be scanned, write down (or photograph) the reason — that's what I need.
 
 4. **Switch the Maschine+ off and on again.** On the owner's unit (2026-12-21) the plug-ins showed
-   in LIST with no errors but only appeared in the plug-in menu after a full restart.
+   in LIST with no errors but only appeared in the plug-in menu after a full restart. New ones like Beans may
+   need the same.
 5. To load one: select a Sound's **first** plug-in slot, press **SHIFT + BROWSER**, then
    **VST3 Instruments** → **WIP Lab** → **Plates** (or **Frings**). Frings FX goes in a later slot of
-   a Sound that already makes sound: **VST3 Effects** → **WIP Lab** → **Frings FX**. **Clowns** loads like
-   Plates, **Clowns FX** like Frings FX.
+   a Sound that already makes sound: **VST3 Effects** → **WIP Lab** → **Frings FX**. **Beans** and
+   **Clowns** load like Plates, **Beans FX** and **Clowns FX** like Frings FX.
 
 ## 5. Ten-minute test
 Please note the answer to each question (a phone photo of the screen is perfect).
 
-**A. Do they load? (1 min)** — LIST shows all of them without an error? Load Plates on a Sound and
+**A. Do they load? (1 min)** — LIST shows all seven without an error? Load Plates on a Sound and
 play a pad: do you hear it?
 
 **B. Page 2 (spec question 1, 1 min)** — On Plates, the first knob page shows Engine, Harmonics,
@@ -103,6 +106,10 @@ pitch. Put **Clowns FX** on a drum Sound and play the pattern: you should hear i
 On: does the sound hold? Save the project, load it again: is the held sound still there? Set **Mode** to
 **Spectral** on two Sounds at once: any crackles?
 
+**Clowns drones are loud: start low.** With **Feedback** near 100 % Clowns plays by itself, after 5 to 20 quiet
+seconds, and gets much louder than its notes (about 19 dB) and can clip, as on the module. Turn the Sound's
+level down first. The web page turns drones down for you; the plug-in doesn't.
+
 **Test 6. Macros beyond page 1 (spec v1.4, 2 min)** — Plates now has 7 knob pages (page 3: Env
 Attack…LFO Phase; pages 4–6: the jacks, e.g. **Timb Src / Timb Amt / Timb Shape / Timb Rate**;
 page 6 also has **Level Src…Level Rate**; page 7: Random Mod). In Maschine+'s **Macro** settings
@@ -118,6 +125,36 @@ shows (default C3). Also write down what Maschine+ calls MIDI note 60 (C3 or C4)
 it C4. Then switch the pads to **Pad** mode: do all pads play the same drum (they
 should: every pad sends the same note there)? On page 6, set **Level Src = LFO**, **Level Amt
 100 %**, **Level Shp = Square**, Mode **Gate** and hold a pad: does the volume chop in time?
+
+## 6. Beans: ten more minutes
+
+**Use a new, empty project for these tests.** Beans saves its frozen sound inside the project, about 0.8 MB
+each, and nobody has tried saves that size in Maschine yet. Keep it away from projects you care about until
+tests 1 and 2 pass. To keep a sound, freeze it with the **Freeze** knob: if a clock is doing the freezing
+(**Frz Src** = Clock), the clock lets go a moment after the project opens and records over it, as the module does.
+
+**1. Does a frozen sound come back? (the important one, 3 min)** — Put **Beans FX** on a drum Sound, play for a
+few seconds, turn **Freeze** On (page 1) and **Dry/Wet** to 100 %. Save the project, close it, open it again:
+is it still frozen, with the same sound and the same knobs? Then the same with **Size** all the way up
+(`Delay`), and once with **Quality** (page 2) on **Dirty Tape**.
+
+**2. Several at once (2 min)** — Four Sounds, each with its own frozen Beans FX. Save, close, open: do all four
+come back, each with its own sound? How long do saving and opening take, and how big is the project?
+(Each frozen one adds about 0.8 MB.) If that's fine, try eight.
+
+**3. Undo (1 min)** — With one frozen, change a few things and use undo. Any click, dropout or wait?
+
+**4. A held chord (1 min)** — **Beans** on a Sound, **Dry/Wet** 100 %, **Size** near the top. Tap three pads, turn
+**Freeze** On, save, close, open: is the chord still there?
+
+**5. CPU (1 min)** — Beans FX, **Density** and **Size** near the top; then Beans the same. Any crackles, at the
+smallest audio buffer? Then with a few of them.
+
+**6. Notes into the effect (1 min)** — Beans FX, page 3 **Seed Src** = Notes, page 2 **Seed Latch** Off, page 1
+**Density** at `Middle`: do pads start grains? Do they also play the Sound's own instrument?
+
+**7. In time (1 min)** — Beans FX, **Seed Src** = Clock, **Seed Latch** On, **Density** at `Even 100%`, and press
+PLAY: does it sit on the beat from bar 1?
 
 If anything crashes or misbehaves, note what you did just before. Everything goes back to normal by
 switching **Custom VSTs** off.

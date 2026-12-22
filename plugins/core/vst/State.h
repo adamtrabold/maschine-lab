@@ -30,6 +30,8 @@ namespace lab::vst {
 /// version: a reader skips an ID it does not know, and a parameter with no entry keeps its
 /// default. The version changes only when the meaning of a stored value changes, for example
 /// a new range for an existing parameter.
+///
+/// A plug-in that saves more than its knobs writes sections after the entries (StateSection.h).
 
 /// The magic for a four-character name, as it reads in a hex dump of the state. Kept for
 /// tests/common_tests.cpp (NI's test of this format); plug-ins use params::fourCharCode() in their

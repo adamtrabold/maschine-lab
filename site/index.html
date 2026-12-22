@@ -53,6 +53,7 @@ nav.filters a.jump{font-size:13px;display:none}
 nav.filters a.qlink{font-size:13px;color:var(--ink);font-weight:600}
 @media(min-width:1024px){nav.filters a.jump{display:block}}
 .navin{max-width:1440px;margin:0 auto;display:flex;gap:18px;width:100%}
+@media(max-width:599px){.navin{flex-wrap:wrap;row-gap:0}}   /* seven tabs: two rows on a phone */
 
 /* sections: work left, label right (Herbarium) */
 section.s{padding-top:28px}
@@ -209,6 +210,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 /* unknowns */
 .ulist{counter-reset:u;display:grid;gap:0}
 .uitem{border-top:1px solid var(--rule);padding:12px 0;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 10px;scroll-margin-top:56px}
+@media(max-width:599px){.uitem{scroll-margin-top:98px}}
 .uitem .num{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border:1.2px solid var(--ink2);border-radius:50%;font-weight:600;font-size:13px;color:var(--ink2)}
 .uitem h3{margin:0;font-size:16px;font-weight:600;line-height:1.35}
 .uitem .ifno{font-size:13px;color:var(--ink2);margin-top:3px}
@@ -244,6 +246,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 .wcell:first-child{border-left:0}
 .wcell .nm{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;line-height:1.3}
 .wcell .vl{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;line-height:1.35;font-variant-numeric:tabular-nums}
+.wcell .vl.wide{margin-right:-6px}.wcell .vl.long{font-size:11px;line-height:19px;letter-spacing:-.03em}
 .wcell.sel{background:#34332F}
 .wcell.dim .vl{opacity:.45}
 .wcell.empty{cursor:default}.wcell.empty .nm{color:#6E6C66;font-weight:500}
@@ -254,7 +257,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 .knobs .kc.sel svg circle:first-child{stroke-width:2.5}
 .dk-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .btn.sq{min-width:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
-#dk-play.on{background:var(--ink);color:var(--paper)}
+#dk-play.on,#g-frz.on{background:var(--ink);color:var(--paper)}
 .dk-pg{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;min-width:86px;text-align:center}
 .dk-bpm{grid-template-columns:auto minmax(90px,140px) 34px;gap:8px}
 .dk-src{display:grid;gap:4px}
@@ -325,7 +328,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div>
       <div class="lampline"><i class="lamp snapshot" aria-hidden="true"></i><span class="cap">Spec v1.2 · 18 Dec · not on the unit yet</span></div>
       <div class="name">Maschine+ plug-ins</div>
-      <div class="sub">Plates, Frings, Frings FX, Clowns and Clowns FX · five plug-ins · playable here with the real engine code</div>
+      <div class="sub">Plates, Frings, Beans and Clowns, plus an FX of the last three · seven plug-ins · playable here with the real engine code</div>
     </div>
     <button class="btn" id="dk-snd" role="switch" aria-checked="false" aria-label="Sound"><i class="lamp standby" aria-hidden="true"></i><span>Sound off</span></button>
   </div>
@@ -341,6 +344,8 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <button data-pl="P" class="on">Plates</button>
     <button data-pl="R">Frings</button>
     <button data-pl="F">Frings FX</button>
+    <button data-pl="B">Beans</button>
+    <button data-pl="BX">Beans FX</button>
     <button data-pl="C">Clowns</button>
     <button data-pl="G">Clowns FX</button>
     <span class="sp"></span>
@@ -360,7 +365,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <div class="label">
       <h2 class="sec">Play it</h2>
       <div class="lh"><b id="k-code">Plates</b><span id="k-kind" class="ink2">instrument</span></div>
-      <div class="lf">The real Plaits, Rings and Clouds code, running in this page · laid out like the unit: two screens, 8 knobs, pads</div>
+      <div class="lf">The real Plaits, Rings, Beads and Clouds code, running in this page · laid out like the unit: two screens, 8 knobs, pads</div>
       <div class="slip top"><b>Sound on</b>tap first · no sound on iPhone? flip the silent switch</div>
       <div class="slip"><b>Pads</b>tap higher on a pad = louder</div>
       <div class="slip"><b>Pressure</b>hold a pad, slide up</div>
@@ -418,7 +423,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
             <div class="dk-keys" id="dk-keys">Keys · pads: <b>Z X C V</b> (bottom) <b>A S D F</b> <b>Q W E R</b> <b>1 2 3 4</b> (top) · <b>Shift</b> accent · hold <b>G</b> pressure · <b>&minus; =</b> octave · <b>[ ]</b> page · <b>Space</b> clock on/off</div>
           </div>
         </div>
-        <div class="dk-jump">Diagrams below follow what you play: <a class="u" href="#play">wiring</a> · <a class="u" href="#how" id="dk-jhow">modes</a> <span class="wlink"> · <a class="u" href="#wander">random mod</a></span></div>
+        <div class="dk-jump">Diagrams below follow what you play: <a class="u" href="#play">wiring</a> · <a class="u" href="#how" id="dk-jhow">modes</a><span id="dk-jsep"> · </span><a class="u" href="#wander">random mod</a></div>
       </div>
       <div class="pagebar">
         <div class="seg" id="pages" role="tablist" aria-label="Knob page"></div>
@@ -565,6 +570,29 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   </div>
 </section>
 
+<!-- ========== GRAINS (Beans and Beans FX, in the place of "how it plays") ========== -->
+<section class="s" id="grains" hidden>
+  <div class="sgrid">
+    <div class="label">
+      <h2 class="sec">Grains: what sounds now</h2>
+      <div class="lh"><b id="g-t"></b><span class="ink2" id="g-code"></span></div>
+      <div class="lf" id="g-lf"></div>
+      <div class="slip top"><b>Place</b><span id="g-place"></span></div>
+      <div class="slip"><b>Length</b><span id="g-len"></span></div>
+      <div class="slip"><b>Height</b><span id="g-high"></span></div>
+      <div class="slip"><b id="g-frzn"></b><span id="g-hold"></span></div>
+    </div>
+    <div class="work">
+      <div class="figrow">
+        <button class="btn" id="g-frz" role="switch" aria-checked="false"><span></span></button>
+        <button class="btn" id="g-play">Play a note</button>
+      </div>
+      <div class="fig"><svg id="string" height="10" role="img" aria-label="The sounding grains"></svg></div>
+      <div class="log" id="g-log"></div>
+    </div>
+  </div>
+</section>
+
 <!-- ========== JACKS (spec v1.4) ========== -->
 <section class="s" id="jacks">
   <div class="sgrid">
@@ -572,17 +600,26 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <h2 class="sec">Jacks: patch cables</h2>
       <div class="lh"><b>Src · Amt · Shape · Rate</b><span class="ink2" id="j-code">Plates pages 4–6</span></div>
       <div class="lf">One source per input, like one cable per jack</div>
+      <div id="j-notes">
       <div class="slip top"><b>Env / Off</b>unpatched · exactly the module</div>
       <div class="slip" id="j-take"><b>Takeover</b>Plates Timbre, Morph, FM: a cable stops that Env knob</div>
       <div class="slip"><b>LFO</b>each jack its own · Phase Free or Note</div>
       <div class="slip"><b>Note</b>each pad its own value · a kit from one Plates</div>
+      </div>
+      <div id="j-notesB" hidden>
+      <div class="slip top"><b>Random</b>unpatched · the module’s own randomness</div>
+      <div class="slip"><b>Amt right</b>unpatched: even randomness · patched: how much of the source</div>
+      <div class="slip"><b>Amt left</b>unpatched: mostly small changes · patched: the source sets how much randomness</div>
+      <div class="slip"><b>Off</b><span id="j-offB"></span></div>
+      <div class="slip"><b>Note</b><span id="j-noteB"></span></div>
+      </div>
       <p class="oneline" id="j-line"></p>
     </div>
     <div class="work">
       <div class="fig"><svg id="jackview" height="10" role="img" aria-label="Which source is patched into which input"></svg></div>
       <div class="legend"><span>Lines are cables · the label is Amt · tap a source box, then an input, to patch it; tap an input to unpatch</span></div>
       <div class="mini-h" style="margin-top:22px">Note as a source <span class="ink2" style="font-weight:500">· pads from Note Base up</span></div>
-      <div class="figrow">
+      <div class="figrow" id="kit-row">
         <button class="btn" id="kit-load">Load the drum kit (Plates)</button>
         <span class="ink2" style="font-size:12.5px" id="kit-t">Engine Kick · Model Src Note 100% · Pitch C2</span>
       </div>
@@ -651,7 +688,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   </div>
 </section>
 
-<footer>Content from params-spec v1.4 and jobs.md, 19 Dec 2026. Sound: the open-source Plaits, Rings, Clouds and Marbles code by Émilie Gillet and the Parasites firmware by Matthias Puech (MIT, unmodified) and SpeexDSP’s resampler (BSD), compiled to WebAssembly · <a class="u" href="LICENSES.txt">licenses</a> · <a class="u" href="architecture.html">how the code is built</a> · <a class="u" href="principles.html">principles</a>. The panel is a functional stand-in for the unit, drawn in this page’s own style. Names, chord and DX7 patch lists from the Plaits and Rings source. Inter, SIL OFL.</footer>
+<footer>Content from params-spec v1.4 and jobs.md, 19 Dec 2026. Sound: the open-source Plaits, Rings, Beads, Clouds and Marbles code by Émilie Gillet and the Parasites firmware by Matthias Puech (MIT, unmodified) and SpeexDSP’s resampler (BSD), compiled to WebAssembly · <a class="u" href="LICENSES.txt">licenses</a> · <a class="u" href="architecture.html">how the code is built</a> · <a class="u" href="principles.html">principles</a>. The panel is a functional stand-in for the unit, drawn in this page’s own style. Names, chord and DX7 patch lists from the Plaits and Rings source. Inter, SIL OFL.</footer>
 </main>
 
 <script src="param-tables.js"></script>
@@ -678,6 +715,13 @@ const ROWKEY={
      'strum','srate','eatk','edec','esus','erel','lfoph',...['js','jb','jd','jp','jf'].flatMap(JACK4),'phold','oddeven','spread','patch']};
 // Spec v1.7: the patch row stays last on the page; in the page-1 build it keeps its own ID, before
 // the v1.7 rows (web/tools/make_param_tables.py maps that build's layout onto these keys).
+// Beans and Beans FX (design/beads/spec.md): B and BX. Their rows match wherever the control is the same.
+TABLE.B=LAB_PARAM_TABLES.beans;TABLE.BX=LAB_PARAM_TABLES['beans-fx'];
+const isBeans=pl=>pl==='B'||pl==='BX',isFx=pl=>!!PL[pl].fx;
+{const row=(k7,k15,last)=>['dens','time','size','shape','pit','freeze',k7,'drywet','latch','btamt','bsamt','bhamt','bpamt','quality',k15,'reverb',
+  'seedsrc','seedrate','frzsrc','frzrate','eatk','edec','esus','erel','btsrc','btshp','btrate','nbase','bssrc','bsshp','bsrate','lfoph',
+  ...JACK4('bd'),...JACK4('ba'),'bhsrc','bhshp','bhrate','bato',...last,'patch'];
+ ROWKEY.B=row('bank','vel',['pitch','bend','drone']);ROWKEY.BX=row('feedback','ingain',['bpsrc','bpshp','bprate'])}
 function rowOf(pl,key){const r=TABLE[pl].params[ROWKEY[pl].indexOf(key)];if(!r)throw new Error('no table row for '+pl+' '+key);return r}
 // A knob's value on the page -> the plug-in's plain value (what the engine gets). Lists, and knobs
 // marked fromMin, count from the row's minimum; exponential knobs keep their position 0–1 here.
@@ -889,7 +933,91 @@ const PL={
   F:{code:'Frings FX',kind:'effect · Frings with IN patched',params:fromTable('F',F_PARAMS),
      line:'Audio in rings the strings. No easter egg: those models ignore the input.'}
 };
-PL.F.fx=true;   // an effect: it takes the sources of #dk-src
+/* ---------- Beans and Beans FX: the knobs (design/beads/spec.md) ---------- */
+// Texts worked out from the knob, by the names the tables give them (BeadsParams.h has the originals).
+const BFMT={
+  density:v=>v>=.48&&v<=.52?'Middle':(v<.5?'Even ':'Random ')+Math.round(Math.abs(v-.5)*200)+'%',
+  grain(v){const back=v<1/3,x=3*v;const s=4*Math.pow(2,-9*Math.min(1,1.025*(back?x*(2-x):1-1.5*(v-1/3))));
+    return (back?'Rev ':'')+(s<.9995?Math.round(s*1000)+' ms':s.toFixed(1)+' s')},
+  'grain-delay':v=>v>.99?'Delay':BFMT.grain(v),
+  'pitch-travel'(v){const stops=[0,1,3,4,7,12,24,24],x=Math.min(Math.abs(v),1)*6,i=Math.floor(x),f=Math.max((x-i-1/3)*1.5,0);
+    const st=(stops[i]+(stops[i+1]-stops[i])*f*f*(3-2*f)).toFixed(1);return (st==='0.0'||v>0?'+':MINUS)+st+' st'}
+};
+const kn=(pl,k)=>rowOf(pl,k).title;   // a knob's name, from its table
+const inDelay=S=>S.size>.99;
+// What starts a grain: the spec's Seed table, as one sentence.
+function seedLine(S){
+  const mid=S.dens>=.48&&S.dens<=.52,even=S.dens<.5,by=['','note','tick'][S.seedsrc];
+  if(S.latch){
+    if(mid)return `No grains: ${kn('B','dens')} is in its silent middle.`;
+    if(!by)return even?'Grains run by themselves, evenly.':'Grains run by themselves, at random.';
+    return even?`Counts ${by}s: a grain every so many. Far left: every ${by}.`:`Each ${by} has a chance of a grain.`;
+  }
+  if(!by)return `No grains: turn ${kn('B','latch')} on, or pick a ${kn('B','seedsrc')}.`;
+  if(mid)return `One grain per ${by}.`;
+  return by==='note'?`A held note makes a roll of grains, ${even?'evenly':'at random'}.`:`A roll of grains for the first half of each tick, ${even?'evenly':'at random'}.`;
+}
+function beansParams(fx){
+  const t=TABLE[fx?'BX':'B'],fmtOf=k=>BFMT[t.params[ROWKEY[fx?'BX':'B'].indexOf(k)].formatter];
+  const pk=fx?'BX':'B',N=k=>kn(pk,k),T=N('time'),AS=N('basrc').replace(/ Src$/,'');
+  const only=(k,w)=>S=>S[k]!==2&&'only when '+w+' is Clock';
+  const rate=(id,dsp,dim)=>({id,t:'c',fmt:rateFmt,range:'left: 8 bars–1/32 · right: 0.02–20 Hz',dsp,dim});
+  const srcNote=(k,none)=>S=>S[k]===0?[none]:['Patched: '+rowOf(fx?'BX':'B',k).texts[S[k]]+'.'];
+  // The module's own small knob: randomness when nothing is patched, the amount of a source when something is.
+  const amt=(j,n)=>bip(j+'amt',`how much ${n} moves · nothing happens in the first 6% either side of 0`,{note:S=>{
+    if(j==='bs'&&fx&&inDelay(S))return['In Delay it’s a filter: left takes the highs away, right the lows.'];
+    const src=S[j+'src']?rowOf(fx?'BX':'B',j+'src').texts[S[j+'src']]:'';
+    return src?[`Right: how much of ${src}.`,`Left: ${src} sets how much randomness.`]
+      :['Each grain rolls its own '+n+'.','Right: anything goes. Left: mostly small changes, some large.']}});
+  const jackSet=(j,n,none)=>[
+    en(j+'src','what’s plugged into '+n,{note:srcNote(j+'src',none)}),
+    en(j+'shp','LFO shape',{dim:S=>S[j+'src']!==2&&'only when '+n+' is on LFO'}),
+    rate(j+'rate','LFO rate',S=>S[j+'src']!==2&&'only when '+n+' is on LFO')];
+  const plain=(j,n)=>bip(j+'amt',`how much of the source reaches ${n}`,{dim:S=>!S[j+'src']&&'Src is Off'});
+  const roll='Random: nothing patched, so the module’s own randomness runs.';
+  return [
+    pct('dens','how often grains start · left: evenly · right: at random',{fmt:fmtOf('dens'),base:fmtOf('dens'),note:S=>fx&&inDelay(S)?['In Delay it sets the time between repeats.']:[seedLine(S)]}),
+    fx?pct('time','where in the recording · 0% = just now, 100% = the oldest sound',{note:S=>inDelay(S)?[S.freeze?'Delay, frozen: it picks the slice that loops.':'In Delay it multiplies the time, 1 to 16.']:[]})
+      :pct('time','which of the bank’s 16 waves you hear',{note:()=>['The touch strip adds to it.']}),
+    pct('size','how long each grain is · the left third plays backwards'+(fx?' · the very top is a delay':''),{fmt:fmtOf('size'),base:fmtOf('size'),range:fx?'Rev 4 s … 8 ms … 4 s, Delay':'Rev 4 s … 8 ms … 4 s',
+      note:S=>fx&&inDelay(S)?['Delay: it switches over after 1.5 s up here.']:[]}),
+    pct('shape','how each grain fades · hard edges → quick start → round → swells in'),
+    bip('pit',fx?'moves the grains’ pitch · sticks at 0, 1, 3, 4, 7, 12 and 24 st':'moves the notes you play · sticks at 0, 1, 3, 4, 7, 12 and 24 st',{fmt:fmtOf('pit'),base:fmtOf('pit'),range:'±24 st'}),
+    en('freeze',fx?'stops recording and holds the sound it caught':'holds the grains that are sounding',{note:S=>!S.freeze?[]:fx
+      ?['Grains keep playing the held sound. Your own sound still passes.']:['No new grains. The steady tone still follows your notes.']}),
+    fx?pct('feedback','sends the grains back into the recording',{dim:S=>S.freeze===1&&N('freeze')+' holds the recording'})
+      :en('bank','a row of 16 waves · '+T+' picks along it'),
+    pct('drywet',fx?'0% = your sound · 100% = only grains':'0% = the steady tone · 100% = only grains',{note:S=>fx&&S.drywet===0?['At 0% your sound is 2.5 dB quieter, as on the module.']:[]}),
+    en('latch','the module’s SEED button, held in',{note:S=>[seedLine(S)]}),
+    amt('bt',T),amt('bs',N('size')),amt('bh',N('shape')),
+    fx?amt('bp',N('pit')):bip('bpamt','random pitch for each grain · right: anything goes · left: mostly small changes'),
+    fx?en('quality','how the recording is kept · longer is rougher',{note:S=>['Keeps the last '+['16','10.7','8','4'][S.quality]+' s.',S.freeze?'A change waits until '+N('freeze')+' lets go.':'A change wipes the recording.']})
+      :en('quality','rough to clean'),
+    fx?int('ingain',v=>rowOf('BX','ingain').texts[v+1],'Auto, 0…+32 dB','level into the recording',{note:S=>S.ingain<0?['Auto keeps adjusting by itself.']:[]})
+      :pct('vel','how much velocity changes the steady tone',{note:()=>['Grains keep the module’s own level.']}),
+    pct('reverb','the module’s own reverb'),
+    en('seedsrc','what’s plugged into SEED: it starts the grains',{note:S=>[seedLine(S)]}),
+    rate('seedrate','the clock into SEED',only('seedsrc',N('seedsrc'))),
+    en('frzsrc','what’s plugged into FREEZE',{note:S=>[['Nothing: use the '+N('freeze')+' knob.','Held while a pad is down.','Held for the first half of each cycle.'][S.frzsrc]]}),
+    rate('frzrate','the clock into FREEZE',only('frzsrc',N('frzsrc'))),
+    ...envKnobs().map(k=>Object.assign(k,{note:()=>[fx?'Heard only where ADSR is picked as a source.':'Shapes the steady tone. Grains and reverb ring on.']})),
+    ...jackSet('bt',T,roll),
+    int('nbase',MIDIFMT,'C-1–G9','the note that counts as 0 for the Note source'),
+    ...jackSet('bs',N('size'),roll),lfophK(),
+    ...jackSet('bd',N('dens'),'Off: nothing patched.'),plain('bd',N('dens')),
+    ...jackSet('ba','the '+AS+' jack','Off: nothing patched.'),plain('ba','what '+N('bato')+' picks'),
+    ...jackSet('bh',N('shape'),roll),
+    en('bato','what the '+AS+' jack moves',{dim:S=>!S.basrc&&N('basrc')+' is Off'}),
+    ...(fx?jackSet('bp',N('pit'),roll):[pitchK(),int('bend',v=>v+' st','0–24 st','pitch-bend range'),
+      en('drone','On: the steady tone never stops, as on the module')]),
+    en('patch','page-1 fallback: a named patching setup',{fb:true})
+  ];
+}
+PL.B={code:'Beans',kind:'instrument · Beads with nothing plugged in',params:fromTable('B',beansParams(false)),
+  line:'A steady tone, and a cloud of grains cut from the same waves. '+kn('B','drywet')+' goes from one to the other.'};
+PL.BX={code:'Beans FX',kind:'effect · Beads with your sound in',params:fromTable('BX',beansParams(true)),
+  line:'It remembers the last few seconds and plays small pieces of them. '+kn('BX','freeze')+' keeps a moment.'};
+PL.F.fx=PL.BX.fx=true;   // effects: they take the sources of #dk-src
 // Plug-ins with a file of their own (clowns.js) add their entry here; it says what an entry can hold.
 for(const add of globalThis.LAB_PLUGINS||[])add();
 // The page-1 fallback build: Patch takes a slot on page 1, and the knob it displaces opens page 2.
@@ -970,16 +1098,19 @@ function buildScreens(){
     :(FB?`<b>Not on the unit</b> in this case: reachable only by automation <a class="q" href="#u1">?1</a>`:`May not show on the unit <a class="q" href="#u1">?1</a> · nothing here is essential`);
   updScreens();
 }
+// Beans: a value too wide for its cell on a phone ("Random 60%") gets smaller instead of cut off.
+function fitText(e){e.classList.add('wide');e.classList.remove('long');if(e.scrollWidth>e.clientWidth)e.classList.add('long')}
 function goPage(i){const pages=pagesFor(CUR);PAGE=Math.max(0,Math.min(pages.length-1,i));if(!pages[PAGE].includes(SEL))SEL=pages[PAGE][0];buildScreens();buildInsp()}
 function updScreens(){
   const st=S();
   for(const {c,w,p} of cells){
-    const v=st[p.id];const t=p.fmt(v,st);w.querySelector('.vl').textContent=t;updKnob(c.querySelector('svg'),p,v);
+    const v=st[p.id];const t=p.fmt(v,st);w.querySelector('.vl').textContent=t;if(isBeans(CUR)||PL[CUR].tight)fitText(w.querySelector('.vl'));updKnob(c.querySelector('svg'),p,v);
     const d=p.dim&&p.dim(st);w.classList.toggle('dim',!!d);c.classList.toggle('dim',!!d);
     w.classList.toggle('sel',p.id===SEL);c.classList.toggle('sel',p.id===SEL);
     c.setAttribute('aria-valuetext',t);
   }
   const e=$('#engline');
+  if(isBeans(CUR)){e.innerHTML=CUR==='BX'&&inDelay(st)?'<b>Delay</b> · Your sound repeats. '+kn('BX','dens')+' sets the time; pads or a clock on Seed can set it too.':'<b>Grains</b> · '+seedLine(st);return}
   if(PL[CUR].engline)e.innerHTML=PL[CUR].engline();
   else if(CUR==='P'){e.innerHTML=`<b>${ENG[st.engine]}</b> · `+(engNotes(st.engine).join(' ')||'Uses the LPG. Nothing else changes.')}
   else{const m=PL[CUR].byId.model.list[st.model];e.innerHTML=`<b>${m}</b> · `+(modelNotes(st.model).join(' ')||'Nothing else changes.')}
@@ -1030,6 +1161,7 @@ const PLAY={gate:false,vel:100,press:0,chp:0,bend:0,strip:0,note:48,sel:null};
 function wiresDef(){
   if(PL[CUR].wires)return PL[CUR].wires();
   const st=S();
+  if(isBeans(CUR))return beansWires(st);
   if(CUR==='P'){
     const tb=clamp(st.timbre+PLAY.press/127*st.press);
     const wa=st.wamt*st.wamt*0.30;
@@ -1092,6 +1224,43 @@ function wiresDef(){
     {id:'o_pos',t:'Position',v:PCT(st.pos)+(wp?` ± ${Math.round(wp*25)}%`:'')},
     {id:'o_any',t:'Any knob',v:'mod recording, automation'}
   ],links:[['aud','o_res'],['hit','o_strum'],['gate','o_strum',{dash:true}],['gate','o_pitch',{dash:true}],['bend','o_pitch',{dash:true}],['wan','o_pos'],['wan','o_bri'],['auto','o_any']]};
+}
+// Beans: what notes and the strips do; "a jack" shows which inputs a source is plugged into.
+function beansWires(st){
+  const fx=CUR==='BX',SRC={bend:5,strip:4,press:7,vel:6};
+  const uses=n=>JKEYS[CUR].filter(([k])=>st[k+'src']===n).map(([,l])=>l);
+  const jacks=Object.values(SRC).flatMap(uses),taken=k=>uses(SRC[k]).length>0;
+  const o_src={id:'o_src',t:'A jack',v:jacks.length?[...new Set(jacks)].join(', '):'nothing patched yet',faint:!jacks.length};
+  const o_any={id:'o_any',t:'Any knob',v:'mod recording, automation'},auto={id:'auto',t:'Automation',r:'rack: hand-turned CV',v:'any knob'};
+  const src=k=>[k,'o_src',{ghost:!taken(k)}];
+  const seeds=st.seedsrc===1,holds=st.frzsrc===1;
+  if(fx)return{ins:[
+    {id:'aud',t:'Audio in',r:'rack: IN',v:kn('BX','ingain')+' '+PL.BX.byId.ingain.fmt(st.ingain)},
+    {id:'gate',t:'MIDI note',r:'rack: SEED or FREEZE',q:3,pad:true},
+    {id:'vel',t:'Velocity',r:'a source',sl:['vel',1,127]},
+    {id:'press',t:'Pressure',r:'a source',q:2,sl:['press',0,127]},
+    {id:'bend',t:'Pitch bend',r:'a source',sl:['bend',-1,1,.01]},
+    {id:'strip',t:'Touch strip',r:'a source',sl:['strip',0,127]},auto
+  ],outs:[
+    {id:'o_rec',t:'The recording',v:st.freeze?'held':'keeps the last seconds'},
+    {id:'o_seed',t:'Grains',v:inDelay(st)?'Delay':seedLine(st)},
+    {id:'o_frz',t:kn('BX','freeze'),v:holds?'while a pad is down':st.freeze?'On':'Off',faint:!holds},
+    o_src,{id:'o_dry',t:'Your sound',v:`${kn('BX','drywet')} ${PCT(st.drywet)}`},o_any
+  ],links:[['aud','o_rec',{ghost:!!st.freeze}],['aud','o_dry'],['gate','o_seed',{ghost:!seeds}],['gate','o_frz',{ghost:!holds}],src('vel'),src('press'),src('bend'),src('strip'),['auto','o_any']]};
+  const pitch=(st.pitch?st.pitch+11:PLAY.note);
+  return{ins:[
+    {id:'gate',t:'Note on / off',r:'rack: SEED + V/OCT',pad:true},
+    {id:'vel',t:'Velocity',r:'Beads has none',sl:['vel',1,127]},
+    {id:'press',t:'Pressure',r:'a source',q:2,sl:['press',0,127]},
+    {id:'bend',t:'Pitch bend',r:'rack: V/OCT',sl:['bend',-1,1,.01]},
+    {id:'strip',t:'Touch strip',r:'no knob for it',sl:['strip',0,127]},auto
+  ],outs:[
+    {id:'o_seed',t:'Grains',v:seedLine(st)},
+    {id:'o_tone',t:'Steady tone',v:st.drone?`always on (${kn('B','drone')})`:`the last note · vel ${PLAY.vel} × ${kn('B','vel')} ${PCT(st.vel)}`},
+    {id:'o_pitch',t:kn('B','pit'),v:`${midiName(pitch)} ${PL.B.byId.pit.fmt(st.pit)}`+(taken('bend')?'':` · bend ${(PLAY.bend*st.bend).toFixed(1)} st`)},
+    {id:'o_wave',t:kn('B','time'),v:PCT(st.time)+(taken('strip')?'':` + strip ${PLAY.strip}`)},o_src,o_any
+  ],links:[['gate','o_seed',{ghost:!seeds}],['gate','o_tone'],['gate','o_pitch',{lbl:'note'}],['vel','o_tone'],...(taken('vel')?[src('vel')]:[]),src('press'),
+    taken('bend')?src('bend'):['bend','o_pitch'],taken('strip')?src('strip'):['strip','o_wave'],['auto','o_any']]};
 }
 let wiresDefCache=null;
 function buildWires(){
@@ -1445,7 +1614,6 @@ function drawWander(){
 }
 const WCTL=['wamt','wclk','wdiv','wrate','wsteps'];
 function buildWctl(){
-  $('#wander').hidden=!hasWander();document.querySelectorAll('nav a[href="#wander"],.wlink').forEach(a=>a.hidden=!hasWander());
   if(!hasWander())return;
   const box=$('#wctl');box.innerHTML='';
   WCTL.forEach(id=>{const p=prm(id);
@@ -1479,6 +1647,7 @@ const NN2=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 function midiName(n){return NN2[((n%12)+12)%12]+(Math.floor(n/12)-1)}
 // Engine roles with no knob in that plug-in (its table doesn't carry them): the engines' defaults.
 const ROLEDEF={P:{},R:{11:36,12:0,13:1,14:0,28:0,29:8.5/34,51:1},F:{6:.6,7:.4,8:2,9:0,25:0,26:48}};
+ROLEDEF.B={6:0,15:0,37:0,38:0,39:0};ROLEDEF.BX={7:0,16:0,49:0,50:0,51:0};   // as NO_KNOB in engine-worklet.js
 for(const k in PL)ROLEDEF[k]=ROLEDEF[k]||PL[k].roledef||{};
 // The page's key for each engine role, in role order (from each row's role; null = no knob).
 const ROLEKEY={};
@@ -1500,7 +1669,7 @@ function rolesOf(pl){
 const AUD={ctx:null,node:null,ready:false,on:false,rate:0,load:0,peak:0,src:'loop',mic:null,micNode:null,midi:null,midiNames:[],err:''};
 function post(m){if(AUD.node)AUD.node.port.postMessage(m)}
 function pushRoles(pl){post({t:'roles',pl,values:rolesOf(pl)})}
-function target(){return PL[CUR].fx&&AUD.src==='pv'?'P':CUR}
+function target(){return isFx(CUR)&&AUD.src==='pv'?'P':CUR}
 
 /* ---- notes ---- */
 let NID=1;const HELD=new Map();let OCT=0,ACCENT=false,GPRESS=false;let FXMIDI=false;
@@ -1508,7 +1677,7 @@ const LASTSTRUM={R:null,F:null};const PENDING={R:[],F:[]};
 function padBase(){return 48+12*OCT}
 function noteOn(src,pitch,vel,pad){
   if(HELD.has(src))return;
-  if(PL[CUR].fx&&AUD.src==='samples'){   // pads play samples into the effect; no notes to the effect
+  if(isFx(CUR)&&AUD.src==='samples'){   // pads play samples into the effect; no notes to the effect
     const i=Math.round(pitch)-padBase();if(i<0||i>15)return;
     HELD.set(src,{pitch,id:0,pl:'S',pad:i,p:0});smpPad(i,Math.max(1/127,Math.min(1,vel)));lightPads();return;
   }
@@ -1518,6 +1687,7 @@ function noteOn(src,pitch,vel,pad){
   post({t:'on',pl,pitch,id,vel});
   PLAY.gate=true;PLAY.note=pitch;PLAY.vel=Math.round(vel*127);
   if(pl==='P'){VHELD.add(pitch);VEV.push({on:true,note:pitch,id});if(VEV.length>16)VEV=VEV.slice(-16);if(CUR==='P')drawVroll();liveMode(true)}
+  else if(isBeans(pl)){}   // the engine's own grains are drawn (GRAINS below)
   else if(PENDING[pl]){const e={n:pitch,id};if(!AUD.on)PENDING[pl].length=0;if(PENDING[pl].length>16)PENDING[pl].shift();if(pl==='R'){REV.push(e);if(REV.length>14)REV=REV.slice(-14);drawRroll()}PENDING[pl].push(e);if(pl==='F'){FXMIDI=true}}
   if(STATE[CUR].wclk===2)wanderNote();
   lightPads();scheduleWires();
@@ -1590,7 +1760,7 @@ function attachPad(b,i){
 function lightPads(){
   const lit=new Map();
   for(const h of HELD.values()){const i=h.pitch-padBase();if(i>=0&&i<16)lit.set(i,Math.max(lit.get(i)||0,h.p))}
-  if(PL[CUR].fx&&AUD.src==='samples')SMP.playing.forEach((p,i)=>{if(p&&SMP.loop[i])lit.set(i,0)});
+  if(isFx(CUR)&&AUD.src==='samples')SMP.playing.forEach((p,i)=>{if(p&&SMP.loop[i])lit.set(i,0)});
   $('#pads').querySelectorAll('.pd').forEach(b=>{const i=+b.dataset.i;b.classList.toggle('on',lit.has(i));b.querySelector('.pr').style.height=lit.has(i)?Math.round(lit.get(i)*100)+'%':'0'});
 }
 function flashPad(pitch){const i=pitch-padBase();if(i<0||i>15)return;const b=$('#pads').querySelector(`.pd[data-i="${i}"]`);if(!b)return;b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),120)}
@@ -1625,9 +1795,10 @@ function setTempo(b){TR.bpm=WS.bpm=b;$('#dk-bpm').value=b;$('#dk-bpmv').textCont
 
 /* ---- FX input ---- */
 function updSrc(){
-  const box=$('#dk-src');box.hidden=!PL[CUR].fx;if(!PL[CUR].fx)return;
-  $('#dk-srcsel .k').textContent='Into '+PL[CUR].code;
+  const box=$('#dk-src');box.hidden=!isFx(CUR);if(!isFx(CUR))return;
   $('#dk-srcsel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===AUD.src));
+  $('#dk-srcsel .k').textContent='Into '+PL[CUR].code;
+  if(CUR==='BX'){$('#smp').hidden=AUD.src!=='samples';smpLabels();$('#dk-srcnote').innerHTML=beansSrcNote();return}
   const n={loop:TR.playing?'Drum loop playing (built in, follows Tempo). Pads send notes to Frings FX: they strum and set the pitch.':'Drum loop: turn the clock on. Pads send notes to Frings FX.',
     pv:'Plates plays into Frings FX. Pads play Plates (its knobs as set on the Plates tab).',
     mic:AUD.mic?'Microphone in. Use headphones, or it will feed back.':'Microphone: allow access when asked. Use headphones.',
@@ -1636,6 +1807,14 @@ function updSrc(){
   if(PL[CUR].srcNote){$('#dk-srcnote').innerHTML=PL[CUR].srcNote();return}
   $('#dk-srcnote').innerHTML=n+(FXMIDI&&AUD.src!=='pv'&&AUD.src!=='samples'?' · <b>Key held:</b> its pitch replaces Note; hits in the audio still strum (Strum knob).':'');
   const r=$('#dk-fxreset');if(r)r.onclick=e=>{e.preventDefault();FXMIDI=false;post({t:'reset',pl:'F'});updSrc();updWires()};
+}
+function beansSrcNote(){
+  const uses=S().seedsrc===1||S().frzsrc===1||JKEYS.BX.some(([k])=>S()[k+'src']===3);
+  const pads=uses?'Pads send notes to Beans FX.':`Pads do nothing until ${kn('BX','seedsrc')} or ${kn('BX','frzsrc')} is set to Notes, or a jack to Note.`;
+  return {loop:(TR.playing?'Drum loop playing (built in, follows Tempo). ':'Drum loop: turn the clock on. ')+pads,
+    pv:PL.P.code+' plays into Beans FX. Pads play '+PL.P.code+' (its knobs as set on its own tab).',
+    mic:(AUD.mic?'Microphone in. Say something, then '+kn('BX','freeze')+'. Use headphones, or it will feed back. ':'Microphone: allow access when asked. Use headphones. ')+pads,
+    samples:'Your samples into Beans FX. Pads play their sample.'}[AUD.src];
 }
 async function setSrc(s){
   allOff();smpStopAll();AUD.src=s;post({t:'source',src:s});
@@ -1678,10 +1857,10 @@ async function soundOn(){
     node.port.onmessage=ev=>onEngine(ev.data);
     node.port.postMessage({t:'init',wasm:bytes},[bytes]);
     for(const pl in PL)pushRoles(pl);
-    post({t:'active',pl:CUR});post({t:'source',src:AUD.src});post({t:'transport',playing:TR.playing,bpm:TR.bpm});perfChanged();
+    post({t:'active',pl:CUR});post({t:'source',src:AUD.src});post({t:'transport',playing:TR.playing,bpm:TR.bpm});perfChanged();watchGrains();
     AUD.rate=ctx.sampleRate;AUD.on=true;sndPref('on');
     btn.classList.add('on');btn.setAttribute('aria-checked','true');btn.querySelector('span').textContent='Sound on';
-    if(PL[CUR].fx&&AUD.src==='loop'&&!TR.playing)setTransport(true);
+    if(isFx(CUR)&&AUD.src==='loop'&&!TR.playing)setTransport(true);
   }catch(e){AUD.err='Couldn’t start: '+e.message;btn.querySelector('span').textContent='Sound off'}
   updStat();startMidi();
 }
@@ -1691,6 +1870,8 @@ function onEngine(m){
   else if(m.t==='stats'){AUD.load=m.load;AUD.peak=m.peak;AUD.trim=m.trim;updStat()}
   else if(m.t==='held')clownsHeld(m.on);
   else if(m.t==='voice'){const e=VEV.find(o=>o.on&&o.id===m.id);if(e&&m.voice>=0){e.v=m.voice;if(CUR==='P')drawVroll()}}
+  else if(m.t==='picture'){GR.data=m.data;GR.pl=m.pl}
+  else if(m.t==='waves')GR.waves=m.waves
   else if(m.t==='strum'){
     const e=PENDING[m.pl].shift();LASTSTRUM[m.pl]=m.voice;
     if(e){e.v=m.voice;if(m.pl==='R')drawRroll()}
@@ -1767,8 +1948,8 @@ function smpBus(){if(!AUD.ctx)return null;if(!SMP.bus){SMP.bus=AUD.ctx.createGai
 function routeInputs(){
   if(!AUD.node)return;
   for(const n of [AUD.micNode,SMP.bus])if(n)try{n.disconnect()}catch(e){}
-  if(PL[CUR].fx&&AUD.src==='mic'&&AUD.micNode)AUD.micNode.connect(AUD.node);
-  if(PL[CUR].fx&&AUD.src==='samples'&&SMP.bus)SMP.bus.connect(AUD.node);
+  if(isFx(CUR)&&AUD.src==='mic'&&AUD.micNode)AUD.micNode.connect(AUD.node);
+  if(isFx(CUR)&&AUD.src==='samples'&&SMP.bus)SMP.bus.connect(AUD.node);
 }
 const dirOf=f=>{const p=f.path;const i=p.lastIndexOf('/');return i<0?'':p.slice(0,i)};
 function smpAdd(list){   // list of {file, path}
@@ -1832,7 +2013,7 @@ async function smpPreview(r){
   const g=ctx.createGain();g.gain.value=.8;const s=ctx.createBufferSource();s.buffer=buf;s.connect(g);g.connect(ctx.destination);s.start();SMP.prev=s;   // dry, straight out
 }
 function smpLabels(){
-  const on=!!PL[CUR].fx&&AUD.src==='samples';
+  const on=isFx(CUR)&&AUD.src==='samples';
   $('#pads').querySelectorAll('.pd').forEach(b=>{
     const i=+b.dataset.i;b.classList.toggle('smpmode',on);b.classList.toggle('picking',on&&!!SMP.pick);
     let lp=b.querySelector('.lp');if(!lp){lp=document.createElement('span');lp.className='lp';b.appendChild(lp)}
@@ -1892,7 +2073,7 @@ function buildSamples(){
   deck.addEventListener('dragover',e=>{if(![...(e.dataTransfer.types||[])].includes('Files'))return;e.preventDefault();deck.classList.add('drop')});
   deck.addEventListener('dragleave',e=>{if(e.target===deck)deck.classList.remove('drop')});
   deck.addEventListener('drop',async e=>{e.preventDefault();deck.classList.remove('drop');const list=await smpFromDrop(e.dataTransfer);
-    if(!PL[CUR].fx)setPlugin('F');if(AUD.src!=='samples')await setSrc('samples');smpAdd(list)});
+    if(!isFx(CUR))setPlugin('F');if(AUD.src!=='samples')await setSrc('samples');smpAdd(list)});
   smpRender();
 }
 
@@ -1917,42 +2098,45 @@ function buildDeck(){
 function deckPlugin(k){
   allOff();
   $('#dk-pl').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.pl===k);b.setAttribute('aria-selected',b.dataset.pl===k)});
-  $('#dk-jhow').textContent=PL[k].howName?PL[k].howName:k==='P'?'modes and voices':k==='R'?'strum':'effect chain';
-  post({t:'active',pl:k});if(!PL[k].fx)smpStopAll();routeInputs();
-  if(PL[k].fx&&AUD.on&&AUD.src==='loop'&&!TR.playing)setTransport(true);
+  $('#dk-jhow').textContent=PL[k].howName?PL[k].howName:k==='P'?'modes and voices':k==='R'?'strum':isBeans(k)?'grains':'effect chain';
+  post({t:'active',pl:k});if(!isFx(k))smpStopAll();routeInputs();
+  if(isFx(k)&&AUD.on&&AUD.src==='loop'&&!TR.playing)setTransport(true);
   updSrc();updStat();
 }
 
 /* ================= plug-in switching + wiring ================= */
 function setPlugin(k){
-  CUR=k;PAGE=0;SEL=pagesFor(k)[0][0];
+  const redraw=isBeans(k)||isBeans(CUR)||!!PL[CUR].jacks;CUR=k;PAGE=0;SEL=pagesFor(k)[0][0];
   document.querySelectorAll('nav [data-pl]').forEach(b=>b.classList.toggle('on',b.dataset.pl===k));
   $('#k-code').textContent=PL[k].code;$('#k-kind').textContent=PL[k].kind;$('#k-line').textContent=PL[k].line;$('#p-code').textContent=PL[k].code;
   $('#howP').hidden=k!=='P';$('#howR').hidden=k!=='R';$('#howF').hidden=k!=='F';$('#howX').hidden=!PL[k].how;
-  $('#jhow').textContent=PL[k].howName?PL[k].howName:k==='P'?'modes':k==='R'?'strum':'chain';
+  $('#how').hidden=isBeans(k);$('#wander').hidden=!hasWander();$('#grains').hidden=!isBeans(k);document.querySelectorAll('a[href="#wander"],#dk-jsep').forEach(a=>{a.hidden=!hasWander()});
+  for(const a of ['#jhow','#dk-jhow'])$(a).setAttribute('href',isBeans(k)?'#grains':'#how');
+  $('#jhow').textContent=PL[k].howName?PL[k].howName:k==='P'?'modes':k==='R'?'strum':isBeans(k)?'grains':'chain';
   buildScreens();buildInsp();buildWires();buildWctl();deckPlugin(k);
-  requestAnimationFrame(()=>{drawHow();updWires()});
-  history.replaceState(null,'','#'+TABLE[k].slug);
+  requestAnimationFrame(()=>{drawHow();updWires();if(redraw){JPICK=null;drawJacks()}});
+  history.replaceState(null,'','#'+(TABLE[k].slug));
 }
 
 /* ================= jacks view (v1.4) ================= */
 const JKEYS={P:[['jt','Timbre'],['jm','Morph'],['jh','Harmonics'],['jf','FM'],['jo','Model'],['jl','Level']],
   R:[['js','Structure'],['jb','Brightness'],['jd','Damping'],['jp','Position'],['jf','FM']],
   F:[['js','Structure'],['jb','Brightness'],['jd','Damping'],['jp','Position'],['jf','FM']]};
+for(const pl of ['B','BX'])JKEYS[pl]=[['bt','time'],['bs','size'],['bh','shape'],...(pl==='BX'?[['bp','pit']]:[]),['bd','dens']].map(([j,k])=>[j,kn(pl,k)]).concat([['ba',kn(pl,'basrc').replace(/ Src$/,'')]]);
 let JPICK=null;
 function drawJacks(){
   const svg=$('#jackview');if(!svg)return;const W=svg.parentNode.clientWidth-20;if(W<=40)return;svg.setAttribute('width',W);clear(svg);
   const st=S(),jk=PL[CUR].jacks||JKEYS[CUR],srcs=prm(jk[0][0]+'src').list.length===9?SRC_FX:SRC_OFF;
   const names=srcs.slice(1);const RH=28,H=Math.max(names.length,jk.length)*RH+16;svg.setAttribute('height',H);
-  const bw=Math.min(120,W*.28),xL=0,xR=W-bw;
+  const bw=Math.min(120,W*.28),bj=isBeans(CUR)?Math.max(bw,116):bw,xL=0,xR=W-bj;   // Beans: "Shape" and "Random" side by side
   const more=jk.length-names.length, sy=i=>8+i*RH+Math.max(0,more)*RH/2, jy=i=>8+i*RH+Math.max(0,-more)*RH/2;
   names.forEach((n,i)=>{const g=el('g',{style:'cursor:pointer'},svg);const on=JPICK===i+1;
     el('rect',{x:xL+.5,y:sy(i)+.5,width:bw,height:RH-8,fill:on?INK:PAPER,stroke:INK,'stroke-width':1},g);
     txt(g,xL+8,sy(i)+14,n,{fill:on?PAPER:INK,w:600,size:12});g.addEventListener('click',()=>{JPICK=JPICK===i+1?null:i+1;drawJacks()})});
   jk.forEach(([k,label],i)=>{const g=el('g',{style:'cursor:pointer'},svg);const src=st[k+'src'];
-    el('rect',{x:xR+.5,y:jy(i)+.5,width:bw-1,height:RH-8,fill:PAPER,stroke:INK,'stroke-width':src?2:1},g);
-    txt(g,xR+8,jy(i)+14,bw<110?label.slice(0,5):label,{fill:INK,w:600,size:12});
-    txt(g,xR+bw-8,jy(i)+14,src?'':prm(k+'src').list[0],{size:11,anchor:'end'});
+    el('rect',{x:xR+.5,y:jy(i)+.5,width:bj-1,height:RH-8,fill:PAPER,stroke:INK,'stroke-width':src?2:1},g);
+    txt(g,xR+8,jy(i)+14,bj<110?label.slice(0,5):label,{fill:INK,w:600,size:12});
+    txt(g,xR+bj-8,jy(i)+14,src?'':prm(k+'src').list[0],{size:11,anchor:'end'});
     g.addEventListener('click',()=>{STATE[CUR][k+'src']=JPICK?JPICK:0;if(JPICK&&STATE[CUR][k+'amt']===0)STATE[CUR][k+'amt']=.5;JPICK=null;emit('jack')});
     if(src){const y0=sy(src-1)+(RH-8)/2,y1=jy(i)+(RH-8)/2,x0=xL+bw,x1=xR;const mx=(x0+x1)/2;
       el('path',{d:`M${x0} ${y0} C${mx} ${y0} ${mx} ${y1} ${x1} ${y1}`,fill:'none',stroke:INK,'stroke-width':1.5},svg);
@@ -1960,23 +2144,40 @@ function drawJacks(){
       txt(svg,x1-6,y1-(RH-8)/2-3,lab,{size:10.5,anchor:'end'})}
   });
   const take=PL[CUR].jackLine?PL[CUR].jackLine:CUR==='P'?'Timbre, Morph and FM: a cable takes over from that Env knob (voice.cc). Level: a tremolo that only moves a sounding note.':'Each jack adds to its knob, as cv_scaler.cc.';
-  $('#j-line').textContent=take;$('#j-take').hidden=$('#kit-load').parentNode.hidden=!!PL[CUR].jacks;$('#j-code').textContent=PL[CUR].code+' '+(PL[CUR].jackPages||'pages 4–6');
+  $('#j-line').textContent=isBeans(CUR)?'A cable takes the place of the randomness.':take;$('#j-code').textContent=PL[CUR].code+' '+(PL[CUR].jackPages||'pages 4–6');
+  $('#j-notes').hidden=isBeans(CUR);$('#j-take').hidden=!!PL[CUR].jacks;$('#kit-row').hidden=isBeans(CUR)||!!PL[CUR].jacks;$('#j-notesB').hidden=!isBeans(CUR);
+  if(isBeans(CUR)){const j=Object.fromEntries(JKEYS[CUR]);
+    $('#j-offB').textContent=`${j.bd} and ${j.ba} start unpatched · their Amt is a plain amount`;
+    $('#j-noteB').textContent=CUR==='BX'?`at Amt 100%, pads 1–16 spread ${j.bt} from now to the oldest sound · ${j.bp} moves a semitone per note`:`at Amt 100%, pads 1–16 spread ${j.bt} across the bank · ${j.ba} to ${rowOf('B','bato').texts[0]} moves one bank per note`}
   drawPads();
 }
 const KIT=['Kick','Snare','Hi-Hat'];
+// Beans: what pad i+1 adds through a jack on Note (spec "What Amt 100% does"). The four small knobs follow the
+// module's curve; to the left they set randomness instead.
+function beansNote(k,l,i,a,st){
+  const v=a/2,law=2/.47*v*Math.max(Math.abs(v)-.03,0),own=k!=='bd'&&k!=='ba',x=own?law:a;
+  if(own&&law<0)return l+' random';
+  if(own&&!law)return l+' 0';
+  if(k==='bp')return ST(Math.round(i*x*10)/10);
+  if(k==='bd')return l+' '+BIP(i/60*x);
+  if(k==='ba'&&CUR==='B'&&st.bato===0){const b=rowOf('B','bank').texts;return b[clamp(st.bank+noteSteps(i*a),0,b.length-1)]}
+  return (k==='ba'?rowOf(CUR,'bato').texts[st.bato]:l)+' '+BIP(x*Math.min(1,i/15));
+}
 const noteSteps=x=>x<0?-Math.floor(-x+1e-4):Math.floor(x+1e-4);   // Modulation.h: towards 0 (Review 3)
 function drawPads(){
   const box=$('#notepads');if(!box)return;box.innerHTML='';box.style.gridTemplateColumns='repeat('+(box.clientWidth<600?4:8)+',1fr)';const st=S();const base=CUR==='F'?st.note+12:st.nbase;
   const jk=(PL[CUR].jacks||JKEYS[CUR]).filter(([k])=>st[k+'src']===3);
   for(let i=0;i<16;i++){const b=document.createElement('button');const n=base+i;
     let lab='pad '+(i+1)+'<br><span class="ink2">'+MIDIFMT(n)+'</span>';
-    if(jk.length){const parts=jk.map(([k,l])=>{const a=st[k+'amt'];const own=PL[CUR].noteLabel&&PL[CUR].noteLabel(k,a,i);if(own)return own;
+    if(jk.length){const parts=jk.map(([k,l])=>{const a=st[k+'amt'];
+      const own=PL[CUR].noteLabel&&PL[CUR].noteLabel(k,a,i);if(own)return own;
+      if(isBeans(CUR))return beansNote(k,l,i,a,st);
       if(CUR==='P'&&k==='jo'){const e=clamp(st.engine+noteSteps(i*a),0,23);return ENG[e]}
       if(k==='jf')return ST(Math.round(i*a));
       if(CUR==='P'&&k==='jh'&&isChordEng(st.engine))return JON[clamp(Math.floor(st.harm*1.02*17)+noteSteps(i*a),0,16)];
       return l+' '+BIP(a*Math.min(1,i/15))});lab+='<br><b>'+parts.join(' · ')+'</b>'}
     b.innerHTML=lab;b.style.fontSize='11px';b.onclick=()=>tapNote('pad'+i,n,PLAY.vel/127);box.appendChild(b)}
-  $('#note-cap').textContent=jk.length?(CUR==='F'?'Frings FX: measured from the Note knob, and only if MIDI reaches the effect.':'Pitch '+(st.pitch?PITCHFMT(st.pitch)+' (fixed): every pad plays it.':'Key: pads play their own pitch.'))+' Use Keyboard mode, no scale: in Pad mode every pad sends the same note.':'Pick Note as a source on any jack (tap Note, then an input) to give each pad its own value.';
+  $('#note-cap').textContent=CUR==='BX'&&jk.length?'Measured from '+kn('BX','nbase')+', and only if MIDI reaches the effect.':jk.length?(CUR==='F'?'Frings FX: measured from the Note knob, and only if MIDI reaches the effect.':(CUR==='B'?kn('B','pitch'):'Pitch')+' '+(st.pitch?PITCHFMT(st.pitch)+' (fixed): every pad plays it.':'Key: pads play their own pitch.'))+' Use Keyboard mode, no scale: in Pad mode every pad sends the same note.':'Pick Note as a source on any jack (tap Note, then an input) to give each pad its own value.';
 }
 $('#kit-load').addEventListener('click',()=>{if(CUR!=='P')setPlugin('P');const st=STATE.P;st.engine=21;st.josrc=3;st.joamt=1;st.pitch=25;emit('jack')});
 listeners.push(()=>drawJacks());
@@ -1987,8 +2188,9 @@ function drawHow(){
   if(CUR==='P'){modesSeg();drawModes();updEgrid();updVoicesSeg();drawVroll()}
   if(CUR==='R'){$('#r-sel').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===STATE.R.voices));drawRroll();drawSV()}
   if(CUR==='F'){buildChain();drawOnsets()}
+  if(isBeans(CUR)){labelGrains();drawGrains()}
 }
-listeners.push(src=>{pushRoles(CUR);if(CUR==='P')updStat();updScreens();updInsp();updWires();updWctl();drawHow();if(src==='mode'||src==='egrid'||src==='voices'||src==='poly'||src==='fpoly'){/* keep inspector on the knob */}});
+listeners.push(src=>{pushRoles(CUR);if(CUR==='P')updStat();updScreens();updInsp();updWires();updWctl();drawHow();if(CUR==='BX')updSrc();if(src==='mode'||src==='egrid'||src==='voices'||src==='poly'||src==='fpoly'){/* keep inspector on the knob */}});
 document.querySelectorAll('nav [data-pl]').forEach(b=>b.addEventListener('click',()=>{setPlugin(b.dataset.pl)}));
 const fbToggle=()=>{FB=!FB;$('#fbsw').classList.toggle('on',FB);$('#fbsw').setAttribute('aria-checked',FB);if(!pagesFor(CUR)[PAGE].includes(SEL))SEL=pagesFor(CUR)[PAGE][0];buildScreens();buildInsp()};
 $('#fbrow').addEventListener('click',e=>{e.preventDefault();fbToggle()});
@@ -2003,12 +2205,85 @@ $('#sv-hit').onclick=()=>{HIT=!HIT;$('#sv-hit').textContent=HIT?'Reset':'Hit voi
 $('#f-run').onclick=()=>{FRUN=!FRUN;$('#f-run').textContent=FRUN?'Pause':'Play'};
 document.addEventListener('click',e=>{const a=e.target.closest('a.q');if(a){const t=document.querySelector(a.getAttribute('href'));if(t){t.classList.add('flash');setTimeout(()=>t.classList.remove('flash'),1200)}}});
 
+/* ================= GRAINS (Beans, Beans FX) =================
+   Drawn from what the engine holds: the worklet sends bd_picture() (web/src/web_beads.cpp) 30 times a second while
+   the figure is on screen. Nothing here is made up; with the sound off there is nothing to draw. */
+const GR={data:null,pl:null,waves:null,seen:false,last:0,drawn:null};
+function watchGrains(){post({t:'watch',pl:GR.seen&&isBeans(CUR)?CUR:null})}
+function labelGrains(){
+  const fx=CUR==='BX',st=S();
+  $('#g-t').textContent=fx?'The recording':'A row of waves';$('#g-code').textContent=PL[CUR].code;
+  $('#g-lf').textContent=fx?'The line is the sound it remembers · each bead is a grain playing a piece of it':'The bank’s 16 waves · each bead is a grain playing one of them';
+  for(const [id,k] of [['place','time'],['len','size'],['high','pit'],['frzn','freeze']])$('#g-'+id).textContent=kn(CUR,k);$('#g-hold').textContent=fx?'the line stops, the grains go on':'the beads stop where they are';
+  const b=$('#g-frz');b.classList.toggle('on',!!st.freeze);b.setAttribute('aria-checked',!!st.freeze);b.querySelector('span').textContent=kn(CUR,'freeze')+(st.freeze?' on':' off');
+  $('#g-play').hidden=fx;
+}
+function drawGrains(){
+  const svg=$('#string');const W=svg.parentNode.clientWidth-20;if(W<=40)return;svg.setAttribute('width',W);clear(svg);
+  const fx=CUR==='BX',phone=W<500,H=phone?212:248;svg.setAttribute('height',H);
+  const d=AUD.on&&GR.pl===CUR?GR.data:null;
+  const L=6,R=W-6,X=v=>L+clamp(v)*(R-L),top=20,low=fx?H-30:H-78,mid=(top+low)/2;
+  const Y=st=>mid-clamp(st,-24,24)/24*(mid-top-8);
+  const zero=fx?0:12;   // the synth's beads are centred on C4: pads start at C3
+  [[24,fx?'+24 st':'C6'],[-24,fx?MINUS+'24 st':'C2']].forEach(([st,s])=>{el('line',{x1:L,y1:Y(st),x2:R,y2:Y(st),stroke:RULE,'stroke-width':1},svg);txt(svg,R,Y(st)+(st>0?-5:14),s,{size:10.5,anchor:'end'})});
+  const log=$('#g-log');
+  if(!d){
+    el('line',{x1:L,y1:mid,x2:R,y2:mid,stroke:fx?INK:RULE,'stroke-width':fx?1.5:1},svg);
+    log.innerHTML='<span class="ink2">With sound on, the real grains show here.</span>';return;
+  }
+  const kind=d[0],frozen=d[1]>.5,secs=d[2],n=d[4];
+  if(fx){
+    // the recording: the loudest sample of each stretch, joined up. It slides right as sound comes in.
+    const per=phone?2:1,cols=256,at=Math.floor(d[3]),part=d[3]-at,base=8+32*6;let path='';
+    for(let g=Math.floor(at/per),i0=0;i0<cols;g--){   // groups of columns that move together
+      let v=0;const i1=at-g*per;for(let i=Math.max(i0,0);i<=i1&&i<cols;i++){const s=d[base+i];if(Math.abs(s)>Math.abs(v))v=s}
+      const x=(i1-per/2+part+.5)/cols;path+=(path?'L':'M')+X(x).toFixed(1)+' '+(mid-clamp(v,-1,1)*(phone?34:42)).toFixed(1);i0=i1+1;
+    }
+    el('path',{d:path,fill:'none',stroke:INK,'stroke-width':1,'stroke-linejoin':'round'},svg);
+    if(frozen)for(const x of [L,R])el('line',{x1:x,y1:top+8,x2:x,y2:low-8,stroke:INK,'stroke-width':3},svg);
+    txt(svg,L,H-4,frozen?'frozen':'now',{fill:INK,w:600});txt(svg,R,H-4,secs.toFixed(secs%1?1:0)+' s ago',{anchor:'end'});
+  }else{
+    el('line',{x1:L,y1:mid,x2:R,y2:mid,stroke:RULE,'stroke-width':1},svg);
+    const bank=d[7],cw=(R-L)/15.9,yw=H-40,tone=d[5]*15;
+    if(GR.waves)for(let w=0;w<16;w++){let p='',mx=0;const N=128,o=(bank*16+w)*N;
+      for(let i=0;i<N;i++)mx=Math.max(mx,Math.abs(GR.waves[o+i]));
+      const cx=waveX(w,W);for(let i=0;i<=N;i++)p+=(i?'L':'M')+(cx-cw*.36+i/N*cw*.72).toFixed(2)+' '+(yw-GR.waves[o+i%N]/(mx||1)*12).toFixed(1);
+      el('path',{d:p,fill:'none',stroke:INK,'stroke-width':phone?.6:1},svg)}
+    if(d[6]>.01){const cx=waveX(tone,W);el('line',{x1:cx-cw*.36,y1:H-20,x2:cx+cw*.36,y2:H-20,stroke:INK,'stroke-width':1+2*d[6]},svg)}
+    txt(svg,L,H-4,rowOf('B','bank').texts[bank],{fill:INK,w:600});if(d[6]>.01)txt(svg,R,H-4,'line under a wave: the steady tone',{size:10.5,anchor:'end'});
+  }
+  // beads: the outline is the piece the grain plays, the dot where it is now; both fade as the grain does
+  const h=phone?14:16;
+  for(let i=0;i<n;i++){
+    const o=8+i*6,open=clamp(d[o+4]),back=d[o+5]>.5,y=Y(d[o+3]-zero);
+    let x0,x1,x;
+    if(fx){x0=X(Math.min(d[o+1],d[o+2]));x1=X(Math.max(d[o+1],d[o+2]));x=X(d[o])}
+    else{x=waveX(d[o]*15,W);const l=(d[o+2]-d[o+1])*(R-L)/2;x0=Math.max(L,x-l);x1=Math.min(R,x+l)}
+    if(x1-x0<h){const c=(x0+x1)/2;x0=c-h/2;x1=c+h/2}
+    const g=el('g',{opacity:(.5+.5*open).toFixed(2)},svg);
+    el('rect',{x:x0.toFixed(1),y:y-h/2,width:(x1-x0).toFixed(1),height:h,rx:h/2,fill:PAPER,'fill-opacity':.85,stroke:INK,'stroke-width':1.5},g);
+    x=clamp(x,x0+h/2,x1-h/2);
+    if(back)el('path',{d:`M${x-3.5} ${y-4.5}L${x+4.5} ${y}L${x-3.5} ${y+4.5}Z`,fill:INK},g);
+    else el('circle',{cx:x.toFixed(1),cy:y,r:(2+3*open).toFixed(1),fill:INK},g);
+  }
+  const what=kind===1?(n===1?'1 repeat':n+' repeats'):(n===1?'1 grain':n+' grains');
+  log.innerHTML=`<b>${what}</b> · `+(kind===1?(frozen?'Delay, frozen: it loops a slice.':'Delay: each bead is a repeat of your sound.'):fx?(frozen?'The held sound, still playing.':`Remembers the last ${+secs.toFixed(1)} s.`):(frozen?'Held. Notes still move the steady tone.':seedLine(S())));
+}
+const waveX=(w,W)=>{const a=6,cw=(W-12)/16;return a+cw/2+w*cw};
+new IntersectionObserver(es=>{for(const e of es)GR.seen=e.isIntersecting;watchGrains()}).observe($('#string'));
+$('#g-frz').onclick=()=>setVal('freeze',S().freeze?0:1,'grains');
+$('#g-play').onclick=()=>{if(HELD.has('gdemo'))return;noteOn('gdemo',60,PLAY.vel/127);setTimeout(()=>noteOff('gdemo'),1500)};
+function loopGrains(now){
+  if(isBeans(CUR)&&GR.seen&&GR.data!==GR.drawn&&(!reduced||now-GR.last>500)){GR.drawn=GR.data;GR.last=now;drawGrains()}
+}
+
 /* animation loop (only what is on screen) */
 const vis=new Set();
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?vis.add(e.target.id):vis.delete(e.target.id)));
 ['wplot','onsets','modes'].forEach(id=>io.observe($('#'+id)));let MLIVE_DRAWN=false;
 function loop(now){
   if(vis.has('wplot'))drawWander();
+  loopGrains(now);
   if(CUR==='P'&&vis.has('modes')&&!MPLAY){const ph=liveModePhase(now);if(ph!=null||MLIVE_DRAWN){drawModes(ph==null?undefined:ph);MLIVE_DRAWN=ph!=null;const held=ph!=null&&ph<.62;$('#m-lamp').className='lamp '+(held?'on':'standby');$('#m-lampt').textContent=held?'note held':'note off'}}
   if(vis.has('onsets')&&CUR==='F'){const dt=(now-FLAST)/1000;FLAST=now;if(FRUN&&!reduced){FT=(FT+dt/4)%1;drawOnsets()}}else FLAST=now;
   requestAnimationFrame(loop);

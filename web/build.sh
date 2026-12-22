@@ -77,6 +77,21 @@ $ZIG $P $T "$@" -c "$WEB/src/web_pvoice.cpp" -o "$O/PVoiceEngine.o"   # = PVoice
 $ZIG $P $T "$@" -c "$WEB/gen/ResonatorEngine.cpp" -o "$O/ResonatorEngine.o"
 $ZIG $P $T "$@" -c "$WEB/src/web_glue.cpp" -o "$O/web_glue.o"
 
+# Beans and Beans FX. The plug-in's C++20 flags. -DRandom: in the plug-ins the shim's random generator and
+# stmlib's are in different files; here they'd share a name in one .wasm, so Beads' gets its own.
+for f in $BEADS_MI_SOURCES; do
+    obj="$O/b-$(echo "${f%.cc}" | sed 's|/|_|g').o"
+    ( $ZIG c++ -std=c++17 -fno-exceptions -fno-rtti $T $CF -DRandom=BeansRandom "-I$ROOT/$BEADS_SHIM" "$@" \
+        -include "$ROOT/$BEADS_SHIM/quiet_test_build.h" -c "$ROOT/$MI/$f" -o "$obj" \
+        || { echo "build.sh: failed: $MI/$f" >&2; touch "$O/FAILED"; } ) &
+done
+wait
+for f in $BEADS_ENGINE_SOURCES web/src/web_beads.cpp; do
+    obj="$O/b-$(basename "${f%.cpp}").o"
+    $ZIG $P -std=c++20 -fno-math-errno -Wno-vla-cxx-extension $T -DRandom=BeansRandom "-I$ROOT/$BEADS_SHIM" "$@" -c "$ROOT/$f" -o "$obj"
+done
+[ ! -f "$O/FAILED" ] || { echo "build.sh: Beans compile failed" >&2; exit 1; }
+
 # Clowns: upstream's Clouds and Parasites, each with the plug-in's ClownsFirmware.cpp, then the engine.
 CL="-std=c++17 -fno-exceptions -fno-rtti $T $CF"
 for fw in clouds parasites; do
@@ -98,5 +113,5 @@ $ZIG $P $T "$@" "-I$ROOT/$CLOWNS_ENGINE_DIR" -c "$WEB/src/web_clowns.cpp" -o "$O
 if [ "$PROF" = 1 ]; then strip=""; out=$WEB/out/mi-prof.wasm
 else strip="-s"; out=$ROOT/site/mi.wasm; fi
 $ZIG c++ $T -O2 -mexec-model=reactor -Wl,--gc-sections $strip -fno-exceptions \
-    "$O"/u-*.o "$O/resample.o" "$O/PVoiceEngine.o" "$O/ResonatorEngine.o" "$O/web_glue.o" "$O"/c-*.o -o "$out"
+    "$O"/u-*.o "$O"/b-*.o "$O/resample.o" "$O/PVoiceEngine.o" "$O/ResonatorEngine.o" "$O/web_glue.o" "$O"/c-*.o -o "$out"
 echo "built ${out#$ROOT/} ($(wc -c < "$out") bytes)"

@@ -37,4 +37,10 @@ for (const [name, f] of [['tone at +6 dBFS', tone(2)], ['noise at +6 dBFS', () =
   const quiet = new PageLevel(RATE); run(quiet, 5, tone(.001), () => {}); quiet.resume();
   check(quiet.fade === 1, 'back to silence: the first note isn\'t faded');
 }
+{
+  const level = new PageLevel(RATE); let finite = true, last = null;
+  run(level, 3, t => t > 1 && t < 1 + 2 / RATE ? NaN : t > 1.5 && t < 1.5 + 2 / RATE ? Infinity : .2 * Math.sin(2 * Math.PI * 220 * t), (l, L, R) => {
+    finite = finite && L.every(Number.isFinite) && R.every(Number.isFinite); last = l.every((x, i) => x === L[i]); });
+  check(finite && last, 'a NaN and an infinity: never passed on, and the sound after them is untouched');
+}
 process.exit(bad ? 1 : 0);

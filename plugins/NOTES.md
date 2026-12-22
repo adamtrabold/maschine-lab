@@ -401,6 +401,8 @@ Vendor stays "WIP Lab"; class IDs stay unfrozen.
 |---|---|---|---|
 | P-Voice | Plaits | `Plaits.vst3` / `Plaits` | `PVoiceConfig.h kName`; `plugins/pvoice/CMakeLists.txt` |
 | R-Res | Rings | `Rings.vst3` / `Rings` | `ResonatorConfig.h kInstrumentName`; `plugins/resonator/CMakeLists.txt` |
+| Beads | Beans | `Beans.vst3` / `Beans` | `BeadsConfig.h kInstrumentName`; `plugins/beads/CMakeLists.txt`; slug in `BeadsParams.h` |
+| Beads FX | Beans FX | `BeansFX.vst3` / `BeansFX` | `BeadsConfig.h kEffectName`; the same |
 | R-Res FX | Rings FX | `RingsFX.vst3` / `RingsFX` (no space in a folder name) | `ResonatorConfig.h kEffectName`; `plugins/resonator/CMakeLists.txt` |
 
 Control labels (owner, 2026-12-19, after asking what "wander" means: "maybe random mod?" … "yeah"):
