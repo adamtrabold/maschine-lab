@@ -15,7 +15,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
-## 2026-12-22 — Clowns FX: AutoFreeze and Gaps, the strip on Freeze, 4 seconds in full quality (landing)
+## 2026-12-22 — Clowns FX: AutoFreeze and Gaps, the strip on Freeze, 4 seconds in full quality (landed, `main`; site published)
 - **What:** two knobs at the end of the table, **AutoFreeze** (54) and **Strip Frz** (55), both Off, and three longer memories at the end of the Quality
   list. New file `ClownsHolds.h`. Off, the sound is the module's, sample for sample. Spec section 9.
 - **Why:** the owner: "I actually like those additions — we just need to figure out how to make them work well" and "You can build all the stuff too".
@@ -25,7 +25,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 - **Reviewed:** `docs/reviews/2026-12-22-clowns-4.md`, rounds 3 and 4.
 - **Proof:** `clowns_checks.py` 22h; `clowns_fidelity.py` identical in every mode and quality; the page equals the plug-ins. Not tested: listening, a Maschine+, Safari.
 
-## 2026-12-22 — Clowns is only what pads can play; on/off knobs switch with a tap; two rules for every plug-in (landing)
+## 2026-12-22 — Clowns is only what pads can play; on/off knobs switch with a tap; two rules for every plug-in (landed, `main`; site published)
 - **What, plug-in:** Clowns (the instrument) is always Resonestor: no Mode knob, 52 knobs. Feedback takes Mode's place as knob 1, so page 1
   matches Clowns FX and Beans FX (the knob-order standard). LFO Phase moves to page 2, so the ADSR and jacks
   still start on page 3 with the same ids. Quality's names lose the seconds. Position (knob and jack) stays within 13 to 97 %, because the ends are silent. Blend To starts on Feedback, so the Blend jack does something. Freeze survives a new Quality.
