@@ -35,6 +35,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
     `clowns_level.js` all ok; `web/build.sh` reproduces `mi.wasm` (`ced5dd53dd53…`); no overs at the speakers in any mode; smoke
     `errors: none`, every address reopens its tab; Impeccable 22, as on `main`.
 - **Not checked:** nobody has listened, and nothing of Clowns has run on a Maschine+.
+
 ## 2026-12-22 — Publishing stamps the page's files with a version (landed, `main`; republished)
 - **What:** new `web/tools/stamp_assets.py`, run on the publish copy (`docs/BUILDING.md` §10): `param-tables.js`, `engine-worklet.js` and `mi.wasm` are loaded as `…?v=<hash>`. `site/` itself is unchanged.
 - **Why:** right after Beans went live, a browser that still held the old `param-tables.js` got the new page and an empty panel (no knobs, no pads). It would have happened with every new plug-in.
