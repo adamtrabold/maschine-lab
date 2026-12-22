@@ -204,3 +204,7 @@ Options, not recommendations.
 - Supercell's manual, and the source repos for uBurst and Typhoon, which I didn't find.
 - The three possible SuperParasites faults above.
 - Web pages were read through a summarising tool, so forum and shop points are second-hand paraphrase.
+
+## Second check: does Resonestor really make its own sound?
+
+Checked separately by reading the code (not run, not heard). Yes: a trigger starts a burst timer (`dsp/resonestor.h`, "initiate burst if trigger"), and the burst is the code's own random noise (`Random::GetFloat()`, "burst noise generation") sent into the tuned strings. It doesn't use the audio input, so exact digital silence shouldn't stop it. How it sounds, and its level and CPU, are still unknown.
