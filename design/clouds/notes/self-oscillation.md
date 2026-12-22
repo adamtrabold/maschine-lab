@@ -1,5 +1,7 @@
 # Does Clouds self-oscillate? (measured 2026-12-21)
 
+**Correction, same day: ignore the Stretch column.** Stretch is silent in the upstream copy we pin, because of an upstream bug since March 2023: `Window::Start()` in `clouds/dsp/window.h` no longer clears `done_`. Commits fbb53ba and 0e3756f each removed one of two duplicate lines, and merge d1d8839 kept neither. Checked in the file and its history. So Stretch hasn't really been tested yet.
+
 Owner's question: "It doesn't self oscillate?" Yes, once anything at all gets in. Unmodified upstream DSP, best quality, dry/wet 100 %, position 0.3, size 0.5, pitch 0, texture 0.5, no freeze, density 0.2 and 0.85, 60 s runs, level over the last 10 s, reverb 0.
 
 | What goes in | Granular | Stretch | Loop delay | Spectral |
