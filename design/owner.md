@@ -68,3 +68,4 @@
 - 2026-12-21 (names in the repo): "Put the name in the repo I just fixed it with the agent" → Clowns is final; all the names are in `README.md` on `main` now, ahead of the rename in the code
 - 2026-12-21 (status): "Plates and frings work— the others are in progress. Add a status table to the readme and make it part of operating procedure to update as you build (for all agents)" → Plates and Frings work on his Maschine+; status table in `README.md`; the rule is in `CLAUDE.md` 6, `docs/PROCESS.md` and `docs/STANDARDS.md` §8
 - 2026-12-21 (status, Frings FX): "Frings fx is fine too" → works on his Maschine+; ticked in `README.md`
+- 2026-12-21 (names): "Change names of. plaits to plates, and rings to frings"; asked what Rings FX becomes → "Frings FX"; asked whether to rename only the visible names (keeping plug-in IDs so saved projects load) or everything → "Everything, IDs too"
