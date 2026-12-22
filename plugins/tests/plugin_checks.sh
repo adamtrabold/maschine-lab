@@ -22,7 +22,7 @@
 #            Note 1), W Div (index/16; 1 bar = 3/16, 1/8 = 11/16), W Rate (log 0.02..20 Hz), W Steps
 #   Spec v1.7: Plates 53 Spread ((s+1)/2; 13 is Out>Aux); Frings 44 Odd>Even, 45 Spread; Frings FX 45 Odd>Even,
 #            46 Spread (page-1 build: Plates 54, Frings 45-46, Frings FX 46-47; tests/outputs_check.py)
-#   Clowns, Clowns FX: named in tests/clowns_checks.py (0 Mode m/5; Quality q/3 at 12, FX 13)
+#   Clowns, Clowns FX: named in tests/clowns_checks.py (FX: 0 Mode m/5; Quality q/6 at 13, Clowns q/3 at 11)
 #   hidden:  65536 pitch bend, 65537 mod wheel (CC1), 65538 channel pressure
 set -u
 # Wander's random sequence is fixed in tests (Wander.h, wanderSeed), so every run is the same.
@@ -82,12 +82,12 @@ for m in 0 1 2 3 4 5; do
     pert "Frings FX model $m" --rate 44100 --seconds 0.6 --in "$T/exc_44100.wav" --plugin "$FX" --params "0=$(n $m/5)"
 done
 for m in 0 1 2 3 4 5; do for q in 0 1 2 3; do
-    pert "Clowns mode $m quality $q" --rate 44100 --seconds 0.6 --plugin "$CL" --params "0=$(n $m/5),12=$(n $q/3),7=0.8,10=0.5" --notes "48:0:0.4:1,55:0.1:0.4:0.7"
-    pert "Clowns FX mode $m quality $q" --rate 44100 --seconds 0.6 --in "$T/exc_44100.wav" --plugin "$CF" --params "0=$(n $m/5),13=$(n $q/3),9=0.8,6=1@0.3" --notes "60:0.1:0.2:1"
+    [ "$m" != 5 ] || pert "Clowns quality $q" --rate 44100 --seconds 0.6 --plugin "$CL" --params "11=$(n $q/3),0=0.8,9=0.5" --notes "48:0:0.4:1,55:0.1:0.4:0.7"
+    pert "Clowns FX mode $m quality $q" --rate 44100 --seconds 0.6 --in "$T/exc_44100.wav" --plugin "$CF" --params "0=$(n $m/5),13=$(n $q/6),9=0.8,6=1@0.3" --notes "60:0.1:0.2:1"
 done; done
-echo "perturbed heap: Plates 8 engines x 4 modes, Frings 12 models, Frings FX 6 models, Clowns and Clowns FX 6 modes x 4 qualities"
+echo "perturbed heap: Plates 8 engines x 4 modes, Frings 12 models, Frings FX 6 models, Clowns 4 qualities, Clowns FX 6 modes x 4 qualities"
 if command -v valgrind >/dev/null; then
-    for p in "Plates:0=$(n 7/23),4=$(n 2/3)" "Plates:0=$(n 8/23),4=$(n 1/3)" "Frings:0=$(n 6/11),5=1" "Frings:0=$(n 3/11)" "FringsFX:0=1.0" "Clowns:0=1" "Clowns:0=$(n 3/5)" "ClownsFX:0=0,6=1@0.1" "ClownsFX:0=$(n 1/5)" "ClownsFX:0=$(n 4/5),0=$(n 2/5)@0.08"; do
+    for p in "Plates:0=$(n 7/23),4=$(n 2/3)" "Plates:0=$(n 8/23),4=$(n 1/3)" "Frings:0=$(n 6/11),5=1" "Frings:0=$(n 3/11)" "FringsFX:0=1.0" "Clowns:4=1" "Clowns:11=1" "ClownsFX:0=0,6=1@0.1" "ClownsFX:0=$(n 1/5)" "ClownsFX:0=$(n 4/5),0=$(n 2/5)@0.08"; do
         name=${p%%:*}; params=${p#*:}
         in=""; case "$name" in *FX) in="--in $T/exc_44100.wav" ;; esac
         valgrind -q --error-exitcode=99 --track-origins=no "$R" --rate 44100 --seconds 0.15 $in --plugin "$V/$name.vst3" \

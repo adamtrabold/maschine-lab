@@ -25,7 +25,8 @@ MODES = ['Granular', 'Stretch', 'Loop', 'Spectral', 'Oliverb', 'Resonestor']
 SECONDS = 3
 DELAY = 0.005   # Trig, gate and V/Oct reach the module 5 blocks after the key
 KNOBS = dict(position=0.37, size=0.61, density=0.83, texture=0.58, blend=0.9, spread=0.7, feedback=0.45, reverb=0.3)
-IDS = {'Clowns': dict(position=1, size=2, density=4, texture=5, freeze=6, feedback=7, blend=8, spread=9, reverb=10, quality=12),
+# Clowns has no Mode: it is Resonestor.
+IDS = {'Clowns': dict(feedback=0, position=1, size=2, density=4, texture=5, freeze=6, blend=7, spread=8, reverb=9, quality=11),
        'ClownsFX': dict(position=1, size=2, density=4, texture=5, freeze=6, blend=7, spread=8, feedback=9, reverb=10, quality=13)}
 # (pitch, start, length): single notes, then two at once (sent 2 blocks apart)
 NOTES = [(60, 0.1, 0.2), (67, 0.5, 0.3), (55, 1.0, 0.4), (62, 1.0, 0.4), (72, 2.2, 0.3)]
@@ -46,7 +47,7 @@ def main():
         write_wav(tmp + '/in.wav', 32000, x)
         for plugin, ids in IDS.items():
             fx = plugin == 'ClownsFX'
-            for mode in range(6):
+            for mode in range(6) if fx else [5]:
                 for quality in range(4):
                     for freeze in (None, 1.5):
                         for spread in ([0.7, 0.2] if mode == 5 else [0.7]):
@@ -58,7 +59,7 @@ def main():
                             for name, value in k.items():
                                 ref += ['--' + name, value]
                             bundle = os.path.join(BUILD, 'VST3', 'Release', plugin + '.vst3')
-                            knobs = [f'0={mode / 5}', f'{ids["quality"]}={quality / 3}'] + [f'{ids[n]}={v}' for n, v in k.items()]
+                            knobs = ([f'0={mode / 5}'] if fx else []) + [f'{ids["quality"]}={quality / (6 if fx else 3)}'] + [f'{ids[n]}={v}' for n, v in k.items()]
                             plug = [os.path.join(BIN, 'vst3render'), '--rate', 32000, '--block', 32, '--seconds', SECONDS, '--out', tmp + '/plg.wav']
                             if fx:
                                 ref += ['--in', tmp + '/in.wav']
@@ -83,8 +84,7 @@ def main():
                             n = min(len(a), len(b))
                             diff = np.abs(a[:n] - b[:n])
                             level = np.sqrt((a[:n] ** 2).mean())
-                            # With nothing coming in, Clowns' first five modes play only the input noise in 3 s.
-                            if diff.max() > 0 or level < (1e-3 if fx or mode == 5 else 1e-8):
+                            if diff.max() > 0 or level < 1e-3:
                                 bad += 1
                                 print(f'FAIL: {plugin} {MODES[mode]} quality {quality} freeze {freeze} spread {spread}: max difference {diff.max():.3g}'
                                       f' from {np.argmax(diff.max(1)) / 32000:.4f} s (first {np.argmax(diff.max(1) > 0) / 32000:.4f} s), level {level:.3g}')

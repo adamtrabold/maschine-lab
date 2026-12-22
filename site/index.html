@@ -269,6 +269,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 .dk-strip .n{font-size:12.5px;font-weight:600;display:block;margin-bottom:3px;font-variant-numeric:tabular-nums}
 .strip{height:44px;border:1.5px solid var(--ink);background:var(--cell);position:relative;touch-action:none;cursor:ew-resize}
 .strip i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--ink);left:0}
+.strip.home::before{content:"live";position:absolute;left:0;top:0;bottom:0;width:20%;border-right:1.5px dashed var(--rule);color:var(--ink2);font-size:12px;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .strip.ctr::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:var(--rule)}
 .dk-opts{display:grid;gap:6px}
 .dk-oct{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -368,7 +369,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <div class="slip top"><b>Sound on</b>tap first · no sound on iPhone? flip the silent switch</div>
       <div class="slip"><b>Pads</b>tap higher on a pad = louder</div>
       <div class="slip"><b>Pressure</b>hold a pad, slide up</div>
-      <div class="slip"><b>Knobs</b>drag up or down · tap a screen value for details</div>
+      <div class="slip"><b>Knobs</b>drag up or down · tap an on/off one to switch it · tap any screen value for details</div>
       <div class="slip"><b>Keys</b>1–4 · Q–R · A–F · Z–V play the pads</div>
       <div class="slip"><b>MIDI</b>a controller plays it too, with real velocity and pressure</div>
       <p class="oneline" id="k-line"></p>
@@ -827,6 +828,8 @@ function RJACKS(){return [
   ...jack('jp','POSITION jack · adds to the knob'),
   ...jack('jf','FM jack · 100% = 24 st'),
 ]}
+// Decay and LPG Colour shape the module's LPG: off in Drone, and on the engines that skip it (measured; STANDARDS 3b).
+const ownEnv=S=>S.mode===2?'does nothing in Drone':BYPASS.has(S.engine)&&!S.josrc&&'this engine has its own envelope';
 const P_PARAMS=[
   en('engine','patch.engine 0–23 · changing it resets that engine',{note:S=>engNotes(S.engine)}),
   pct('harm','patch.harmonics',{q:[4],fmt:(v,S)=>{if(NO_REDRAW)return PCT(v);if(isSixOp(S))return DX[S.engine-2][Math.min(31,Math.floor(v*1.02*32))];if(isChordEng(S.engine))return JON[Math.min(16,Math.floor(v*1.02*17))];return PCT(v)},
@@ -834,15 +837,15 @@ const P_PARAMS=[
   pct('timbre','patch.timbre',{note:()=>['Pad pressure adds to it.']}),
   pct('morph','patch.morph',{note:()=>['The touch strip adds to it.']}),
   en('mode','see “Play Mode: what a note does”'),
-  pct('decay','patch.decay (hidden setting under MORPH)'),
+  pct('decay','patch.decay (hidden setting under MORPH)',{dim:S=>ownEnv(S)}),
   bip('tenv','timbre_modulation_amount (TIMBRE attenuverter)',{fmt:(v,S)=>S.mode===2?'off':BIP(v),dim:S=>S.mode===2&&'does nothing in Drone (needs TRIG on the module)',note:S=>S.engine===7?['On Chiptune it picks the envelope shape.']:[]}),
   bip('menv','morph_modulation_amount',{fmt:(v,S)=>S.mode===2?'off':BIP(v),dim:S=>S.mode===2&&'does nothing in Drone (needs TRIG on the module)',note:S=>S.engine===15?['On Speech it sets the speed.']:[]}),
-  pct('colour','patch.lpg_colour (hidden setting under TIMBRE)',{q:[1]}),
+  pct('colour','patch.lpg_colour (hidden setting under TIMBRE)',{q:[1],dim:S=>ownEnv(S)}),
   bip('penv','frequency_modulation_amount',{q:[1],dim:S=>S.mode===2&&'forced to 0 in Drone',note:S=>S.engine===15?['On Speech it is prosody.']:[]}),
   en('voices','number of Plaits copies',{q:[1]}),
   pct('vel','how much velocity reaches LEVEL (accent + LPG)',{q:[1],note:S=>S.vel===0?['0% = the module’s own unpatched ping.']:[]}),
   bip('press','pressure × amount, added to Timbre',{q:[1,2]}),
-  pct('outaux','blend OUT → AUX (each engine’s other signal) · a blend that comes out quieter is level-matched, and can peak higher than either output',{q:[1]}),
+  pct('outaux','blend OUT → AUX (each engine’s other signal) · a blend that comes out quieter is level-matched, and can peak higher than either output',{q:[1],dim:S=>isSixOp(S)&&!S.josrc&&'the two outputs are the same on 6-Op FM'}),
   int('tune',ST,'±12 st','added to the note',{q:[1]}),
   int('bend',v=>v+' st','0–24 st','pitch-bend range',{q:[1]}),
   ...envKnobs(),pitchK(),nbaseK(),lfophK(),
@@ -866,7 +869,7 @@ const R_PARAMS=[
   pct('vel','strike strength (see Vel Target)',{fmt:(v,S)=>isPeace(S)&&S.veldst===0?'no effect':PCT(v),dim:S=>S.veldst===2?'Vel Target is Off':isPeace(S)&&S.veldst===0?'no effect on the Peace models at Vel Target Strike (they ignore the input)':false}),
   bip('press','pressure × amount, added to Damping',{q:[2]}),
   en('veldst','what velocity changes',{q:[1]}),
-  int('tune',ST,'±24 st','coarse transpose · moves the sympathetic strings’ reference',{q:[1]}),
+  int('tune',ST,'±24 st','moves the sympathetic strings’ reference, not the pitch you play',{q:[1],dim:S=>S.model===0&&'does nothing on Modal'}),
   int('bend',v=>v+' st','0–24 st','→ performance_state.fm',{q:[1]}),
   ...wander('Position and Brightness'),
   en('clip','hard clip at full scale, like the module’s 16-bit output',{note:S=>S.clip?['On: peaks are cut where the module cuts them.']:['Off: can go over full scale.']}),
@@ -887,8 +890,8 @@ const F_PARAMS=[
   int('bend',v=>v+' st','0–24 st (not in spec)','only does something if MIDI arrives',{q:[1,3],dim:()=>'only if MIDI arrives'}),
   ...wander('Position and Brightness'),
   en('clip','hard clip at full scale, like the module’s 16-bit output',{note:S=>S.clip?['On: peaks are cut where the module cuts them.']:['Off: can go over full scale.']}),
-  en('strum','what strums: hits in the input · the clock · only MIDI'),
-  {id:'srate',t:'c',fmt:rateFmt,range:'left: 8 bars–1/32 · right: 0.02–20 Hz',dsp:'clock for Strum Clock',dim:S=>S.strum!==1&&'only when Strum is Clock'},
+  en('strum','what strums: hits in the input · the clock · only MIDI',{dim:S=>S.voices===0&&'only with Polyphony 2 or more'}),
+  {id:'srate',t:'c',fmt:rateFmt,range:'left: 8 bars–1/32 · right: 0.02–20 Hz',dsp:'clock for Strum Clock',dim:S=>S.voices===0?'only with Polyphony 2 or more':S.strum!==1&&'only when Strum is Clock'},
   ...envKnobs(),lfophK(),
   ...RJACKS(),
   en('phold','after a MIDI note: On keeps its pitch until the next note · Off goes back to the Note knob on release',{q:[3],note:S=>S.phold?['On: like a sequencer holding V/OCT. The Note knob applies before any MIDI. Turning it On later brings back the last MIDI pitch, even one played while it was Off.']:['Off: the pitch returns to the Note knob when the last key is let go.']}),
@@ -1079,7 +1082,7 @@ function buildScreens(){
       const p=prm(id);
       w.innerHTML=`<div class="nm">${p.name}</div><div class="vl"></div>`;
       c.appendChild(knobSVG());
-      c.tabIndex=0;c.setAttribute('role','slider');c.setAttribute('aria-label',p.name);
+      c.tabIndex=0;c.setAttribute('role',isSwitch(p)?'switch':'slider');c.setAttribute('aria-label',p.name);
       const moved=FB&&((PAGE===0&&sc*4+i===PL[CUR].fb.slot)||(PAGE===1&&sc*4+i===0));
       if(moved)w.classList.add('moved');
       attachKnob(c,p);attachKnob(w,p,true);wc.appendChild(w);kr.appendChild(c);cells.push({c,w,p});
@@ -1106,7 +1109,7 @@ function updScreens(){
     const v=st[p.id];const t=p.fmt(v,st);w.querySelector('.vl').textContent=t;if(isBeans(CUR)||PL[CUR].tight)fitText(w.querySelector('.vl'));updKnob(c.querySelector('svg'),p,v);
     const d=p.dim&&p.dim(st);w.classList.toggle('dim',!!d);c.classList.toggle('dim',!!d);
     w.classList.toggle('sel',p.id===SEL);c.classList.toggle('sel',p.id===SEL);
-    c.setAttribute('aria-valuetext',t);
+    if(isSwitch(p))c.setAttribute('aria-checked',!!v);else c.setAttribute('aria-valuetext',t);
   }
   const e=$('#engline');
   if(isBeans(CUR)){e.innerHTML=CUR==='BX'&&inDelay(st)?'<b>Delay</b> · Your sound repeats. '+kn('BX','dens')+' sets the time; pads or a clock on Seed can set it too.':'<b>Grains</b> · '+seedLine(st);return}
@@ -1114,20 +1117,24 @@ function updScreens(){
   else if(CUR==='P'){e.innerHTML=`<b>${ENG[st.engine]}</b> · `+(engNotes(st.engine).join(' ')||'Uses the LPG. Nothing else changes.')}
   else{const m=PL[CUR].byId.model.list[st.model];e.innerHTML=`<b>${m}</b> · `+(modelNotes(st.model).join(' ')||'Nothing else changes.')}
 }
+// An on/off knob switches with one tap, on the knob or on its screen, in every plug-in (docs/STANDARDS.md 6). Dragging works too.
+const isSwitch=p=>!!p.list&&p.list.length===2&&p.list[0]==='Off'&&p.list[1]==='On';
 function attachKnob(c,p,isCell){
+  const flip=isSwitch(p)?()=>setVal(p.id,S()[p.id]?0:1,'knob'):null;if(flip)c.style.cursor='pointer';
   let y0=0,n0=0,moved=false,id=null,lastTap=0,lastX=0,lastY=0;
   c.addEventListener('dblclick',ev=>ev.preventDefault());
   c.addEventListener('pointerdown',ev=>{id=ev.pointerId;c.setPointerCapture(id);y0=ev.clientY;n0=norm(p,S()[p.id]);moved=false;if(SEL!==p.id){SEL=p.id;buildInsp();updScreens()}});
-  c.addEventListener('pointermove',ev=>{if(id!==ev.pointerId)return;const dy=y0-ev.clientY;if(Math.abs(dy)>4)moved=true;if(!moved)return;
+  c.addEventListener('pointermove',ev=>{if(id!==ev.pointerId)return;const dy=y0-ev.clientY;if(Math.abs(dy)>(flip?12:4))moved=true;if(!moved)return;   // a finger slips more than 4 px
     // full range = 420 px on touch, 240 px with a mouse; hold Shift (desktop) for 4× finer
     const span=(ev.pointerType==='touch'?420:240)*(ev.shiftKey?4:1);
     const v=fromNorm(p,n0+dy/span);if(v!==S()[p.id])setVal(p.id,v,'knob')});
   const end=ev=>{if(id!==ev.pointerId)return;id=null;
-    if(ev.type==='pointerup'&&!moved){const t=performance.now();
+    if(ev.type==='pointerup'&&!moved){if(flip){flip();return}const t=performance.now();
       if(t-lastTap<320&&Math.abs(ev.clientX-lastX)<30&&Math.abs(ev.clientY-lastY)<30){setVal(p.id,p.def,'reset');if(!isCell)buildInsp();lastTap=0;return}
       lastTap=t;lastX=ev.clientX;lastY=ev.clientY}};
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
   if(isCell)return;
+  if(flip)c.addEventListener('keydown',ev=>{if(ev.key!==' '&&ev.key!=='Enter')return;ev.preventDefault();ev.stopPropagation();if(!ev.repeat)flip()});
   c.addEventListener('keydown',ev=>{const step=p.t==='e'||p.t==='i'?1/((p.list?p.list.length:p.max-p.min+1)-1):0.01;let n=norm(p,S()[p.id]);if(ev.key==='ArrowUp'||ev.key==='ArrowRight')n+=step;else if(ev.key==='ArrowDown'||ev.key==='ArrowLeft')n-=step;else return;ev.preventDefault();SEL=p.id;setVal(p.id,fromNorm(p,n),'key');buildInsp()});
   c.addEventListener('focus',()=>{if(SEL!==p.id){SEL=p.id;buildInsp();updScreens()}});
 }
@@ -1683,7 +1690,7 @@ function noteOn(src,pitch,vel,pad){
   pitch=Math.max(0,Math.min(127,pitch));vel=Math.max(1/127,Math.min(1,vel));
   const pl=target(),id=NID++;
   HELD.set(src,{pitch,id,pl,pad,p:0});
-  post({t:'on',pl,pitch,id,vel});const moved=PL[pl].last!==pitch;PL[pl].last=pitch;if(moved&&pl==='C'&&CUR==='C')updScreens();
+  post({t:'on',pl,pitch,id,vel});
   PLAY.gate=true;PLAY.note=pitch;PLAY.vel=Math.round(vel*127);
   if(pl==='P'){VHELD.add(pitch);VEV.push({on:true,note:pitch,id});if(VEV.length>16)VEV=VEV.slice(-16);if(CUR==='P')drawVroll();liveMode(true)}
   else if(isBeans(pl)){}   // the engine's own grains are drawn (GRAINS below)
@@ -1778,7 +1785,7 @@ function attachStrip(el,spring,set){
 }
 function updStrips(){
   $('#dk-bend i').style.left=((PLAY.bend+1)/2*100)+'%';$('#dk-bendv').textContent=(PLAY.bend>=0?'+':MINUS)+Math.abs(PLAY.bend).toFixed(2);
-  $('#dk-strip i').style.left=(PLAY.strip/127*100)+'%';$('#dk-stripv').textContent=PLAY.strip;
+  $('#dk-strip i').style.left=(PLAY.strip/127*100)+'%';{const w=PL[CUR].stripNote?PL[CUR].stripNote():'';$('#dk-stripv').textContent=PLAY.strip+(w?' · '+w:'');$('#dk-strip').classList.toggle('home',!!w)}
   $('#dk-bend').setAttribute('aria-valuenow',PLAY.bend.toFixed(2));$('#dk-strip').setAttribute('aria-valuenow',PLAY.strip);
 }
 
@@ -1876,7 +1883,7 @@ function onEngine(m){
   if(m.t==='ready'){AUD.ready=true;updStat()}
   else if(m.t==='error'){AUD.err='Engine stopped: '+m.msg;updStat()}
   else if(m.t==='stats'){AUD.load=m.load;AUD.peak=m.peak;AUD.trim=m.trim;updStat()}
-  else if(m.t==='held')clownsHeld(m.on);
+  else if(m.t==='held')clownsHeld(m.by);
   else if(m.t==='voice'){const e=VEV.find(o=>o.on&&o.id===m.id);if(e&&m.voice>=0){e.v=m.voice;if(CUR==='P')drawVroll()}}
   else if(m.t==='picture'){GR.data=m.data;GR.pl=m.pl}
   else if(m.t==='waves')GR.waves=m.waves
@@ -2114,7 +2121,7 @@ function deckPlugin(k){
   $('#dk-jhow').textContent=PL[k].howName?PL[k].howName:k==='P'?'modes and voices':k==='R'?'strum':isBeans(k)?'grains':'effect chain';
   post({t:'active',pl:k});if(!isFx(k))smpStopAll();routeInputs();
   if(isFx(k)&&AUD.on&&AUD.src==='loop'&&!TR.playing)setTransport(true);
-  updSrc();updStat();
+  updStrips();updSrc();updStat();
 }
 
 /* ================= plug-in switching + wiring ================= */
@@ -2203,7 +2210,7 @@ function drawHow(){
   if(CUR==='F'){buildChain();drawOnsets()}
   if(isBeans(CUR)){labelGrains();drawGrains()}
 }
-listeners.push(src=>{pushRoles(CUR);if(CUR==='P')updStat();updScreens();updInsp();updWires();updWctl();drawHow();if(CUR==='BX')updSrc();if(src==='mode'||src==='egrid'||src==='voices'||src==='poly'||src==='fpoly'){/* keep inspector on the knob */}});
+listeners.push(src=>{pushRoles(CUR);if(CUR==='P')updStat();updScreens();updStrips();updInsp();updWires();updWctl();drawHow();if(CUR==='BX')updSrc();if(src==='mode'||src==='egrid'||src==='voices'||src==='poly'||src==='fpoly'){/* keep inspector on the knob */}});
 document.querySelectorAll('nav [data-pl]').forEach(b=>b.addEventListener('click',()=>{setPlugin(b.dataset.pl)}));
 const fbToggle=()=>{FB=!FB;$('#fbsw').classList.toggle('on',FB);$('#fbsw').setAttribute('aria-checked',FB);if(!pagesFor(CUR)[PAGE].includes(SEL))SEL=pagesFor(CUR)[PAGE][0];buildScreens();buildInsp()};
 $('#fbrow').addEventListener('click',e=>{e.preventDefault();fbToggle()});

@@ -20,7 +20,7 @@
 //   {t:'ping', n}                                 answered with {t:'pong', n} (all earlier messages are applied)
 // Messages out: {t:'picture', pl, data} (bd_picture() in web/src/web_beads.cpp) · {t:'waves', waves} (once) ·
 //   {t:'ready'} · {t:'voice', id, voice} · {t:'strum', pl, voice, poly, src} · {t:'stats', load, peak, midi, trim} ·
-//   {t:'held', on} (Clowns)
+//   {t:'held', by} (Clowns: who holds the sound, 0 nobody)
 "use strict";
 
 // The plug-ins' parameter tables (param-tables.js, generated from the plug-ins' exported tables).
@@ -42,7 +42,7 @@ const NO_KNOB = {
   // Bank, Velocity, Key/Fixed, Bend or Drone. Neither engine reads the other one's.
   B: { 6: 0, 15: 0, 37: 0, 38: 0, 39: 0 },
   BX: { 7: 0, 16: 0, 49: 0, 50: 0, 51: 0 },
-  C: { 16: 0 },   // Clowns has no In Gain (ClownsEngine.h)
+  C: { 0: 5, 16: 0 },   // Clowns is always Resonestor and has no In Gain (ClownsParams.h)
   G: {},
 };
 // Each role's starting value, by role number: the default of the knob that drives it, else NO_KNOB.
@@ -231,7 +231,7 @@ class Host {
     } else if (PREFIX[pl] === 'cl') {
       L.set(this.f32(x.cl_out_l(this.h[pl]), n)); R.set(this.f32(x.cl_out_r(this.h[pl]), n));
       const s = this.i32(x.cl_status(this.h[pl]), 2);
-      if (this.held !== s[1]) { this.held = s[1]; this.out.push({ t: 'held', on: !!s[1] }); }   // the Freeze light
+      if (this.held !== s[1]) { this.held = s[1]; this.out.push({ t: 'held', by: s[1] }); }   // the Freeze light
     } else {
       L.set(this.f32(x.rr_out_l(this.h[pl]), n)); R.set(this.f32(x.rr_out_r(this.h[pl]), n));
       const s = this.i32(x.rr_status(this.h[pl]), 20);

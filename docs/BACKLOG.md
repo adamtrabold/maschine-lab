@@ -43,9 +43,9 @@ at edb3122 plus this round's fixes).
    the panel is dead. Since **bef6830** the page logs a clear console error and the worklet says
    what it needs; whether the page should also *show* a message is a *design call*. (final B)
 
-- **Clowns drones can go over full scale.** Granular, Density 20 %, Feedback 100 %: the engine peaks at
+- **Clowns FX drones can go over full scale.** Granular, nothing coming in, Density 20 %, Feedback 100 %: the engine peaks at
   -1.2 dBFS at its own 32 kHz, but +5.0 dBFS after conversion to 44.1 kHz (+4.9 at 48). Render:
-  `vst3render --rate 44100 --seconds 12 --plugin Clowns.vst3 --params "0=0,4=0.2,7=1" --out x.wav`. The
+  `vst3render --rate 44100 --seconds 12 --in silence.wav --plugin ClownsFX.vst3 --params "0=0,4=0.2,9=1" --out x.wav`. The
   clipped wave swings past its samples between them. The web page turns it down (`PageLevel`); on the Maschine+
   it is as the module. Whether to change that is a *design call* for the owner. (2026-12-21; review 1)
 - **Clowns: a step can still follow a mode change, after the fade.** Clowns FX with a steady 110 Hz tone (level 0.3):
@@ -71,22 +71,30 @@ at edb3122 plus this round's fixes).
   undefined: 0 on the module's ARM chip, unshifted on x86 and WebAssembly. About 1 in 32 splice candidates. From
   reading, not measured on ARM; `clowns_fidelity.py` can't see it. (Clowns review 1, 2026-12-21)
 
-- **Clowns: pads are silent in five of the six modes.** The module works on what's plugged in, and nothing is. Only Resonestor plays
-  notes; a drone needs C4 (Spectral excepted). `design/clowns/spec.md` section 3. *Owner's call* whether pads get a sound source. (owner, 2026-12-22)
+- **Clowns plays an octave low in both lo-fi qualities** (key 60 plays 48.0): the module runs at half the rate with the same string
+  lengths. Kept as the module; a pad that plays the wrong octave is odd in an instrument. *Design call.* (2026-12-22)
+- **Frings' Tune doesn't tune.** The notes you play keep their pitch at any Tune (measured on 8 models: A3 stays 220 Hz); it only moves the reference
+  string, as the module does with V/OCT patched. On Modal, the default, it does nothing at all. Plates' Tune does transpose, so one name means two
+  things (STANDARDS 4, rule 7), and since spec v1.9 it's on page 1. *Owner's call:* make it transpose, or give the page-1 spot back. (2026-12-22)
+- **Two Plates sounds die in Drone** (STANDARDS 3b): 5 of the 32 patches of 6-Op FM 2 (17, 26, 27, 28, 32; the default Harmonics lands on 17), and
+  Speech with Morph at 100 %. As the module. *Design call.* (2026-12-22)
+- **Check Beans against STANDARDS 3b** (no setting that does nothing, owner 2026-12-22): every mode and knob, measured as Clowns' were. Plates, Frings and
+  Frings FX were checked 2026-12-22: every knob does something in some setting; what's left is the two items above.
 
-- **The page is 3 px too wide at 390 px** on Plates: the Random Mod tempo number (`#w-bpmv`) sticks out. (2026-12-22)
+- **Clowns FX, Loop: a click each time AutoFreeze or the strip catches** (0.09 on a steady 0.3 tone; the module's Freeze makes 0.15). Listen first; a short
+  fade around the catch would hide it. (Clowns review 4, 2026-12-22)
+- **Clowns FX: the very end of the strip can be almost silent on a saved 4 s sound.** Granular, 4s Stereo, frozen at 4.6 s: -57 dB at 100 %, -21 at 97 %;
+  frozen 0.2 s earlier or later it's fine. Look at the oldest loudness bins (`Firmware::loudness()`). (Clowns review 4, 2026-12-22)
+- **Spectral's overlap can overflow** on extreme sound: `ClownsFirmware.cpp` `overlap()`, -2147483648 + -1, as in Mutable's `stft.cc`; that sample clips to the
+  wrong side. (Clowns review 4, 2026-12-22)
+- **Clowns FX's Density text "100% random" doesn't fit its screen on a phone** (Clowns review 4). (2026-12-22)
 
 ## Open tasks
 
-- **Longer recording in Clowns must still open today's projects.** A frozen recording is saved with the size of its
-  memory (section `REC1`, version 1), and a build with another size opens it unfrozen. So the change that
-  makes the memory longer has to convert version 1. (2026-12-22)
 - **Beans and Clowns still do some things twice.** They share the saved section (`StateSection.h`) and the rate adapters. Kept
   apart, because sharing them would change Beans or do nothing for Clowns: how a loaded recording reaches the
   audio thread (Beans swaps in a new engine, Clowns fills a slot), and `MultiRateAdapter` (Clowns has one rate). With no
   recording to load, Beans turns its Freeze knob Off and Clowns leaves it On, unfrozen: a *design call*. (2026-12-22)
-- **Owner: should Clowns offer Oliverb at all?** It is a reverb, so with nothing coming in it is silent
-  (spec section 3). The page says so; the Maschine+ can't. *Design call.* (review 1, 2026-12-21)
 
 ### Fixed on `fix/code` (final review, 2026-12-21; merged into `fix/docs`)
 Move to "Done" once `fix/code` lands on `main`.
@@ -299,7 +307,7 @@ Move to "Done" once `fix/code` lands on `main`.
     2026-12-21: keep both as built while the owner looks at the stills. (`beans/web`)
 93. **Where plug-ins still differ from the knob-order rules** (`STANDARDS` §4 "Knob order"). Plates, Frings and Frings FX
     follow them since spec v1.9 (2026-12-22). What's left needs the owner's word: **Clowns, Clowns FX:** patching starts
-    on page 3, with Blend; Clowns' Dry/Wet is on page 2. **Names:** V/Oct (Clowns) is Key/Fixed everywhere else; In Gain
+    on page 3, with Blend. **Names:** V/Oct (Clowns) is Key/Fixed everywhere else; In Gain
     (Clowns FX) is Input Gain elsewhere; a jack's LFO shape is "LFO" on Beans and "Shape" elsewhere. **One name, two
     things:** Spread (Clowns), and Position (Frings: where the string is struck; Clowns: where in the recording). The
     order is `displayOrder` only, safe for saves. (owner, 2026-12-22)

@@ -97,8 +97,8 @@ of the unmodified classes), `BeadsCore.*` (the module's two halves and what Free
 (settings that crash upstream's delay mode) and `GateClock.h` (sample-exact clocks). Its engine is a library
 (`beads_engine`) that the tools and tests also link.
 
-`plugins/clowns/` has two more: `ClownsFirmware.*` (the module's engine behind one interface, compiled once for
-Mutable's Clouds and once for Parasites) and `ClownsRecording.h` (what Freeze holds, between the threads and in the project).
+`plugins/clowns/` has three more: `ClownsFirmware.*` (the module's engine behind one interface, compiled once for
+Mutable's Clouds and once for Parasites), `ClownsHolds.h` (AutoFreeze, Gaps and the strip on Freeze) and `ClownsRecording.h` (what Freeze holds, between the threads and in the project).
 
 An effect whose DSP changes its own sample rate uses `core/engine/MultiRateAdapter.h`: one
 `ProcessorAdapter` per rate, all made in `prepare()`, at one reported latency.
@@ -151,7 +151,7 @@ Breaking these breaks people's projects.
   `web/tools/make_param_tables.py` maps that build's layout for the page). The knob order on the device is separate (`displayOrder`), so knobs can
   move between pages without touching IDs.
 - **Class IDs** (`PluginInfo::classId`) and the **state magic** (the tag: `PLTS`, `FRNG`, `FRFX`, `BEAD`, `BDFX`,
-  `CLWN`, `CLFX`).
+  `CLNS`, `CLFX`).
   The owner changed the first three once, knowingly, with the names (2026-12-21: "Everything, IDs too",
   "Change it too"; the tags were `PVOI`, `RRES`, `RRFX`), so saves of the earlier builds don't load.
 - **The meaning of a stored value.** If a range or a list changes meaning, raise

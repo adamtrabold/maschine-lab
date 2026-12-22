@@ -26,7 +26,10 @@ using lab::params::Scale;
 #endif
 
 inline constexpr const char *kModeNames[kNumModes] = {"Granular", "Stretch", "Loop", "Spectral", "Oliverb", "Resonestor"};
-inline constexpr const char *kQualityNames[4] = {"1s Stereo", "2s Mono", "4s Lofi St", "8s Lofi Mo"};
+inline constexpr const char *kQualityNames[Firmware::kNumQualities] = {"1s Stereo", "2s Mono", "4s Lofi St", "8s Lofi Mo",   // the module's
+                                                                     "4s Stereo", "4s Mono", "8s Lofi St"};
+inline constexpr const char *kAutoFreezeNames[kNumAutoFreeze] = {"Off", "4 bars", "2 bars", "1 bar", "1/2", "Gaps"};
+inline constexpr const char *kStringQualityNames[4] = {"Stereo", "Mono", "Lofi St", "Lofi Mo"};   // Clowns records nothing
 inline constexpr const char *kBlendToNames[4] = {"Dry/Wet", "Spread", "Feedback", "Reverb"};
 inline constexpr const char *kOffOnNames[2] = {"Off", "On"};
 
@@ -61,12 +64,16 @@ inline constexpr P kFeedbackRow = percentRow("Feedback", 0, kRoleFeedback);
 inline constexpr P kSpreadRow = percentRow("Spread", 0.5, kRoleSpread);
 inline constexpr P kReverbRow = percentRow("Reverb", 0, kRoleReverb);
 inline constexpr P kBlendToRow = listRow("Blend To", 3, kBlendToNames, 0, kRoleBlendTo);
-inline constexpr P kQualityRow = listRow("Quality", 3, kQualityNames, 0, kRoleQuality);
+// Clowns' Blend jack starts on Feedback (harmonics, at 0): Dry/Wet starts full, where a cable could only turn it down.
+inline constexpr P kStringBlendToRow = listRow("Blend To", 3, kBlendToNames, 2, kRoleBlendTo);
+inline constexpr P kQualityRow = listRow("Quality", Firmware::kNumQualities - 1, kQualityNames, 0, kRoleQuality);
 
-constexpr std::array<P, 7> panelRows(int startMode)   // ids 0-6
+inline constexpr P kModeRow = listRow("Mode", kNumModes - 1, kModeNames, kEffectStartMode, kRoleMode);
+inline constexpr P kStringQualityRow = listRow("Quality", 3, kStringQualityNames, 0, kRoleQuality);
+
+constexpr std::array<P, 6> panelRows()   // 1-6 in both
 {
     return {{
-        listRow("Mode", kNumModes - 1, kModeNames, startMode, kRoleMode),
         percentRow("Position", 0.5, kRolePosition),
         percentRow("Size", 0.5, kRoleSize),
         // Saved as the pot's travel, not as semitones.
@@ -98,25 +105,27 @@ constexpr auto blendJackRows(const char *const (&sources)[SourceCount])   // ids
 inline constexpr rows::EnvelopeRoles kEnvelopeRoles = {kRoleEnvAttack, kRoleEnvDecay, kRoleEnvSustain, kRoleEnvRelease};
 
 enum InstrumentParamId : int32_t {
-    kInMode, kInPosition, kInSize, kInPitch, kInDensity, kInTexture, kInFreeze, kInFeedback,          // page 1
-    kInDryWet, kInSpread, kInReverb, kInBlendTo, kInQuality, kInVOct, kInNoteBase, kInBend,           // page 2
+    // No Mode: Clowns is Resonestor, the one mode that notes play with nothing coming in (ClownsConfig.h).
+    // Feedback has its place, so page 1 is Clowns FX's knob for knob (docs/STANDARDS.md, "Knob order").
+    kInFeedback, kInPosition, kInSize, kInPitch, kInDensity, kInTexture, kInFreeze, kInDryWet,        // page 1
+    kInSpread, kInReverb, kInBlendTo, kInQuality, kInVOct, kInNoteBase, kInBend, kInLfoPhase,         // page 2
     kInEnvAttack, kInBlendJack = kInEnvAttack + 4,                                                    // page 3
     kInJacks = kInBlendJack + 4,                                                                      // pages 4-7
-    kInLfoPhase = kInJacks + 7 * 4,                                                                   // 52
+    kInJacksEnd = kInJacks + 7 * 4 - 1,                                                               // 51
 #if LAB_PAGE1_PATCH
-    kInPatch,                                                                                         // 53, page-1 build only
+    kInPatch,                                                                                         // 52, page-1 build only
 #endif
     kNumInstrumentParams
 };
 inline const auto kInstrumentParams = lab::params::concat(
-    panelRows(kInstrumentStartMode),
-    std::array{kFeedbackRow, kDryWetRow, kSpreadRow, kReverbRow, kBlendToRow, kQualityRow},   // 7-12
-    kVOctRows,                                                                                // 13-14
-    rows::bendRange(kRoleBendRange),                                                          // 15
+    std::array{kFeedbackRow}, panelRows(),                                                    // 0-6
+    std::array{kDryWetRow, kSpreadRow, kReverbRow, kStringBlendToRow, kStringQualityRow},     // 7-11
+    kVOctRows,                                                                                // 12-13
+    rows::bendRange(kRoleBendRange),                                                          // 14
+    rows::lfoPhase(kRoleLfoPhase),                                                            // 15
     rows::envelope(kEnvelopeRoles),                                                           // 16-19
     blendJackRows(lab::mi::kSrcNamesOff),                                                     // 20-23
-    jackRowsAfterBlend(lab::mi::kSrcNamesOff),                                                // 24-51
-    rows::lfoPhase(kRoleLfoPhase)                                                             // 52
+    jackRowsAfterBlend(lab::mi::kSrcNamesOff)                                                 // 24-51
 #if LAB_PAGE1_PATCH
     , std::array{listRow("Patch", kNumPatchPresets - 1, patchNames(), 0, kRolePatch)}
 #endif
@@ -130,13 +139,14 @@ enum EffectParamId : int32_t {
     kFxJacks = kFxBlendJack + 4,                                                                      // pages 4-7
     kFxLfoPhase = kFxJacks + 7 * 4,                                                                   // 52
     kFxBend,                                                                                          // 53
+    kFxAutoFreeze, kFxStripFreeze,                                                                    // 54-55
 #if LAB_PAGE1_PATCH
-    kFxPatch,                                                                                         // 54, page-1 build only
+    kFxPatch,                                                                                         // 56, page-1 build only
 #endif
     kNumEffectParams
 };
 inline const auto kEffectParams = lab::params::concat(
-    panelRows(kEffectStartMode),
+    std::array{kModeRow}, panelRows(),                                                        // 0-6
     std::array{kDryWetRow, kSpreadRow, kFeedbackRow, kReverbRow, kBlendToRow,                 // 7-11
                P{"In Gain", "In Gain", "dB", Scale::Linear, Display::DecibelValue, -18, 6, 0, 0, nullptr, kRoleInGain},
                kQualityRow},                                                                  // 12-13
@@ -145,7 +155,9 @@ inline const auto kEffectParams = lab::params::concat(
     blendJackRows(lab::mi::kSrcNamesFx),                                                      // 20-23
     jackRowsAfterBlend(lab::mi::kSrcNamesFx),                                                 // 24-51
     rows::lfoPhase(kRoleLfoPhase),                                                            // 52
-    rows::bendRange(kRoleBendRange)                                                           // 53
+    rows::bendRange(kRoleBendRange),                                                          // 53
+    std::array{listRow("AutoFreeze", kNumAutoFreeze - 1, kAutoFreezeNames, kAutoOff, kRoleAutoFreeze),   // 54
+               listRow("Strip Frz", 1, kOffOnNames, 0, kRoleStripFreeze)}                      // 55
 #if LAB_PAGE1_PATCH
     , std::array{listRow("Patch", kNumFxPatchPresets - 1, patchNames(), 0, kRolePatch)}
 #endif
@@ -154,24 +166,23 @@ static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kEffectParams)>> ==
 
 /// ID order, 8 per page. With the page-1 fallback, Patch takes slot 8 and Texture moves to the
 /// front of page 2 (spec section 6). `patch` -1: a normal build.
-constexpr auto makeDisplayOrder(int count, int patch)
+constexpr auto makeDisplayOrder(int count, int patch, int texture)
 {
     std::array<uint32_t, lab::params::kMaxParams> order{};
     int n = 0;
     for (int i = 0; i < count; ++i) {
-        if (i == patch || (patch >= 0 && i == kInTexture))
+        if (i == patch || (patch >= 0 && i == texture))
             continue;
         order[n++] = static_cast<uint32_t>(i);
         if (patch >= 0 && i == 7) {
             order[n++] = static_cast<uint32_t>(patch);
-            order[n++] = static_cast<uint32_t>(kInTexture);
+            order[n++] = static_cast<uint32_t>(texture);
         }
     }
     return order;
 }
-static_assert(int(kInTexture) == int(kFxTexture));
-inline constexpr auto kInstrumentDisplayOrder = makeDisplayOrder(kNumInstrumentParams, LAB_PAGE1_PATCH ? kInLfoPhase + 1 : -1);
-inline constexpr auto kEffectDisplayOrder = makeDisplayOrder(kNumEffectParams, LAB_PAGE1_PATCH ? kFxBend + 1 : -1);
+inline constexpr auto kInstrumentDisplayOrder = makeDisplayOrder(kNumInstrumentParams, LAB_PAGE1_PATCH ? kInJacksEnd + 1 : -1, kInTexture);
+inline constexpr auto kEffectDisplayOrder = makeDisplayOrder(kNumEffectParams, LAB_PAGE1_PATCH ? kFxStripFreeze + 1 : -1, kFxTexture);
 static_assert(kNumInstrumentParams <= lab::params::kMaxParams && kNumEffectParams <= lab::params::kMaxParams);
 static_assert(lab::params::isValidDisplayOrder(std::span<const uint32_t>(kInstrumentDisplayOrder.data(), kNumInstrumentParams),
                                                kNumInstrumentParams));
@@ -200,7 +211,8 @@ inline bool formatForMode(int32_t role, int mode, float value, char *text, size_
             return false;
         snprintf(text, size, "%s", kChordNames[chordAt(value)]);
         return true;
-    case kRoleDryWet: return mode == kResonestor && with("dist");
+    case kRoleDryWet:   // clean at both ends (the knob's 1.05x curve reaches them at 2.4 and 97.6 %)
+        return mode == kResonestor && with(value < 0.024f || value > 0.976f ? "clean" : "dist");
     case kRoleSpread: return mode == kOliverb && with("diff");
     case kRoleFeedback: return mode == kOliverb ? with("rate") : mode == kResonestor && with("harm");
     case kRoleReverb: return mode == kOliverb ? with("depth") : mode == kResonestor && with("scat");
@@ -208,11 +220,11 @@ inline bool formatForMode(int32_t role, int mode, float value, char *text, size_
     }
 }
 
-// Class IDs: random, new for these two.
+// Class IDs: random. Clowns got a new one on 2026-12-22, when Mode went and every ID moved.
 inline const lab::params::PluginInfo kInstrumentInfo = {
     "clowns", kInstrumentName, lab::params::kVendor, "Instrument|Synth", /*effect*/ false,
-    {0xF29BDA98, 0xB9DDA677, 0xEA9ACA22, 0xA74D9EBF},
-    lab::params::fourCharCode('C', 'L', 'W', 'N'), /*stateVersion*/ 1,
+    {0x1783E7C8, 0x0472DF4B, 0xD79ADFAA, 0x8F2543AF},
+    lab::params::fourCharCode('C', 'L', 'N', 'S'), /*stateVersion*/ 1,
     kInstrumentParams, std::span<const uint32_t>(kInstrumentDisplayOrder.data(), kNumInstrumentParams),
 };
 inline const lab::params::PluginInfo kEffectInfo = {

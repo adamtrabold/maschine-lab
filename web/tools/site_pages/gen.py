@@ -16,7 +16,7 @@ from svg import chain, legend, Svg, WARN, E, draw, arrow_between
 import incmap
 from css import page_css
 
-DESCRIBES = 'f561eab'   # update together with the pages when the code they describe changes
+DESCRIBES = '217076f'   # update together with the pages when the code they describe changes
 CODE_PATHS = ['plugins', 'web', 'site/index.html', 'site/engine-worklet.js', 'site/clowns.js', 'site/param-tables.js', 'site/mi.wasm',
               ':(exclude)web/tools/site_pages', ':(exclude,glob)**/*.md']   # notes and docs don't count as code
 
@@ -175,7 +175,7 @@ clowns_flow = [
                  ref=f"{R(CL+'ClownsConfig.h','constexpr int kChangeFadeBlocks')} · {R(CL+'ClownsEngine.cpp','bool Engine::applyChanges()')}"),
             dict(t=['ClownsRecording.h'], s=['held sound ↔ the saved project, no locks'],
                  ref=f"{R(CL+'ClownsEngine.h','RecordingSlot saved_;')} · {R(CL+'ClownsEngine.cpp','void Engine::keepRecording()')}")]),
-    dict(a='ClownsFirmware.h', t=['ClownsFirmware.cpp, built twice'], s=['one runs at a time, chosen by Mode;', 'spreads Spectral’s work over blocks'],
+    dict(a='ClownsFirmware.h', t=['ClownsFirmware.cpp, built twice'], s=['one runs at a time: by Mode, or Resonestor in Clowns;', 'spreads Spectral’s work over blocks'],
          ref=f"{R(CL+'ClownsEngine.h','Firmware &firmware()')} · {R(CL+'CMakeLists.txt','foreach(firmware clouds parasites)')}"),
     dict(split=[
         ('Modes 1–4', [dict(k='up', t=['Mutable’s Clouds'], s=['Granular, Stretch,', 'Loop, Spectral'], ref=R(CL+'ClownsFirmware.cpp', 'std::unique_ptr<Firmware> makeClouds()'))]),
@@ -360,7 +360,7 @@ def statefig():
         s.text(x + cw / 2, y + 32, sz, size=11, anchor='middle')
         x += cw + 4
     y += 52
-    s.text(10, y + 6, 'PluginInfo: PLTS · FRNG · FRFX v2; BEAD · BDFX, CLWN · CLFX v1', size=11.5)
+    s.text(10, y + 6, 'PluginInfo: PLTS · FRNG · FRFX v2; BEAD · BDFX, CLNS · CLFX v1', size=11.5)
     y += 17
     s.text(10, y + 6, 'Beans and Clowns add a section after them: what Freeze holds', size=11.5)
     y += 22
@@ -451,11 +451,12 @@ files = [
         F('BeadsConfig.h · ExportParams.cpp · CMakeLists.txt', 'roles, the Pitch curve, Patch setups; the export; Beans and BeansFX', 'ours')]),
     ('Clowns, Clowns FX · plugins/plugins/clowns/', [
         F('ClownsPlugin.cpp', 'both plug-in classes (CLOWNS_EFFECT): 32 kHz adapters, texts that follow Mode, the recording in the save', 'ours'),
-        F('ClownsParams.h', 'two tables: Clowns 53 rows, FX 54 (+1 with Patch), two PluginInfos', 'ours'),
+        F('ClownsParams.h', 'two tables: Clowns 52 rows, FX 56 (+1 with Patch), two PluginInfos', 'ours'),
         F('ClownsEngine.h / .cpp', 'roles, notes to Trig and V/Oct, jacks, Freeze, input noise, fades around changes', 'ours'),
         F('ClownsFirmware.h / .cpp', 'the module’s engine behind one interface, compiled once per firmware', 'ours, partly after Mutable’s stft.cc'),
+        F('ClownsHolds.h', 'AutoFreeze, Gaps and the strip on Freeze (the effect)', 'ours'),
         F('ClownsRecording.h', 'hands a held recording between the audio and host threads', 'ours'),
-        F('ClownsConfig.h', 'start modes, noise level, gate and fade times, Patch setups', 'ours'),
+        F('ClownsConfig.h', 'which mode Clowns is, noise level, gate and fade times, Patch setups', 'ours'),
         F('ExportParams.cpp', 'writes both tables as JSON', 'ours'),
         F('CMakeLists.txt', 'the two firmwares, Clowns and ClownsFX, the export', 'ours')]),
     ('core/vst · lab::vst (VST3)', [
@@ -540,7 +541,7 @@ tests = [
     ('tests/bitidentity_refactor.sh', 'the refactor gate: tables, 620 renders, saved states and vst3render of Plates, Frings and Frings FX against the 3051426 baseline, byte for byte, except renders listed with their reason in bitidentity_expected.txt'),
     ('web/tools/bitidentity_web.js', 'the same gate for mi.wasm: 601 renders of the same three plug-ins through the worklet’s own code'),
     ('web/tools/fidelity.py + render_cases.js', 'web vs the plug-ins, sample by sample'),
-    ('web/tools/clowns_fidelity.py · clowns_level.js · clowns_loudness.js', 'Clowns on the page = the plug-ins, 48 cases; what PageLevel does; loudness at the speakers in Chromium'),
+    ('web/tools/clowns_fidelity.py · clowns_level.js · clowns_loudness.js', 'Clowns on the page = the plug-ins, 28 cases; what PageLevel does; loudness at the speakers in Chromium'),
     ('web/tools/page_dump.js · panel_shots.js', 'a page change: the knob panel as text before/after, and stills'),
     ('web/tools/smoke.js · shots.js · probe.js · samples_test.js', 'the page loads and plays at phone and desktop width; screenshots; the Samples source'),
     ('tests/bitidentity_v14.sh', 'v1.3 bundles and these render byte-identical WAVs, except the by-design chord and strip cases (needs out/baseline-v13)'),
@@ -658,7 +659,7 @@ patterns = [
 ]
 rules_never = [
     ('Parameter IDs', 'a row’s position is its ID: add at the end, never reorder or remove.'),
-    ('Class IDs and state magics', 'PLTS, FRNG, FRFX, BEAD, BDFX, CLWN, CLFX never change.'),
+    ('Class IDs and state magics', 'PLTS, FRNG, FRFX, BEAD, BDFX, CLNS, CLFX never change.'),
     ('Stored meaning', 'if a stored value changes meaning, raise stateVersion and convert in migrateState.'),
     ('Engine role numbers', 'append only: the page and its tests set engines by number.'),
     ('Sound in a refactor', 'byte-identical to the 3051426 baseline, native and web. A change meant to change the sound is a design decision.'),

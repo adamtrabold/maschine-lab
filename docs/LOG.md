@@ -22,6 +22,9 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
   - **Frings:** Tune and Bend on page 1, Velocity and Pressure on page 2, the envelope first on page 3. Pitch → Key/Fixed.
   - **Frings FX:** Polyphony on page 1, Input Gain (was Input) on page 2, Dry/Wet (was Mix), the envelope first on page 3.
   - Page-1 fallback: Patch now displaces Bend on Frings and Polyphony on Frings FX.
+  - **STANDARDS 3b (no setting that does nothing):** every engine and model in every mode, and every knob in each, measured on all three.
+    Each knob does something in some setting. The page now dims the ones that are off: Decay and LPG Colour (Drone, and engines with their own
+    envelope), Out > Aux on 6-Op FM, Frings' Tune on Modal, Frings FX's Strum and Strum Rate at Polyphony 1. Open: Frings' Tune, two sounds in Drone (BACKLOG).
   - The page's own wording follows. `plugins/tests/renamed.py` maps the baseline's five titles and its knob order (read
     from the committed tables), so the bit-identity harness still works; a build with another order fails it.
 - **Why:** the owner: "There are new standards for a few things in the maschine lab repo. Make sure plates and frings follow
@@ -29,9 +32,35 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 - **Proof:** tables differ from 73dcf1e's only in page, slot and those titles. 360 random-setting renders (120 each, fixed
   seed), old against new: all identical, and so are the saves; each old save loads, re-saves the same bytes and sounds the same. Both
   bit-identity harnesses pass (native and web); run on the old build, the native one fails, as it should. Beans' and Clowns'
-  four `.so` files and `mi.wasm` are byte-identical. Validator 47/0 × 7 and ctest 8/8 in both builds, `plugin_checks.sh` passed. Page
+  four `.so` files and `mi.wasm` are byte-identical to `main`'s (aa54845). Validator 47/0 × 7 and ctest 8/8 in both builds, `plugin_checks.sh` passed. Page
   dump: only Plates, Frings and Frings FX lines differ; smoke `errors: none`; Impeccable 22, as before. Self-checked; no separate
   review (order and names only). **Not tested:** a Maschine+.
+
+## 2026-12-22 — Clowns FX: AutoFreeze and Gaps, the strip on Freeze, 4 seconds in full quality (landed, `main`; site published)
+- **What:** two knobs at the end of the table, **AutoFreeze** (54) and **Strip Frz** (55), both Off, and three longer memories at the end of the Quality
+  list. New file `ClownsHolds.h`. Off, the sound is the module's, sample for sample. Spec section 9.
+- **Why:** the owner: "I actually like those additions — we just need to figure out how to make them work well" and "You can build all the stuff too".
+- **How it works well:** the spot is picked among the loud parts of what is held, so it doesn't land in silence.
+- **Saved projects:** qualities 0-3 save and open as before; longer recordings carry their own sizes in the same section. No conversion needed.
+  Host automation of Quality would mean something else (the list grew from 4 to 7); nobody has any.
+- **Reviewed:** `docs/reviews/2026-12-22-clowns-4.md`, rounds 3 and 4.
+- **Proof:** `clowns_checks.py` 22h; `clowns_fidelity.py` identical in every mode and quality; the page equals the plug-ins. Not tested: listening, a Maschine+, Safari.
+
+## 2026-12-22 — Clowns is only what pads can play; on/off knobs switch with a tap; two rules for every plug-in (landed, `main`; site published)
+- **What, plug-in:** Clowns (the instrument) is always Resonestor: no Mode knob, 52 knobs. Feedback takes Mode's place as knob 1, so page 1
+  matches Clowns FX and Beans FX (the knob-order standard). LFO Phase moves to page 2, so the ADSR and jacks
+  still start on page 3 with the same ids. Quality's names lose the seconds. Position (knob and jack) stays within 13 to 97 %, because the ends are silent. Blend To starts on Feedback, so the Blend jack does something. Freeze survives a new Quality.
+  **New class ID and state tag** (`CLNS`), as every id on pages 1 and 2 moved; it had been on no Maschine+ that we know of. Dry/Wet in Resonestor reads "100% clean" at both ends. **Clowns FX** keeps
+  all six modes; its sound, ids and class ID don't change.
+- **Reviewed:** `docs/reviews/2026-12-22-clowns-4.md` (blocked on texts and docs; all fixed here).
+- **What, page:** Clowns' tab without modes. One tap on an on/off knob, or on its screen, switches it, in every plug-in (Clip, Pitch Hold, Freeze,
+  Seed Latch, Drone); Space and Enter too.
+- **What, rules:** `CLAUDE.md` 9, `docs/STANDARDS.md` 3b (which settings a plug-in shows) and 6 (tap).
+- **Why:** the owner: "Any mode should not give me settings that don’t do anything…" and "On the freeze/on off controls I want to be able to tap the
+  button or the screen on the website (true for any plugin)" (`design/owner.md`, 2026-12-22).
+- **Proof:** Clowns and Clowns FX equal the unmodified firmwares sample for sample (`clowns_fidelity.py`); the page equals the plug-ins, 28 of 28;
+  a pad is heard at every Position, also with Texture at its ends; Density 92 % still rings after 20 s on all 16 pads; `tap_switches.js` 40 taps, no failures; all 16 pads sound on the page at
+  phone and desktop size. Not tested: listening, a Maschine+, Safari.
 
 ## 2026-12-22 — Standard: knob order for new plug-ins (landed, `main`)
 - **What:** seven rules in `docs/STANDARDS.md` §4 "Knob order", pointed to from `STRUCTURE` "Adding a plug-in". Docs only; existing plug-ins unchanged (BACKLOG 93 lists where they differ).

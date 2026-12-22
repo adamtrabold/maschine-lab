@@ -18,6 +18,7 @@
 
 #include "ClownsConfig.h"
 #include "ClownsFirmware.h"
+#include "ClownsHolds.h"
 #include "ClownsRecording.h"
 #include "engine/Modulation.h"
 
@@ -41,7 +42,7 @@ enum Role : int32_t {
     kRoleFeedback,
     kRoleReverb,
     kRoleBlendTo,      // 0..3: which of the four the Blend jack moves
-    kRoleQuality,      // 0..3
+    kRoleQuality,      // 0..3 the module's, 4..6 longer (Firmware::buffers)
     kRoleVOct,         // 0 = Key, 1..73 = fixed C0..C6
     kRoleNoteBase,     // MIDI note
     kRoleBendRange,    // semitones
@@ -54,6 +55,8 @@ enum Role : int32_t {
     kRoleJackFirst,    // 8 jacks x (Src, Amt, Shape, Rate)
     kRoleJackLast = kRoleJackFirst + 8 * 4 - 1,
     kRolePatch,        // page-1 fallback (LAB_PAGE1_PATCH builds only)
+    kRoleAutoFreeze,   // AutoFreeze (ClownsHolds.h; effect)
+    kRoleStripFreeze,  // 0 / 1: the touch strip holds and picks the spot (effect)
     kNumRoles
 };
 
@@ -63,7 +66,7 @@ constexpr Role jackRole(int jack, int field) { return static_cast<Role>(kRoleJac
 
 /// Values before a table row or the page sets them (the instrument's; the effect opens in Granular).
 constexpr float kRoleDefaults[kNumRoles] = {
-    static_cast<float>(kInstrumentStartMode),
+    static_cast<float>(kInstrumentMode),   // Clowns has no knob for it
     0.5f, 0.5f, 0.5f, 0.7f, 0.5f,   // Position, Size, Pitch, Density, Texture
     0.f,                            // Freeze
     1.f, 0.5f, 0.f, 0.f,            // Dry/Wet, Spread, Feedback, Reverb (settings.cc)
@@ -76,6 +79,7 @@ constexpr float kRoleDefaults[kNumRoles] = {
     0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,
     0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,
     0.f,                            // Patch
+    0.f, 0.f,                       // AutoFreeze Off, Strip Frz Off
 };
 static_assert(sizeof(kRoleDefaults) / sizeof(kRoleDefaults[0]) == kNumRoles);
 
@@ -107,7 +111,9 @@ public:
     void process(const float *inLeft, const float *inRight, float *outLeft, float *outRight);
 
     /// Is anything holding the sound? The one place that knows, whatever froze it.
-    bool frozen() const { return frozen_; }
+    bool frozen() const { return frozen_ || holds_.hand() != Holds::kNobody; }
+    /// Who: 0 nobody, 1 the Freeze knob or jack, 2 the strip, 3 AutoFreeze.
+    int heldBy() const { return holds_.hand() == Holds::kStrip ? 2 : frozen_ ? 1 : holds_.hand() == Holds::kAuto ? 3 : 0; }
     int mode() const { return mode_; }
     unsigned trigs() const { return trigs_; }   // Trigs so far (the web page shows them)
     unsigned nonFiniteResets() const { return nonFiniteResets_; }
@@ -141,6 +147,7 @@ private:
     void openRecording();
     void updateFreeze(float knob, bool jackHigh);
     void keepRecording();
+    void listenToRecording();
     Arrival nextArrival(bool trigJack);
     float smoothedVOct(float volts);
 
@@ -156,8 +163,10 @@ private:
     float blendMod_[4] = {};
     float note_ = 0.f;
 
-    // Freeze
+    // Freeze: the module's own (knob and jack), then the effect's two extra hands
     bool frozen_ = false;
+    Holds holds_;
+    float holdLevel_ = 0.f, dryLevel_ = 0.f;   // Gaps: the held sound's fade, and the way in and out of Gaps
     bool freezeKnob_ = false, freezeJack_ = false;   // as last seen
     bool trigJack_ = false;
     RecordingSlot saved_;    // audio -> host: the frozen recording

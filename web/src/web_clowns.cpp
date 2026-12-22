@@ -92,11 +92,11 @@ EXPORT(cl_render) void cl_render(CL *h, int offset, int frames)
     h->processor.process(h->inL + offset, h->inR + offset, outL, outR, frames,
                          [h](const float *l, const float *r, float *ol, float *orr) { h->engine.process(l, r, ol, orr); });
 }
-/// [Trigs so far, 1 while the sound is held (the module's Freeze light)]
+/// [Trigs so far, who holds the sound (Engine::heldBy(): 0 nobody)]
 EXPORT(cl_status) int *cl_status(CL *h)
 {
     h->status[0] = static_cast<int>(h->engine.trigs());
-    h->status[1] = h->engine.frozen();
+    h->status[1] = h->engine.heldBy();
     return h->status;
 }
 EXPORT(cl_latency) int cl_latency(CL *h) { return h->effect ? h->processor.latencySamples() : 0; }
