@@ -11,7 +11,7 @@ namespace {
 
 constexpr float kPotSmoothing = 0.05f;   // cv_reader.cc, once per control block
 constexpr float kPotTop = 65535.f / 65536.f;   // a 16-bit reading never quite reaches 1
-constexpr float kWaveTop = 0.9999f;      // the synth reads past its wave tables at exactly 1
+constexpr float kWaveTop = 0.9999f;      // the synth reads past its wave tables at exactly 1 (BeadsCore.cpp)
 
 /// cv_reader.h LAW_ATTENUVERTER, from travel -1..1: nothing for 6 % either side of the middle.
 float attenuverter(float travel)

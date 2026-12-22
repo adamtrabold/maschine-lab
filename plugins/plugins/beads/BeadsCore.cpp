@@ -342,10 +342,13 @@ void SynthCore::process(ControlBlock &c, float toneLevel, float *outL, float *ou
         FloatFrame w;
         w = 0.0f;
         beads::Parameters grain = p;
-        if (triggers[i].trigger && bank == beads::kNumBanks - 1) {
-            // At exactly 1.0, Time reads past the end of the last wave table (wavetable_grain.h:157).
-            // So roll it here, stop just short, and pass it on as a fixed value that still counts as
-            // this much randomness (which also sets the pan).
+        const beads::RandomizedParameter &t = p.time;
+        const float reach = t.base + (t.attenuverter < 0.0f ? -t.attenuverter * std::max(t.cv, 0.0f) : t.attenuverter * t.cv);
+        if (triggers[i].trigger && bank == beads::kNumBanks - 1 && t.has_cv && reach > 0.9999f) {
+            // At exactly 1.0, Time reads past the end of the last wave table (wavetable_grain.h:157), and a
+            // jack can push it there. (The knobs can't: BeadsEngine keeps them below, and the dice stay
+            // below 1.) So roll it here, stop just short, and pass it on as a fixed value that still counts
+            // as this much randomness, which also sets the pan.
             grain.time.base = std::min(p.time.value(), 0.9999f);
             grain.time.attenuverter = -p.time.randomness_amount();
             grain.time.cv = 0.0f;

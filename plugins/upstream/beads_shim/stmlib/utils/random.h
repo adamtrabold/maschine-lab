@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // Stand-in for stmlib/utils/random.h, for mi_beads only (ahead of third_party/ on its include
-// path). Same generator, same numbers, but one state per thread instead of one for the whole
+// path). Same generator and numbers (but see GetFloat), with one state per thread instead of one for the whole
 // process. The engine shim (plugins/beads) loads its own instance's state before each DSP call and
 // takes it back after, so instances don't disturb each other's dice, on one thread or on several.
 //
@@ -26,7 +26,13 @@ public:
         return rng_state_;
     }
     static int16_t GetSample() { return static_cast<int16_t>(GetWord() >> 16); }
-    static float GetFloat() { return static_cast<float>(GetWord()) / 4294967296.0f; }
+    /// Below 1. Upstream's rounds 128 of the 4294967296 words up to exactly 1, which on one setting reads
+    /// past a table (design/beads/tech.md, "Faults to guard").
+    static float GetFloat()
+    {
+        const float x = static_cast<float>(GetWord()) / 4294967296.0f;
+        return x < 1.0f ? x : 0x1.fffffep-1f;
+    }
 
 private:
 #if defined(__linux__)
