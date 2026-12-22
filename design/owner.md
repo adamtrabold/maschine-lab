@@ -81,3 +81,4 @@
 - 2026-12-21 (README): "The repo should add a table showing all the plugins they are replicsting" → a table near the top of `README.md`
 - 2026-12-21 (names): "Yes but plaits is plates clouds is clowns rings is frings" → Plaits is Plates, Rings is Frings (Rings FX is Frings FX), Clouds is Clowns
 - 2026-12-21 (names in the repo): "Put the name in the repo I just fixed it with the agent" → Clowns is final; all the names are in `README.md` on `main` now, ahead of the rename in the code
+- 2026-12-21 (Clowns, direction corrected): asked whether to keep sketching or build now → "What does it mean to not skip concept rounds? I think this is positioned incorrectly, what I meant is I just want to be rebuilding the module as a plugin…yalll went off and concepted new instruments" → concept work stopped. Clowns is the Clouds module rebuilt as a plug-in, the way Plaits and Rings were

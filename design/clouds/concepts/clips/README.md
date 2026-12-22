@@ -87,17 +87,17 @@ The drone's Density, Position and Reverb are 20, 30 and 20, now on the sheet. At
 
 ## 5. The three strip ways: `5a.mp3`, `5b.mp3` (18 s), `5c.mp3` (27 s)
 
-Re-rendered 2026-12-21. The same beat and chords play all the way through in all three. Settings: page 1 as on sheet 5, with 4 s of memory at best quality. Nobody has listened.
+Re-rendered 2026-12-21; 5a once more after round 2, for its wider live end. The same beat and chords play all the way through in all three. Settings: page 1 as on sheet 5, with 4 s of memory at best quality. Nobody has listened.
 
 ### 5a. Find the spot
 
 | Second | What happens |
 |---|---|
 | 0 | Plain live cloud. |
-| 2.55 | **Touch, just past the left end.** Holds the newest sound. The finger stays put. |
+| 2.55 | **Touch, just past the live fifth at the left end.** Holds the newest sound. The finger stays put. |
 | 4.5 to 8.5 | **Slow slide to the right end**, the oldest sound. |
 | 9.5 to 10.5 | **Slide back to the middle, then lift.** It stays held. |
-| 12.5 to 13 | **Slide home.** Lets go at 12.9. |
+| 12.5 to 13 | **Slide home.** Lets go at 12.8. |
 | 14.3 | **Touch straight onto the middle.** Holds an older spot, then lift. |
 | 16 | **Slide home.** Live to the end. |
 
@@ -114,7 +114,7 @@ At 2.55 only 2.5 s have been played, so that first hold has less than 4 s in it.
 | 13.05, 14.05, 15.05 | **Three quick touches**, a quarter of a second each. |
 | 15.3 | **The last lift.** Live to the end. |
 
-### 5c. How long
+### 5c. How long (cut after round 2: it repeats AutoFreeze)
 
 | Second | What happens |
 |---|---|
@@ -131,7 +131,7 @@ At 2.55 only 2.5 s have been played, so that first hold has less than 4 s in it.
 
 | Average level | 5a | 5b | 5c |
 |---|---|---|---|
-| Held cloud alone | -23 dBFS | -27 | -22 |
+| Held cloud alone | -24 dBFS | -27 | -22 |
 | Live cloud alone | -23 | -24 | -24 |
 
 Leaves out the first eighth of a second after each change. Every hold and let-go happened when intended, and no change made a bigger jump than the beat itself does.
@@ -142,7 +142,7 @@ Leaves out the first eighth of a second after each change. Every hold and let-go
 - **After a let-go, new sound takes over in about 0.2 s.** It was 0.3 s. In 5c at `1/2` the new beat is now heard before the next hold; before, it never was. `../../notes/let-go.py` checks this with test tones.
 - **5c has a full round of `4 bars`,** which is why it's longer.
 
-My choices: when the finger moves, and that AutoFreeze's times count from the start of the clip. In B a touch lands straight in the holding half.
+My choices: when the finger moves, and that AutoFreeze's times count from the start of the clip. In B a touch lands straight away from the middle. Both halves hold, so the clip is the same whichever side it lands.
 
 ## True of all of them
 

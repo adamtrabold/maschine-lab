@@ -27,9 +27,9 @@ def render(fz, strip=None):
             e = t[i]-opened      # after a let-go the held sound runs on for one grain, then nothing older than the let-go is read
             lag[i] = spot+e if e < G else max(G, min(LIVE, e))
     return R.fx(x, S, dict(position=np.clip((lag*MR-GRAIN)/(N-2*GRAIN), 0, 1), freeze=fz), kb=KB)
-def a():   # strip in Mod: first tenth live, then newest to oldest
-    q = [(0, 0), (2.549, 0), (2.55, .12), (4.5, .12), (8.5, 1), (9.5, 1), (10.5, .5), (12.5, .5), (13., 0), (14.299, 0), (14.3, .55), (15.8, .55), (16., 0), (S, 0)]
-    st = np.interp(t, *zip(*q)); return st > .1, np.clip((st-.1)/.9, 0, 1)
+def a():   # strip in Mod: first fifth live, then newest to oldest
+    q = [(0, 0), (2.549, 0), (2.55, .22), (4.5, .22), (8.5, 1), (9.5, 1), (10.5, .55), (12.5, .55), (13., 0), (14.299, 0), (14.3, .6), (15.8, .6), (16., 0), (S, 0)]
+    st = np.interp(t, *zip(*q)); return st > .2, np.clip((st-.2)/.8, 0, 1)
 PRESS = [(2.55, 3.), (4.05, 4.5), (5.55, 6.), (6.8, 7.), (8.05, 12.), (13.05, 13.3), (14.05, 14.3), (15.05, 15.3)]
 def b(): return np.any([(t >= p) & (t < q) for p, q in PRESS], 0), None
 def c():   # cycle and listening time by strip step; the grid counts from the song's start

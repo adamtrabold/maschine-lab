@@ -1,17 +1,21 @@
 # Notes: product designer (visual focus)
 
 ## Round 2 (2026-12-21): where things stand
-- The owner likes all the effect ideas. Concept 5 combines them; he picks what the touch strip does (A, B or C), by button.
-- "How it looks and feels" is written in `../concepts/5-fx-combined.md`. The page is `../concepts/sheet-2.html`. Nothing scored; he hasn't seen it.
+- The owner likes all the effect ideas. Concept 5 combines them; he picks which way the touch strip starts on, by button. The Strip knob holds the others.
+- "How it looks and feels" is written in `../concepts/5-fx-combined.md`. The page is `../concepts/sheet-2.html`. Scored: effect 8, A 8, B 6, C 4. The director's fixes are in. He hasn't seen it.
 - **What went wrong in round 1:** abstract state names and too much text. He asked for a diagram, then for how the real unit works. Sheet 2 is mostly pictures: one time line (your loop, who's holding, the cloud), a black bar for holding, and lines tying the pad to the real Freeze jack and the knob to the real button.
 - Director's boxes: `director-5` for the whole, `director-5a`, `5b`, `5c` for the strip ways. All three clips are wired in; I haven't heard them. Labels come from `../concepts/clips/README.md`.
 - Checked at 360, 390, 820 and 1440 px in Chromium. Not Safari.
 
-**My pushback on 5:** a bigger live end on A; both halves hold on B; C repeats the AutoFreeze knob; rename `How Long` to `Timing`. My pick is A.
+**Ruled by the director:** A's live end is a fifth of the strip; both halves hold on B; C is cut after this round. A is the pick.
+
+**Still to square in "How it works" (systems designer's part of file 5):** it says A's live end is a tenth, B holds on the right half only, and lists `How Long`. Clips 5a and 5b were made with the old sizes.
+
+**Careful:** the page was made by a script in a temp folder. Edit `sheet-2.html` by hand from here; running the script again would overwrite the director's boxes. I did that once and restored them from commit 40f125d.
 
 **Open:** whether pads and strip reach an effect at all; song position; pages past page 1. The page lists them under "Not tried on your Maschine+ yet".
 
-**Next:** the director scores; he picks a strip way; then the browser's strip gets designed properly. The instrument (3 or 4) is still unpicked.
+**Next:** he picks a strip way; then the browser's strip gets designed properly. The instrument (3 or 4) is still unpicked.
 
 ## The name: Clowns and Clowns FX (final, owner, 2026-12-21)
 "Clouds" now means only Mutable's module and its code. Round 1's `sheet.html` keeps the old names. What follows is my view, for the playground.

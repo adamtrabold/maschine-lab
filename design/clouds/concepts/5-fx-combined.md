@@ -66,18 +66,20 @@ The module has about 1 second at best quality. Ours can hold about 4 at the same
 
 The strip runs left to right. In its **Mod** setting it stays where you leave it. In its **Pitch** setting it springs back when you lift.
 
-| | **A. Find the spot** | **B. Touch to hold** | **C. How long** |
+**Director's ruling, round 2:** A is the start setting and B is a second one on the Strip knob. **C is cut after this round,** because it repeats AutoFreeze. It's here so you can see it.
+
+| | **A. Find the spot** | **B. Touch to hold** | **C. How long (cut)** |
 |---|---|---|---|
 | Strip set to | Mod | Pitch | Mod |
 | Left end or at rest | live | live | the AutoFreeze knob decides |
-| Slide | it holds, and runs from newest to oldest, skipping the quiet parts | past halfway to the right holds it | `1/2`, `1 bar`, `2 bars`, `4 bars`, then stays |
+| Slide | it holds, and runs from newest to oldest, skipping the quiet parts | either way from the middle holds it; only the resting middle is live | `1/2`, `1 bar`, `2 bars`, `4 bars`, then stays |
 | Lift | **still held** | **lets go** | the setting stays |
 | Feels like | a finger on the tape | a momentary button | a gear lever |
 | Good for | playing the held sound | quick stabs | builds and breakdowns |
 | Catch | you must slide home to let go | no choice of spot, and the strip no longer bends pitch | the strip can't move Position |
 
 **A, step by step**
-1. The first tenth of the strip is live.
+1. The first fifth of the strip is live, so you can let go without looking.
 2. Touch anywhere past it. The sound holds, at a spot that depends on where you touched.
 3. Slide. Just past the left end is the newest sound; the right end is the oldest. The strip covers everything held, with the quiet parts cut out.
 4. Lift. It stays. Slide to the left end to let go.
@@ -99,7 +101,7 @@ While the strip holds, it sets the spot and the Position knob waits. If the Free
 
 **I recommend A.** The strip still moves Position, as on Rings. The difference is that here it sets the spot itself and doesn't add to the knob, because adding could never reach the newest sound. B breaks a rule he knows from Plaits and Rings, that bending moves pitch. C is the most different, and overlaps the AutoFreeze knob. Its `4 bars` takes 8 seconds a round at 120 BPM, so you set it and wait.
 
-**The Strip knob** can hold more than one: `Find Spot`, `Touch`, `How Long`, and `Position`, which is exactly what Rings does. As on Rings, picking Strip as a source on any jack switches this job off. In `Touch`, that goes for Bend.
+**The Strip knob** can hold more than one: `Find Spot` (the start), `Touch`, and `Position`, which is exactly what Rings does. If C ever comes back, its setting is called `Timing`. As on Rings, picking Strip as a source on any jack switches this job off. In `Touch`, that goes for Bend.
 
 ### The pads
 
@@ -201,16 +203,16 @@ Sheet: `sheet-2.html`. Clips: `clips/5a.mp3`, `5b.mp3`, `5c.mp3`, one per strip 
 | Waiting | `Waiting` | an outlined bar, not filled |
 
 - **Green stays the finger, black is the hold.** A pad's lamp is green while it's down, as on the rest of the site.
-- **The browser's touch strip draws the chosen way on itself:** a live end and the memory for `Find Spot`, a shaded half for `Touch`, steps for `How Long`.
+- **The browser's touch strip draws the chosen way on itself:** a live end and the memory for `Find Spot`, two shaded halves with a live middle for `Touch`.
 - **In `Find Spot`, draw the memory with its quiet parts already cut out,** so what's under the finger is what sounds.
 - **Moving the strip should glide between spots,** not step. On the device, the held sound is the finger's only feedback.
 
-**Pushback**
-- **A is my pick too,** now that sliding always finds sound. It's the only way that does something the knobs don't.
-- **A: make the live end bigger.** A tenth of the strip is a small target for the move that lets go, and he'll make it without looking. I'd try a fifth.
-- **B: let both halves hold.** With only the right half working, half the touches do nothing and feel broken. Only the resting middle needs to be live.
-- **C repeats the AutoFreeze knob.** It's faster to reach, but adds no sound.
-- **`How Long` is vague** as a knob value. `Timing` says it better.
-- **Agreed:** Freeze names who's holding, `Latch` isn't the start, and page 1 stays as it is.
+**After the director's round 2 rulings**
+- **A is the one to start on.** Its live end is a fifth of the strip, so he can hit it without looking.
+- **B: both halves hold.** Only the resting middle is live. It stays as another value on the Strip knob.
+- **C is cut after this round:** it repeats the AutoFreeze knob. He still sees it, marked "We'd leave this one out". On the page it's called Timing.
+- **The question for him is which way the strip starts on,** not which one he gets. The Strip knob switches between them.
+- **Fingers are drawn left to right,** as small strips, one per beat. A filled dot is the finger; an open dot is where the strip stays after he lets go.
+- **"The spot" is explained once:** Position picks which moment of the memory you hear.
 
 **The name.** Clowns FX. The sound it makes is still a cloud; I have no better word, and "Clowns makes clouds" explains itself.

@@ -13,7 +13,8 @@
 - **One rule:** knob, pad, strip and jack are ORed; any of them beats AutoFreeze. Freeze's text names the holder. The module itself is "last move wins".
 - **The jack can only hold,** never open what the knob holds. This drops sheet 1's Freeze On + Saw Up trick; AutoFreeze 1 bar does that job.
 - **Position while held:** 0 % newest, 20 % the start of the last beat at least half recorded, 100 % oldest, with quiet parts skipped. The same for every hand, and it replaces sheet 2's "0 % is the downbeat, up is later".
-- **Strip,** the owner's choice: A Find Spot (recommended; newest to oldest over everything held, skipping quiet parts; it sets the spot and doesn't add to the knob), B Touch (Pitch setting, springs back), C How Long (picks the AutoFreeze time).
+- **Director's round 2 rulings:** strip way A is the start setting, with a live end a fifth of the strip long; B is a second setting, and both halves hold; C is cut after this round (`Timing` if it ever returns).
+- **Strip,** as first offered: A Find Spot (recommended; newest to oldest over everything held, skipping quiet parts; it sets the spot and doesn't add to the knob), B Touch (Pitch setting, springs back), C How Long (picks the AutoFreeze time).
 - **Pads:** Freeze (momentary, default), Latch, Play (Rings FX's behaviour), Off. Any note.
 - **Memory starts at 4 s, best quality;** 1 s stays as a choice. While live, Position keeps the module's own reach, so 4 s sounds like 1 s until it's held. It makes a frozen save about 0.5 MB.
 - **Let-go:** the held spot runs on for one grain, then nothing older than the let-go is read. AutoFreeze 1/2 listens for at least 0.25 s, so a whole beat above 120 BPM.
