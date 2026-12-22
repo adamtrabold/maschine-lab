@@ -554,7 +554,7 @@ add_steps = [
     ('Record it', 'update this page’s generator and DESCRIBES, and add the docs/LOG.md entry.'),
 ]
 patterns = [
-    ('Two different outputs', 'a module whose two outputs are different sounds, not a stereo pair (Plaits OUT / AUX, Rings ODD / EVEN), gets an “A > B” knob, 0–100 %, named for its own outputs, and Spread, −100 % to +100 % (negative swaps left and right), both on the last page, with defaults that sound like the module; a blend that comes out quieter is level-matched, never peaking above the louder output. One gain law for all: core/engine/OutputPair.h. Owner, 2026-12-21.'),
+    ('Two different outputs', 'a module whose two outputs are different sounds, not a stereo pair (Plaits OUT / AUX, Rings ODD / EVEN), gets an “A > B” knob, 0–100 %, named for its own outputs, and Spread, −100 % to +100 % (negative swaps left and right), both on the last page, with defaults that sound like the module; a blend that comes out quieter is level-matched, with no peak cap (overs are the user’s to turn down). One gain law for all: core/engine/OutputPair.h. Owner, 2026-12-21.'),
 ]
 rules_never = [
     ('Parameter IDs', 'a row’s position is its ID: add at the end, never reorder or remove.'),

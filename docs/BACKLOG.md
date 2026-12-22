@@ -165,24 +165,21 @@ Move to "Done" once `fix/code` lands on `main`.
     matching ("Yes do it for any settings  that get quieter"); with it the plain ODD + EVEN keeps
     more of the sound than the inverted one, so the blend adds them as the module does (spec v1.7
     "Outputs"). (outputs, 2026-12-21)
-65. **Level matching is held short by the peak rule on some sounds** (*owner*, if it bothers him).
-    Where a blend already peaks as high as the louder output (Plaits VA VCF and VA, Rings Modal)
-    the make-up stops 1–3 dB short of the outputs heard separately; `tests/outputs_check.py` prints
-    each such setting as a "note". Letting it go above the louder output's peak would close it.
+65. ~~**Level matching is held short by the peak rule on some sounds**~~ closed: the owner removed
+    the peak cap (2026-12-21, "Yes, remove the cap"), so blends now match in full. (outputs)
+66. ~~**The peak rule ducks hits.**~~ closed with 65: no peak cap, no ducking. What is left is the
+    boost itself falling over 20 ms where a blend stops cancelling (largest applied-gain step 3.9 dB
+    per 10 ms, Rings String Polyphony 2; median 1.4 dB). (outputs)
+67. **Level matching overshoots on one sound** (Rings FX Modal, Polyphony 4, percussive input):
+    within each hit the blend swings between cancelling and adding, and the boost made up on the
+    first part carries into the second for its 20 ms fall: +0.7 dB above the outputs heard
+    separately over the whole render (the check allows this one sound up to +1.0 dB, elsewhere
+    +0.5). A shorter fall leaves other sounds short; no setting tried met both (simulated over 22
+    sounds). (outputs, 2026-12-21)
+68. **Matched blends can peak above full scale on Plaits** (no clip switch there): the peak cap is
+    gone by the owner's choice, and the measured peaks go up to +5.7 dB above the louder output.
+    Plaits' 1/8 voice gain leaves 18 dB of room for one voice, so overs need several loud voices.
     (outputs, 2026-12-21)
-66. **The peak rule ducks hits.** It acts like a limiter (instant attack, 200 ms release): on a new
-    hit that peaks high the applied gain drops at once, up to 7.8 dB within 10 ms on Rings String at
-    Polyphony 2 (`outputs_check.py` "info" lines). Nobody has listened for it yet. (outputs,
-    2026-12-21)
-63. **The page-1 build's IDs differ from the default build's after Patch** (*owner*, before that
-    build is ever used). Patch kept its ID (Plaits 53, Rings 44, Rings FX 45) so no ID moved and the
-    harnesses stay byte-identical; Spread and Odd > Even come after it there. A project saved with
-    one build and opened in the other reads those IDs as different knobs. Neither build of v1.7 has
-    shipped; the alternative (Patch always last, after the new rows) would need old page-1 saves
-    converted. (outputs, 2026-12-21)
-64. **`tests/outputs_check.py` tests at 48 kHz only**, one note pattern; the knobs' smoothing and the
-    polarity fade run at 48 kHz inside the engine, so other host rates should match, but no check
-    says so. (outputs, 2026-12-21)
 
 ## Next up
 

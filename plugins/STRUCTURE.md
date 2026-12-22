@@ -191,12 +191,13 @@ does nothing; at `a` = 50 %, Spread ±100 % is A and B on their own sides exactl
 
 **Level matching.** Heard separately, a channel's two outputs carry `ref = gA·PA + gB·PB` (their
 powers); the blend carries `ref − gA·gB·E[(A − B)²]`, so it can only lose level, as much as A and
-B cancel. The channel is boosted by `sqrt(ref / blend)`, from one-pole power averages (100 ms),
-the boost smoothed 100 ms both ways, never below 1 (only lost level comes back), at most +12 dB,
-held through silence. A peak ceiling (peak followers of `max(|A|, |B|)` and of the channel:
-instant attack, 200 ms release) keeps every sample at or under the louder output's recent peak; it
-acts like a limiter, and where a blend already peaks as high as the louder output it limits how
-much level comes back. A channel with `gA·gB = 0` gets exactly 1, no follower in its path.
+B cancel. The channel is boosted by `sqrt(ref / blend)`, from one-pole power averages (100 ms); the boost
+rises over 100 ms, falls over 20 ms, moves over 10 ms for the first 100 ms of sound after a reset,
+never goes below 1 (only lost level comes back) or above +12 dB, and holds through silence. There
+is **no peak cap** (owner, 2026-12-21: "Wait maybe clipping is fine and the user should just turn
+it fown"; "Yes, remove the cap"): a matched blend can peak above the louder output, and overs are
+the user's to turn down (an engine with a clip switch applies it after the matching). A channel
+with `gA·gB = 0` gets exactly 1, no follower in its path.
 
 **Keep the defaults bit-identical** by running the old code (or passing the outputs through) while
 the smoothed values are exactly the defaults; anything else, including a saved blend, changes

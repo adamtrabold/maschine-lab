@@ -55,7 +55,7 @@
      }
  
      // Recovery guard (REVIEW4 B1): if the DSP produced a non-finite sample in this 24-sample block,
-@@ -485,3 +496,6 @@
+@@ -493,3 +504,6 @@
  }
  
  } // namespace resonator

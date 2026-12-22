@@ -528,16 +528,20 @@ negative 100 which would flip left right signal".
   that blends both outputs makes up what it lost:
   - **Reference:** heard separately, the two carry `gA·PA + gB·PB` (their powers times the
     channel's gains). A blend can only be at or under that.
-  - **Boost:** `sqrt(reference / blend)`, from power averages over 100 ms, smoothed over 100 ms
-    both ways, never below 1 (nothing is turned down), at most +12 dB, held through silence.
-  - **Peak rule:** no sample goes above the louder output's recent peak (peak followers: instant
-    attack, 200 ms release); this acts like a limiter. Where a blend already peaks as high as the
-    louder output (tonal sounds of similar level, e.g. Plaits VA, Rings Modal), it stops part of
-    the make-up: those settings end 1–3 dB under the reference.
+  - **Boost:** `sqrt(reference / blend)`, from power averages over 100 ms; it rises over 100 ms
+    and falls over 20 ms (so it doesn't linger into a part that no longer cancels); for the first
+    100 ms of sound after a reset it moves over 10 ms, so the first note isn't left short. Never
+    below 1 (nothing is turned down), at most +12 dB, held through silence.
+  - **No peak cap** (owner, 2026-12-21: "Wait maybe clipping is fine and the user should just
+    turn it fown"; "Yes, remove the cap"). A matched blend can peak above the louder output
+    (measured up to +5.7 dB, median +0.9 dB over the test sounds). Overs are left to the user's
+    level: on Rings and Rings FX, Clip On cuts them at full scale again after the matching (Clip
+    Off lets them through); Plaits has no clip, and its voices are scaled so 8 at full level
+    can't reach full scale without the boost.
   - A channel that carries one output only (A > B 0 or 100 %, or each output on its own side)
     gets exactly 1: nothing in its path.
   - **Old projects:** a Plaits project saved with Out > Aux between 0 and 100 % now sounds louder
-    where its blend lost level (the harness's six such cases: +0.2 to +4.0 dB).
+    where its blend lost level (the harness's six such cases: RMS +0.2 to +4.2 dB).
 - **The Rings blend adds ODD and EVEN as they come out** (the module's own one-cable mix).
   Measured with level matching, against the two heard separately, over 24 model / polyphony /
   input cases (1/3-octave bands): the plain sum is off by 1.4 dB on average, worst band −12 dB;

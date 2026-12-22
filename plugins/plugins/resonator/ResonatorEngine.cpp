@@ -482,6 +482,14 @@ void Engine::process(const float *inLeft, const float *inRight, float *outLeft, 
     std::copy(outLeft, outLeft + kBlock, odd);
     std::copy(outRight, outRight + kBlock, even);
     outputPair_.process(odd, even, outLeft, outRight, kBlock, balance, spread);
+    // The make-up gain has no peak cap (owner: "Yes, remove the cap"); with Clip On, overs are cut at
+    // full scale again here, as the module's output would (Clip Off: they pass).
+    if (clip) {
+        for (int s = 0; s < kBlock; ++s) {
+            outLeft[s] = std::clamp(outLeft[s], -1.f, 1.f);
+            outRight[s] = std::clamp(outRight[s], -1.f, 1.f);
+        }
+    }
 }
 
 } // namespace resonator

@@ -28,10 +28,13 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
     the module's pots (0.01 per DSP block).
   - **Automatic level matching** (`OutputPair::process`; owner: "Automatic level matching", "Yes do
     it for any settings  that get quieter"): a channel that blends both outputs is boosted by
-    `sqrt((gA·PA + gB·PB) / blend power)`: power averages 100 ms, boost smoothed 100 ms both ways,
-    ≥ 1, ≤ +12 dB, held in silence; a peak ceiling (instant attack, 200 ms release) keeps every
-    sample at or under the louder output's recent peak. Plaits now sums OUT and AUX over the voices
-    separately and blends after (before: per voice).
+    `sqrt((gA·PA + gB·PB) / blend power)`: power averages 100 ms; the boost rises over 100 ms, falls
+    over 20 ms, moves over 10 ms for the first 100 ms of sound after a reset; ≥ 1, ≤ +12 dB, held in
+    silence. **No peak cap** (owner: "Wait maybe clipping is fine and the user should just turn it
+    fown"; "Yes, remove the cap"; the first build capped at the louder output's peak, which ducked
+    hits and left some blends 1–3 dB short). Rings applies Clip again after the matching when Clip
+    is On. Plaits now sums OUT and AUX over the voices separately and blends after (before: per
+    voice).
   - **Bit-identical defaults:** Plaits runs its old code path while Out > Aux is exactly 0 or 100 %
     and Spread exactly 0; Rings passes ODD and EVEN through untouched at exactly 50 % / +100 %.
   - **Rings blend = ODD + EVEN** as they come out (the first build inverted EVEN). Measured with
@@ -52,24 +55,26 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
     9057141 copy: one copy, with the gain law and level matching); STANDARDS §4; BUILDING §6–7;
     PROCESS; web/README; HANDOFF; BACKLOG 62 closed, 63–66; the architecture and principles pages.
 - **Changes the sound of old projects:** Plaits saved with Out > Aux between 0 and 100 % (where the
-  blend lost level). In the harnesses: 6 render cases (Out > Aux 60 %, 44.1 kHz) RMS +0.20 to
-  +3.98 dB, peaks +0.32 to +4.00 dB; 4 saved states (Out > Aux 60 %) RMS +0.29 to +1.73 dB. Nothing
-  else moved.
+  blend lost level). In the harnesses: 6 render cases (Out > Aux 60 %, 44.1 kHz) RMS +0.23 to
+  +4.23 dB, peaks +0.41 to +4.12 dB; 4 saved states (Out > Aux 60 %) RMS +0.37 to +2.41 dB, peaks
+  −0.46 to +2.72 dB. Nothing else moved.
 - **Owner decisions:** 2026-12-21, "Don’t call them the same thing — but have it be the same
   separate 0-100 control for each out"; "Yes and also let spread go negative 100 which would flip
   left right signal"; the pattern: "Log this in architecture and patterns — when there are two
   separate outs that are different than standard stereo out it should work like this"; "Can you
-  build in an offset?" → "Automatic level matching" → "Yes do it for any settings  that get quieter".
-- **Proof:** validator 47/0 × 6; ctest 4/4 × 2 (mi_tests includes `testOutputPair`: a −0.8-correlated
-  blend that loses > 3 dB comes back within 1 dB; the boost moves ≤ 0.5 dB per 10 ms on hits; no
-  sample above the louder output's peak; B = A gets no boost). Native harness: tables 12/12, renders
-  614 identical + 6 as listed, states 18/18 (4 renders as listed), own vst3render 62/62; web harness
-  595 identical + 6 as listed. `plugin_checks.sh` ALL PASSED (section 20: 166 checks over 694
-  renders; every blend within 1 dB of the outputs heard separately or held by the peak rule, never
-  above them by more than 0.5 dB; no peak above the louder output; exact mirrors; no clicks).
-  Fidelity: the 4 v1.7 cases identical or < −400 dB. Page: dump changes only the new knobs and two
-  knob notes; stills pages 1–2 unchanged; smoke errors none; Impeccable 21 (unchanged). Not
-  listened to by a person.
+  build in an offset?" → "Automatic level matching" → "Yes do it for any settings  that get quieter";
+  then "Wait maybe clipping is fine and the user should just turn it fown" → "Yes, remove the cap".
+- **Proof:** validator 47/0 × 6; ctest 4/4 × 2 (mi_tests `testOutputPair`: a −0.8-correlated blend
+  that loses > 3 dB comes back within −1 / +0.5 dB, steady and on hits; the boost moves ≤ 0.5 dB per
+  10 ms on hits; B = A gets no boost). Native harness: tables 12/12, renders 614 identical + 6 as
+  listed, states 18/18 (4 renders as listed), own vst3render 62/62; web harness 595 identical + 6 as
+  listed. `plugin_checks.sh` ALL PASSED (section 20: 694 renders; every blend within 1 dB of the
+  outputs heard separately and at most 0.5 dB above them, Rings FX Modal Polyphony 4 allowed 1.0 and
+  measuring +0.7 (BACKLOG 67); exact mirrors; no clicks; reported, not gated: peaks above the louder
+  output worst +5.73 dB, median +0.93 dB; applied-gain step per 10 ms largest 3.9 dB, median 1.4 dB).
+  Fidelity: the 4 v1.7 cases identical or < −400 dB. Page: dump changes only the new knobs and the
+  Out > Aux / Odd > Even notes; stills pages 1–2 unchanged; smoke errors none; Impeccable 21
+  (unchanged). Not listened to by a person.
 
 ## 2026-12-21 — Two-output pattern recorded on main ahead of the outputs change
 - **What:** STANDARDS §4 row and STRUCTURE "Patterns" for modules with two different outputs (A > B knob, Spread −100..+100, last page, defaults reproduce the module, automatic level matching where a blend gets quieter).

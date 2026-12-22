@@ -768,7 +768,7 @@ function wander(dest){return [
 const spreadK=(a,b,key)=>bip('spread',a+' toward the left, '+b+' toward the right · '+MINUS+' swaps the sides · 0 = the blend in both',
   {dim:S=>(S[key]===0||S[key]===1)&&'nothing to spread: only '+(S[key]===0?a:b)+' is heard'});
 const ODDEVEN=()=>[
-  pct('oddeven','blend ODD → EVEN (the module’s two outputs)',{note:()=>['Where the blend comes out quieter than ODD and EVEN heard apart, the level is matched automatically.']}),
+  pct('oddeven','blend ODD → EVEN (the module’s two outputs)',{note:()=>['Where the blend comes out quieter than ODD and EVEN heard apart, the level is matched automatically. It can then peak higher than either output: Clip On cuts overs at full scale.']}),
   spreadK('ODD','EVEN','oddeven')];
 function RJACKS(){return [
   ...jack('js','STRUCTURE jack · adds to the knob'),
@@ -792,7 +792,7 @@ const P_PARAMS=[
   en('voices','number of Plaits copies',{q:[1]}),
   pct('vel','how much velocity reaches LEVEL (accent + LPG)',{q:[1],note:S=>S.vel===0?['0% = the module’s own unpatched ping.']:[]}),
   bip('press','pressure × amount, added to Timbre',{q:[1,2]}),
-  pct('outaux','blend OUT → AUX (each engine’s other signal) · a blend that comes out quieter is level-matched',{q:[1]}),
+  pct('outaux','blend OUT → AUX (each engine’s other signal) · a blend that comes out quieter is level-matched, and can peak higher than either output',{q:[1]}),
   int('tune',ST,'±12 st','added to the note',{q:[1]}),
   int('bend',v=>v+' st','0–24 st','pitch-bend range',{q:[1]}),
   ...envKnobs(),pitchK(),nbaseK(),lfophK(),

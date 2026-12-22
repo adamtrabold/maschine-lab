@@ -649,7 +649,7 @@ void testOutputPair()
         same = true;
         for (int i = 0; i < n; ++i)
             same = same && l[i] == a[i] && r[i] == b[i];
-        CHECK(same && p.applied(0) == 1.f && p.applied(1) == 1.f);
+        CHECK(same && p.boost(0) == 1.f && p.boost(1) == 1.f);
     }
     // Steady blend: within 1 dB of the outputs heard separately, after it settles (0.5 s).
     for (float spread : {0.f, 0.5f}) {
@@ -666,32 +666,35 @@ void testOutputPair()
         }
         const double ref = gg.aLeft * pa + gg.bLeft * pb;
         CHECK(db(plain / ref) < -3.0);                    // the blend alone loses level...
-        CHECK(std::fabs(db(pl / ref)) < 1.0);             // ...and comes back to within 1 dB
+        CHECK(db(pl / ref) > -1.0 && db(pl / ref) < 0.5);   // ...and comes back to within 1 dB, never 0.5 above
     }
-    // Percussive hits: the boost (before the peak ceiling) moves at most 0.5 dB per 10 ms, holds in
-    // the gaps, and no sample goes above the louder output's peak so far.
+    // Percussive hits: the boost moves at most 0.5 dB per 10 ms and holds in the gaps; over the
+    // hits the level lands within 1 dB of the outputs heard separately and never 0.5 dB above it.
     {
         OutputPair p;
-        float last = 1.f, worstStep = 0.f, runningPeak = 0.f;
-        bool peaksOk = true;
+        float last = 1.f, worstStep = 0.f;
+        double pa = 0, pb = 0, pl = 0;
         for (int i = 0; i < n; i += 480) {
             p.process(hitA.data() + i, hitB.data() + i, l.data() + i, r.data() + i, 480, 0.5f, 0.f);
-            for (int k = i; k < i + 480; ++k) {
-                runningPeak = std::max(runningPeak, std::max(std::fabs(hitA[k]), std::fabs(hitB[k])));
-                peaksOk = peaksOk && std::fabs(l[k]) <= runningPeak * 1.000001f;
-            }
-            if (i >= rate / 2)
+            if (i >= rate / 2) {
                 worstStep = std::max(worstStep, std::fabs(20.f * std::log10(p.boost(0) / last)));
+                for (int k = i; k < i + 480; ++k) {
+                    pa += hitA[k] * hitA[k];
+                    pb += hitB[k] * hitB[k];
+                    pl += l[k] * l[k];
+                }
+            }
             last = p.boost(0);
         }
         CHECK(worstStep <= 0.5f);
-        CHECK(peaksOk);
+        const double lv = db(pl / (0.5 * pa + 0.5 * pb));
+        CHECK(lv > -1.0 && lv < 0.5);
     }
     // Two outputs that add up (B = A): nothing lost, so no boost.
     {
         OutputPair p;
         p.process(a.data(), a.data(), l.data(), r.data(), n, 0.5f, 0.f);
-        CHECK(p.boost(0) == 1.f && p.applied(0) == 1.f);
+        CHECK(p.boost(0) == 1.f);
     }
 }
 
