@@ -15,9 +15,10 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
-## 2026-12-26 — Clowns works on the Maschine+ (landed, `main`)
-- **What:** the README status table ticks "Works on Maschine+" for Clowns; `HANDOFF.md` says so. Docs only. Clowns FX stays "to test".
-- **Owner:** 2026-12-26 (Clowns).
+## 2026-12-26 — All seven plug-ins work on the Maschine+ (landed, `main`)
+- **What:** the README status table ticks "Works on Maschine+" for Clowns, Clowns FX, Beans and Beans FX, so for all seven; `HANDOFF.md` says so. Docs only. The answers to the
+  detailed device tests (`INSTALL.md`: knob pages, pads and strip into an effect) aren't recorded yet.
+- **Owner:** 2026-12-26 (Clowns; then everything).
 
 ## 2026-12-22 — Plates, Frings and Frings FX follow the knob-order rules (spec v1.9; landed, `main`; site published)
 - **What:** knob order (`displayOrder`) and five names; the pages are in `design/params-spec.md` v1.9.
