@@ -116,3 +116,4 @@
 - 2026-12-22 (playground sound): "I’m tired of the sound button just remove it and have sound always on"
 - 2026-12-22 (playground): "I don’t need the status line. I do need a link to the repo somewhere."
 - 2026-12-22 (playground header): "Remove everything but the code on GitHub link in the copy underneath the site title"
+- 2026-12-26 (Clowns): "We can mark clpwns as tested in the readme" → README: Clowns works on Maschine+. He named only Clowns, so Clowns FX stays "to test"
