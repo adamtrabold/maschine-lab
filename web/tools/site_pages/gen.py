@@ -468,7 +468,7 @@ files = [
         F('StateSection.h / .cpp', 'data after the knobs in a state', 'ours'),
         F('DsoFinalize.cpp · exports.map', 'static destructors on unload; export only 3 symbols', 'ours')]),
     ('core/engine · namespace lab::mi (no VST3)', [
-        F('Controls.h', 'smoothRoles, readJack, PatchCable, jackUse', 'ours'),
+        F('Controls.h', 'smoothRoles, readJack, jackUse', 'ours'),
         F('Modulation.h · Wander.h', 'sources, LFO, ADSR, Follower, Note source; Random Mod', 'ours, wraps upstream marbles'),
         F('Transport.h', 'host transport, read from a ProcessContext-like struct', 'ours'),
         F('RateAdapter.h · VoiceAllocator.h', '48 kHz ↔ host rate and blocks; note → voice', 'ours'),

@@ -63,6 +63,7 @@ enum Role : int32_t {
     kRoleLfoPhase,    // 0 Free, 1 Note
     kRoleJackFirst,   // 6 jacks x (Src, Amt, Shape, Rate), in Jack order (Level: owner, 2026-12-19)
     kRoleJackLast = kRoleJackFirst + 6 * 4 - 1,
+    kRoleRetired,     // was the page-1 fallback's Patch; nothing reads it. Role numbers are append-only
     kRoleSpread,      // -1..1 (spec v1.7): OUT toward the left, AUX toward the right; engine/OutputPair.h
     kNumRoles
 };
@@ -102,6 +103,7 @@ constexpr float kRoleDefaults[kNumRoles] = {
     // jacks: Src unpatched (Env / Off), Amt 0 % (the module's attenuverters at noon), Sine, 1 bar
     0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,
     0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,   // ..., Model, Level
+    0.f,   // retired
     0.f,   // Spread: 0 % = the blend in both channels, as before v1.7
 };
 static_assert(sizeof(kRoleDefaults) / sizeof(kRoleDefaults[0]) == kNumRoles);

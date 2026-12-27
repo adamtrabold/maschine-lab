@@ -67,8 +67,8 @@ then `web/build.sh`. The page follows. Adding a knob also needs its key in `ROWK
 its explanation in the page's knob list; the page stops with a console error if a row has no knob
 or a knob no row. `ROWKEY` lists them in ID order.
 An engine input that no knob of a plug-in drives has its value in two places: `NO_KNOB` in
-`site/engine-worklet.js` and `ROLEDEF` in `site/index.html`, by role number; a change to an engine's `Role`
-list can shift those (the page stops with an error if one is missing).
+`site/engine-worklet.js` and `ROLEDEF` in `site/index.html`, by role number; role
+numbers are append-only (`docs/STANDARDS.md` §4), and the page stops with an error if one is missing.
 
 ## Test it
 

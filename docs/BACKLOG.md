@@ -87,6 +87,8 @@ at edb3122 plus this round's fixes).
 
 ## Open tasks
 
+- **`web/tools/fidelity.py` never fails**: it prints a table, and a case that sets the wrong knob only shows as a big number. A limit per case would catch it. (review of the page-1 removal, 2026-12-27)
+
 - **Beans and Clowns still do some things twice.** They share the saved section (`StateSection.h`) and the rate adapters. Kept
   apart, because sharing them would change Beans or do nothing for Clowns: how a loaded recording reaches the
   audio thread (Beans swaps in a new engine, Clowns fills a slot), and `MultiRateAdapter` (Clowns has one rate). With no

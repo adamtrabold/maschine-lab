@@ -1,6 +1,6 @@
 --- plugins/plugins/resonator/ResonatorEngine.h
 +++ gen/ResonatorEngine.h
-@@ -157,6 +157,12 @@
+@@ -159,6 +159,12 @@
      /// One block of kBlock samples at 48 kHz. `inLeft`/`inRight` only for the effect. Output is
      /// the resonator only (wet), after DC removal, then Odd > Even and Spread (OutputPair.h).
      void process(const float *inLeft, const float *inRight, float *outLeft, float *outRight);
@@ -13,7 +13,7 @@
      unsigned nonFiniteResets() const { return nonFiniteResets_; }
  
  private:
-@@ -196,6 +202,8 @@
+@@ -198,6 +204,8 @@
      lab::mi::WanderNotePhase wanderNote_;
      lab::mi::WanderRandom wanderRandom_;
      lab::mi::WanderStream wanderPosition_, wanderBrightness_;

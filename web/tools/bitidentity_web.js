@@ -61,9 +61,7 @@ const wasm = fs.readFileSync(wasmPath);
 // Frings / Frings FX roles: 0 Model 1 Structure 2 Brightness 3 Damping 4 Position 5 Polyphony 6 Velocity
 //   7 Pressure 8 Vel Target 9 Tune 10 Bend 11 Note 12 Input dB 13 Mix 14 Fine 15-19 Random Mod 20 Clip
 //   21-24 ADSR 25 Pitch 26 Note Base 27 LFO Phase 28 Strum 29 Strum Rate, jacks 30 + 4j (Structure,
-//   Brightness, Damping, Position, FM), 51 Pitch Hold: the baseline's number, 50 since the page-1
-//   fallback's Patch (50) was removed. nowRole() translates it, so the case list stays the baseline's.
-const nowRole = (pl, role) => pl !== 'P' && role > 50 ? role - 1 : role;
+//   Brightness, Damping, Position, FM), 51 Pitch Hold.
 const hz = f => 0.5 + 0.5 * Math.log(f / 0.02) / Math.log(1000);
 const N3 = [[48, 0, 0.5, 1], [55, 0.15, 0.5, 0.6], [60, 0.3, 0.4, 0.3]];
 const RN = [[48, 0, 0.2, 1], [55, 0.05, 0.2, 0.7], [60, 0.1, 0.2, 0.5], [48, 0.6, 0.2, 1], [67, 0.9, 0.3, 0.8]];
@@ -186,7 +184,7 @@ function render(c) {
   const host = new Host(wasm, rate);
   host.message({ t: 'active', pl: c.pl });
   if (c.pl === 'F') host.message({ t: 'source', src: c.source });
-  for (const [k, v] of Object.entries(c.roles)) host.message({ t: 'role', pl: c.pl, role: nowRole(c.pl, +k), v });
+  for (const [k, v] of Object.entries(c.roles)) host.message({ t: 'role', pl: c.pl, role: +k, v });
   for (const [k, v] of Object.entries(c.rolesP || {})) host.message({ t: 'role', pl: 'P', role: +k, v });
   if (c.transport) host.message(Object.assign({ t: 'transport' }, c.transport));
   const target = c.notesTo || c.pl;

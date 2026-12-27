@@ -35,15 +35,15 @@ const PREFIX = { R: 'rr', F: 'rr', B: 'bd', BX: 'bd', C: 'cl', G: 'cl' };
 // engines' own defaults (kRoleDefaults in ResonatorEngine.h). Frings has no Note/Input/Mix/Fine,
 // Strum or Pitch Hold knob; Frings FX has no Velocity, Pressure, Vel Target, Tune, Pitch or Note Base.
 const NO_KNOB = {
-  P: {},
-  R: { 11: 36, 12: 0, 13: 1, 14: 0, 28: 0, 29: 8.5 / 34, 50: 1 },
-  F: { 6: .6, 7: .4, 8: 0, 9: 0, 25: 0, 26: 48 },
+  P: { 53: 0 },   // 53 here, 50 and 54 below: retired (was the page-1 fallback's Patch); nothing reads them
+  R: { 11: 36, 12: 0, 13: 1, 14: 0, 28: 0, 29: 8.5 / 34, 50: 0, 51: 1 },
+  F: { 6: .6, 7: .4, 8: 0, 9: 0, 25: 0, 26: 48, 50: 0 },
   // Beans (roles: BeadsConfig.h). The synth has no Feedback, Input Gain or Pitch jack; the effect has no
   // Bank, Velocity, Key/Fixed, Bend or Drone. Neither engine reads the other one's.
   B: { 6: 0, 15: 0, 37: 0, 38: 0, 39: 0 },
   BX: { 7: 0, 16: 0, 49: 0, 50: 0, 51: 0 },
   C: { 0: 5, 16: 0 },   // Clowns is always Resonestor and has no In Gain (ClownsParams.h)
-  G: {},
+  G: { 54: 0 },
 };
 // Each role's starting value, by role number: the default of the knob that drives it, else NO_KNOB.
 function roleDefaults(pl) {
@@ -53,7 +53,7 @@ function roleDefaults(pl) {
   for (let i = 0; i < d.length; i++) if (d[i] === undefined) throw new Error(`role ${i} of ${pl} has no default`);
   return d;
 }
-const DEFAULTS = {};   // 54, 53, 53, 52, 52, 54, 56 roles
+const DEFAULTS = {};   // 55, 54, 54, 52, 52, 54, 57 roles
 for (const pl in SLUG) DEFAULTS[pl] = roleDefaults(pl);
 
 class Host {

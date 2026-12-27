@@ -11,7 +11,7 @@
 //   wires()   the "Pads → knobs" diagram; engline() the line under the screens
 //   how()     draws its "how it plays" section into #howX; howName its name in the links
 //   tight     true: ten-letter values fit a phone's screens
-//   roledef   engine roles no knob drives (ClownsEngine.h): the instrument has no Mode and no In Gain
+//   roledef   engine roles no knob drives (ClownsEngine.h): the instrument has no Mode and no In Gain; 54 is retired
 //   srcNote() the line under the effect input
 //
 // A new knob appended to the plug-in's table needs its key at the end of CLKEY.C / CLKEY.G
@@ -71,8 +71,8 @@
       pct('dens','density',does('dens',{q:[3],fmt:densText})),
       pct('text','texture',does('text')),
       en('frz','the FREEZE button',{note:S=>[inMode(pl,'frz',S),...(pl==='G'?['If a mode or quality change let go of it, turn it Off and On again.']:[])]}),
-      pct('fb','feedback',does('fb',{q:pl==='G'?[1,4]:[4],fmt:word({[OLI]:'rate',[RES]:'harm'})})),
-      pct('dw',pl==='C'?'dry_wet · here it is distortion: a wobble of the strings':'dry_wet · the dry sound goes through the module, so it is quieter and duller, as there',does('dw',{q:pl==='C'?[1,4]:[4],fmt:(v,S)=>PCT(v)+(!NO_REDRAW&&at(S)===RES?(v<.024||v>.976?' clean':' dist'):'')})),
+      pct('fb','feedback',does('fb',{q:[3],fmt:word({[OLI]:'rate',[RES]:'harm'})})),
+      pct('dw',pl==='C'?'dry_wet · here it is distortion: a wobble of the strings':'dry_wet · the dry sound goes through the module, so it is quieter and duller, as there',does('dw',{q:[3],fmt:(v,S)=>PCT(v)+(!NO_REDRAW&&at(S)===RES?(v<.024||v>.976?' clean':' dist'):'')})),
       pct('spr','stereo_spread',does('spr',{q:[3],fmt:word({[OLI]:'diff'}),dim:S=>S.mode>0&&S.mode<4&&'does nothing in this mode'})),
       pct('rev','reverb',does('rev',{q:[3],fmt:word({[OLI]:'depth',[RES]:'scat'})})),
       en('bto','which of the four Blend settings the Blend jack moves'),
@@ -172,6 +172,6 @@
   const common={tight:true,wires,engline,how,noteLabel,jacks:jacksView,howName:'modes',jackPages:'pages 3–7',
     jackLine:'Blend, Position, Size, Density, Texture and V/Oct add to their knob. Freeze and Trig are gates.'};
   PL.C={roledef:{0:RES,16:0},code:'Clowns',kind:'instrument · the Clouds module’s strings',line:'Plucked chords, or drones that never stop, played from the pads.',...common,howName:'knobs in detail'};
-  PL.G={stripNote,code:'Clowns FX',kind:'effect · the Clouds module',fx:true,srcNote,line:'Records what comes in and plays it back in pieces, or rings and echoes with it.',...common};
+  PL.G={roledef:{54:0},stripNote,code:'Clowns FX',kind:'effect · the Clouds module',fx:true,srcNote,line:'Records what comes in and plays it back in pieces, or rings and echoes with it.',...common};
   PL.C.params=clKnobs('C');PL.G.params=clKnobs('G');
 });

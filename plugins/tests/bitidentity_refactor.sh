@@ -193,7 +193,7 @@ appended=0   # files that differ only by appended rows at their defaults (append
 EXPECTED_FILE=$here/tests/bitidentity_expected.txt
 expected=0   # renders that differ as tests/bitidentity_expected.txt says they may
 reason() { grep -v '^#' "$EXPECTED_FILE" | awk -v id="$1" '$1 == id { $1 = ""; sub(/^ /, ""); print; f = 1 } END { exit !f }'; }
-for build in std; do
+for build in std; do   # the corpus's file names carry it
     for p in $BUNDLES; do
         python3 -I "$OUT/paramdump.py" "$V/$p.vst3/Contents/x86_64-linux/$p.so" > "$OUT/params/$p-$build.txt" 2>&1 || fail "param dump $p ($build)"
         cp "$V/$p.vst3/Contents/Resources/moduleinfo.json" "$OUT/params/$p-$build.moduleinfo.json" 2>/dev/null || fail "no moduleinfo.json: $p ($build)"

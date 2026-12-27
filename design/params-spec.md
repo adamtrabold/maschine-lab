@@ -34,9 +34,7 @@ chords ("yes"), and Plates gets a Level jack for tremolo ("sure").
    24 semitones.
    - That puts small Amt values in the cents range.
    - Plates FM already uses voice.cc's curve.
-3. **The page-1 fallback presets don't use the Level jack.**
-
-   Ask: add **Tremolo** = Level Src LFO, Sine, 1/8, Amt 50%, in Play Mode Gate.
+3. (Gone with the page-1 fallback, v1.9.1.)
 
 ## Tests on the unit (the builder runs these)
 1. Does a non-NKS plug-in get pages beyond page 1? **Answered 2026-12-26: yes, on all seven.**
@@ -52,6 +50,8 @@ chords ("yes"), and Plates gets a Level jack for tremolo ("sure").
    the same note from every pad for a plug-in Sound.
 
 ## Changelog
+- **v1.9.1 (2026-12-27):** the page-1 fallback build and its Patch knob are removed: every plug-in shows all its pages on
+  the Maschine+. You said "Sure". No knob, id, default, value or sound changes.
 - **v1.9 (2026-12-22):** knob order and five names, by the knob-order rules (`docs/STANDARDS.md` §4). You saw
   every page before and after and said "Proposed is great". No id, default, value or sound changes, and saves load.
   - **Plates:** Mode is now **Play Mode**, Pitch is **Key/Fixed**. Out > Aux moves next to Spread on the last page;
