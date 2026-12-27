@@ -15,7 +15,7 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
-## 2026-12-27 — The page-1 fallback is gone (landing, `chore/no-page1`)
+## 2026-12-27 — The page-1 fallback is gone (landed, `main`; site published)
 - **What:** removed the second build (`LAB_PAGE1_PATCH`), its Patch knob and setups, `param_tables/page1/`, its tests, and on the
   page the "If page 2 doesn't show" switch, the "Page 1 always shows…" lines and unknown ?1. The other unknowns move up: ?1 pad pressure,
   ?2 MIDI into an effect, ?3 screen redraw, ?4 tempo (older notes use the old numbers). A dead "?7" mark on Note Base is gone too. No knob, ID, default or sound of a real plug-in changed;
@@ -27,7 +27,8 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 - **Proof:** 420 random-setting renders (60 per plug-in, half the knobs moved, notes, bend and strip), `main`'s build against this one: audio and saved
   states identical, all 420. Web engine: 140 of 140 identical. Exported tables identical to `main`'s. Native harness 583 + 6 as listed, states
   12/12; web harness 557 + 6. Page dump against `main`'s page: only the switch, its lines, ?1 and the renumbering differ. Validator 47/0 × 7, ctest 8/8, `plugin_checks.sh`
-  passed, tap test 44/0, smoke `errors: none` at 390 and 1440. **Not tested:** a Maschine+.
+  passed, tap test 44/0, smoke `errors: none` at 390 and 1440. Fresh review: blocked, then passed
+  (`docs/reviews/2026-12-27-no-page1.md`). **Not tested:** a Maschine+.
 
 ## 2026-12-26 — Device test 1 answered: knob pages show (landed, `main`)
 - **What:** all seven plug-ins show more than one page of 8 knobs on the Maschine+. Recorded in `HANDOFF.md`. The page-1 fallback (`LAB_PAGE1_PATCH`,

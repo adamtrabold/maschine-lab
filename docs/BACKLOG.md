@@ -87,6 +87,8 @@ at edb3122 plus this round's fixes).
 
 ## Open tasks
 
+- **BUILDING §8 says inexact `fidelity.py` cases are "more than 120 dB below the peak"**, but "Beans even grains, LFO > Wave, Freeze clock 2 Hz" is at -96 dB (before this change too). Fix the sentence or look at the case. (same review)
+
 - **`web/tools/fidelity.py` never fails**: it prints a table, and a case that sets the wrong knob only shows as a big number. A limit per case would catch it. (review of the page-1 removal, 2026-12-27)
 
 - **Beans and Clowns still do some things twice.** They share the saved section (`StateSection.h`) and the rate adapters. Kept
