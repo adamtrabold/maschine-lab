@@ -43,9 +43,9 @@ The strip and pads answer the same way: touch Beans' strip and it says "Moves Wa
 
 **Press first.** Nothing moves on load. A pad turns lamp green the instant it's touched, and that's the only colour on the page.
 
-**Explaining waits for your hand.** While you turn a knob, only its value changes. When you let go, its ring goes thick and the line above the knobs swaps, with no fade. The space holds two lines at all times, so the knobs never jump. It's above them because your hand covers what's below.
+**Explaining waits for your hand.** While you turn a knob, only its value changes. When you let go, it gets a box and the line above the knobs swaps, with no fade. The space holds two lines at all times, so the knobs never jump. It's above them because your hand covers what's below.
 
-**Others and Why** take the pads' place at the same height. Rows are full width, at least 44 px tall. The plug-in you came from has a thick underline; ones that don't do this are grey. Tap a row and the panel changes with the same knob still thick, so you keep your place.
+**Others and Why** take the pads' place at the same height. Rows are full width, at least 44 px tall. The plug-in you came from is in bold; ones that don't do this are grey. Tap a row and the panel changes with the same knob still boxed, so you keep your place.
 
 **Starting a new one** uses dashed rings: the same panel, not filled in. His words appear larger than the rule they led to.
 

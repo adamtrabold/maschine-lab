@@ -52,8 +52,6 @@ Beside the pages sit the things you touch: strip, pads, pressure. Below, the sev
 
 **Desktop** lays the pages side by side, like a pattern on a cutting table. It's the one concept that gets better with width.
 
-**How it's built.** The gap has the same thick outline.
-
 **Risk.** Thick against thin has to read on a phone in daylight. In the sketch it's 2.8 against 1.3. If people need a legend, the idea has failed.
 
 **My view.** The strongest idea here, and the strangest first ten seconds.

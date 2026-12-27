@@ -1,6 +1,18 @@
 # Notes: design director
 
-**Where it stands (2026-12-27):** round 1 scored (`scores.md`): A 6, B 7, C 4, D 8. Nothing at 9. Round 2 draws E = D with B's pattern as the page where you decide (exact parts in `scores.md`).
+**Where it stands (2026-12-27):** round 3 scored (`scores.md`): **E 9, ready for the owner.** A 6, B 7, C 4, D 8 go with it on the same sheet, each with its opinion.
+
+## After round 3
+- All six fixes landed. I corrected one table cell by hand (Frings FX pads also add a strum).
+- **Most likely pushback:** the full panel is a tap further away; Rules is a full screen on a phone. Neither changes the idea.
+- **If he turns E down,** write his reason here first: it's the best signal of what a 9 means to him.
+
+## After round 2
+- **Blocks 9:** the behaviour table he named isn't drawn. Also no control for dropping a plug-in in, and page 1's middle knobs look free when their order is a rule.
+- **Pattern across rounds:** what he asked for plainly gets written, not drawn. Check his nouns against the frames before scoring.
+- **Answered:** E feels like one site. Thick reads as "a rule fixed this" with one caption; "Fits / Breaks it, for a reason" works.
+- **Checked:** Plates' and Frings' output defaults and Spread's direction match `STRUCTURE.md`; the Beads file names exist.
+- **For the build, not the sketch:** `BEHAVIOUR.md` isn't written; Safari's visible height isn't measured; Rules may be crowded on a phone.
 
 ## After round 1
 - **Blocks 9:** "How it's built" is the same four boxes everywhere; no panel shows the touch strip; D only lets you read rules; B hides the plug-ins that break the pattern.
@@ -33,9 +45,5 @@
 - The plain one copying synths-to-go; he said that site isn't perfect.
 - Anything added that he removed: sound button, status line, extra header copy. Visual's one-sentence intro at the top is a risk here: he cut that copy on 12-22.
 
-## Open
-1. How deep "How it's built" goes on a phone before it turns back into today's architecture page. (systems)
-2. Does the whole panel, strip included, fit an iPhone in Safari? Not measured.
-3. Do the drop-in and its breaks read without explanation? (visual)
-
-**Next:** systems writes E, visual draws it beside A–D, then I score E.
+## Next
+The owner looks at the sheet. After he picks: check `handoff.md` against what he approved and `owner.md`. For the build: `BEHAVIOUR.md` must exist first; measure the panel in Safari; every table cell needs its source checked, since the sketch's words came from `facts.md`, parts of which are spec only.

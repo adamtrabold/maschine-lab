@@ -36,11 +36,13 @@ One list: the twelve behaviours, then 23 more knob names that modules share. Pic
 
 *Strip:* Beans moves Wave; Plates moves Morph, or steps chords on chord engines; Clowns does nothing until a jack uses it.
 
+On desktop, **everything at once**: twelve behaviours down, seven plug-ins across. On a phone the same table scrolls sideways inside its frame and the behaviour names stay put.
+
 *Dry/Wet* has three numbered meanings, each with a knob and pad: your sound against the effect; steady tone against grains; wobble and distortion.
 
 ### Rules: four questions
 - **Should this knob exist?** The rule, then "Any mode should not give me settings that don’t do anything", *Adam, 22 Dec 2026*, then Clowns, which lost five modes to it.
-- **Where does it go?** The pattern: pages of eight, rule slots thick, the rest dashed. Drop in a plug-in:
+- **Where does it go?** The pattern: pages of eight, rule slots thick, the rest dashed. Page 1's knobs 2–6 are dashed but named, because their order is a rule: where in the sound, size, pitch, density, texture or shape. A module without these keeps its own order. Under the pattern, **Drop one in** lists the seven:
   - **Plates:** knobs 7 and 8 turn thin. *Not a break: it has no Freeze or Dry/Wet.*
   - **Beans, page 4:** *breaks* source, amount, shape, rate. Amounts are on page 2, because they're knobs on the module.
   - **Clowns, page 3:** *breaks* "patching starts on page 4". Waiting on Adam.
@@ -110,3 +112,34 @@ Its table, twelve lines, "same or different?" for shared names, a README row, an
 \*Needs `BEHAVIOUR.md`, which isn't written.
 
 **Honest weakness.** The full panel is one tap further away than today.
+
+## How it looks and feels
+
+**The front door is seven pads.** Name on the left, pad under your right thumb, 48 px tall. All seven fit on the first screen in the sketch, so nobody scrolls before hearing something. Only the pad you're holding is green.
+
+**The panel fits one phone screen.** About 590 px from the name to the last pad, because bend and touch strip share a row.
+
+**The top line changes only when you let go.** Two lines are always reserved. *My push:* don't leave it blank before the first touch, because an empty gap looks broken. Say what the plug-in is: "A steady tone and a cloud of grains."
+
+**One meaning per mark.**
+
+| Mark | Means |
+|---|---|
+| Thick ring | a rule fixed its place |
+| Dashed ring | yours to fill; a name in it means the order is fixed |
+| × | not where the rule puts it |
+| Box | the one you touched |
+| Green | sounding now |
+| Grey | nothing here |
+
+Nothing else may be thick, not even an open part or a selected row.
+
+**Dropping a plug-in into the pattern** is the moment to get right. Its knobs land together in about 150 ms and rule rings hold still. The × marks arrive just after, then the verdict: *Fits*, or *Breaks it, for a reason*. A break is never red. The reason has the same weight as the rule.
+
+**Compare** plays its meanings one at a time. Names never move when you change the question, only the answers.
+
+**How it's built** opens one part at a time, in place. "Change it?" is the last line of every part, so you can skim for it.
+
+**Where it's still weak**
+- **Rules asks the most.** The pattern, a draft, an answer and three more questions share one phone screen. If it feels crowded, the pattern gets its own page.
+- **The whole table on a phone** shows two plug-ins at a time. It's for looking around; picking one behaviour is quicker.
