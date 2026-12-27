@@ -1,21 +1,21 @@
 # maschine-lab: agent instructions
 
-**Start:** read `HANDOFF.md` (one page: where things stand, what's next). Then read only the row below that fits your task. Don't read the rest of the docs up front; this replaces "read everything in `docs/`" wherever it's still said.
+**Start:** read `HANDOFF.md` (one page: where things stand, what's next). Then read only the rows below that fit your task, often two. Don't read the rest of the docs up front; this replaces "read everything in `docs/`" wherever it's still said.
 
 | You're about to… | Read |
 |---|---|
-| Change what a plug-in does, or its knobs | that plug-in's spec (rule 2) · `docs/STANDARDS.md` §3b, §4 · `plugins/STRUCTURE.md` "Patterns" |
-| Work on plug-in code | `plugins/STRUCTURE.md` · `docs/STANDARDS.md` §2, §4, §5, §7 · `docs/BUILDING.md` §1–§6 |
+| Design something new, or change what a plug-in does or its knobs | that plug-in's spec (rule 2) · `docs/STANDARDS.md` §3b, §4 · `plugins/STRUCTURE.md` "Patterns" · touch strip or pads: `design/clouds/strip-and-pads.md` too. Then the next row, once you touch code |
+| Work on plug-in code | that plug-in's spec · `plugins/STRUCTURE.md` · `docs/STANDARDS.md` §2, §4, §5, §7 · `docs/BUILDING.md` §1–§6, and §8 (the web engine is the same code) |
 | Refactor `plugins/` or `web/` | the row above · `docs/PROCESS.md` "The bit-identity gate" · `docs/BUILDING.md` §7 |
 | Add a plug-in | `plugins/STRUCTURE.md` · all of `docs/STANDARDS.md` · `web/README.md` "Adding a plug-in" |
 | Change the playable page or the web engine | `docs/STANDARDS.md` §6 · `web/README.md` · `docs/BUILDING.md` §8 |
 | Change the architecture or principles page | `web/tools/site_pages/README.md` · `docs/STANDARDS.md` §6 |
-| Review, land or publish | `docs/PROCESS.md` · `docs/STANDARDS.md` §7, §8 · `docs/BUILDING.md` §9, §10 |
+| Review, land or publish | the row for what changed · `docs/PROCESS.md` · `docs/STANDARDS.md` §7, §8 · `docs/BUILDING.md` §9, §10 |
 | Install or test on the Maschine+ | `INSTALL.md` |
 | Know what the device can and can't do | `docs/CONTEXT.md` |
 
 **Search these, don't read them through:** `design/owner.md` (every owner decision, by date; a later line wins) · `docs/BACKLOG.md` (known problems) · `docs/LOG.md` (what changed and why).
-**History, not current:** the `NOTES.md` files, `plugins/REVIEW*.md`, `docs/reviews/`, `research/`, and everything in `design/` except `owner.md` and the specs in rule 2.
+**History, not current:** the `NOTES.md` files, `plugins/REVIEW*.md`, `docs/reviews/`, `research/`, and everything in `design/` except `owner.md`, the specs in rule 2 and the files a spec or this page points to.
 
 ## Rules
 

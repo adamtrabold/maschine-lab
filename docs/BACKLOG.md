@@ -308,8 +308,9 @@ at edb3122 plus this round's fixes).
     perfect…make the best decisions for this don’t just copy that verbatim". Known gaps today: the principles page is a
     hand-written summary, and it has neither the knob-order rules nor "no setting that does nothing".
 97. **The playable page's "Gaps" list is old.** It says how far the strip pushes Morph / Position "isn't set"; the engines
-    add the full range (`PVoiceEngine.cpp`, `ResonatorEngine.cpp`). Check every line of it; goes with 91 and 96. (2026-12-27)
-98. **Two house rules now differ from this repo.** REC-3 says to read all of `docs/` before working; here it's by task
+    add the full range (`PVoiceEngine.cpp`, `ResonatorEngine.cpp`). `ResonatorConfig.h` also still calls the strip's chord steps
+    an open owner question; he said "yes" (2026-12-19). Check every line of it; goes with 91 and 96. (2026-12-27)
+98. **Two house rules now differ from this repo's docs.** REC-3 says to read all of `docs/` before working; here it's by task
     (`CLAUDE.md`). TALK-2 cites a line of the old `HANDOFF.md`. *Owner:* change them in adamtrabold/housekeeping? (2026-12-27)
 
 
@@ -320,7 +321,8 @@ at edb3122 plus this round's fixes).
     whether a script can land exactly on the default.
 60. **Presets: a way to save them, then show them in the Maschine+ browser** (NKS presets, previews,
     artwork). The plug-ins load from the plug-in menu only; the browser lists presets and ours ship
-    none. Starts with a design pass with him: how saving works on the unit. (owner 2026-12-21, verbatim in
+    none. Next on the roadmap after the device test, he said on 2026-12-21; starts with a design pass with him: how
+    saving works on the unit. (owner 2026-12-21, verbatim in
     `design/owner.md`; `HANDOFF.md` "Next jobs")
 0. ~~**Land the refactor**~~ done 2026-12-21: merged to `main` (99d7367; owner decision logged at
    9d1031c), pushed, site published. (HANDOFF)

@@ -12,7 +12,7 @@ Playable site: https://adamtrabold.github.io/maschine-lab/ (the `gh-pages` branc
 
 ## Not known yet, from the device
 
-Knob pages are answered: every plug-in shows more than one (2026-12-26). Adam hasn't given an answer to these; how to test each is in `INSTALL.md`:
+Knob pages are answered: every plug-in shows more than one (2026-12-26). Adam hasn't given an answer to these; how to test them is in `INSTALL.md` (the strip into an effect: only for Clowns FX there):
 
 - Do pads (MIDI) and the touch strip reach an **effect**? The biggest one.
 - Does a **frozen Beans** sound come back after save, close and reopen? He requires it.
@@ -22,13 +22,13 @@ Knob pages are answered: every plug-in shows more than one (2026-12-26). Adam ha
 
 ## Next jobs
 
-Adam hasn't ranked 1 to 3 against each other; ask him which.
+He put presets next on 2026-12-21 and the touch strip next on 2026-12-26, and hasn't said which comes first. Ask him before starting either.
 
-1. **The touch strip.** He wants to go deep on it next (said in chat, 2026-12-26). It starts with a design pass with him. The first question above decides what an effect can do.
-2. **Docs and site.** Plan agreed 2026-12-27, steps 1–3 done (this page, the `CLAUDE.md` table, facts corrected). Left: `docs/BACKLOG.md` 95 (the docs) and 96 (the site as the project's design system, a design loop).
-3. **A way to save presets,** then presets in the Maschine+ browser: `docs/BACKLOG.md` 60.
+1. **The touch strip.** He wants to go deep on it. It starts with a design pass with him. The first question above decides what an effect can do; what's known so far, and a quick test: `design/clouds/strip-and-pads.md`.
+2. **A way to save presets,** then presets in the Maschine+ browser: `docs/BACKLOG.md` 60. Starts with a design pass with him.
+3. **Docs and site.** Plan agreed 2026-12-27, steps 1–3 done (this page, the `CLAUDE.md` table, facts corrected). Left: `docs/BACKLOG.md` 95 (the docs) and 96 (the site as the project's design system, a design loop).
 
-**Parked by Adam:** a desktop VST, dark mode for the site, a Frings FX bypass, knob reset to default, freezing names and class IDs. Loading your own DX7 banks or wavetables: "no".
+**Parked by Adam:** a desktop VST, dark mode for the site, a Frings FX bypass, knob reset to default. Freezing names and class IDs was parked until he'd tested; he has, so it can be asked (`docs/BACKLOG.md` 26). Loading your own DX7 banks or wavetables: "no".
 
 ## Prompt to paste into a new session
 

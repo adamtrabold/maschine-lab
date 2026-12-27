@@ -16,7 +16,7 @@ A straight port of the module as two plug-ins.
 - "Yes remove custom randomness if it already comes with it"
 - "The frozen recording has to save. If I save the project, close it, and open it up, it needs to be there with all the same settings and stuff"
 
-**Not in this version:** Random Mod; A > B and Spread (the outputs are a stereo pair); the module's trigger output, one-grain mode and Trim; assigning one jack to several targets at once. Both are on the web page too.
+**Not in this version:** Random Mod; A > B and Spread (the outputs are a stereo pair); the module's trigger output, one-grain mode and Trim; assigning one jack to several targets at once. Beans and Beans FX are on the web page as well.
 
 ## Choices to confirm
 All built at the default below. The owner hasn't confirmed them one by one.

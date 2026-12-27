@@ -62,7 +62,8 @@ Please note the answer to each question (a phone photo of the screen is perfect)
 **A. Do they load? (1 min)** — LIST shows all seven without an error? Load Plates on a Sound and
 play a pad: do you hear it?
 
-**B. Page 2** — answered 2026-12-26: all seven show more than one page of knobs. Nothing to do.
+**B. Page 2** — answered 2026-12-26: all seven show more than one page of knobs. One question left: do you see
+any knob called "Pitch Bend", "Mod Wheel" or "Channel Pressure"? (You shouldn't.)
 
 **C. Pressure (question 2, 2 min)** — Plates, Engine **VA**, Play Mode **Gate**. Hold two pads and press
 harder on **one** of them only. Does just that note get brighter (per-note pressure), or both
