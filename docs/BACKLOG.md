@@ -96,29 +96,6 @@ at edb3122 plus this round's fixes).
   audio thread (Beans swaps in a new engine, Clowns fills a slot), and `MultiRateAdapter` (Clowns has one rate). With no
   recording to load, Beans turns its Freeze knob Off and Clowns leaves it On, unfrozen: a *design call*. (2026-12-22)
 
-### Fixed on `fix/code` (final review, 2026-12-21; merged into `fix/docs`)
-Move to "Done" once `fix/code` lands on `main`.
-
-43. ~~**Layer rule not enforced for every header**~~ fixed, **8d445f4**: `core_layer_check`
-    compiles every `core/dsp`, `core/params`, `core/engine` header without the VST3 SDK;
-    `lab_engine` → `lab_params`, `lab_vst` → `lab_engine` declared. (final A, blocker B1)
-44. ~~**`-Wall -Wextra` only on the plug-ins**~~ fixed, **2ac45f8** (`lab_target_warnings`). (final A)
-45. ~~**NI-derived files without a dated "Modified" line**~~ (`tests/common_tests.cpp`,
-    `tests/CMakeLists.txt`) fixed, **2ac45f8**. (final A)
-46. ~~**`kVendor` typed twice**~~ fixed, **ebc4733** (`lab::params::kVendor`). (final C)
-47. ~~**`package.sh` names the three plug-ins**~~ fixed, **4bb8af2** (packages every bundle in the
-    build; use a clean build). (final A)
-48. ~~**`plugin_checks.sh` §17d hard-codes `out/page1`**~~ fixed, **4bb8af2** (second argument or
-    `LAB_PAGE1_BUILD`). (final A)
-49. ~~**`DryWetMix::process` divides by zero before `prepare`**~~ fixed, **ed7f039** (renders
-    identical; `mi.wasm` bytes changed). (final A)
-50. ~~**`ParamEffect` silently falls back to ID order**~~ fixed, **ebc4733**
-    (`isValidDisplayOrder`, `static_assert` per plug-in). (final A)
-51. ~~**`make_param_tables.py` page-1 check**~~ fixed, **bef6830**. (final B)
-52. ~~**Small code nits**~~ fixed, **8d445f4, ebc4733, ed7f039, bef6830**: `FormatName` in its own
-    header, unused `NotePlugin::info()` and the `kMaxParams` alias removed, header comments,
-    blank lines, engine includes from `core/`, `web/build.sh` quoting, `render.js` usage. (final A, B)
-
 ### Engineering
 4. **The baseline lives outside the repo** (`/home/claude/baseline-3051426`, 1.2 GB). A new
    sandbox must rebuild 3051426 and recapture it (`docs/BUILDING.md` §7, about 5 minutes). Why:
@@ -152,7 +129,7 @@ Move to "Done" once `fix/code` lands on `main`.
 15. **stmlib `Random` is one static shared by all instances**: a benign data race if the host runs
     instances on parallel threads; Random Mod doesn't use it. Upstream, can't be edited. (p; HO)
 16. **`wanderSeed`'s static counter isn't thread-safe** (constructor only; benign). (R2 nit)
-17. **`kMaxParams` is 64** (`core/params/ParamTable.h`); Plates uses 54 (55 with Patch, since spec v1.7). Why: headroom
+17. **`kMaxParams` is 64** (`core/params/ParamTable.h`); Clowns FX uses 56, Plates 54. Why: headroom
     for new rows. (map)
 18. **Comment merged onto one line**, `plugins/plugins/resonator/ResonatorEngine.h`
     (`nonFiniteResets_` comment after `testNanAtBlock_`). (R4 round 2 nit)
@@ -195,7 +172,8 @@ Move to "Done" once `fix/code` lands on `main`.
     without it (`docs/LOG.md`, "House rules adopted"). (final code re-review)
 25. **Frings FX has no bypass parameter** (validator note). *Parked by the owner.* (p; HO; R1)
 26. **Freeze names, class IDs and row order before sharing.** Renamed 2026-12-21 (Plates, Frings,
-    Frings FX, new class IDs); freezing is *parked until after the device test.* (p; HO)
+    Frings FX, new class IDs); freezing was *parked until after the device test*; he has tested all
+    seven since (2026-12-26), so it can be asked. (p; HO)
 27. **Plates level**: −18 dB per voice (one voice peaks around −20 dBFS); quiet on a phone. (R1;
     w; p)
 28. **Plates over full scale at non-48 kHz host rates** (inter-sample peaks via the resampler; up
@@ -255,7 +233,8 @@ Move to "Done" once `fix/code` lands on `main`.
     `{{PLAITS}}` / `{{RINGS}}` placeholders in `web/tools/site_pages/gen.py` and
     `architecture.body.html`; the web glue's `rr_*` exports. Rename when nobody else is editing
     them. (rename, 2026-12-21)
-72. **The renamed build hasn't been on the Maschine+.** Plates, Frings and Frings FX were ticked as
+72. ~~**The renamed build hasn't been on the Maschine+.**~~ closed 2026-12-27: all seven work there (owner,
+    2026-12-26: "everything is tested and working"; which builds he had on isn't recorded). Was: Plates, Frings and Frings FX were ticked as
     working on the builds before the rename; the new class IDs mean a fresh RESCAN, and the old
     `Plaits.vst3`, `Rings.vst3`, `RingsFX.vst3` folders should be deleted from the card
     (`INSTALL.md` §3). (rename, 2026-12-21)
@@ -308,6 +287,32 @@ Move to "Done" once `fix/code` lands on `main`.
 
 ## Next up
 
+95. **Docs, second pass** (plan agreed 2026-12-27; steps 1–3 done). Why: an agent asked about the touch strip read 227 KB
+    where about 30 KB would have done. Left, by the plan's numbers:
+    4. small `CLAUDE.md` files in `plugins/`, `web/` and `design/`, which load only when an agent works there;
+    5. one home per fact: other docs link to it. No stated preference of his is lost; a reversed decision in
+       `design/owner.md` gets a "replaced by" mark, his words untouched (known: names "rings and plaits" 12-18; what Clowns
+       offers 12-21; Spread, dropped and restored 12-21; older plug-ins keep their knob order 12-22; and `design/clouds/owner.md`);
+    6. a behaviour table (strip, pads, Freeze, outputs, what saves, per plug-in) and short pattern files: the source of 96;
+    7. history to `docs/archive/`, after pulling out what's still live (the 12 open builder choices in `plugins/NOTES.md`, item
+       36; the naming rule in "Names"). About 40 code and tool files name these docs: fix the links in the same change;
+    8. this file keeps only open items; new `LOG.md` entries are about 5 lines;
+    9. a check for dead links, oversized start-up docs, finished work marked "landing", and site pages that don't match their
+       source. A fresh reviewer confirms no rule was lost. Then rerun the touch strip test to prove it.
+    Also: `dist/plates-frings-wip.tar.gz` holds all seven plug-ins now, and old copies of it are about 47 MB of the 67 MB git
+    history: put new archives in GitHub Releases, under a true name.
+96. **The site as the project's design system.** *Design loop.* Owner, 2026-12-27 (verbatim in `design/owner.md`): playable
+    versions, and also "here’s how all this stuff works and how you should make decisions". Built from the same files agents
+    read, no second copy. Proposed parts, for the designers to challenge: Play, How it works (the behaviour table), Patterns, Making
+    decisions, Architecture, Status. **synths-to-go is a reference, not a template:** "the synths to go site is *not*
+    perfect…make the best decisions for this don’t just copy that verbatim". Known gaps today: the principles page is a
+    hand-written summary, and it has neither the knob-order rules nor "no setting that does nothing".
+97. **The playable page's "Gaps" list is old.** It says how far the strip pushes Morph / Position "isn't set"; the engines
+    add the full range (`PVoiceEngine.cpp`, `ResonatorEngine.cpp`). Check every line of it; goes with 91 and 96. (2026-12-27)
+98. **Two house rules now differ from this repo.** REC-3 says to read all of `docs/` before working; here it's by task
+    (`CLAUDE.md`). TALK-2 cites a line of the old `HANDOFF.md`. *Owner:* change them in adamtrabold/housekeeping? (2026-12-27)
+
+
 61. **Knob reset to default (parked, owner "Not now", 2026-12-21).** Maschine+ has no stock reset
     for a knob's value (ERASE + knob clears modulation only). The likely route is an OS 2.4 Lua
     script on the plug-in page (double-tap, or ERASE + double-tap) using knob-touch events; it needs
@@ -315,8 +320,8 @@ Move to "Done" once `fix/code` lands on `main`.
     whether a script can land exactly on the default.
 60. **Presets: a way to save them, then show them in the Maschine+ browser** (NKS presets, previews,
     artwork). The plug-ins load from the plug-in menu only; the browser lists presets and ours ship
-    none. Next on the roadmap after the device test (owner 2026-12-21, verbatim in
-    `design/owner.md`; HANDOFF Job 3).
+    none. Starts with a design pass with him: how saving works on the unit. (owner 2026-12-21, verbatim in
+    `design/owner.md`; `HANDOFF.md` "Next jobs")
 0. ~~**Land the refactor**~~ done 2026-12-21: merged to `main` (99d7367; owner decision logged at
    9d1031c), pushed, site published. (HANDOFF)
 58. **Mark the VST3 SDK headers as system headers** (`SYSTEM` include directories), so the build
@@ -324,7 +329,7 @@ Move to "Done" once `fix/code` lands on `main`.
     warnings get lost in that noise. (final code re-review)
 37a. **Beans device test** (`INSTALL.md` "Beans"): above all, save, close and reopen with a frozen Beans FX;
     a state is 785 KB. (design/beads/spec.md)
-37. **Device test** (`INSTALL.md`; HANDOFF Job 2): ~~page 2+ visible?~~ (yes, 2026-12-26), per-note pressure, MIDI into
+37. **Device test** (`INSTALL.md`; `HANDOFF.md` "Not known yet"). All seven work (2026-12-26); no answer recorded for: ~~page 2+ visible?~~ (yes, 2026-12-26), per-note pressure, MIDI into
     an insert effect, label redraw, tempo/song position, CPU on the Atom, transport cutting Frings
     tails, Pitch Hold by ear, pad 1's note number, note-name octave (R3 finding 5), whether the
     Maschine+ sends 0-sample blocks (R1). (p; HO; R1; R3)
@@ -355,6 +360,27 @@ Fixed by the refactor and integration (2026-12-21, `refactor/integrate`):
   in the repo → **4b80628, 2251b1c**.
 - `web/NOTES.md` still told agents to run the removed `tools/snapshot.sh` → marked historical
   (`fix/docs`, 2026-12-21).
+
+Final review, 2026-12-21 (`fix/code`, on `main`):
+43. ~~**Layer rule not enforced for every header**~~ fixed, **8d445f4**: `core_layer_check`
+    compiles every `core/dsp`, `core/params`, `core/engine` header without the VST3 SDK;
+    `lab_engine` → `lab_params`, `lab_vst` → `lab_engine` declared. (final A, blocker B1)
+44. ~~**`-Wall -Wextra` only on the plug-ins**~~ fixed, **2ac45f8** (`lab_target_warnings`). (final A)
+45. ~~**NI-derived files without a dated "Modified" line**~~ (`tests/common_tests.cpp`,
+    `tests/CMakeLists.txt`) fixed, **2ac45f8**. (final A)
+46. ~~**`kVendor` typed twice**~~ fixed, **ebc4733** (`lab::params::kVendor`). (final C)
+47. ~~**`package.sh` names the three plug-ins**~~ fixed, **4bb8af2** (packages every bundle in the
+    build; use a clean build). (final A)
+48. ~~**`plugin_checks.sh` §17d hard-codes `out/page1`**~~ fixed, **4bb8af2** (second argument or
+    `LAB_PAGE1_BUILD`). (final A)
+49. ~~**`DryWetMix::process` divides by zero before `prepare`**~~ fixed, **ed7f039** (renders
+    identical; `mi.wasm` bytes changed). (final A)
+50. ~~**`ParamEffect` silently falls back to ID order**~~ fixed, **ebc4733**
+    (`isValidDisplayOrder`, `static_assert` per plug-in). (final A)
+51. ~~**`make_param_tables.py` page-1 check**~~ fixed, **bef6830**. (final B)
+52. ~~**Small code nits**~~ fixed, **8d445f4, ebc4733, ed7f039, bef6830**: `FormatName` in its own
+    header, unused `NotePlugin::info()` and the `kMaxParams` alias removed, header comments,
+    blank lines, engine includes from `core/`, `web/build.sh` quoting, `render.js` usage. (final A, B)
 
 Closed before the refactor: R1 B1/B2 and findings (verified in R2); R2's missing owner quotes;
 R3 B1 (verified in R4); R4 B1 hot-input NaN (input clip and recovery guard, 3ff2e37).

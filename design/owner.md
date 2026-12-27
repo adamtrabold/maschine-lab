@@ -1,5 +1,6 @@
 # Owner decisions (verbatim)
 
+- Before 2026-12-18, day not recorded (moved here from `docs/CONTEXT.md`, cut as it was there): "the ones im most interested in ... getting mutable instruments stuff in there (closer to source is fine)"
 - 2026-11-11: "i'd say plaits and rings are top (i use them a ton on my eurorack), then hurdy gurdy, then drone, then chords"
 - 2026-11-11: "i dont want to do any of this myself, and i want everything to live in the file so i can share it"
 - 2026-12-18: "i havent updated yet but yes im fine with the unlock go ahead and spin up a team(s) to tackle this and i can test once i get it rolling"
@@ -120,3 +121,6 @@
 - 2026-12-26 (after Clowns was ticked, asked about Clowns FX): "Beans too. And both fx versions. everything is tested and working" → README: all seven work on Maschine+
 - 2026-12-26 (asked if he could get past the first page of 8 knobs on the Maschine+): "Multiple pages were on all of them" → device test 1 answered: yes, on all seven
 - 2026-12-27 (told that the page-1 "backup version" has lost its reason, since every plug-in shows all its pages; asked "Want me to remove the backup version from the code and the website?"): "Sure" → the page-1 fallback build, its Patch knob and tests, and the page's "If page 2 doesn’t show" switch are gone
+- 2026-12-27 (docs): "Is the maschine lab repo getting bloated? I want to optimize the documentation so agents have the easiest, lowest cost, time possible, with maximum clarity and understanding of where we are where we’re going what they need to do." → a ten-step plan; asked what to start on → "Docs cleanup first (Recommended)" → steps 1–3: facts corrected, `CLAUDE.md` says what to read for each task (replaces "read docs first", 2026-12-21), `HANDOFF.md` is one page. The rest: BACKLOG 95
+- 2026-12-27 (the site): "things like the behavior table should either be or also be on the website .. I think it should (like the synths to go project) outline the architectural facts and information about how these things are built. Think of it like the design system…playable versions for testing yes but also “here’s how all this stuff works and how you should make decisions”" → the site becomes the project's design system, built from the same files agents read; a design loop (BACKLOG 96)
+- 2026-12-27 (the site, the reference): "Note for the web design part — the synths to go site is *not* perfect…make the best decisions for this don’t just copy that verbatim" → synths-to-go is a reference, not a template (BACKLOG 96)

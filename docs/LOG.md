@@ -7,13 +7,23 @@ What changed, newest first: one entry per change that landed or is landing. Each
 [`BUILDING.md`](BUILDING.md).
 
 Status words: **landed** (on `main`), **landing** (on a branch, under review or integration),
-**parked** (owner said not now).
+**parked** (owner said not now). Every entry below that says "landing" has since landed on `main`;
+the branches it names are gone.
 
 Entries before 2026-12-21 were written afterwards from `git log origin/main`, `design/owner.md`,
 `plugins/NOTES.md`, `web/NOTES.md` and the review files. (The sandbox clones are shallow and start
 at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e.)
 
 ---
+
+## 2026-12-27 — Docs: read by task, a one-page handoff, facts corrected (landed, `main`; site published)
+- **What:** `CLAUDE.md` has a table of what to read for each kind of task, in place of the three reading lists (`HANDOFF.md`, `README.md`,
+  `PROCESS.md`). `HANDOFF.md` is one page; its old text is `git show 916e6a6:HANDOFF.md`, and its "Architecture in brief" is now `plugins/STRUCTURE.md`
+  "In brief", still checked against the code by `gen.py`. Wrong or old facts fixed in the specs, `CONTEXT.md`, `INSTALL.md`, `STRUCTURE.md` and the backlog.
+- **Why:** starting up took about 187 KB of reading, and the handoff listed finished work as next.
+- **Owner:** 2026-12-27 ("Docs cleanup first (Recommended)"). **Left:** BACKLOG 95, 96.
+- **Proof:** no plug-in, web engine or playable-page file changed. `gen.py` runs clean; both generated pages checked at 390 and 1440. Fresh review:
+  `docs/reviews/2026-12-27-docs-startup.md`.
 
 ## 2026-12-27 — The page-1 fallback is gone (landed, `main`; site published)
 - **What:** removed the second build (`LAB_PAGE1_PATCH`), its Patch knob and setups, `param_tables/page1/`, its tests, and on the

@@ -34,27 +34,17 @@ works ([`docs/PROCESS.md`](docs/PROCESS.md), "Keeping records").
 
 ## Start here
 
-New to the repo (person or agent)? Read in this order:
-1. [`CLAUDE.md`](CLAUDE.md) — the rules every agent follows
-2. [`HANDOFF.md`](HANDOFF.md) — where things stand and what's next
-3. the bottom of [`design/owner.md`](design/owner.md) — the owner's decisions, verbatim
-4. [`docs/`](docs/):
-   - [`BUILDING.md`](docs/BUILDING.md) — from a fresh clone to everything built and checked
-   - [`STANDARDS.md`](docs/STANDARDS.md) — the rules, and where each comes from
-   - [`PROCESS.md`](docs/PROCESS.md) — this project's way of working (team process: the owner's design-buds skill)
-   - [`HOUSE-RULES.md`](docs/HOUSE-RULES.md) — the owner's rules for all his projects, from [adamtrabold/housekeeping](https://github.com/adamtrabold/housekeeping)
-   - [`LOG.md`](docs/LOG.md) — what changed, why, and the proof; add an entry with every change
-   - [`BACKLOG.md`](docs/BACKLOG.md) — known bugs, open tasks, next up
-5. [`design/params-spec.md`](design/params-spec.md) — what the plug-ins do (source of truth); Beans and Beans FX: [`design/beads/spec.md`](design/beads/spec.md)
-6. [`plugins/STRUCTURE.md`](plugins/STRUCTURE.md) — how the code is put together
+**Agents:** [`CLAUDE.md`](CLAUDE.md), then [`HANDOFF.md`](HANDOFF.md) (where things stand, what's next). `CLAUDE.md` has a table of what to read for each kind of task.
+
+**People:** play it on [the site](https://adamtrabold.github.io/maschine-lab/), or put it on a Maschine+ with [`INSTALL.md`](INSTALL.md).
 
 On the site, generated from these files: the rules and way of working in short,
 [`site/principles.html`](site/principles.html), and how the code fits together,
 [`site/architecture.html`](site/architecture.html).
 
 Also:
-- `design/jobs.md` — what the plug-ins need to let you do
-- `docs/CONTEXT.md` — platform facts and lessons
+- `docs/` — how to build, the standards, the process, the log and the backlog
+- `design/` — the specs and the owner's decisions
 - `research/` — earlier spikes (Reaktor route, now replaced)
 - `site/` — the playable visual model (GitHub Pages): https://adamtrabold.github.io/maschine-lab/
 - `plugins/` — plug-in source (run `plugins/fetch_third_party.sh` first); `dist/` — built plug-ins; `INSTALL.md` — how to install and test on the Maschine+

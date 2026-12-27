@@ -549,8 +549,8 @@ tests = [
     ('tools/check_so.sh', 'glibc ≤ 2.35, no AVX, only glibc NEEDED, 3 exports'),
 ]
 
-# The check of HANDOFF.md's "Architecture in brief" against the code. Each bullet is an anchor in
-# full: if HANDOFF's text changes at all, R() can't find it and the run stops, so this section is
+# The check of plugins/STRUCTURE.md's "In brief" against the code. Each bullet is an anchor in
+# full: if that text changes at all, R() can't find it and the run stops, so this section is
 # rechecked whenever the paragraph is edited.
 HO_PLUGINS = "- `plugins/` is CMake on NI's maschine-plus-sdk-examples structure. Plug-ins: `plugins/plugins/pvoice/` (Plates), `plugins/plugins/resonator/` (Frings, built twice: instrument and FX), `plugins/plugins/beads/` (Beans) and `plugins/plugins/clowns/` (Clowns), both built twice the same way. Each has `*Params.h` (the parameter table, row index = VST3 param ID; `ResonatorParams.h` holds two, `kInstrumentParams` and `kEffectParams`), `*Config.h`, `*Engine.*` (the shim that feeds upstream DSP the way the firmware does), `*Plugin.cpp` (hooks into `NotePlugin`), `ExportParams.cpp`."
 HO_CORE = "- Shared code in `plugins/core/`: `params/` (table format, export), `engine/` (shared engine pieces), `vst/` (the VST3 side), `dsp/` (NI's small DSP blocks; the plug-ins use only `Denormals.h`, 12 others are covered by `common_tests`, and `OnePole.h` and `Smoother.h` are unused: `docs/BACKLOG.md` 53)."
@@ -583,7 +583,7 @@ done = [
     f'<b>Web build from the repo.</b> <span>No snapshot and no paths outside the repo: build.sh reads plugins/ through sources.sh and writes site/ directly. {C(R(WB+"build.sh","ROOT=$(cd"))} · {C(R(WB+"sources.sh","ENGINE_INCLUDE_DIRS="))}</span>',
     f'<b>Scripts that don’t name plug-ins.</b> <span>package.sh packages every bundle the build made. {C(R("plugins/tools/package.sh","set -- \"$B\"/VST3/Release/*.vst3"))}</span>',
     f'<b>Small fixes.</b> <span>zig pinned to 0.17.1 in the build; note names from formatNoteName; NI files carry their “Modified” lines. {C(R("plugins/toolchain/zig-env.sh","ZIG_WANT=0.17.1"))} · {C(R(RS+"ResonatorPlugin.cpp","lab::mi::formatNoteName(note, text, size)"))} · {C(R("plugins/tests/common_tests.cpp","// Modified 2026-12-21"))}</span>',
-    f'<b>Proof.</b> <span>When the refactor landed, both bit-identity harnesses reported identical to 3051426 (native 12/12 tables, 620/620 renders, 18/18 states, 62/62 vst3render, both builds; web 601/601); since then the owner’s level matching moves six cases and four saved states. Recorded in docs/LOG.md. {C(R("docs/LOG.md","## 2026-12-21 — Code: final-review fixes"))}</span>',
+    f'<b>Proof.</b> <span>When the refactor landed, both bit-identity harnesses reported identical to 3051426 (native 12/12 tables, 620/620 renders, 18/18 states, 62/62 vst3render, both builds; web 601/601); since then the owner’s level matching moves six cases and three saved states. Recorded in docs/LOG.md. {C(R("docs/LOG.md","## 2026-12-21 — Code: final-review fixes"))}</span>',
 ]
 
 still_open = [
@@ -625,7 +625,7 @@ page('architecture.body.html', ROOT / 'site/architecture.html', {
     'BUILD': chain('bf', 'Build map: plug-ins with CMake, web page with shell scripts', build_flow),
     'TESTS': gaps([f'<b>{E(a)}</b> <span>· {E(b)}</span>' for a, b in tests]),
     'STATE': statefig(),
-    'HANDOFF': ''.join(f'<div class="uitem"><div class="num">{i+1}</div><div><h3>{E(t)}</h3><div class="ifno">Matches. HANDOFF {C(R("HANDOFF.md", line))} · code {d}</div></div></div>' for i, (t, line, d) in enumerate(handoff)),
+    'HANDOFF': ''.join(f'<div class="uitem"><div class="num">{i+1}</div><div><h3>{E(t)}</h3><div class="ifno">Matches. STRUCTURE {C(R("plugins/STRUCTURE.md", line))} · code {d}</div></div></div>' for i, (t, line, d) in enumerate(handoff)),
     'DONE': gaps(done),
     'OPEN': gaps(still_open),
 })

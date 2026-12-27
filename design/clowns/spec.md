@@ -2,15 +2,15 @@
 
 The Mutable Instruments Clouds module rebuilt as a plug-in: **Clowns** (instrument) and **Clowns
 FX** (effect), one source built twice, like Frings and Frings FX. Direction: `design/clouds/DIRECTION.md`.
-Anything not said here works as in `design/params-spec.md` v1.7.
+Anything not said here works as in `design/params-spec.md`.
 
 **Paths.** `cv_scaler`, `ui`, `settings` and `gp` (= `dsp/granular_processor.cc`) are in
 `plugins/third_party/eurorack/clouds/`. **P:** = the same folder in Parasites
 (github.com/mqtthiqs/parasites at `32fa66f`). A **block** is 32 frames at 32 kHz = 1 ms, the rate at
 which the firmware reads its controls (`clouds.cc:118`).
 
-**Evidence.** *Read* = in the code. *Measured* = run on our build machine. Nothing here has been
-heard, or run on a Maschine+. Unmarked statements are read.
+**Evidence.** *Read* = in the code. *Measured* = run on our build machine, not on a
+Maschine+. (Adam has both working on his, 2026-12-26; no measurements came from it.) Unmarked statements are read.
 
 ## Owner's answers
 
@@ -316,7 +316,8 @@ Every CV and gate input on the module has one. Default Src Off, Amt 0 %.
   Trig Src LFO, Square, a synced Rate.
 - **Note source:** continuous inputs as in the family, measured from Note Base, in both plug-ins (there's no
   Note knob in the FX to measure from).
-- **Nothing has a default job** except keys and Bend. The strip and pressure work through a jack.
+- **Nothing has a default job** except keys and Bend. The strip and pressure work through a jack. (Clowns FX can also
+  give the strip to Freeze with **Strip Frz**, off by default: section 9.)
 
 ### Shared rows
 

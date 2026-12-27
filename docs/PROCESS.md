@@ -20,18 +20,11 @@ Related: [`STANDARDS.md`](STANDARDS.md) · [`BUILDING.md`](BUILDING.md) · [`LOG
 
 ## Starting cold
 
-Read, in this order (the same order as `README.md` "Start here" and `HANDOFF.md`):
+`CLAUDE.md`, then `HANDOFF.md`, then only what the table in `CLAUDE.md` lists for your task.
 
-1. `CLAUDE.md`
-2. `HANDOFF.md` (where things stand, what's next)
-3. the bottom of `design/owner.md` (the owner's latest decisions, verbatim)
-4. `docs/BUILDING.md`, `docs/STANDARDS.md`, this file, `docs/HOUSE-RULES.md`, the top of `docs/LOG.md`, `docs/BACKLOG.md`
-5. `design/params-spec.md` (what the plug-ins do)
-6. `plugins/STRUCTURE.md` (how the code is put together)
-
-Then build and check from a fresh clone with [`BUILDING.md`](BUILDING.md) before changing
-anything, so you know the tree you start from is green. Set the commit identity first
-(BUILDING §2).
+Before you change code, build and check from a fresh clone with [`BUILDING.md`](BUILDING.md), so you
+know the tree you start from is green. A docs-only change doesn't need that. Set the commit identity
+first (BUILDING §2).
 
 ## This project's specifics
 
@@ -39,7 +32,7 @@ anything, so you know the tree you start from is green. Set the commit identity 
 
 1. Write the owner's words **verbatim and dated** at the bottom of `design/owner.md`, with the
    question they answered and the outcome after `→`.
-2. Then carry the decision into `design/params-spec.md` (bump its version and changelog) if it
+2. Then carry the decision into the plug-in's spec (`CLAUDE.md` rule 2; bump its version) if it
    affects plug-in behaviour, and into [`STANDARDS.md`](STANDARDS.md) if it sets a rule.
 3. Then log it in [`LOG.md`](LOG.md) when the change it drives lands.
 

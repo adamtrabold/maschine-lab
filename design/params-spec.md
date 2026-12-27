@@ -11,7 +11,7 @@ None open. v1.7's Frings blend question is answered: automatic level matching, "
 that get quieter". Both v1.4 questions are answered: the Frings strip steps through
 chords ("yes"), and Plates gets a Level jack for tremolo ("sure").
 
-## Changes asked of the builder (designer's view, most important first)
+## Changes asked of the builder (all done)
 1. **Frings FX: a single MIDI note switches onset strums off for the rest of
    the session.** Today, once any MIDI note arrives, onset strums stay off
    until the plug-in is reset. Two problems with that:
@@ -34,9 +34,10 @@ chords ("yes"), and Plates gets a Level jack for tremolo ("sure").
    24 semitones.
    - That puts small Amt values in the cents range.
    - Plates FM already uses voice.cc's curve.
+   - *Done in v1.5 (`ResonatorEngine.cpp`, "FM Amt").*
 3. (Gone with the page-1 fallback, v1.9.1.)
 
-## Tests on the unit (the builder runs these)
+## Tests on the unit (Adam's to answer; how: `INSTALL.md`)
 1. Does a non-NKS plug-in get pages beyond page 1? **Answered 2026-12-26: yes, on all seven.**
 2. Do the pads send per-note pressure, or one value for all notes?
 3. Does an insert effect receive MIDI notes?
@@ -142,6 +143,7 @@ as a Src on any jack):
     up the chord list from Harmonics. Otherwise it adds to Morph.
   - Frings: adds to Position. On Sym Chord and the Peace models it steps
     through Structure's chords (call 1).
+  - Frings FX: no default job; the strip works only as a jack's Src.
 - **Bend:** pitch, by the Bend knob.
 
 ---

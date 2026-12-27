@@ -62,10 +62,7 @@ Please note the answer to each question (a phone photo of the screen is perfect)
 **A. Do they load? (1 min)** — LIST shows all seven without an error? Load Plates on a Sound and
 play a pad: do you hear it?
 
-**B. Page 2 (spec question 1, 1 min)** — On Plates, the first knob page shows Engine, Harmonics,
-Timbre, Morph, Play Mode, Decay, Timbre Env, Morph Env. Can you get to a **second page** (LPG Colour,
-Pitch Env, Voices…)? Is there a third (Env Attack…Random Mod)? Do you see any knob called "Pitch Bend",
-"Mod Wheel" or "Channel Pressure"? (You shouldn't.)
+**B. Page 2** — answered 2026-12-26: all seven show more than one page of knobs. Nothing to do.
 
 **C. Pressure (question 2, 2 min)** — Plates, Engine **VA**, Play Mode **Gate**. Hold two pads and press
 harder on **one** of them only. Does just that note get brighter (per-note pressure), or both

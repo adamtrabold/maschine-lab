@@ -1,4 +1,4 @@
-# Beans and Beans FX: parameter spec (v1.2, 2026-12-21)
+# Beans and Beans FX: parameter spec (v1.3, 2026-12-22)
 
 **v1.1, as built (2026-12-21):** two facts the build proved wrong are corrected, each marked *As built*: the level at Dry/Wet 0% on Dirty Tape, and the guard for fault 2. No knob, range or default changed.
 
@@ -16,17 +16,17 @@ A straight port of the module as two plug-ins.
 - "Yes remove custom randomness if it already comes with it"
 - "The frozen recording has to save. If I save the project, close it, and open it up, it needs to be there with all the same settings and stuff"
 
-**Not in this version:** Random Mod; A > B and Spread (the outputs are a stereo pair); the module's trigger output, one-grain mode and Trim; assigning one jack to several targets at once. The web page is separate work.
+**Not in this version:** Random Mod; A > B and Spread (the outputs are a stereo pair); the module's trigger output, one-grain mode and Trim; assigning one jack to several targets at once. Both are on the web page too.
 
 ## Choices to confirm
-Each has a default, so nothing blocks the build.
+All built at the default below. The owner hasn't confirmed them one by one.
 
 | # | Choice | Default | Why |
 |---|---|---|---|
 | 1 | **Input Gain starts at 0 dB, not Auto.** The module starts on Auto. | 0 dB; `Auto` is one step below | Auto keeps adjusting by ear: a quiet loop came out 16 dB louder, and a reopened project would have to listen again. |
 | 2 | **An ADSR on the synth's steady tone.** The module drones until you stop it. | ADSR on, `Drone` Off | He asked for an ADSR on Plaits, and pads need note-offs. `Drone` On is the module. |
 | 3 | **Velocity changes only the steady tone.** Grains keep the module's own level. | Velocity 60% | The module has no velocity, and grain level is set inside its code. Velocity can still be patched to any jack. |
-| 4 | **A held synth chord comes back too.** It isn't a recording: it's up to 32 sounding grains. | Save and restore them (see Saving) | His words cover it. *Not proven yet.* If the builder can't, Freeze reopens Off on the synth and he must be told. |
+| 4 | **A held synth chord comes back too.** It isn't a recording: it's up to 32 sounding grains. | Save and restore them (see Saving) | His words cover it. Built, and it comes back in our tests (`handback.md`, "Choice 4"); not yet confirmed on the Maschine+. |
 | 5 | **The strip moves Wave** on the synth. | On until Strip is picked on a jack | Plates and Frings give the strip a job. |
 | 6 | **Names:** `Key/Fixed` for the repo's Pitch row (Beads has its own Pitch knob), and `LFO` for a jack's LFO shape (Beads has its own Shape knob). | as written | Two knobs can't share a name. |
 

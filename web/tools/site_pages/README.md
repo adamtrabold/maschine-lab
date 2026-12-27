@@ -4,7 +4,7 @@
 
 - **`site/architecture.html`**: how the code is built. The diagrams (signal flow, the table's
   readers, the code map, the build map, state), the file list, the check list, where the code
-  disagrees with `HANDOFF.md`, and what the refactor did and left open. Every box and claim
+  is checked against `plugins/STRUCTURE.md` "In brief", and what the refactor did and left open. Every box and claim
   carries a file:line.
 - **`site/principles.html`**: the structure, rules and process in plain language, summarised from
   `plugins/STRUCTURE.md`, `docs/STANDARDS.md` and `docs/PROCESS.md`, with links to them on GitHub.

@@ -8,6 +8,17 @@ If you know HTML, CSS and JavaScript: think of `core/` as a shared library that 
 imports, a plug-in folder as one page, and the parameter table as a JSON-like list that both the
 plug-in and the website read.
 
+## In brief
+
+Checked against the code by `web/tools/site_pages/gen.py`: if you edit a line here, edit it there too. The full
+picture is `site/architecture.html`.
+
+- `plugins/` is CMake on NI's maschine-plus-sdk-examples structure. Plug-ins: `plugins/plugins/pvoice/` (Plates), `plugins/plugins/resonator/` (Frings, built twice: instrument and FX), `plugins/plugins/beads/` (Beans) and `plugins/plugins/clowns/` (Clowns), both built twice the same way. Each has `*Params.h` (the parameter table, row index = VST3 param ID; `ResonatorParams.h` holds two, `kInstrumentParams` and `kEffectParams`), `*Config.h`, `*Engine.*` (the shim that feeds upstream DSP the way the firmware does), `*Plugin.cpp` (hooks into `NotePlugin`), `ExportParams.cpp`.
+- Shared code in `plugins/core/`: `params/` (table format, export), `engine/` (shared engine pieces), `vst/` (the VST3 side), `dsp/` (NI's small DSP blocks; the plug-ins use only `Denormals.h`, 12 others are covered by `common_tests`, and `OnePole.h` and `Smoother.h` are unused: `docs/BACKLOG.md` 53).
+- Upstream is compiled in place by `plugins/upstream/CMakeLists.txt` from `third_party/` (fetched by `plugins/fetch_third_party.sh` at pinned commits). Never edit it.
+- Toolchain: zig 0.17.1 targeting glibc 2.35, x86-64-v2 (no AVX). Two CMake presets: `maschine-plus-zig` (the one used) and `maschine-plus` (NI's SDK toolchain; its download was blocked from the cloud sandbox, never built).
+- Web: `web/build.sh` → `site/mi.wasm` and `site/param-tables.js`; details in `web/README.md`.
+
 ## The layout
 
 ```
@@ -129,7 +140,7 @@ the knob pages on the device, and — through the JSON export — the web page a
 ### The exported tables (for the web page)
 
 Every build writes `out/<preset>/params/<slug>.json` (`plates`, `frings`, `frings-fx`, `beans`,
-`beans-fx`). Each file has the plug-in's identity (`name`, `classId`, `stateMagic`, `stateVersion`), `displayOrder`,
+`beans-fx`, `clowns`, `clowns-fx`). Each file has the plug-in's identity (`name`, `classId`, `stateMagic`, `stateVersion`), `displayOrder`,
 and one entry per parameter: `id`, `page` and `slot` on the device, `title`, `units`, `scale`,
 `display`, `min`, `max`, `default`, `defaultNormalized`, `stepCount`, `role` (the engine input
 number the web glue sets), the display `texts` of every step of a stepped knob, `stableIds` of a
@@ -337,7 +348,8 @@ sound is a design decision for the owner, never part of a refactor.
 
 The web build (`web/build.sh`) compiles the same engine code to `mi.wasm`; `web/sources.sh`
 lists the folders it reads from `plugins/`. Since this layout, those are
-`plugins/plugins/resonator`, `plugins/plugins/pvoice`, `plugins/plugins/beads` and `plugins/core`. The web glue
+`plugins/plugins/resonator`, `plugins/plugins/pvoice`, `plugins/plugins/beads`,
+`plugins/plugins/clowns` and `plugins/core`. The web glue
 uses `core/engine` pieces directly (`DryWetMix.h`, `Transport.h`, `RateAdapter.h`) rather than
 copies.
 
@@ -349,7 +361,7 @@ See `web/README.md`, "The knob tables".
 
 ## Rules for whoever works here next (people and agents)
 
-- `design/params-spec.md` decides what a plug-in does; this file decides how the code is put
+- The plug-in's spec (`CLAUDE.md` rule 2) decides what it does; this file decides how the code is put
   together. When you set a new rule or convention while working, add it here in the same commit.
 - A refactor changes no sound, no display text, no ID, no saved state: prove it with
   `tests/bitidentity_refactor.sh` (all sections 100 %) before it lands.
