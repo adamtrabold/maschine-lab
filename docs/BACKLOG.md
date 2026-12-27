@@ -74,6 +74,10 @@ at edb3122 plus this round's fixes).
   module"); whether to rename it is a *design call*. (2026-12-22)
 - **Two Plates sounds die in Drone** (STANDARDS 3b): 5 of the 32 patches of 6-Op FM 2 (17, 26, 27, 28, 32; the default Harmonics lands on 17), and
   Speech with Morph at 100 %. As the module. *Design call.* (2026-12-22)
+- **Plates: Chiptune never stops at its defaults.** Engine Chiptune, Timbre Env 0 % (the default), Play Mode Ping, Gate or ADSR: let go of the
+  pad and it keeps sounding. Found by running the engine; evidence in `design/site/facts.md`, "Disagreements and doubts". As the module or
+  not, *design call.* (2026-12-27)
+- **Plates: Speech at its defaults is a 10 ms click, then silence.** Same source. *Design call.* (2026-12-27)
 - **Check Beans against STANDARDS 3b** (no setting that does nothing, owner 2026-12-22): every mode and knob, measured as Clowns' were. Plates, Frings and
   Frings FX were checked 2026-12-22: every knob does something in some setting; what's left is the two items above.
 
