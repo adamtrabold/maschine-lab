@@ -3,7 +3,7 @@
 **Verified on** 2026-12-21: every block below run as written, from a fresh clone
 (`git clone /home/claude/maschine-lab`, branch `fix/docs` at 11ae223), in the cloud sandbox (Linux
 x86-64, 2 cores), with the identity set as §2 says. Times from that run: `fetch_third_party.sh`
-16 s; native build 1 min 12 s; page-1 build 1 min 14 s; `plugin_checks.sh` 1 min 52 s; native
+16 s; native build 1 min 12 s; page-1 build 1 min 14 s (removed 2026-12-27); `plugin_checks.sh` 1 min 52 s; native
 harness 10 s; `web/build.sh` 12 s; web harness 22 s; the baseline capture (§7) about 5 minutes;
 §10 to the dry run. Re-run in full on `refactor/integrate` at **444413b** by the final delta review
 (both builds, ctest, `plugin_checks.sh`, both harnesses, `web/build.sh`, `gen.py`, the page checks):
@@ -43,7 +43,7 @@ checks (8765, 8766, 8767, …) and its own **temp folders** (`mktemp -d`, never 
 | cmake | 3.28 (needs ≥ 3.25) | the build recipe |
 | ninja | 1.11 | runs the build |
 | Python 3 | 3.13, with **numpy** | tests and tools |
-| **zig 0.17.1**, as the Python package `ziglang` | exactly 0.17.1 | the cross compiler (other versions give other binaries; both builds stop on any other version) |
+| **zig 0.17.1**, as the Python package `ziglang` | exactly 0.17.1 | the cross compiler (other versions give other binaries; the build stops on any other version) |
 | Node | 22 | the web harness and page tests |
 | valgrind, binutils (`objdump`), `file` | any | `plugin_checks.sh` §0 and §1 |
 | Playwright + Chromium (Node) | 1.63 | only for the page checks (`smoke.js`, `page_dump.js`, `panel_shots.js`, `shots.js`) |
@@ -109,25 +109,18 @@ Output: `plugins/out/maschine-plus/VST3/Release/{Plates,Frings,FringsFX,Beans,Be
 (`--preset maschine-plus` is the same build with NI's own SDK toolchain; it needs NI's SDK, which
 couldn't be downloaded from the sandbox. Not run.)
 
-## 4. Page-1 fallback build
+## 4. (gone)
 
-The build used if the Maschine+ only shows the first page of 8 knobs (adds a Patch knob):
-
-```sh
-cd "$REPO/plugins"
-cmake --preset maschine-plus-zig -B out/page1 -DLAB_PAGE1_PATCH=ON && cmake --build out/page1
-```
-Validator 47/0 × 7 again.
+The page-1 fallback build, removed 2026-12-27: the Maschine+ shows every knob page. The other sections keep their numbers.
 
 ## 5. Unit tests (ctest)
 
 ```sh
 cd "$REPO/plugins"
 (cd out/maschine-plus && ctest)        # 8/8 passed
-(cd out/page1 && ctest)                # 8/8 passed
 ```
 The eight: `Plates_param_tables`, `Frings_param_tables`, `Beans_param_tables`, `Clowns_param_tables` (exported tables vs the
-committed copies in `tests/param_tables/`, and `tests/param_tables/page1/` for the page-1 build), `common_tests`,
+committed copies in `tests/param_tables/`), `common_tests`,
 `mi_tests`, `beads_tests` (its quick version; 12 to 45 s), `clowns_tests`. If a table changes on purpose, copy the new JSON over the committed one in the same
 commit.
 
@@ -135,15 +128,13 @@ commit.
 
 ```sh
 cd "$REPO/plugins"
-tests/plugin_checks.sh out/maschine-plus out/page1   # ends "ALL PLUG-IN CHECKS PASSED"
+tests/plugin_checks.sh out/maschine-plus   # ends "ALL PLUG-IN CHECKS PASSED"
 ```
-Arguments: the build folder (default `out/maschine-plus`) and the page-1 build folder (or
-`LAB_PAGE1_BUILD`). A page-1 folder that is named but missing fails the run; with none named it
-checks `out/page1` if built and otherwise prints `SKIPPED` for that section.
+Argument: the build folder (default `out/maschine-plus`). About 12 minutes.
 Covers: DSP state under a perturbed heap and valgrind; the binary checks (`tools/check_so.sh`:
 glibc ≤ 2.35, no AVX/BMI, NEEDED libraries, three exports); the validator; and behaviour sections
-(engines, modes, voices, jacks, Random Mod with a fixed seed, Clip, NaN recovery, the page-1
-build; section 20: spec v1.7's Out > Aux / Odd > Even and Spread away from their defaults,
+(engines, modes, voices, jacks, Random Mod with a fixed seed, Clip, NaN recovery;
+section 20: spec v1.7's Out > Aux / Odd > Even and Spread away from their defaults,
 `tests/outputs_check.py`; section 21: Beans; section 22: Clowns). Deterministic: two runs give the same log.
 Section 21 is Beans and Beans FX: every sample against upstream (`tests/beads_reference.py`), then
 `tests/beads_tests.cpp` in full (`beads_tests Beans.vst3 BeansFX.vst3 [quick|sweep] [number]` runs one group).
@@ -169,24 +160,25 @@ folder). If that folder doesn't exist, make it first:
 [Capturing a baseline](#capturing-a-baseline-capture1) below. A refactor lands only if both
 harnesses print `RESULT: bit-identical to the baseline`.
 
-Native (needs both builds from §3 and §4):
+Native (needs the build from §3):
 ```sh
 cd "$REPO/plugins"
-tests/bitidentity_refactor.sh out/maschine-plus /home/claude/baseline-3051426 out/page1
+tests/bitidentity_refactor.sh out/maschine-plus /home/claude/baseline-3051426
 ```
-Tables + moduleinfo 12/12, renders 620/620 (614 identical, 6 as listed below), states 18/18 (every saved state loads with identical
-values, re-saves the same bytes, renders identically), the new build's own `vst3render` 62/62.
+Tables + moduleinfo 6/6, renders 589/589 (583 identical, 6 as listed below), states 12/12 (every saved state loads with identical
+values, re-saves the same bytes, renders identically), the new build's own `vst3render` 59/59.
+(A baseline captured before 2026-12-27 also holds the removed page-1 build's cases; both harnesses leave them out.)
 `JOBS=n` renders n cases at a time (default 2).
 
 Since spec v1.7 (2026-12-21) the tables and saves have rows the baseline doesn't (Spread, Odd >
 Even). The harness accepts them only as rows appended after the baseline's, each at its default
 (`tests/appended_rows.py`), and lists every one (`… identical but for rows appended: 53=0.5`).
 Renders are compared byte for byte except those listed with their reason in
-`tests/bitidentity_expected.txt` (v1.7's level matching changes six Plates cases and four saved
+`tests/bitidentity_expected.txt` (v1.7's level matching changes six Plates cases and three saved
 states with Out > Aux at 60 %, which the owner accepted: "Yes, louder is fine"; both harnesses read the list, and a listed render that comes out
-identical fails). Today it ends `RESULT: bit-identical to the baseline except as listed above: 36
-files with appended rows at their defaults, 10 renders differing as tests/bitidentity_expected.txt
-allows`; the web harness: 595 identical, 6 differing as expected.
+identical fails). Today it ends `RESULT: bit-identical to the baseline except as listed above: 24
+files with appended rows at their defaults, 9 renders differing as tests/bitidentity_expected.txt
+allows`; the web harness: 557 identical, 6 differing as expected.
 
 Web (needs only Node and the `site/mi.wasm` you're checking; rebuild it first with §8 if you
 changed engine code):
@@ -194,7 +186,7 @@ changed engine code):
 cd "$REPO"
 node web/tools/bitidentity_web.js site/mi.wasm /home/claude/baseline-3051426 --worklet site/engine-worklet.js
 ```
-595 identical, 6 differing as `plugins/tests/bitidentity_expected.txt` allows. (The `mi.wasm` bytes differ from 3051426's since the core refactor; the sound
+557 identical, 6 differing as `plugins/tests/bitidentity_expected.txt` allows. (The `mi.wasm` bytes differ from 3051426's since the core refactor; the sound
 doesn't.) `KEEP=dir` keeps differing WAVs for listening.
 
 ### Capturing a baseline (`CAPTURE=1`)
@@ -209,14 +201,13 @@ not: Known gaps 1).
 cd "$REPO"
 OLD=$(mktemp -d)/base3051426           # where 3051426 gets built
 NEW=/home/claude/baseline-3051426      # the new baseline folder (must not exist yet)
-# 1. Build commit 3051426 in its own worktree, both builds
+# 1. Build commit 3051426 in its own worktree
 git worktree add --detach $OLD 3051426
 (cd $OLD && plugins/fetch_third_party.sh && cd plugins &&
- cmake --preset maschine-plus-zig && cmake --build out/maschine-plus &&
- cmake --preset maschine-plus-zig -B out/page1 -DLAB_PAGE1_PATCH=ON && cmake --build out/page1)
+ cmake --preset maschine-plus-zig && cmake --build out/maschine-plus)
 
 # 2. Native corpus (renders, tables, states, inputs, and 3051426's vst3render as the fixed host)
-(cd plugins && CAPTURE=1 tests/bitidentity_refactor.sh $OLD/plugins/out/maschine-plus $NEW $OLD/plugins/out/page1)
+(cd plugins && CAPTURE=1 tests/bitidentity_refactor.sh $OLD/plugins/out/maschine-plus $NEW)
 
 # 3. Web corpus, from 3051426's committed wasm and worklet
 W=$(mktemp -d)
@@ -242,9 +233,9 @@ cd "$REPO"
 web/build.sh
 git status --short site web            # no output = rebuilt byte for byte
 ```
-Writes `site/mi.wasm` (the committed one: sha256 `d6fbc16157bb…` with all seven) and **`site/param-tables.js`**
-(generated by `web/tools/make_param_tables.py` from `plugins/tests/param_tables/`, default and
-`page1/`; never edit it by hand). It also regenerates `web/gen/` (no change). To change a knob:
+Writes `site/mi.wasm` (the committed one: sha256 `7b06649dd65f…` with all seven) and **`site/param-tables.js`**
+(generated by `web/tools/make_param_tables.py` from `plugins/tests/param_tables/`;
+never edit it by hand). It also regenerates `web/gen/` (no change). To change a knob:
 edit the plug-in's `*Params.h`, rebuild the plug-ins, copy the new `out/<preset>/params/*.json`
 over `plugins/tests/param_tables/` (ctest says which), then `web/build.sh`. Detail:
 [`web/README.md`](../web/README.md), "The knob tables".
@@ -385,10 +376,9 @@ After §1 and §2 (tools, clone, identity, `fetch_third_party.sh`), with the bas
 ```sh
 cd "$REPO/plugins"
 cmake --preset maschine-plus-zig && cmake --build out/maschine-plus
-cmake --preset maschine-plus-zig -B out/page1 -DLAB_PAGE1_PATCH=ON && cmake --build out/page1
-(cd out/maschine-plus && ctest) && (cd out/page1 && ctest)
-tests/plugin_checks.sh out/maschine-plus out/page1
-tests/bitidentity_refactor.sh out/maschine-plus /home/claude/baseline-3051426 out/page1
+(cd out/maschine-plus && ctest)
+tests/plugin_checks.sh out/maschine-plus
+tests/bitidentity_refactor.sh out/maschine-plus /home/claude/baseline-3051426
 cd "$REPO"
 web/build.sh && git status --short site web
 node web/tools/bitidentity_web.js site/mi.wasm /home/claude/baseline-3051426 --worklet site/engine-worklet.js

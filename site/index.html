@@ -122,14 +122,11 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .kc svg{display:block;margin-top:4px}
 .kc.sel{border-color:var(--ink)}
 .kc.dim .vl,.kc.dim svg{opacity:.4}
-.kc.moved{border-style:dashed;border-color:var(--ink2)}
-.kc.moved.sel{border-style:solid;border-color:var(--ink)}
 .kc .tag{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:9.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;background:var(--paper);padding:0 4px;color:var(--ink2);white-space:nowrap}
 .kc.empty{cursor:default}
 .kc.empty .nm{color:var(--rule);font-weight:500}
 .shead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .pagebar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:12px 0 0}
-.offnote{font-size:12.5px;color:var(--ink2);margin:6px 0 0}
 .engline{font-size:13px;margin:10px 0 0;min-height:20px}
 .engline b{font-weight:600}
 
@@ -242,7 +239,6 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
 .wcell.sel{background:#34332F}
 .wcell.dim .vl{opacity:.45}
 .wcell.empty{cursor:default}.wcell.empty .nm{color:#6E6C66;font-weight:500}
-.wcell.moved .nm::after{content:" ·";color:#B9B6AF}
 .knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-top:6px}
 .knobs .kc{padding:2px 0;border:0}
 .knobs .kc svg{margin:0}
@@ -340,7 +336,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
     <a class="jump" href="#play">playing</a>
     <a class="jump" href="#how" id="jhow">modes</a>
     <a class="jump" href="#wander">random mod</a>
-    <a class="qlink" href="#unknowns">5 unknowns</a>
+    <a class="qlink" href="#unknowns">4 unknowns</a>
   </div>
 </nav>
 
@@ -414,10 +410,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       </div>
       <div class="pagebar">
         <div class="seg" id="pages" role="tablist" aria-label="Knob page"></div>
-        <span class="sp" style="flex:1"></span>
-        <label class="swrow" id="fbrow"><span class="sw" id="fbsw" role="switch" aria-checked="false" tabindex="0"></span><span>If page 2 doesn’t show</span></label>
       </div>
-      <div class="offnote" id="pagenote"></div>
       <div class="engline" id="engline"></div>
       <div class="insp" id="insp"></div>
     </div>
@@ -540,7 +533,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
         <div class="lf">The rack move “patch something into IN”</div>
         <div class="slip top"><b>No MIDI</b>hits in the audio strum it</div>
         <div class="slip"><b>Poly</b>each hit moves to the next voice</div>
-        <div class="slip"><b>MIDI</b>if it arrives, notes strum and set Note <a class="q" href="#u3">?3</a></div>
+        <div class="slip"><b>MIDI</b>if it arrives, notes strum and set Note <a class="q" href="#u2">?2</a></div>
       </div>
       <div class="work">
         <div class="chainwrap">
@@ -624,7 +617,7 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
       <div class="lh"><b>Random movement</b><span class="ink2" id="w-code">all three · end of page 2</span></div>
       <div class="lf">Like a Marbles output into two knobs · adds on top of the jacks</div>
       <div class="slip top"><b>0%</b>adds nothing · exactly the module</div>
-      <div class="slip"><b>Tempo</b>locks to the bar grid <a class="q" href="#u5">?5</a></div>
+      <div class="slip"><b>Tempo</b>locks to the bar grid <a class="q" href="#u4">?4</a></div>
       <div class="slip"><b>Note</b>each hit picks a new value</div>
       <div class="slip"><b>Steps</b>0% glides · 100% jumps</div>
       <p class="oneline" id="w-dest"></p>
@@ -648,18 +641,17 @@ footer{font-size:12px;color:var(--ink2);padding-top:32px}
   <div class="sgrid">
     <div class="label">
       <h2 class="sec">Unknowns</h2>
-      <div class="lh"><b>5 tests on the unit</b><span class="ink2">before the build settles</span></div>
+      <div class="lh"><b>4 tests on the unit</b><span class="ink2">before the build settles</span></div>
       <div class="lf">Each has a fallback · nothing above breaks if the answer is no</div>
       <div class="slip top"><b>Who</b>the builder tests · not you</div>
       <div class="slip"><b>Marked</b><span class="q">?1</span> wherever it matters on this page</div>
     </div>
     <div class="work">
       <div class="ulist">
-        <div class="uitem" id="u1"><span class="num">?1</span><div><h3>Does Maschine+ show page 2 for a plug-in like this?</h3><div class="ifno"><b>If not:</b> a <b>Patch</b> knob takes slot 8 of page 1 and picks a named patching setup. Everything else still plays. <a class="u" href="#knobs" data-fb="1">See it</a></div></div></div>
-        <div class="uitem" id="u2"><span class="num">?2</span><div><h3>Do the pads send pressure per note, or one value for all?</h3><div class="ifno"><b>Either works:</b> per note moves that voice; one value moves all voices.</div></div></div>
-        <div class="uitem" id="u3"><span class="num">?3</span><div><h3>Does an insert effect get MIDI notes?</h3><div class="ifno"><b>If not:</b> Frings FX strums from hits in the audio, pitch from the Note knob. Clowns FX plays on without notes.</div></div></div>
-        <div class="uitem" id="u4"><span class="num">?4</span><div><h3>Does the screen redraw a value when another knob changes it?</h3><div class="ifno"><b>If not:</b> Harmonics, Structure and Clowns’ Size show a % instead of the patch or chord name. <a class="u" href="#knobs" data-noredraw="1">See it</a></div></div></div>
-        <div class="uitem" id="u5"><span class="num">?5</span><div><h3>Does Maschine+ send tempo and song position, also when stopped?</h3><div class="ifno"><b>Tempo only:</b> runs at tempo, no bar lock. <b>Nothing:</b> assumes 120 BPM.</div></div></div>
+        <div class="uitem" id="u1"><span class="num">?1</span><div><h3>Do the pads send pressure per note, or one value for all?</h3><div class="ifno"><b>Either works:</b> per note moves that voice; one value moves all voices.</div></div></div>
+        <div class="uitem" id="u2"><span class="num">?2</span><div><h3>Does an insert effect get MIDI notes?</h3><div class="ifno"><b>If not:</b> Frings FX strums from hits in the audio, pitch from the Note knob. Clowns FX plays on without notes.</div></div></div>
+        <div class="uitem" id="u3"><span class="num">?3</span><div><h3>Does the screen redraw a value when another knob changes it?</h3><div class="ifno"><b>If not:</b> Harmonics, Structure and Clowns’ Size show a % instead of the patch or chord name. <a class="u" href="#knobs" data-noredraw="1">See it</a></div></div></div>
+        <div class="uitem" id="u4"><span class="num">?4</span><div><h3>Does Maschine+ send tempo and song position, also when stopped?</h3><div class="ifno"><b>Tempo only:</b> runs at tempo, no bar lock. <b>Nothing:</b> assumes 120 BPM.</div></div></div>
       </div>
       <h2 class="sec" style="margin-top:28px">Gaps found while drawing this · not in the spec</h2>
       <ul class="gaps" id="gaps">
@@ -695,19 +687,17 @@ const TABLE={P:LAB_PARAM_TABLES.plates,R:LAB_PARAM_TABLES.frings,F:LAB_PARAM_TAB
 const JACK4=j=>[j+'src',j+'amt',j+'shp',j+'rate'];
 const ROWKEY={
   P:['engine','harm','timbre','morph','mode','decay','tenv','menv','colour','penv','voices','vel','press','outaux','tune','bend','glide',
-     'wamt','wclk','wdiv','wrate','wsteps','eatk','edec','esus','erel','pitch','nbase','lfoph',...['jt','jm','jh','jf','jo','jl'].flatMap(JACK4),'spread','patch'],
+     'wamt','wclk','wdiv','wrate','wsteps','eatk','edec','esus','erel','pitch','nbase','lfoph',...['jt','jm','jh','jf','jo','jl'].flatMap(JACK4),'spread'],
   R:['model','struct','bright','damp','pos','voices','vel','press','veldst','tune','bend','wamt','wclk','wdiv','wrate','wsteps','clip',
-     'eatk','edec','esus','erel','pitch','nbase','lfoph',...['js','jb','jd','jp','jf'].flatMap(JACK4),'oddeven','spread','patch'],
+     'eatk','edec','esus','erel','pitch','nbase','lfoph',...['js','jb','jd','jp','jf'].flatMap(JACK4),'oddeven','spread'],
   F:['model','struct','bright','damp','pos','note','input','mix','voices','fine','bend','wamt','wclk','wdiv','wrate','wsteps','clip',
-     'strum','srate','eatk','edec','esus','erel','lfoph',...['js','jb','jd','jp','jf'].flatMap(JACK4),'phold','oddeven','spread','patch']};
-// Spec v1.7: the patch row stays last on the page; in the page-1 build it keeps its own ID, before
-// the v1.7 rows (web/tools/make_param_tables.py maps that build's layout onto these keys).
+     'strum','srate','eatk','edec','esus','erel','lfoph',...['js','jb','jd','jp','jf'].flatMap(JACK4),'phold','oddeven','spread']};
 // Beans and Beans FX (design/beads/spec.md): B and BX. Their rows match wherever the control is the same.
 TABLE.B=LAB_PARAM_TABLES.beans;TABLE.BX=LAB_PARAM_TABLES['beans-fx'];
 const isBeans=pl=>pl==='B'||pl==='BX',isFx=pl=>!!PL[pl].fx;
 {const row=(k7,k15,last)=>['dens','time','size','shape','pit','freeze',k7,'drywet','latch','btamt','bsamt','bhamt','bpamt','quality',k15,'reverb',
   'seedsrc','seedrate','frzsrc','frzrate','eatk','edec','esus','erel','btsrc','btshp','btrate','nbase','bssrc','bsshp','bsrate','lfoph',
-  ...JACK4('bd'),...JACK4('ba'),'bhsrc','bhshp','bhrate','bato',...last,'patch'];
+  ...JACK4('bd'),...JACK4('ba'),'bhsrc','bhshp','bhrate','bato',...last];
  ROWKEY.B=row('bank','vel',['pitch','bend','drone']);ROWKEY.BX=row('feedback','ingain',['bpsrc','bpshp','bprate'])}
 function rowOf(pl,key){const r=TABLE[pl].params[ROWKEY[pl].indexOf(key)];if(!r)throw new Error('no table row for '+pl+' '+key);return r}
 // A knob's value on the page -> the plug-in's plain value (what the engine gets). Lists, and knobs
@@ -730,8 +720,8 @@ function fromTable(pl,specs){
   }
   return specs;
 }
-// Page layout: the knob pages of the default build, or of the page-1 fallback build (Patch on page 1).
-const tablePages=(pl,fb)=>(fb?TABLE[pl].pagesPage1:TABLE[pl].pages).map(pg=>pg.map(id=>ROWKEY[pl][id]));
+// The knob pages, as the plug-in lays them out.
+const pagesFor=pl=>TABLE[pl].pages.map(pg=>pg.map(id=>ROWKEY[pl][id]));
 const ENG=rowOf('P','engine').texts;
 const BYPASS=new Set([2,3,4,19,20,21,22,23]);         // voice.cc: registered already_enveloped
 const SOMETIMES=new Set([7,15]);                       // Chiptune (clocked), Speech (word replay) set it at run time
@@ -753,7 +743,7 @@ const isSixOp=S=>S.engine>=2&&S.engine<=4;
 const isPeace=S=>S.model>=6;
 const fmRatio=s=>{const x=s*128,a=Math.floor(x),f=x-a;const st=FMLUT[a]+(FMLUT[Math.min(a+1,128)]-FMLUT[a])*f;return '×'+Math.pow(2,st/12).toFixed(2)};
 const fmtHz=h=>(h<10?h.toFixed(2):h.toFixed(1))+' Hz';
-let NO_REDRAW=false; // ?4 preview
+let NO_REDRAW=false; // ?3 preview
 
 /* Structure chord with the firmware's ±0.1 hysteresis */
 const chordState={R:null,F:null};
@@ -784,7 +774,7 @@ function envKnobs(){return [
   pct('esus','level while held'),
   {id:'erel',t:'c',fmtPlain:fmtSec,range:'5 ms–10 s, log',dsp:'to 0 after the last key, 99% in this time'}]}
 const pitchK=()=>int('pitch',PITCHFMT,'Key, C0–C6','Key: notes play their pitch · a note: every note plays it',{note:S=>S.pitch>0?['Fixed: notes still trigger and feed Note.']:[]});
-const nbaseK=()=>int('nbase',MIDIFMT,'C-1–G9','the note pad 1 sends (Note source: pad 1 = 0)',{q:[7]});
+const nbaseK=()=>int('nbase',MIDIFMT,'C-1–G9','the note pad 1 sends (Note source: pad 1 = 0)');
 const lfophK=()=>en('lfoph','Free: LFOs run on · Note: every note restarts them');
 function jack(key,dsp){
   const isSrc=S=>S[key+'src'];
@@ -796,11 +786,11 @@ function jack(key,dsp){
     {id:key+'rate',t:'c',fmt:rateFmt,range:'left: 8 bars–1/32 · right: 0.02–20 Hz',dsp:'LFO rate',dim:S=>S[key+'src']!==2&&'only when Src is LFO'}];
 }
 function wander(dest){return [
-  pct('wamt','squared amount · moves '+dest,{q:[1],note:S=>S.wamt===0?['0% adds nothing: exactly the module.']:[]}),
-  en('wclk','what starts each new random value',{q:[1,5]}),
-  en('wdiv','rate when Rnd Clock is Tempo',{q:[1],dim:S=>S.wclk!==0&&'only used when Rnd Clock is Tempo'}),
-  {id:'wrate',t:'c',fmtPlain:fmtHz,range:'0.02–20 Hz, log',dsp:'rate when Rnd Clock is Free or Note',q:[1],dim:S=>S.wclk===0&&'only used when Rnd Clock is Free or Note'},
-  pct('wsteps','shape: glide → steps (Marbles STEPS, left half)',{fmt:v=>v<=0.004?'Smooth':v>=.996?'Steps':PCT(v),q:[1]})
+  pct('wamt','squared amount · moves '+dest,{note:S=>S.wamt===0?['0% adds nothing: exactly the module.']:[]}),
+  en('wclk','what starts each new random value',{q:[4]}),
+  en('wdiv','rate when Rnd Clock is Tempo',{dim:S=>S.wclk!==0&&'only used when Rnd Clock is Tempo'}),
+  {id:'wrate',t:'c',fmtPlain:fmtHz,range:'0.02–20 Hz, log',dsp:'rate when Rnd Clock is Free or Note',dim:S=>S.wclk===0&&'only used when Rnd Clock is Free or Note'},
+  pct('wsteps','shape: glide → steps (Marbles STEPS, left half)',{fmt:v=>v<=0.004?'Smooth':v>=.996?'Steps':PCT(v)})
 ]}
 // Spec v1.7, the module's two different outputs (core/engine/OutputPair.h): the A > B blend and Spread.
 const spreadK=(a,b,key)=>bip('spread',a+' toward the left, '+b+' toward the right · '+MINUS+' swaps the sides · 0 = the blend in both',
@@ -819,7 +809,7 @@ function RJACKS(){return [
 const ownEnv=S=>S.mode===2?'does nothing in Drone':BYPASS.has(S.engine)&&!S.josrc&&'this engine has its own envelope';
 const P_PARAMS=[
   en('engine','patch.engine 0–23 · changing it resets that engine',{note:S=>engNotes(S.engine)}),
-  pct('harm','patch.harmonics',{q:[4],fmt:(v,S)=>{if(NO_REDRAW)return PCT(v);if(isSixOp(S))return DX[S.engine-2][Math.min(31,Math.floor(v*1.02*32))];if(isChordEng(S.engine))return JON[Math.min(16,Math.floor(v*1.02*17))];return PCT(v)},
+  pct('harm','patch.harmonics',{q:[3],fmt:(v,S)=>{if(NO_REDRAW)return PCT(v);if(isSixOp(S))return DX[S.engine-2][Math.min(31,Math.floor(v*1.02*32))];if(isChordEng(S.engine))return JON[Math.min(16,Math.floor(v*1.02*17))];return PCT(v)},
     note:S=>isSixOp(S)?['On 6-Op it picks one of 32 DX7 patches.']:isChordEng(S.engine)?['Picks the chord (17). The strip steps up from it; each note takes its chord at note-on.']:[]}),
   pct('timbre','patch.timbre',{note:()=>['Pad pressure adds to it.']}),
   pct('morph','patch.morph',{note:()=>['The touch strip adds to it.']}),
@@ -827,16 +817,16 @@ const P_PARAMS=[
   pct('decay','patch.decay (hidden setting under MORPH)',{dim:S=>ownEnv(S)}),
   bip('tenv','timbre_modulation_amount (TIMBRE attenuverter)',{fmt:(v,S)=>S.mode===2?'off':BIP(v),dim:S=>S.mode===2&&'does nothing in Drone (needs TRIG on the module)',note:S=>S.engine===7?['On Chiptune it picks the envelope shape.']:[]}),
   bip('menv','morph_modulation_amount',{fmt:(v,S)=>S.mode===2?'off':BIP(v),dim:S=>S.mode===2&&'does nothing in Drone (needs TRIG on the module)',note:S=>S.engine===15?['On Speech it sets the speed.']:[]}),
-  pct('colour','patch.lpg_colour (hidden setting under TIMBRE)',{q:[1],dim:S=>ownEnv(S)}),
-  bip('penv','frequency_modulation_amount',{q:[1],dim:S=>S.mode===2&&'forced to 0 in Drone',note:S=>S.engine===15?['On Speech it is prosody.']:[]}),
-  en('voices','number of Plaits copies',{q:[1]}),
-  pct('vel','how much velocity reaches LEVEL (accent + LPG)',{q:[1],note:S=>S.vel===0?['0% = the module’s own unpatched ping.']:[]}),
-  bip('press','pressure × amount, added to Timbre',{q:[1,2]}),
-  pct('outaux','blend OUT → AUX (each engine’s other signal) · a blend that comes out quieter is level-matched, and can peak higher than either output',{q:[1],dim:S=>isSixOp(S)&&!S.josrc&&'the two outputs are the same on 6-Op FM'}),
-  int('tune',ST,'±12 st','added to the note',{q:[1]}),
-  int('bend',v=>v+' st','0–24 st','pitch-bend range',{q:[1]}),
+  pct('colour','patch.lpg_colour (hidden setting under TIMBRE)',{dim:S=>ownEnv(S)}),
+  bip('penv','frequency_modulation_amount',{dim:S=>S.mode===2&&'forced to 0 in Drone',note:S=>S.engine===15?['On Speech it is prosody.']:[]}),
+  en('voices','number of Plaits copies'),
+  pct('vel','how much velocity reaches LEVEL (accent + LPG)',{note:S=>S.vel===0?['0% = the module’s own unpatched ping.']:[]}),
+  bip('press','pressure × amount, added to Timbre',{q:[1]}),
+  pct('outaux','blend OUT → AUX (each engine’s other signal) · a blend that comes out quieter is level-matched, and can peak higher than either output',{dim:S=>isSixOp(S)&&!S.josrc&&'the two outputs are the same on 6-Op FM'}),
+  int('tune',ST,'±12 st','added to the note'),
+  int('bend',v=>v+' st','0–24 st','pitch-bend range'),
   ...envKnobs(),pitchK(),nbaseK(),lfophK(),
-  {id:'glide',t:'c',fmt:v=>v===0?'0 s':v.toFixed(2)+' s',range:'0–1 s',dsp:'portamento',q:[1],dim:S=>S.voices>1&&'only in Mono and Legato'},
+  {id:'glide',t:'c',fmt:v=>v===0?'0 s':v.toFixed(2)+' s',range:'0–1 s',dsp:'portamento',dim:S=>S.voices>1&&'only in Mono and Legato'},
   ...jack('jt','TIMBRE jack · not Env = takes over from Timbre Env'),
   ...jack('jm','MORPH jack · not Env = takes over from Morph Env'),
   ...jack('jh','HARMONICS jack · adds to the knob'),
@@ -848,16 +838,16 @@ const P_PARAMS=[
 ];
 const R_PARAMS=[
   en('model','part.set_model 0–5, or the easter-egg synth + set_fx 0–5',{note:S=>modelNotes(S.model)}),
-  {id:'struct',t:'c',fmt:(v,S)=>structFmt('R',v,S),base:PCT,range:'0–99.95%',dsp:'patch.structure · chord uses ±0.1 hysteresis',q:[4],note:S=>(S.model===4||isPeace(S))?['Here it picks the chord.']:S.model===3?['On FM Voice it is the frequency ratio.']:[]},
+  {id:'struct',t:'c',fmt:(v,S)=>structFmt('R',v,S),base:PCT,range:'0–99.95%',dsp:'patch.structure · chord uses ±0.1 hysteresis',q:[3],note:S=>(S.model===4||isPeace(S))?['Here it picks the chord.']:S.model===3?['On FM Voice it is the frequency ratio.']:[]},
   pct('bright','patch.brightness'),
   pct('damp','patch.damping · higher rings longer',{note:S=>isPeace(S)?['On Peace it shapes the envelope.']:['Pad pressure adds to it.']}),
   pct('pos','patch.position',{note:S=>isPeace(S)?['On Peace it is the FX amount.']:['The touch strip adds to it.']}),
   en('voices','set_polyphony',{note:S=>S.voices===2?['3 is the hidden long-press mode.']:[]}),
   pct('vel','strike strength (see Vel Target)',{fmt:(v,S)=>isPeace(S)&&S.veldst===0?'no effect':PCT(v),dim:S=>S.veldst===2?'Vel Target is Off':isPeace(S)&&S.veldst===0?'no effect on the Peace models at Vel Target Strike (they ignore the input)':false}),
-  bip('press','pressure × amount, added to Damping',{q:[2]}),
-  en('veldst','what velocity changes',{q:[1]}),
-  int('tune',ST,'±24 st','moves the sympathetic strings’ reference, not the pitch you play',{q:[1],dim:S=>S.model===0&&'does nothing on Modal'}),
-  int('bend',v=>v+' st','0–24 st','→ performance_state.fm',{q:[1]}),
+  bip('press','pressure × amount, added to Damping',{q:[1]}),
+  en('veldst','what velocity changes'),
+  int('tune',ST,'±24 st','moves the sympathetic strings’ reference, not the pitch you play',{dim:S=>S.model===0&&'does nothing on Modal'}),
+  int('bend',v=>v+' st','0–24 st','→ performance_state.fm'),
   ...wander('Position and Brightness'),
   en('clip','hard clip at full scale, like the module’s 16-bit output',{note:S=>S.clip?['On: peaks are cut where the module cuts them.']:['Off: can go over full scale.']}),
   ...envKnobs(),pitchK(),nbaseK(),lfophK(),
@@ -865,23 +855,23 @@ const R_PARAMS=[
 ];
 const F_PARAMS=[
   en('model','set_model · no Peace: it ignores the input'),
-  {id:'struct',t:'c',fmt:(v,S)=>structFmt('F',v,S),base:PCT,range:'0–99.95%',dsp:'patch.structure',q:[4]},
+  {id:'struct',t:'c',fmt:(v,S)=>structFmt('F',v,S),base:PCT,range:'0–99.95%',dsp:'patch.structure',q:[3]},
   pct('bright','patch.brightness'),
   pct('damp','patch.damping'),
   pct('pos','patch.position'),
   int('note',noteName,'C0–C5','tonic (FREQUENCY knob, V/OCT unpatched)',{fromMin:true,note:()=>['A MIDI note, if one arrives, overrides it.']}),
   int('input',v=>(v>0?'+':v<0?MINUS:'')+Math.abs(v)+' dB','±24 dB','gain before the resonator'),
   pct('mix','dry/wet · 100% = the module',{fmt:v=>PCT(v)+' wet'}),
-  en('voices','set_polyphony',{q:[1]}),
-  int('fine',v=>(v>0?'+':v<0?MINUS:'')+Math.abs(v)+' ct','±100 ct','fine tune',{q:[1]}),
-  int('bend',v=>v+' st','0–24 st (not in spec)','only does something if MIDI arrives',{q:[1,3],dim:()=>'only if MIDI arrives'}),
+  en('voices','set_polyphony'),
+  int('fine',v=>(v>0?'+':v<0?MINUS:'')+Math.abs(v)+' ct','±100 ct','fine tune'),
+  int('bend',v=>v+' st','0–24 st (not in spec)','only does something if MIDI arrives',{q:[2],dim:()=>'only if MIDI arrives'}),
   ...wander('Position and Brightness'),
   en('clip','hard clip at full scale, like the module’s 16-bit output',{note:S=>S.clip?['On: peaks are cut where the module cuts them.']:['Off: can go over full scale.']}),
   en('strum','what strums: hits in the input · the clock · only MIDI',{dim:S=>S.voices===0&&'only with Polyphony 2 or more'}),
   {id:'srate',t:'c',fmt:rateFmt,range:'left: 8 bars–1/32 · right: 0.02–20 Hz',dsp:'clock for Strum Clock',dim:S=>S.voices===0?'only with Polyphony 2 or more':S.strum!==1&&'only when Strum is Clock'},
   ...envKnobs(),lfophK(),
   ...RJACKS(),
-  en('phold','after a MIDI note: On keeps its pitch until the next note · Off goes back to the Note knob on release',{q:[3],note:S=>S.phold?['On: like a sequencer holding V/OCT. The Note knob applies before any MIDI. Turning it On later brings back the last MIDI pitch, even one played while it was Off.']:['Off: the pitch returns to the Note knob when the last key is let go.']}),
+  en('phold','after a MIDI note: On keeps its pitch until the next note · Off goes back to the Note knob on release',{q:[2],note:S=>S.phold?['On: like a sequencer holding V/OCT. The Note knob applies before any MIDI. Turning it On later brings back the last MIDI pitch, even one played while it was Off.']:['Off: the pitch returns to the Note knob when the last key is let go.']}),
   ...ODDEVEN()
 ];
 function structFmt(pl,v,S){
@@ -913,7 +903,6 @@ function modelNotes(m){
   if(m>=6)return['Easter egg (Disastrous Peace).','Ignores the input. Structure = chord, Damping = envelope, Position = FX.'];
   return [];
 }
-for(const L of [P_PARAMS,R_PARAMS,F_PARAMS])L.push(en('patch','page-1 fallback: a named patching setup',{fb:true}));
 const PL={
   P:{code:'Plates',kind:'instrument',params:fromTable('P',P_PARAMS),
      line:'Left half is the sound (the big knobs). Right half is how it moves (what CV used to do).'},
@@ -998,8 +987,7 @@ function beansParams(fx){
     ...jackSet('bh',N('shape'),roll),
     en('bato','what the '+AS+' jack moves',{dim:S=>!S.basrc&&N('basrc')+' is Off'}),
     ...(fx?jackSet('bp',N('pit'),roll):[pitchK(),int('bend',v=>v+' st','0–24 st','pitch-bend range'),
-      en('drone','On: the steady tone never stops, as on the module')]),
-    en('patch','page-1 fallback: a named patching setup',{fb:true})
+      en('drone','On: the steady tone never stops, as on the module')])
   ];
 }
 PL.B={code:'Beans',kind:'instrument · Beads with nothing plugged in',params:fromTable('B',beansParams(false)),
@@ -1009,8 +997,6 @@ PL.BX={code:'Beans FX',kind:'effect · Beads with your sound in',params:fromTabl
 PL.F.fx=PL.BX.fx=true;   // effects: they take the sources of #dk-src
 // Plug-ins with a file of their own (clowns.js) add their entry here; it says what an entry can hold.
 for(const add of globalThis.LAB_PLUGINS||[])add();
-// The page-1 fallback build: Patch takes a slot on page 1, and the knob it displaces opens page 2.
-for(const k in PL){const p1=tablePages(k,true);PL[k].fb={slot:p1[0].indexOf('patch'),repl:p1[1][0]}}
 const STATE={};
 for(const k in PL){STATE[k]={};PL[k].byId={};for(const p of PL[k].params){STATE[k][p.id]=p.def;PL[k].byId[p.id]=p;}}
 
@@ -1032,10 +1018,7 @@ function emit(src){for(const f of listeners)f(src)}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ================= knob screens ================= */
-let PAGE=0,FB=false,SEL='engine';
-// The knob pages, as the plug-in lays them out (v1.4 fallback: Patch takes slot 8; what was there,
-// or Polyphony on Frings FX, opens page 2).
-function pagesFor(k){return tablePages(k,FB)}
+let PAGE=0,SEL='engine';
 function knobSVG(){
   const s=el('svg',{width:40,height:40,viewBox:'0 0 40 40','aria-hidden':'true'});
   el('circle',{cx:20,cy:20,r:13,fill:'none',stroke:INK,'stroke-width':1.5},s);
@@ -1070,8 +1053,6 @@ function buildScreens(){
       w.innerHTML=`<div class="nm">${p.name}</div><div class="vl"></div>`;
       c.appendChild(knobSVG());
       c.tabIndex=0;c.setAttribute('role',isSwitch(p)?'switch':'slider');c.setAttribute('aria-label',p.name);
-      const moved=FB&&((PAGE===0&&sc*4+i===PL[CUR].fb.slot)||(PAGE===1&&sc*4+i===0));
-      if(moved)w.classList.add('moved');
       attachKnob(c,p);attachKnob(w,p,true);wc.appendChild(w);kr.appendChild(c);cells.push({c,w,p});
     }
     wg.appendChild(win);wg.appendChild(kr);box.appendChild(wg);
@@ -1082,9 +1063,6 @@ function buildScreens(){
   const n=pages.length;
   $('#dk-pg').textContent=`Page ${PAGE+1} of ${n}`;
   $('#dk-pgl').disabled=PAGE===0;$('#dk-pgr').disabled=PAGE===n-1;
-  $('#pagenote').innerHTML=PAGE===0
-    ?(FB?`Page 1 with Random Mod swapped in. ${prm(PL[CUR].fb.repl).name} moves to the front of page 2.`:`Page 1 always shows. Page${n>2?'s 2–'+n:' 2'} may not <a class="q" href="#u1">?1</a>`)
-    :(FB?`<b>Not on the unit</b> in this case: reachable only by automation <a class="q" href="#u1">?1</a>`:`May not show on the unit <a class="q" href="#u1">?1</a> · nothing here is essential`);
   updScreens();
 }
 // Beans: a value too wide for its cell on a phone ("Random 60%") gets smaller instead of cut off.
@@ -1163,7 +1141,7 @@ function wiresDef(){
     return{ins:[
       {id:'gate',t:'Note on / off',r:'rack: TRIG / gate',pad:true},
       {id:'vel',t:'Velocity',r:'rack: LEVEL CV',sl:['vel',1,127]},
-      {id:'press',t:'Pressure',r:'rack: a hand on TIMBRE',q:2,sl:['press',0,127]},
+      {id:'press',t:'Pressure',r:'rack: a hand on TIMBRE',q:1,sl:['press',0,127]},
       {id:'bend',t:'Pitch bend',r:'rack: FM / V/OCT',sl:['bend',-1,1,.01]},
       {id:'strip',t:'Touch strip',r:'no knob for it',sl:['strip',0,127]},
       {id:'wan',t:'Random Mod',r:'rack: LFO / Marbles',v:st.wamt?PCT(st.wamt):'0% · off'},
@@ -1185,7 +1163,7 @@ function wiresDef(){
       {id:'gate',t:'Note on',r:'rack: STRUM + V/OCT',pad:true},
       {id:'off',t:'Note off',r:'Frings has none',v:'ignored'},
       {id:'vel',t:'Velocity',r:'Frings has none',sl:['vel',1,127]},
-      {id:'press',t:'Pressure',r:'like a sustain pedal',q:2,sl:['press',0,127]},
+      {id:'press',t:'Pressure',r:'like a sustain pedal',q:1,sl:['press',0,127]},
       {id:'bend',t:'Pitch bend',r:'rack: FM',sl:['bend',-1,1,.01]},
       {id:'strip',t:'Touch strip',r:'no knob for it',sl:['strip',0,127]},
       {id:'wan',t:'Random Mod',r:'rack: LFO / Marbles',v:st.wamt?PCT(st.wamt):'0% · off'},
@@ -1205,8 +1183,8 @@ function wiresDef(){
   return{ins:[
     {id:'aud',t:'Audio in',r:'rack: IN',v:`${kn('F','input')} ${PL.F.byId.input.fmt(st.input)}`},
     {id:'hit',t:'Hits in the audio',r:'onset detector',v:'no MIDI needed'},
-    {id:'gate',t:'MIDI note',r:'rack: STRUM + V/OCT',q:3,pad:true},
-    {id:'bend',t:'Pitch bend',r:'rack: FM',q:3,sl:['bend',-1,1,.01]},
+    {id:'gate',t:'MIDI note',r:'rack: STRUM + V/OCT',q:2,pad:true},
+    {id:'bend',t:'Pitch bend',r:'rack: FM',q:2,sl:['bend',-1,1,.01]},
     {id:'wan',t:'Random Mod',r:'rack: LFO / Marbles',v:st.wamt?PCT(st.wamt):'0% · off'},
     {id:'auto',t:'Automation',r:'rack: hand-turned CV',v:'any knob'}
   ],outs:[
@@ -1229,9 +1207,9 @@ function beansWires(st){
   const seeds=st.seedsrc===1,holds=st.frzsrc===1;
   if(fx)return{ins:[
     {id:'aud',t:'Audio in',r:'rack: IN',v:kn('BX','ingain')+' '+PL.BX.byId.ingain.fmt(st.ingain)},
-    {id:'gate',t:'MIDI note',r:'rack: SEED or FREEZE',q:3,pad:true},
+    {id:'gate',t:'MIDI note',r:'rack: SEED or FREEZE',q:2,pad:true},
     {id:'vel',t:'Velocity',r:'a source',sl:['vel',1,127]},
-    {id:'press',t:'Pressure',r:'a source',q:2,sl:['press',0,127]},
+    {id:'press',t:'Pressure',r:'a source',q:1,sl:['press',0,127]},
     {id:'bend',t:'Pitch bend',r:'a source',sl:['bend',-1,1,.01]},
     {id:'strip',t:'Touch strip',r:'a source',sl:['strip',0,127]},auto
   ],outs:[
@@ -1244,7 +1222,7 @@ function beansWires(st){
   return{ins:[
     {id:'gate',t:'Note on / off',r:'rack: SEED + V/OCT',pad:true},
     {id:'vel',t:'Velocity',r:'Beads has none',sl:['vel',1,127]},
-    {id:'press',t:'Pressure',r:'a source',q:2,sl:['press',0,127]},
+    {id:'press',t:'Pressure',r:'a source',q:1,sl:['press',0,127]},
     {id:'bend',t:'Pitch bend',r:'rack: V/OCT',sl:['bend',-1,1,.01]},
     {id:'strip',t:'Touch strip',r:'no knob for it',sl:['strip',0,127]},auto
   ],outs:[
@@ -1639,7 +1617,7 @@ function wanderNote(){const t=performance.now()/1000;const st=S();WS.noteStart=W
 const NN2=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 function midiName(n){return NN2[((n%12)+12)%12]+(Math.floor(n/12)-1)}
 // Engine roles with no knob in that plug-in (its table doesn't carry them): the engines' defaults.
-const ROLEDEF={P:{},R:{11:36,12:0,13:1,14:0,28:0,29:8.5/34,51:1},F:{6:.6,7:.4,8:2,9:0,25:0,26:48}};
+const ROLEDEF={P:{},R:{11:36,12:0,13:1,14:0,28:0,29:8.5/34,50:1},F:{6:.6,7:.4,8:2,9:0,25:0,26:48}};
 ROLEDEF.B={6:0,15:0,37:0,38:0,39:0};ROLEDEF.BX={7:0,16:0,49:0,50:0,51:0};   // as NO_KNOB in engine-worklet.js
 for(const k in PL)ROLEDEF[k]=ROLEDEF[k]||PL[k].roledef||{};
 // The page's key for each engine role, in role order (from each row's role; null = no knob).
@@ -1655,7 +1633,6 @@ function rolesOf(pl){
     if(id==null)return ROLEDEF[pl][i];
     let v=st[id];
     if(id==='voices'&&pl==='P'&&VCOUNT[v]>VOICECAP)v=VCOUNT.indexOf(VOICECAP);   // phones: voice cap
-    else if(id==='patch'&&!FB)v=0;
     return toPlain(PL[pl].byId[id],v);
   });
 }
@@ -1804,7 +1781,7 @@ function updSrc(){
   const n={loop:TR.playing?'Drum loop playing (built in, follows Tempo). Pads send notes to Frings FX: they strum and set the pitch.':'Drum loop: turn it on. Pads send notes to Frings FX.',
     pv:'Plates plays into Frings FX. Pads play Plates (its knobs as set on the Plates tab).',
     mic:AUD.mic?'Microphone in. Use headphones, or it will feed back.':'Microphone: allow access when asked. Use headphones.',
-    samples:'Your samples into Frings FX, like the plug-in inserted on a Sound. Pads play their sample; Frings FX strums on the hits in the audio (whether the unit also passes pad notes to an effect is unknown <a class="q" href="#u3">?3</a>).'}[AUD.src];
+    samples:'Your samples into Frings FX, like the plug-in inserted on a Sound. Pads play their sample; Frings FX strums on the hits in the audio (whether the unit also passes pad notes to an effect is unknown <a class="q" href="#u2">?2</a>).'}[AUD.src];
   $('#smp').hidden=AUD.src!=='samples';smpLabels();
   if(PL[CUR].srcNote){$('#dk-srcnote').innerHTML=PL[CUR].srcNote();return}
   $('#dk-srcnote').innerHTML=n+(FXMIDI&&AUD.src!=='pv'&&AUD.src!=='samples'?' · <b>Key held:</b> its pitch replaces Note; hits in the audio still strum (Strum knob).':'');
@@ -2180,10 +2157,6 @@ function drawHow(){
 }
 listeners.push(src=>{pushRoles(CUR);if(CUR==='P')updStat();updScreens();updStrips();updInsp();updWires();updWctl();drawHow();if(CUR==='BX')updSrc();if(src==='mode'||src==='egrid'||src==='voices'||src==='poly'||src==='fpoly'){/* keep inspector on the knob */}});
 document.querySelectorAll('nav [data-pl]').forEach(b=>b.addEventListener('click',()=>{setPlugin(b.dataset.pl)}));
-const fbToggle=()=>{FB=!FB;$('#fbsw').classList.toggle('on',FB);$('#fbsw').setAttribute('aria-checked',FB);if(!pagesFor(CUR)[PAGE].includes(SEL))SEL=pagesFor(CUR)[PAGE][0];buildScreens();buildInsp()};
-$('#fbrow').addEventListener('click',e=>{e.preventDefault();fbToggle()});
-$('#fbsw').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();fbToggle()}});
-document.querySelectorAll('[data-fb]').forEach(a=>a.addEventListener('click',()=>{if(!FB)fbToggle();PAGE=0;buildScreens()}));
 document.querySelectorAll('[data-noredraw]').forEach(a=>a.addEventListener('click',()=>{NO_REDRAW=!NO_REDRAW;a.textContent=NO_REDRAW?'Back to names':'See it';updScreens();updInsp()}));
 $('#m-play').onclick=playNote;
 $('#v-demo').onclick=vDemo;$('#v-clear').onclick=()=>{clearInterval(vDemoT);vClear()};
@@ -2283,7 +2256,7 @@ buildDeck();buildEgrid();buildVoices();buildStrum();
 const h=location.hash,own=Object.keys(PL).find(k=>h==='#'+TABLE[k].slug);setPlugin(own?own:h==='#r-res'||h==='#rings'?'R':h==='#r-res-fx'||h==='#rings-fx'?'F':'P');   // older links (#r-res, #rings, …) still open their tab
 drawWander();requestAnimationFrame(loop);
 document.fonts&&document.fonts.ready.then(()=>{updWires();drawHow()});
-window.__M={STATE,PLAY,setPlugin,emit,WS,fbToggle,vDemo,rDemo,get HIT(){return HIT},hit:()=>$('#sv-hit').click(),setPage:p=>{PAGE=p;buildScreens()},sel:id=>{SEL=id;buildInsp();updScreens()},noRedraw:v=>{NO_REDRAW=v;updScreens()}};
+window.__M={STATE,PLAY,setPlugin,emit,WS,vDemo,rDemo,get HIT(){return HIT},hit:()=>$('#sv-hit').click(),setPage:p=>{PAGE=p;buildScreens()},sel:id=>{SEL=id;buildInsp();updScreens()},noRedraw:v=>{NO_REDRAW=v;updScreens()}};
 </script>
 <script>
 /* No zoom anywhere on this page: iOS ignores user-scalable=no, so stop pinch and double-tap zoom here,

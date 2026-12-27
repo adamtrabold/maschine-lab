@@ -1,5 +1,5 @@
-// Stills of the knob panel (screens + inspector) for every plug-in, page 1 and page 2, with the
-// page-1 fallback off and on, at 1440x900 and 390x844 (DPR 2). For before/after checks of a page change.
+// Stills of the knob panel (screens + inspector) for every plug-in, page 1 and page 2, at 1440x900
+// and 390x844 (DPR 2). For before/after checks of a page change.
 //
 //   python3 -m http.server 8765 -d site &
 //   node web/tools/panel_shots.js <out dir> [url]
@@ -23,8 +23,8 @@ fs.mkdirSync(OUT, { recursive: true });
     await p.evaluate(() => document.fonts.ready);
     await p.waitForTimeout(400);
     await p.screenshot({ path: path.join(OUT, `${tag}-top.png`) });
-    for (const pl of ['P', 'R', 'F', 'B', 'BX', 'C', 'G']) for (const fb of [false, true]) for (const pg of [0, 1]) {
-      await p.evaluate(([pl, fb, pg]) => { setPlugin(pl); if (FB !== fb) fbToggle(); goPage(pg); }, [pl, fb, pg]);
+    for (const pl of ['P', 'R', 'F', 'B', 'BX', 'C', 'G']) for (const pg of [0, 1]) {
+      await p.evaluate(([pl, pg]) => { setPlugin(pl); goPage(pg); }, [pl, pg]);
       await p.waitForTimeout(150);
       const panel = await p.$('#screens');
       await panel.scrollIntoViewIfNeeded();
@@ -33,9 +33,8 @@ fs.mkdirSync(OUT, { recursive: true });
         const x = Math.min(a.left, c.left), y = Math.min(a.top, c.top);
         return { x: Math.max(0, x + scrollX), y: Math.max(0, y + scrollY), width: Math.max(a.right, c.right) - x, height: Math.max(a.bottom, c.bottom) - y };
       });
-      await p.screenshot({ path: path.join(OUT, `${tag}-${pl}-fb${fb ? 1 : 0}-page${pg + 1}.png`), clip: box, fullPage: true });
+      await p.screenshot({ path: path.join(OUT, `${tag}-${pl}-page${pg + 1}.png`), clip: box, fullPage: true });
     }
-    await p.evaluate(() => { if (FB) fbToggle(); setPlugin('P'); });
     await ctx.close();
   }
   console.log('errors', errs.length ? errs : 'none');

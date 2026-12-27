@@ -44,7 +44,6 @@ The owner: "Make sure knob order follows patterns from other plugins and is logi
 
 - **Knob 1 is what kind of sound it is,** as Engine, Model and Mode are. Beads has nothing like that with sound coming in; the owner chose Feedback there, the same knob on the module, so knobs 2–8 match Beans and Clowns FX.
 - **Page 2:** each Amt sits under its own knob on page 1.
-- **Page-1 fallback:** Patch in slot 8 and Shape first on page 2, as before.
 
 ## Beans FX: parameters
 ID = row. Never reorder; add at the end. The order on the pages is above.
@@ -305,40 +304,8 @@ All three are from `tech.md`; none needs upstream edits.
 
 Also: give each instance its own random seed, build with the quiet header so the synth never prints, and replace NaN or infinity at the input with silence.
 
-## Page-1 fallback
-If only page 1 shows, a `Patch` knob is added as **ID 47** on both plug-ins, in slot 8. Shape moves to the front of page 2. Everything after Shape on page 1 shifts one slot left, so Dry/Wet stays on page 1. While a preset is chosen it overrides only the knobs listed, and doesn't move them. If Macros reach later pages, this isn't needed.
-
-**Beans FX**
-
-| Patch | Sets |
-|---|---|
-| `Unpatched` | nothing |
-| `Rand Time` | Time Src Random, Time Amt +70% |
-| `Rand Pitch` | Pitch Src Random, Pitch Amt −60% |
-| `LFO>Time` | Time Src LFO, Triangle, 1 bar, Amt +60% |
-| `S&H>Time` | Time Src LFO, S&H, 1/8, Amt +80% |
-| `Note>Pitch` | Pitch Src Note, Amt +100% |
-| `Follow>Siz` | Size Src Follower, Amt +60% |
-| `Clk Seed` | Seed Src Clock, 1/16, Latch On |
-| `Note Seed` | Seed Src Notes, Latch Off |
-| `Clk Freeze` | Frz Src Clock, 1 bar |
-| `Reverb` | Reverb 60% |
-| `Dirty Tape` | Quality Dirty Tape |
-
-**Beans**
-
-| Patch | Sets |
-|---|---|
-| `Unpatched` | nothing |
-| `Rand Wave` | Wave Src Random, Wave Amt +60% |
-| `Rand Pitch` | Pitch Amt −60% |
-| `LFO>Wave` | Wave Src LFO, Triangle, 1 bar, Amt +60% |
-| `Note>Wave` | Wave Src Note, Amt +100%, Key/Fixed C3 |
-| `Vel>Size` | Size Src Velocity, Amt +50% |
-| `Clk Seed` | Seed Src Clock, 1/16, Latch On |
-| `Drone` | Drone On, Seed Src Off, Latch On |
-| `Reverb` | Reverb 60% |
-| `Dirty Tape` | Quality Dirty Tape |
+## Page-1 fallback: removed
+The second build with a Patch knob is gone (owner, 2026-12-27): the Maschine+ shows every page. See `design/params-spec.md`.
 
 ## Device tests to add
 1. **Save, close, reopen** with one frozen Beans FX: is it still frozen, with the same sound and knobs? Repeat in Delay, and on each Quality.
@@ -384,6 +351,6 @@ Render at 48 kHz unless it says otherwise. "Matches" means byte-identical where 
 **House checks**
 
 22. Names are 10 characters or fewer and unique; the exported table equals this spec.
-23. Validator 47/0, ctest and `plugin_checks.sh`, default and page-1 builds.
+23. Validator 47/0, ctest and `plugin_checks.sh`.
 24. Plaits, Rings and Frings FX render byte-identical to before.
 25. No file under `plugins/third_party/` is edited.

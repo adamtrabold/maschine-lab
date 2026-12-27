@@ -117,8 +117,7 @@ If you copied the first Clowns (it had a **Mode** knob): this one replaces it, a
 Attack…Random Mod; pages 4–6: the jacks, e.g. **Timb Src / Timb Amt / Timb Shape / Timb Rate**;
 page 6 also has **Level Src…Level Rate**; page 7: Random Mod's clock and the outputs). In Maschine+'s **Macro** settings
 for the Sound, can you assign a Macro to **Timb Amt** (or any knob on page 4 or later)? Turn the
-Macro: does the value change on the plug-in's own page? Write down yes or no. (If no, and only
-page 1 is reachable, the "Patch" fallback build is the answer: see NOTES.md.)
+Macro: does the value change on the plug-in's own page? Write down yes or no.
 
 **Test 7. Which note does pad 1 send? (spec v1.4, 2 min)** — Plates, Engine **Kick**, page 4:
 **Model Src = Note**, **Model Amt = 100 %**; page 3: **Key/Fixed = C2**. Put the pads in **Keyboard**

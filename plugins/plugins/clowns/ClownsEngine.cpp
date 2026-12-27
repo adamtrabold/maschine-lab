@@ -122,11 +122,7 @@ void Engine::setTransport(const lab::mi::Transport &transport)
 
 lab::mi::JackSettings Engine::jackSettings(int jack) const
 {
-    lab::mi::JackSettings j = lab::mi::readJack(targets_, smoothed_, jackRole(jack, kJackSrc));
-    const int patch = static_cast<int>(std::lround(targets_[kRolePatch]));
-    if (patch > 0 && patch < (effect_ ? kNumFxPatchPresets : kNumPatchPresets))
-        lab::mi::applyPatchCable(j, kPatchPresets[patch].cable, jack);
-    return j;
+    return lab::mi::readJack(targets_, smoothed_, jackRole(jack, kJackSrc));
 }
 
 // ---- Notes: Trig and V/Oct from a sequencer ----------------------------------------------------

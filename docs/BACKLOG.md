@@ -32,10 +32,6 @@ at edb3122 plus this round's fixes).
    `phone scroll [ 393, 390 ]` (scrollWidth 393 at 390 px wide). Pre-existing at 3051426. An
    exception to STANDARDS §6 "no horizontal scroll" until fixed; the fix is a page change, so it
    goes through the page checks and the owner. (map; docs; final C)
-3a. **Page-1 fallback note says the wrong thing.** Site, any plug-in, switch "If page 2 doesn't
-   show" on, look at page 1: the note says "Page 1 with Random Mod swapped in. … moves to the
-   front of page 2", but the slot shows **Patch**. *Design call* (wording); not changed. (int;
-   final B)
 3b. **Frings FX Vel Target: page and worklet disagree.** `ROLEDEF` in `site/index.html` sets it to
    2, `NO_KNOB` in `site/engine-worklet.js` to 0. Inaudible today: the effect forces Vel Target
    off. Fixed for good by item 14. (int; final B)
@@ -88,8 +84,6 @@ at edb3122 plus this round's fixes).
 - **Spectral's overlap can overflow** on extreme sound: `ClownsFirmware.cpp` `overlap()`, -2147483648 + -1, as in Mutable's `stft.cc`; that sample clips to the
   wrong side. (Clowns review 4, 2026-12-22)
 - **Clowns FX's Density text "100% random" doesn't fit its screen on a phone** (Clowns review 4). (2026-12-22)
-
-94. **`web/tools/page_dump.js` fails on main** (found 2026-12-22): `page.evaluate: TypeError: Cannot read properties of undefined (reading 'includes')` in `fbToggle`, called from the dump's `setFB` for the first plug-in. So the page-change proof in BUILDING §8 can't be run until the dump is fixed. Repro: serve `site/`, `node web/tools/page_dump.js http://localhost:$PORT/index.html`.
 
 ## Open tasks
 
@@ -223,12 +217,6 @@ Move to "Done" once `fix/code` lands on `main`.
     matching ("Yes do it for any settings  that get quieter"); with it the plain ODD + EVEN keeps
     more of the sound than the inverted one, so the blend adds them as the module does (spec v1.7
     "Outputs"). (outputs, 2026-12-21)
-63. **The page-1 build's IDs differ from the default build's after Patch** (*owner*, before that
-    build is ever used). Patch kept its ID (Plates 53, Frings 44, Frings FX 45) so no ID moved and the
-    harnesses stay byte-identical; Spread and Odd > Even come after it there. A project saved with
-    one build and opened in the other reads those IDs as different knobs. Neither build of v1.7 has
-    shipped; the alternative (Patch always last, after the new rows) would need old page-1 saves
-    converted. (outputs, 2026-12-21)
 64. **`tests/outputs_check.py` tests at 48 kHz only**, one note pattern; the knobs' smoothing and the
     level matching run at 48 kHz inside the engine, so other host rates should match, but no check
     says so. (outputs, 2026-12-21)
@@ -332,12 +320,11 @@ Move to "Done" once `fix/code` lands on `main`.
     warnings get lost in that noise. (final code re-review)
 37a. **Beans device test** (`INSTALL.md` "Beans"): above all, save, close and reopen with a frozen Beans FX;
     a state is 785 KB. (design/beads/spec.md)
-37. **Device test** (`INSTALL.md`; HANDOFF Job 2): page 2+ visible?, per-note pressure, MIDI into
+37. **Device test** (`INSTALL.md`; HANDOFF Job 2): ~~page 2+ visible?~~ (yes, 2026-12-26), per-note pressure, MIDI into
     an insert effect, label redraw, tempo/song position, CPU on the Atom, transport cutting Frings
     tails, Pitch Hold by ear, pad 1's note number, note-name octave (R3 finding 5), whether the
     Maschine+ sends 0-sample blocks (R1). (p; HO; R1; R3)
-38. **Then, by result:** if only page 1 shows, the page-1 plan (Macros if test 6 passes, else the
-    Patch build; Random Mod page-1 swap); if labels don't redraw, `restartComponent
+38. **Then, by result:** if labels don't redraw, `restartComponent
     (kParamValuesChanged)` from the UI thread on Engine/Model changes. (p; HO)
 39. **Chord spacing B2** (0 vs 3 ms; `tests/chord_spacing_variant.sh`): owner listening test.
     (p; R2 finding 1)

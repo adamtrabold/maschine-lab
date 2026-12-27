@@ -2,8 +2,7 @@
 //
 // The parameter table of Plates: design/params-spec.md v1.5, section 1.
 // IDs 0-21 are the v1.3 knobs, unchanged; 22-52 are new in v1.4 (49-52: the Level jack); then Spread (v1.7): 53.
-// In LAB_PAGE1_PATCH builds the page-1 fallback's Patch keeps 53 and Spread is 54: no ID moves in either build
-// (spec v1.7, "Outputs"; the page-1 build never shipped, so the two builds' 53 differing hurts no saved project). The knob pages follow kDisplayOrder (spec page order), not the IDs.
+// The knob pages follow kDisplayOrder (spec page order), not the IDs.
 // Row index = VST3 parameter ID = what saved projects refer to: append rows, never reorder.
 // Each row's `role` names the engine input it drives (PVoiceEngine.h).
 // Engine is a List row saved by stable ID (= plaits engine index, voice.cc order), so the list
@@ -19,10 +18,6 @@
 
 #include <array>
 #include <type_traits>
-
-#ifndef LAB_PAGE1_PATCH
-#define LAB_PAGE1_PATCH 0
-#endif
 
 namespace pvoice {
 
@@ -47,24 +42,10 @@ enum ParamId : int32_t {
     // v1.4
     kParamEnvAttack, kParamEnvDecay, kParamEnvSustain, kParamEnvRelease, kParamPitch, kParamNoteBase, kParamLfoPhase,
     kParamJackFirst,                                   // 5 jacks x (Src, Amt, Shape, Rate), Jack order
-    kParamAfterJacks = kParamJackFirst + 24,          // 53, after the Level jack (49-52)
-#if LAB_PAGE1_PATCH
-    kParamPatch = kParamAfterJacks,                   // 53: the page-1 fallback's Patch (since v1.4)
-    kParamSpread,                                     // 54: v1.7, page 7
-#else
-    kParamSpread = kParamAfterJacks,                  // 53: v1.7, page 7
-#endif
+    kParamSpread = kParamJackFirst + 24,              // 53, after the Level jack (49-52): v1.7, page 7
     kNumParams
 };
 constexpr int jackParam(int jack, int field) { return kParamJackFirst + jack * 4 + field; }
-
-inline const char *const *patchNames()
-{
-    static const char *names[kNumPatchPresets];
-    for (int i = 0; i < kNumPatchPresets; ++i)
-        names[i] = kPatchPresets[i].name;
-    return names;
-}
 
 using P = lab::params::ParamSpec;
 namespace rows = lab::mi::rows;
@@ -106,11 +87,6 @@ inline const auto kParams = lab::params::concat(
     rows::jack({"FM Src", "FM Amt", "FM Shape", "FM Rate"}, lab::mi::kSrcNamesEnv, jackRole(kJackFm, kJackSrc)),
     rows::jack({"Model Src", "Model Amt", "Model Shp", "Model Rate"}, lab::mi::kSrcNamesOff, jackRole(kJackModel, kJackSrc)),
     rows::jack({"Level Src", "Level Amt", "Level Shp", "Level Rate"}, lab::mi::kSrcNamesOff, jackRole(kJackLevel, kJackSrc)),
-#if LAB_PAGE1_PATCH
-    // 53: the page-1 fallback's Patch
-    std::array{P{"Patch", "Patch", "", Scale::Linear, Display::List, 0, kNumPatchPresets - 1, 0, kNumPatchPresets - 1,
-                 patchNames(), kRolePatch}},
-#endif
     // v1.7, page 7: Spread (owner, 2026-12-21). 0 % = the blend in both channels, as before.
     rows::spread(0, kRoleSpread)
 );
@@ -120,13 +96,8 @@ static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kParams)>> == kNumP
 // Row = ID never changes; only this order does. The jacks follow page 1's order (Model drives Engine), then
 // the inputs without a knob there. Out > Aux sits by Spread at the end of the last page.
 inline constexpr uint32_t kDisplayOrder[] = {
-#if LAB_PAGE1_PATCH
-    0, 1, 2, 3, 4, 5, 6, kParamPatch,                      // page 1: Patch replaces Morph Env (slot 8)...
-    7, 8, 9, 10, 11, 12, 14, 15, 16,                       // ...which moves to the front of page 2
-#else
     0, 1, 2, 3, 4, 5, 6, 7,                                // page 1: the sound | how it moves
     8, 9, 10, 11, 12, 14, 15, 16,                          // page 2: the rest of the sound (+ Glide)
-#endif
     22, 23, 24, 25, 26, 27, 28, 17,                        // page 3: envelope, keys, Random Mod's amount
     45, 46, 47, 48, 37, 38, 39, 40,                        // page 4: Model | Harmonics jacks
     29, 30, 31, 32, 33, 34, 35, 36,                        // page 5: Timbre | Morph jacks

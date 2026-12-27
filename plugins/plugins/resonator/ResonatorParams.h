@@ -31,23 +31,8 @@ inline constexpr const char *kModelNames[12] = {
 inline constexpr const char *kVelTargetNames[3] = {"Strike", "Bright", "Off"};
 inline constexpr const char *kClipNames[2] = {"Off", "On"};
 
-#ifndef LAB_PAGE1_PATCH
-#define LAB_PAGE1_PATCH 0   // spec v1.4 page-1 fallback: build with -DLAB_PAGE1_PATCH=ON
-#endif
-
 inline constexpr const char *kStrumNames[3] = {"Onset", "Clock", "Off"};
 inline constexpr const char *kOffOnNames[2] = {"Off", "On"};
-
-inline const char *const *patchNames(bool effect)
-{
-    static const char *names[kNumPatchPresets];
-    static const char *fxNames[kNumFxPatchPresets];
-    for (int i = 0; i < kNumPatchPresets; ++i)
-        names[i] = kPatchPresets[i].name;
-    for (int i = 0; i < kNumFxPatchPresets; ++i)
-        fxNames[i] = kFxPatchPresets[i].name;
-    return effect ? fxNames : names;
-}
 
 using P = lab::params::ParamSpec;
 namespace rows = lab::mi::rows;
@@ -77,13 +62,7 @@ enum InstrumentParamId : int32_t {
     kInClip,                                                                                                  // v1.2
     kInEnvAttack, kInEnvDecay, kInEnvSustain, kInEnvRelease, kInPitch, kInNoteBase, kInLfoPhase,               // v1.4
     kInJackFirst,                                                                                             // pages 4-6
-    kInAfterJacks = kInJackFirst + 20,                                                                        // 44
-#if LAB_PAGE1_PATCH
-    kInPatch = kInAfterJacks,                                                                                 // 44, page-1 build only
-    kInOddEven,                                                                                               // 45-46 there
-#else
-    kInOddEven = kInAfterJacks,                                                                               // 44-45, page 6, v1.7
-#endif
+    kInOddEven = kInJackFirst + 20,                                                                               // 44-45, page 6, v1.7
     kInSpread,
     kNumInstrumentParams
 };
@@ -112,12 +91,7 @@ inline const auto kInstrumentParams = lab::params::concat(
     rows::pitchAndNoteBase(kRolePitch, kRoleNoteBase),
     rows::lfoPhase(kRoleLfoPhase),
     jackRows(lab::mi::kSrcNamesOff),   // 24-43, v1.4, pages 4-6
-#if LAB_PAGE1_PATCH
-    // 44: the page-1 fallback's Patch
-    std::array{P{"Patch", "Patch", "", Scale::Linear, Display::List, 0, kNumPatchPresets - 1, 0, kNumPatchPresets - 1,
-                 patchNames(false), kRolePatch}},
-#endif
-    // v1.7, page 6 (owner, 2026-12-21): 44-45 (page-1 build: 45-46). Defaults: ODD left, EVEN right, as before.
+    // v1.7, page 6 (owner, 2026-12-21): 44-45. Defaults: ODD left, EVEN right, as before.
     std::array{rows::outputBalance("Odd > Even", 0.5, kRoleOddEven)},
     rows::spread(1, kRoleSpread)
 );
@@ -131,10 +105,7 @@ enum EffectParamId : int32_t {
     kFxStrum, kFxStrumRate, kFxEnvAttack, kFxEnvDecay, kFxEnvSustain, kFxEnvRelease, kFxLfoPhase,  // v1.4
     kFxJackFirst,                                                                               // pages 4-6
     kFxPitchHold = kFxJackFirst + 20,                                                           // page 6 (owner, after Review 3)
-#if LAB_PAGE1_PATCH
-    kFxPatch,                                                                                   // 45, page-1 build only
-#endif
-    kFxOddEven, kFxSpread,                                                                      // 45-46 (page-1: 46-47), page 6, v1.7
+    kFxOddEven, kFxSpread,                                                                      // 45-46, page 6, v1.7
     kNumEffectParams
 };
 
@@ -168,11 +139,6 @@ inline const auto kEffectParams = lab::params::concat(
     jackRows(lab::mi::kSrcNamesFx),    // 24-43, v1.4, pages 4-6 (Src adds Follower)
     // 44: owner, after Review 3 finding 2: whether a MIDI pitch stays after the key is released.
     std::array{P{"Pitch Hold", "Pitch Hold", "", Scale::Linear, Display::List, 0, 1, 1, 1, kOffOnNames, kRolePitchHold}},
-#if LAB_PAGE1_PATCH
-    // 45: the page-1 fallback's Patch
-    std::array{P{"Patch", "Patch", "", Scale::Linear, Display::List, 0, kNumFxPatchPresets - 1, 0, kNumFxPatchPresets - 1,
-                 patchNames(true), kRolePatch}},
-#endif
     // v1.7, page 6: as on Frings; they act on the Frings sound only, before Dry/Wet
     std::array{rows::outputBalance("Odd > Even", 0.5, kRoleOddEven)},
     rows::spread(1, kRoleSpread)
@@ -181,23 +147,11 @@ static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kEffectParams)>> ==
 
 // Knob pages, 8 per page, by the knob-order rules (docs/STANDARDS.md §4; spec v1.9). Row = ID never changes;
 // only this order does. `first` lists pages 1 to 3; the rest (the jacks, then the outputs) follows in ID order.
-// With the page-1 fallback, Patch takes slot 8 and the knob in slot 8 (Frings: Pressure) or, to keep Dry/Wet
-// on page 1, slot 7 (Frings FX: Polyphony) moves to the front of page 2.
-constexpr auto makeDisplayOrder(const uint32_t (&first)[24], int count, int displacedSlot, int patch)
+constexpr auto makeDisplayOrder(const uint32_t (&first)[24], int count)
 {
     std::array<uint32_t, lab::params::kMaxParams> order{};
-    int n = 0;
-    for (int slot = 0; slot < 24; ++slot) {
-        if (patch >= 0 && slot == 8) {
-            order[n++] = static_cast<uint32_t>(patch);
-            order[n++] = first[displacedSlot];
-        }
-        if (patch < 0 || slot != displacedSlot)
-            order[n++] = first[slot];
-    }
-    for (int i = 24; i < count; ++i)
-        if (i != patch)
-            order[n++] = static_cast<uint32_t>(i);
+    for (int i = 0; i < count; ++i)
+        order[i] = i < 24 ? first[i] : static_cast<uint32_t>(i);
     return order;
 }
 inline constexpr uint32_t kInstrumentPages[24] = {
@@ -210,12 +164,8 @@ inline constexpr uint32_t kEffectPages[24] = {
     kFxInput, kFxFine, kFxBend, kFxWander, kFxWanderClock, kFxWanderDiv, kFxWanderRate, kFxWanderSteps,
     kFxEnvAttack, kFxEnvDecay, kFxEnvSustain, kFxEnvRelease, kFxClip, kFxStrum, kFxStrumRate, kFxLfoPhase,
 };
-// The Patch row (page-1 builds) is the row after the jacks: kInPatch exists only there.
-inline constexpr auto kInstrumentDisplayOrder =
-    makeDisplayOrder(kInstrumentPages, kNumInstrumentParams, 7, LAB_PAGE1_PATCH ? kInAfterJacks : -1);
-// The Patch row (page-1 builds) is the row after Pitch Hold: kFxPatch exists only there.
-inline constexpr auto kEffectDisplayOrder =
-    makeDisplayOrder(kEffectPages, kNumEffectParams, 6, LAB_PAGE1_PATCH ? kFxPitchHold + 1 : -1);
+inline constexpr auto kInstrumentDisplayOrder = makeDisplayOrder(kInstrumentPages, kNumInstrumentParams);
+inline constexpr auto kEffectDisplayOrder = makeDisplayOrder(kEffectPages, kNumEffectParams);
 static_assert(kNumInstrumentParams <= lab::params::kMaxParams && kNumEffectParams <= lab::params::kMaxParams);
 static_assert(lab::params::isValidDisplayOrder(std::span<const uint32_t>(kInstrumentDisplayOrder.data(), kNumInstrumentParams),
                                                kNumInstrumentParams));

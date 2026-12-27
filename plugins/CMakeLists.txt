@@ -9,9 +9,7 @@ project(MutableForMaschinePlus VERSION 0.1.0 LANGUAGES C CXX)
 
 option(LAB_BUILD_TOOLS "Build the offline render host and the upstream render harness" ON)
 option(LAB_BUILD_TESTS "Build the tests" ON)
-# Spec v1.4 "Page-1 fallback": every plug-in gets a Patch knob in slot 8 (cmake -DLAB_PAGE1_PATCH=ON),
-# for a device that shows only the first knob page. Applied by lab_add_plugin.
-option(LAB_PAGE1_PATCH "Page-1 fallback: a Patch knob in slot 8 (spec v1.4)" OFF)
+
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)

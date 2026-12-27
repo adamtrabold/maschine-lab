@@ -36,7 +36,7 @@ const PREFIX = { R: 'rr', F: 'rr', B: 'bd', BX: 'bd', C: 'cl', G: 'cl' };
 // Strum or Pitch Hold knob; Frings FX has no Velocity, Pressure, Vel Target, Tune, Pitch or Note Base.
 const NO_KNOB = {
   P: {},
-  R: { 11: 36, 12: 0, 13: 1, 14: 0, 28: 0, 29: 8.5 / 34, 51: 1 },
+  R: { 11: 36, 12: 0, 13: 1, 14: 0, 28: 0, 29: 8.5 / 34, 50: 1 },
   F: { 6: .6, 7: .4, 8: 0, 9: 0, 25: 0, 26: 48 },
   // Beans (roles: BeadsConfig.h). The synth has no Feedback, Input Gain or Pitch jack; the effect has no
   // Bank, Velocity, Key/Fixed, Bend or Drone. Neither engine reads the other one's.
@@ -53,7 +53,7 @@ function roleDefaults(pl) {
   for (let i = 0; i < d.length; i++) if (d[i] === undefined) throw new Error(`role ${i} of ${pl} has no default`);
   return d;
 }
-const DEFAULTS = {};   // 55, 54, 54, 53, 53, 55, 55 roles
+const DEFAULTS = {};   // 54, 53, 53, 52, 52, 54, 56 roles
 for (const pl in SLUG) DEFAULTS[pl] = roleDefaults(pl);
 
 class Host {

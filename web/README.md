@@ -62,12 +62,13 @@ code (no waiting), the AudioWorklet can load it the same way (`addModule`), and 
 `require` it for the test harnesses.
 
 **Changing a knob** (name, range, default, list): change the plug-in's `*Params.h`, rebuild the
-plug-ins, copy the new `out/<preset>/params/*.json` over `plugins/tests/param_tables/` (and
-`page1/`), then `web/build.sh`. The page follows. Adding a knob also needs its key in `ROWKEY` and
+plug-ins, copy the new `out/<preset>/params/*.json` over `plugins/tests/param_tables/`,
+then `web/build.sh`. The page follows. Adding a knob also needs its key in `ROWKEY` and
 its explanation in the page's knob list; the page stops with a console error if a row has no knob
-or a knob no row. The page's rows are the default build's, in ID order, with the page-1 build's Patch
-last (`ROWKEY` ends with `'patch'`); since spec v1.7 Patch has a lower ID than the newest rows in
-the page-1 build, and `make_param_tables.py` maps that build's layout onto the page's rows.
+or a knob no row. `ROWKEY` lists them in ID order.
+An engine input that no knob of a plug-in drives has its value in two places: `NO_KNOB` in
+`site/engine-worklet.js` and `ROLEDEF` in `site/index.html`, by role number; a change to an engine's `Role`
+list can shift those (the page stops with an error if one is missing).
 
 ## Test it
 
@@ -82,9 +83,9 @@ output under `web/out/` and stopping the server, is `docs/BUILDING.md` §8).
 | `node web/tools/smoke.js` | loads the page at phone and desktop width, plays pads, reports console errors; screenshots in `web/out/shots/` |
 | `node web/tools/shots.js` | screenshots of the deck and diagrams |
 | `python3 web/tools/fidelity.py` | web vs plug-in, sample by sample, for every case in `tools/cases.py` (web side: `render_cases.js`, the worklet's code in Node). Needs the plug-ins built (`plugins/out/maschine-plus`, or set `LAB_BUILD`); no server |
-| `node web/tools/bitidentity_web.js site/mi.wasm <baseline> --worklet site/engine-worklet.js` | the refactor guard: 601 renders byte for byte against a baseline build (the sandbox keeps the one of commit 3051426 at `/home/claude/baseline-3051426`; to make it, `docs/BUILDING.md` "Capturing a baseline (CAPTURE=1)") |
+| `node web/tools/bitidentity_web.js site/mi.wasm <baseline> --worklet site/engine-worklet.js` | the refactor guard: 563 renders byte for byte against a baseline build (the sandbox keeps the one of commit 3051426 at `/home/claude/baseline-3051426`; to make it, `docs/BUILDING.md` "Capturing a baseline (CAPTURE=1)") |
 | `node web/tools/page_dump.js [url] > web/out/after.txt` | everything the knob panel shows, as text (every knob, position, engine/model context, page layout, the role values sent). Dump before and after a page change and `diff` |
-| `node web/tools/panel_shots.js <dir> [url]` | stills of the knob panel, every plug-in, pages 1–2, fallback off/on, 1440×900 and 390×844 (DPR 2) |
+| `node web/tools/panel_shots.js <dir> [url]` | stills of the knob panel, every plug-in, pages 1–2, 1440×900 and 390×844 (DPR 2) |
 | `python3 web/tools/clowns_fidelity.py` | the same for Clowns and Clowns FX: 28 cases, with the random seed fixed on both sides, equal sample for sample |
 | `node web/tools/tap_switches.js [url]` | one tap switches every on/off knob in every plug-in, on the knob and its screen, by touch, mouse and Space |
 | `node web/tools/clowns_level.js` | `PageLevel`, what the page does to Clowns' loudness: quiet sound untouched, no overs, a drone held at -14 dBFS, a fade on coming back. Offline |
@@ -97,7 +98,7 @@ The native steps are in `plugins/STRUCTURE.md`, "Adding a plug-in". On the web s
 plays the same engine:
 
 1. `web/tools/make_param_tables.py`: add the new slug to `SLUGS` (its tables must be committed in
-   `plugins/tests/param_tables/` and `page1/`).
+   `plugins/tests/param_tables/`).
 2. `web/sources.sh`: add the plug-in's folder to `ENGINE_INCLUDE_DIRS` (it holds the plug-in
    folders and `plugins/core`), and any new upstream
    sources to `MI_SOURCES`.

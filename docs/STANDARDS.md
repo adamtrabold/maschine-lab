@@ -123,7 +123,7 @@ build enforces the layers. Only what breaks the device or the proof is repeated 
 
 | Rule | Source |
 |---|---|
-| Before anything lands, both builds (default and page-1) pass: validator **47/0** for each plug-in, `ctest`, `plugins/tests/plugin_checks.sh`; `site/mi.wasm` rebuilt with `web/build.sh` matches what's committed unless the engine changed on purpose. Refactors also need both bit-identity harnesses (§4). Commands: [`BUILDING.md`](BUILDING.md). | guard rails; `STRUCTURE`; `web/README` |
+| Before anything lands, the build passes: validator **47/0** for each plug-in, `ctest`, `plugins/tests/plugin_checks.sh`; `site/mi.wasm` rebuilt with `web/build.sh` matches what's committed unless the engine changed on purpose. Refactors also need both bit-identity harnesses (§4). Commands: [`BUILDING.md`](BUILDING.md). | guard rails; `STRUCTURE`; `web/README` |
 
 ## 8. Commits, records, landing
 

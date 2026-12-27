@@ -21,10 +21,6 @@ namespace clowns {
 using lab::params::Display;
 using lab::params::Scale;
 
-#ifndef LAB_PAGE1_PATCH
-#define LAB_PAGE1_PATCH 0   // page-1 fallback: build with -DLAB_PAGE1_PATCH=ON
-#endif
-
 inline constexpr const char *kModeNames[kNumModes] = {"Granular", "Stretch", "Loop", "Spectral", "Oliverb", "Resonestor"};
 inline constexpr const char *kQualityNames[Firmware::kNumQualities] = {"1s Stereo", "2s Mono", "4s Lofi St", "8s Lofi Mo",   // the module's
                                                                      "4s Stereo", "4s Mono", "8s Lofi St"};
@@ -38,14 +34,6 @@ inline void formatPitchKnob(double travel, char *text, size_t size)
 {
     const double st = std::round(pitchFromKnob(static_cast<float>(travel)) * 10.0) / 10.0;
     snprintf(text, size, st == 0.0 ? "0.0 st" : "%+.1f st", st);
-}
-
-inline const char *const *patchNames()
-{
-    static const char *names[kNumFxPatchPresets];
-    for (int i = 0; i < kNumFxPatchPresets; ++i)
-        names[i] = kPatchPresets[i].name;
-    return names;
 }
 
 using P = lab::params::ParamSpec;
@@ -111,11 +99,7 @@ enum InstrumentParamId : int32_t {
     kInSpread, kInReverb, kInBlendTo, kInQuality, kInVOct, kInNoteBase, kInBend, kInLfoPhase,         // page 2
     kInEnvAttack, kInBlendJack = kInEnvAttack + 4,                                                    // page 3
     kInJacks = kInBlendJack + 4,                                                                      // pages 4-7
-    kInJacksEnd = kInJacks + 7 * 4 - 1,                                                               // 51
-#if LAB_PAGE1_PATCH
-    kInPatch,                                                                                         // 52, page-1 build only
-#endif
-    kNumInstrumentParams
+    kNumInstrumentParams = kInJacks + 7 * 4                                                           // 52
 };
 inline const auto kInstrumentParams = lab::params::concat(
     std::array{kFeedbackRow}, panelRows(),                                                    // 0-6
@@ -126,9 +110,6 @@ inline const auto kInstrumentParams = lab::params::concat(
     rows::envelope(kEnvelopeRoles),                                                           // 16-19
     blendJackRows(lab::mi::kSrcNamesOff),                                                     // 20-23
     jackRowsAfterBlend(lab::mi::kSrcNamesOff)                                                 // 24-51
-#if LAB_PAGE1_PATCH
-    , std::array{listRow("Patch", kNumPatchPresets - 1, patchNames(), 0, kRolePatch)}
-#endif
 );
 static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kInstrumentParams)>> == kNumInstrumentParams);
 
@@ -140,9 +121,6 @@ enum EffectParamId : int32_t {
     kFxLfoPhase = kFxJacks + 7 * 4,                                                                   // 52
     kFxBend,                                                                                          // 53
     kFxAutoFreeze, kFxStripFreeze,                                                                    // 54-55
-#if LAB_PAGE1_PATCH
-    kFxPatch,                                                                                         // 56, page-1 build only
-#endif
     kNumEffectParams
 };
 inline const auto kEffectParams = lab::params::concat(
@@ -158,31 +136,20 @@ inline const auto kEffectParams = lab::params::concat(
     rows::bendRange(kRoleBendRange),                                                          // 53
     std::array{listRow("AutoFreeze", kNumAutoFreeze - 1, kAutoFreezeNames, kAutoOff, kRoleAutoFreeze),   // 54
                listRow("Strip Frz", 1, kOffOnNames, 0, kRoleStripFreeze)}                      // 55
-#if LAB_PAGE1_PATCH
-    , std::array{listRow("Patch", kNumFxPatchPresets - 1, patchNames(), 0, kRolePatch)}
-#endif
 );
 static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kEffectParams)>> == kNumEffectParams);
 
-/// ID order, 8 per page. With the page-1 fallback, Patch takes slot 8 and Texture moves to the
-/// front of page 2 (spec section 6). `patch` -1: a normal build.
-constexpr auto makeDisplayOrder(int count, int patch, int texture)
+/// Knob pages: ID order, 8 per page.
+template <size_t N>
+constexpr auto idOrder()
 {
-    std::array<uint32_t, lab::params::kMaxParams> order{};
-    int n = 0;
-    for (int i = 0; i < count; ++i) {
-        if (i == patch || (patch >= 0 && i == texture))
-            continue;
-        order[n++] = static_cast<uint32_t>(i);
-        if (patch >= 0 && i == 7) {
-            order[n++] = static_cast<uint32_t>(patch);
-            order[n++] = static_cast<uint32_t>(texture);
-        }
-    }
+    std::array<uint32_t, N> order{};
+    for (size_t i = 0; i < N; ++i)
+        order[i] = static_cast<uint32_t>(i);
     return order;
 }
-inline constexpr auto kInstrumentDisplayOrder = makeDisplayOrder(kNumInstrumentParams, LAB_PAGE1_PATCH ? kInJacksEnd + 1 : -1, kInTexture);
-inline constexpr auto kEffectDisplayOrder = makeDisplayOrder(kNumEffectParams, LAB_PAGE1_PATCH ? kFxStripFreeze + 1 : -1, kFxTexture);
+inline constexpr auto kInstrumentDisplayOrder = idOrder<kNumInstrumentParams>();
+inline constexpr auto kEffectDisplayOrder = idOrder<kNumEffectParams>();
 static_assert(kNumInstrumentParams <= lab::params::kMaxParams && kNumEffectParams <= lab::params::kMaxParams);
 static_assert(lab::params::isValidDisplayOrder(std::span<const uint32_t>(kInstrumentDisplayOrder.data(), kNumInstrumentParams),
                                                kNumInstrumentParams));

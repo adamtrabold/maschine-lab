@@ -69,7 +69,6 @@ enum Role : int32_t {
     kRoleKeyFixed,    // 0 = Key, 1..73 = C0..C6 (synth)
     kRoleBend,        // semitones (synth)
     kRoleDrone,       // 0, 1 (synth)
-    kRolePatch,       // page-1 fallback (LAB_PAGE1_PATCH builds only)
     kNumRoles
 };
 
@@ -80,50 +79,5 @@ constexpr Role jackRole(int jack, int field) { return static_cast<Role>(kRoleJac
 
 /// What is plugged into SEED or FREEZE.
 enum GateSource { kGateOff, kGateNotes, kGateClock };
-
-// The page-1 fallback's setups (spec "Page-1 fallback"): each sets a few knobs while it is chosen.
-struct PatchSetting
-{
-    int32_t role = -1;
-    double value = 0;
-};
-struct PatchPreset
-{
-    const char *name;
-    PatchSetting sets[4];
-};
-inline constexpr double kOneBar = lab::mi::rateKnobForDivision(3), kEighth = lab::mi::rateKnobForDivision(11),
-                        kSixteenth = lab::mi::rateKnobForDivision(14);
-inline constexpr PatchPreset kFxPatchPresets[] = {
-    {"Unpatched", {}},
-    {"Rand Time", {{jackRole(kJackTime, kJackSrc), lab::mi::kSrcUnpatched}, {kRoleTimeAmt, 0.7}}},
-    {"Rand Pitch", {{jackRole(kJackPitch, kJackSrc), lab::mi::kSrcUnpatched}, {kRolePitchAmt, -0.6}}},
-    {"LFO>Time", {{jackRole(kJackTime, kJackSrc), lab::mi::kSrcLfo}, {jackRole(kJackTime, kJackLfo), lab::mi::kShapeTriangle},
-                  {jackRole(kJackTime, kJackRate), kOneBar}, {kRoleTimeAmt, 0.6}}},
-    {"S&H>Time", {{jackRole(kJackTime, kJackSrc), lab::mi::kSrcLfo}, {jackRole(kJackTime, kJackLfo), lab::mi::kShapeSampleHold},
-                  {jackRole(kJackTime, kJackRate), kEighth}, {kRoleTimeAmt, 0.8}}},
-    {"Note>Pitch", {{jackRole(kJackPitch, kJackSrc), lab::mi::kSrcNote}, {kRolePitchAmt, 1}}},
-    {"Follow>Siz", {{jackRole(kJackSize, kJackSrc), lab::mi::kSrcFollower}, {kRoleSizeAmt, 0.6}}},
-    {"Clk Seed", {{kRoleSeedSrc, kGateClock}, {kRoleSeedRate, kSixteenth}, {kRoleSeedLatch, 1}}},
-    {"Note Seed", {{kRoleSeedSrc, kGateNotes}, {kRoleSeedLatch, 0}}},
-    {"Clk Freeze", {{kRoleFrzSrc, kGateClock}, {kRoleFrzRate, kOneBar}}},
-    {"Reverb", {{kRoleReverb, 0.6}}},
-    {"Dirty Tape", {{kRoleQuality, 0}}},
-};
-inline constexpr PatchPreset kPatchPresets[] = {
-    {"Unpatched", {}},
-    {"Rand Wave", {{jackRole(kJackTime, kJackSrc), lab::mi::kSrcUnpatched}, {kRoleTimeAmt, 0.6}}},
-    {"Rand Pitch", {{kRolePitchAmt, -0.6}}},
-    {"LFO>Wave", {{jackRole(kJackTime, kJackSrc), lab::mi::kSrcLfo}, {jackRole(kJackTime, kJackLfo), lab::mi::kShapeTriangle},
-                  {jackRole(kJackTime, kJackRate), kOneBar}, {kRoleTimeAmt, 0.6}}},
-    {"Note>Wave", {{jackRole(kJackTime, kJackSrc), lab::mi::kSrcNote}, {kRoleTimeAmt, 1}, {kRoleKeyFixed, 37}}},   // C3
-    {"Vel>Size", {{jackRole(kJackSize, kJackSrc), lab::mi::kSrcVelocity}, {kRoleSizeAmt, 0.5}}},
-    {"Clk Seed", {{kRoleSeedSrc, kGateClock}, {kRoleSeedRate, kSixteenth}, {kRoleSeedLatch, 1}}},
-    {"Drone", {{kRoleDrone, 1}, {kRoleSeedSrc, kGateOff}, {kRoleSeedLatch, 1}}},
-    {"Reverb", {{kRoleReverb, 0.6}}},
-    {"Dirty Tape", {{kRoleQuality, 0}}},
-};
-inline constexpr int kNumFxPatchPresets = static_cast<int>(sizeof(kFxPatchPresets) / sizeof(kFxPatchPresets[0]));
-inline constexpr int kNumPatchPresets = static_cast<int>(sizeof(kPatchPresets) / sizeof(kPatchPresets[0]));
 
 } // namespace beads_plugin

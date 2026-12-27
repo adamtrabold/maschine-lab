@@ -83,7 +83,7 @@ files besides, below):
 
 | File | What it holds | Example (Plates) |
 |---|---|---|
-| `*Config.h` | build-time choices and owner decisions, each in one place | voice count, output gain, Patch presets |
+| `*Config.h` | build-time choices and owner decisions, each in one place | voice count, output gain, pulse lengths |
 | `*Engine.h/.cpp` | the shim: how this module is fed (its CVs, its output stage, its smoothing table). No VST3. | `PVoiceEngine` around `plaits::Voice` |
 | `*Params.h` | **the table** (one row per knob) and the `PluginInfo` (names, class ID, state magic/version, knob order) | `kParams`, `kInfo` |
 | `*Plugin.cpp` | connects the engine to `NotePlugin` (about 7 short functions), plus display texts that depend on other knobs and conversions of old saves | `formatDynamic`, `migrateState` |
@@ -136,7 +136,7 @@ number the web glue sets), the display `texts` of every step of a stepped knob, 
 list, and `formatter` (`rate`, `pitch`, `note`, or a plug-in's own, as Beans' `density`) where the text comes from a function. Texts that
 depend on other knobs (a DX7 patch name, a chord name) are not in the file.
 
-The committed copies in `tests/param_tables/` (and `page1/` for the page-1 build) are checked by
+The committed copies in `tests/param_tables/` are checked by
 `ctest`: if a table changes, the test says which line. If the change is intended, copy the new
 file over the committed one in the same commit, so the change shows up in review.
 
@@ -146,9 +146,7 @@ A saved project stores parameter IDs and values; the host finds the plug-in by i
 Breaking these breaks people's projects.
 
 - **Parameter IDs:** a row's position in the table is its ID. Add rows at the end; never
-  reorder or remove one. The page-1 fallback build's Patch row keeps the ID it was given; rows
-  added later come after it there, so their IDs in that build are one higher (spec v1.7;
-  `web/tools/make_param_tables.py` maps that build's layout for the page). The knob order on the device is separate (`displayOrder`), so knobs can
+  reorder or remove one. The knob order on the device is separate (`displayOrder`), so knobs can
   move between pages without touching IDs.
 - **Class IDs** (`PluginInfo::classId`) and the **state magic** (the tag: `PLTS`, `FRNG`, `FRFX`, `BEAD`, `BDFX`,
   `CLNS`, `CLFX`).
@@ -272,10 +270,8 @@ built, tested plug-in; 8 ships it; 9 puts it on the page; 10–11 are the record
    `ParamEffect::initialize`).
 5. In `*Plugin.cpp`, derive from `lab::vst::NotePlugin`, connect the hooks, and end the file
    with `LAB_VST3_FACTORY(myplugin::kInfo, myplugin::Plugin)`.
-6. Build **both** builds (default and page-1, `docs/BUILDING.md` §3–4). The first ctest run fails
-   on the missing tables: commit the new `tests/param_tables/<slug>.json` **and**
-   `tests/param_tables/page1/<slug>.json` (from `out/maschine-plus/params/` and
-   `out/page1/params/`). Then ctest passes in both builds.
+6. Build (`docs/BUILDING.md` §3). The first ctest run fails on the missing table: commit the new
+   `tests/param_tables/<slug>.json` (from `out/maschine-plus/params/`). Then ctest passes.
 7. Add the new plug-in's checks to `tests/plugin_checks.sh` (it names each plug-in's parameter
    IDs and cases). The bit-identity harness covers only the plug-ins of the 3051426 baseline:
    a new plug-in has nothing to compare against until the owner moves the baseline.
@@ -313,11 +309,9 @@ Then, from `plugins/`:
 
 ```
 cmake --preset maschine-plus-zig && cmake --build out/maschine-plus      # validator runs per plug-in: 47/0
-cmake --preset maschine-plus-zig -B out/page1 -DLAB_PAGE1_PATCH=ON && cmake --build out/page1
 (cd out/maschine-plus && ctest)                                           # unit tests + table check
-(cd out/page1 && ctest)                                                   # the same for the page-1 build
-tests/plugin_checks.sh out/maschine-plus out/page1                        # end-to-end behaviour, both builds
-tests/bitidentity_refactor.sh out/maschine-plus /home/claude/baseline-3051426 out/page1
+tests/plugin_checks.sh out/maschine-plus                                  # end-to-end behaviour
+tests/bitidentity_refactor.sh out/maschine-plus /home/claude/baseline-3051426
 ```
 
 And the web side, from the repo root (node; Playwright for the page checks):
@@ -333,7 +327,7 @@ as `docs/BUILDING.md` "Capturing a baseline (CAPTURE=1)" says. `docs/BUILDING.md
 checked version of these steps (identity, working folders, page checks, packaging).
 
 **Bit-identity** is how a refactor proves it changed nothing you can hear or see: the harness
-renders 620 cases (Plates, Frings and Frings FX, 44.1/48/96 kHz, instrument and FX, page-1 build) with the
+renders 589 cases (Plates, Frings and Frings FX, 44.1/48/96 kHz, instrument and FX) with the
 new build and compares every output file byte for byte with renders of the reference build
 (commit 3051426), plus parameter tables, class IDs, display texts and saved states. A refactor
 lands only with `RESULT: bit-identical to the baseline`. A change that is *meant* to change the
@@ -348,7 +342,7 @@ uses `core/engine` pieces directly (`DryWetMix.h`, `Transport.h`, `RateAdapter.h
 copies.
 
 The page and its worklet take every knob's name, range, default, list texts, page and engine
-role from the exported tables: `web/build.sh` turns `tests/param_tables/` (default and `page1/`)
+role from the exported tables: `web/build.sh` turns `tests/param_tables/`
 into `site/param-tables.js`. So after a table change: rebuild, copy the new
 `out/<preset>/params/*.json` over `tests/param_tables/` (the ctest says which), then `web/build.sh`.
 See `web/README.md`, "The knob tables".
@@ -358,7 +352,7 @@ See `web/README.md`, "The knob tables".
 - `design/params-spec.md` decides what a plug-in does; this file decides how the code is put
   together. When you set a new rule or convention while working, add it here in the same commit.
 - A refactor changes no sound, no display text, no ID, no saved state: prove it with
-  `tests/bitidentity_refactor.sh` (all sections 100 %, default and page-1 builds) before it lands.
+  `tests/bitidentity_refactor.sh` (all sections 100 %) before it lands.
   A spec change that appends rows passes it with those rows listed as appended at their defaults
   (`tests/appended_rows.py`); its renders, old saves' included, must still be byte-identical.
   Anything that would change what the owner hears or sees is a design decision: ask, don't do it.

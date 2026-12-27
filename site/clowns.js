@@ -14,15 +14,15 @@
 //   roledef   engine roles no knob drives (ClownsEngine.h): the instrument has no Mode and no In Gain
 //   srcNote() the line under the effect input
 //
-// A new knob appended to the plug-in's table needs its key at the end of CLKEY.C / CLKEY.G (before
-// 'patch') and a line in clKnobs().
+// A new knob appended to the plug-in's table needs its key at the end of CLKEY.C / CLKEY.G
+// and a line in clKnobs().
 "use strict";
 (globalThis.LAB_PLUGINS=globalThis.LAB_PLUGINS||[]).push(function clowns(){
   const JACKS=['jb','jp','jz','jd','jt','jv','jr','jg'].flatMap(JACK4);   // Blend, Position, Size, Density, Texture, V/Oct, Freeze, Trig
   const PANEL=['pos','size','ptch','dens','text','frz'],ENV=['eatk','edec','esus','erel'];
   const CLKEY={
-    C:['fb',...PANEL,'dw','spr','rev','bto','qual','pitch','nbase','bend','lfoph',...ENV,...JACKS,'patch'],
-    G:['mode',...PANEL,'dw','spr','fb','rev','bto','ingain','qual','pitch','nbase',...ENV,...JACKS,'lfoph','bend','auto','sfrz','patch']};
+    C:['fb',...PANEL,'dw','spr','rev','bto','qual','pitch','nbase','bend','lfoph',...ENV,...JACKS],
+    G:['mode',...PANEL,'dw','spr','fb','rev','bto','ingain','qual','pitch','nbase',...ENV,...JACKS,'lfoph','bend','auto','sfrz']};
   TABLE.C=LAB_PARAM_TABLES.clowns;TABLE.G=LAB_PARAM_TABLES['clowns-fx'];
   Object.assign(ROWKEY,CLKEY);
 
@@ -66,18 +66,18 @@
     const L=[
       ...(pl==='G'?[en('mode','playback_mode · 1–4 Clouds, 5–6 the Parasites firmware',{note:()=>[WIPES]})]:[]),
       pct('pos','position',does('pos')),
-      pct('size','size',does('size',{q:[4],fmt:(v,S)=>at(S)===RES&&!NO_REDRAW?chord(v):PCT(v)})),
+      pct('size','size',does('size',{q:[3],fmt:(v,S)=>at(S)===RES&&!NO_REDRAW?chord(v):PCT(v)})),
       {id:'ptch',t:'c',fmt:pitchText,range:MINUS+'24…+24 st, slower near the common intervals',dsp:'pitch, through the module’s own curve',...does('ptch')},
-      pct('dens','density',does('dens',{q:[4],fmt:densText})),
+      pct('dens','density',does('dens',{q:[3],fmt:densText})),
       pct('text','texture',does('text')),
       en('frz','the FREEZE button',{note:S=>[inMode(pl,'frz',S),...(pl==='G'?['If a mode or quality change let go of it, turn it Off and On again.']:[])]}),
       pct('fb','feedback',does('fb',{q:pl==='G'?[1,4]:[4],fmt:word({[OLI]:'rate',[RES]:'harm'})})),
       pct('dw',pl==='C'?'dry_wet · here it is distortion: a wobble of the strings':'dry_wet · the dry sound goes through the module, so it is quieter and duller, as there',does('dw',{q:pl==='C'?[1,4]:[4],fmt:(v,S)=>PCT(v)+(!NO_REDRAW&&at(S)===RES?(v<.024||v>.976?' clean':' dist'):'')})),
-      pct('spr','stereo_spread',does('spr',{q:[1,4],fmt:word({[OLI]:'diff'}),dim:S=>S.mode>0&&S.mode<4&&'does nothing in this mode'})),
-      pct('rev','reverb',does('rev',{q:[1,4],fmt:word({[OLI]:'depth',[RES]:'scat'})})),
-      en('bto','which of the four Blend settings the Blend jack moves',{q:[1]}),
-      en('qual',pl==='C'?'16-bit, or 8-bit at half the rate':'recording time and sound: 16-bit, or 8-bit at half the rate',{q:[1],note:()=>pl==='C'?[]:[WIPES]}),
-      pitchK(),nbaseK(),int('bend',v=>v+' st','0–24 st','pitch-bend range · adds to V/Oct',{q:[1]}),
+      pct('spr','stereo_spread',does('spr',{q:[3],fmt:word({[OLI]:'diff'}),dim:S=>S.mode>0&&S.mode<4&&'does nothing in this mode'})),
+      pct('rev','reverb',does('rev',{q:[3],fmt:word({[OLI]:'depth',[RES]:'scat'})})),
+      en('bto','which of the four Blend settings the Blend jack moves'),
+      en('qual',pl==='C'?'16-bit, or 8-bit at half the rate':'recording time and sound: 16-bit, or 8-bit at half the rate',{note:()=>pl==='C'?[]:[WIPES]}),
+      pitchK(),nbaseK(),int('bend',v=>v+' st','0–24 st','pitch-bend range · adds to V/Oct'),
       ...envKnobs(),lfophK(),
       ...jack('jb','BLEND jack · moves the setting Blend To names'),
       ...jack('jp',J('POSITION')),...jack('jz',J('SIZE')),
@@ -87,7 +87,7 @@
       ...jack('jr','FREEZE jack · high holds, low lets go'),
       ...jack('jg','TRIG jack · going high is a Trig'),
     ];
-    if(pl==='G')L.push(int('ingain',v=>(v>0?'+':v<0?MINUS:'')+Math.abs(v)+' dB',MINUS+'18…+6 dB','the INPUT GAIN pot',{q:[1]}));
+    if(pl==='G')L.push(int('ingain',v=>(v>0?'+':v<0?MINUS:'')+Math.abs(v)+' dB',MINUS+'18…+6 dB','the INPUT GAIN pot'));
     if(pl==='G'){
       const no=S=>S.mode===RES&&'not in Resonestor: it holds nothing';
       L.push(en('auto','added, not on the module · holds the sound by itself',{dim:no,note:S=>[S.auto===GAPS?'You hear what comes in. When it stops for a beat, the last beat hangs until it starts again.'
@@ -95,7 +95,6 @@
         ...(S.auto&&S.mode<SPEC?['While it holds, Position picks a spot in the caught beat, skipping the quiet parts.']:[])]}));
       L.push(en('sfrz','added, not on the module · the touch strip holds the sound',{dim:no,note:S=>['Touch the strip past its first fifth: the sound holds. '+(S.mode<SPEC?'Slide to pick the spot, newest to oldest, skipping the quiet parts. ':'')+'Slide home to let go.']}));
     }
-    L.push(en('patch','page-1 fallback: a named patching setup',{fb:true}));
     return fromTable(pl,L);
   }
 
@@ -113,10 +112,10 @@
     const v=PLAY.bend*st.bend;
     return{ins:[
       ...(fx?[{id:'aud',t:'Audio in',r:'rack: IN',v:'In Gain '+PL.G.byId.ingain.fmt(st.ingain)}]:[]),
-      {id:'gate',t:fx?'MIDI note':'Note',r:'rack: TRIG + V/OCT',q:fx?3:null,pad:true},
+      {id:'gate',t:fx?'MIDI note':'Note',r:'rack: TRIG + V/OCT',q:fx?2:null,pad:true},
       {id:'bend',t:'Pitch bend',r:'rack: V/OCT',sl:['bend',-1,1,.01]},
       {id:'vel',t:'Velocity',r:'a source for the jacks',sl:['vel',1,127]},
-      {id:'press',t:'Pressure',r:'a source for the jacks',q:2,sl:['press',0,127]},
+      {id:'press',t:'Pressure',r:'a source for the jacks',q:1,sl:['press',0,127]},
       {id:'strip',t:'Touch strip',r:'a source for the jacks',sl:['strip',0,127]},
       {id:'auto',t:'Automation',r:'rack: hand-turned CV',v:'any knob'}
     ],outs:[

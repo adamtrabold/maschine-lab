@@ -82,16 +82,8 @@ void Engine::queue(const Event &event)
     events_[(firstEvent_ + numEvents_++) % kQueue] = event;
 }
 
-/// The knobs as set, except for what a page-1 Patch setup overrides.
-void Engine::readKnobs()
-{
-    std::copy(targets_, targets_ + kNumRoles, knobs_);
-    const PatchPreset *presets = fx_ ? kFxPatchPresets : kPatchPresets;
-    const int patch = std::clamp(choice(kRolePatch), 0, (fx_ ? kNumFxPatchPresets : kNumPatchPresets) - 1);
-    for (const PatchSetting &s : presets[patch].sets)
-        if (s.role >= 0)
-            knobs_[s.role] = static_cast<float>(s.value);
-}
+/// The knobs as set, taken once so that they don't change within a block.
+void Engine::readKnobs() { std::copy(targets_, targets_ + kNumRoles, knobs_); }
 
 void Engine::setTransport(const lab::mi::Transport &transport, double ahead)
 {

@@ -25,10 +25,6 @@ using lab::params::Scale;
 using P = lab::params::ParamSpec;
 namespace rows = lab::mi::rows;
 
-#ifndef LAB_PAGE1_PATCH
-#define LAB_PAGE1_PATCH 0   // the page-1 fallback: build with -DLAB_PAGE1_PATCH=ON
-#endif
-
 inline constexpr const char *kOffOnNames[2] = {"Off", "On"};
 inline constexpr const char *kQualityNames[4] = {"Dirty Tape", "Clean Tape", "Vintage", "Digital"};
 inline constexpr const char *kBankNames[12] = {"Sine",    "Tri Stack",  "Drawbars", "Tri-Saw", "Burst", "Formant",
@@ -125,20 +121,9 @@ constexpr P noteBase()
             lab::mi::formatNotePlain};
 }
 
-inline const char *const *patchNames(bool effect)
-{
-    static const char *names[kNumPatchPresets];
-    static const char *fxNames[kNumFxPatchPresets];
-    for (int i = 0; i < kNumPatchPresets; ++i)
-        names[i] = kPatchPresets[i].name;
-    for (int i = 0; i < kNumFxPatchPresets; ++i)
-        fxNames[i] = kFxPatchPresets[i].name;
-    return effect ? fxNames : names;
-}
-
 // The IDs that code outside the tables refers to. The same in both plug-ins.
-constexpr uint32_t kParamShape = 3, kParamFreeze = 5, kParamPatch = 47;
-constexpr int kNumParams = LAB_PAGE1_PATCH ? 48 : 47;
+constexpr uint32_t kParamFreeze = 5;
+constexpr int kNumParams = 47;
 
 /// Pages 1 to 3, from where the two tables are alike.
 constexpr auto gatesAndEnvelope(int seedSource)
@@ -225,10 +210,6 @@ inline const auto kEffectParams = lab::params::concat(
         list("Pitch LFO", lab::mi::kShapeNames, 0, jackRole(kJackPitch, kJackLfo)),
         rate("Pitch Rate", 3, jackRole(kJackPitch, kJackRate)),   // 46
     }
-#if LAB_PAGE1_PATCH
-    , std::array{P{"Patch", "Patch", "", Scale::Linear, Display::List, 0, kNumFxPatchPresets - 1, 0, kNumFxPatchPresets - 1,
-                   patchNames(true), kRolePatch}}
-#endif
 );
 
 inline const auto kInstrumentParams = lab::params::concat(
@@ -261,10 +242,6 @@ inline const auto kInstrumentParams = lab::params::concat(
     },
     rows::bendRange(kRoleBend),   // 45
     std::array{list("Drone", kOffOnNames, 0, kRoleDrone)}   // 46
-#if LAB_PAGE1_PATCH
-    , std::array{P{"Patch", "Patch", "", Scale::Linear, Display::List, 0, kNumPatchPresets - 1, 0, kNumPatchPresets - 1,
-                   patchNames(false), kRolePatch}}
-#endif
 );
 static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kEffectParams)>> == kNumParams);
 static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kInstrumentParams)>> == kNumParams);
@@ -273,30 +250,14 @@ static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kInstrumentParams)>
 // only this order does. Page 1 is knob for knob Clowns FX's: what kind of sound, place, size, pitch,
 // density, shape, Freeze, Dry/Wet; Feedback sits where Beans has Bank, as they share one knob on the module.
 // Page 2 has each Amt under its own knob. Page 3 starts with the envelope. Assign To follows the Assign jack.
-// With the page-1 fallback, Patch takes slot 8 and Shape moves to the front of page 2.
-constexpr auto makeDisplayOrder()
-{
-    constexpr uint32_t pages[47] = {
-        6,  1,  2,  4,  0,  3,  5,  7,   // Bank or Feedback, Wave or Time, Size, Pitch, Density, Shape, Freeze, Dry/Wet
-        13, 9,  10, 12, 8,  11, 14, 15,  // Quality, Wave or Time Amt, Size Amt, Pitch Amt, Seed Latch, Shape Amt, Velocity or Input Gain, Reverb
-        20, 21, 22, 23, 16, 17, 18, 19,  // the envelope; Seed Src, Rate; Frz Src, Rate
-        24, 25, 26, 27, 28, 29, 30, 31,  // Wave or Time jack, Note Base; Size jack, LFO Phase
-        32, 33, 34, 35, 36, 37, 38, 39,  // Density jack; Assign jack
-        43, 40, 41, 42, 44, 45, 46,      // Assign To; Shape jack; Pitch jack, or Key/Fixed, Bend, Drone
-    };
-    std::array<uint32_t, kNumParams> order{};
-    int n = 0;
-    for (int slot = 0; slot < 47; ++slot) {
-        if (LAB_PAGE1_PATCH && slot == 8) {
-            order[n++] = kParamPatch;
-            order[n++] = kParamShape;
-        }
-        if (!LAB_PAGE1_PATCH || pages[slot] != kParamShape)
-            order[n++] = pages[slot];
-    }
-    return order;
-}
-inline constexpr auto kDisplayOrder = makeDisplayOrder();
+inline constexpr uint32_t kDisplayOrder[kNumParams] = {
+    6,  1,  2,  4,  0,  3,  5,  7,   // Bank or Feedback, Wave or Time, Size, Pitch, Density, Shape, Freeze, Dry/Wet
+    13, 9,  10, 12, 8,  11, 14, 15,  // Quality, Wave or Time Amt, Size Amt, Pitch Amt, Seed Latch, Shape Amt, Velocity or Input Gain, Reverb
+    20, 21, 22, 23, 16, 17, 18, 19,  // the envelope; Seed Src, Rate; Frz Src, Rate
+    24, 25, 26, 27, 28, 29, 30, 31,  // Wave or Time jack, Note Base; Size jack, LFO Phase
+    32, 33, 34, 35, 36, 37, 38, 39,  // Density jack; Assign jack
+    43, 40, 41, 42, 44, 45, 46,      // Assign To; Shape jack; Pitch jack, or Key/Fixed, Bend, Drone
+};
 static_assert(kNumParams <= lab::params::kMaxParams);
 static_assert(lab::params::isValidDisplayOrder(kDisplayOrder, kNumParams));
 

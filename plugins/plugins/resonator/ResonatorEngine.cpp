@@ -142,20 +142,11 @@ void Engine::noteOff(int pitch)
 
 lab::mi::JackSettings Engine::jackSettings(int jack) const
 {
-    lab::mi::JackSettings j = lab::mi::readJack(targets_, smoothed_, jackRole(jack, kJackSrc));
-    const int patch = static_cast<int>(std::lround(targets_[kRolePatch]));
-    const PatchPreset *presets = effect_ ? kFxPatchPresets : kPatchPresets;
-    const int count = effect_ ? kNumFxPatchPresets : kNumPatchPresets;
-    if (patch > 0 && patch < count)   // page-1 fallback: the named setup overrides its jack
-        lab::mi::applyPatchCable(j, presets[patch].cable, jack);
-    return j;
+    return lab::mi::readJack(targets_, smoothed_, jackRole(jack, kJackSrc));
 }
 
 int Engine::effectiveStrum() const
 {
-    const int patch = static_cast<int>(std::lround(targets_[kRolePatch]));
-    if (effect_ && patch > 0 && patch < kNumFxPatchPresets && kFxPatchPresets[patch].strum >= 0)
-        return kFxPatchPresets[patch].strum;
     return std::clamp(static_cast<int>(std::lround(targets_[kRoleStrum])), 0, 2);
 }
 

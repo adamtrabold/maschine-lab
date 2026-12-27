@@ -54,7 +54,6 @@ enum Role : int32_t {
     kRoleLfoPhase,     // 0 Free, 1 Note
     kRoleJackFirst,    // 8 jacks x (Src, Amt, Shape, Rate)
     kRoleJackLast = kRoleJackFirst + 8 * 4 - 1,
-    kRolePatch,        // page-1 fallback (LAB_PAGE1_PATCH builds only)
     kRoleAutoFreeze,   // AutoFreeze (ClownsHolds.h; effect)
     kRoleStripFreeze,  // 0 / 1: the touch strip holds and picks the spot (effect)
     kNumRoles
@@ -78,7 +77,6 @@ constexpr float kRoleDefaults[kNumRoles] = {
     // jacks: Src Off, Amt 0 %, Sine, 1 bar
     0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,
     0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,
-    0.f,                            // Patch
     0.f, 0.f,                       // AutoFreeze Off, Strip Frz Off
 };
 static_assert(sizeof(kRoleDefaults) / sizeof(kRoleDefaults[0]) == kNumRoles);

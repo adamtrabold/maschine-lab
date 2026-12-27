@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // The control layer that every engine shim repeats: knob smoothing per DSP block, reading a jack's
-// four knobs, the page-1 Patch fallback's cables, and which performance sources the jacks have
+// four knobs, and which performance sources the jacks have
 // taken. Plain C++, inlined into the engines (the arithmetic is exactly what the engines did
 // before it moved here, 2026-12-21).
 //
@@ -40,24 +40,6 @@ inline JackSettings readJack(const float *targets, const float *smoothed, int sr
     j.shape = static_cast<int>(std::lround(targets[srcRole + 2]));
     j.rate = targets[srcRole + 3];
     return j;
-}
-
-/// One cable of a page-1 Patch setup (spec v1.4 "Page-1 fallback"): a source with its amount,
-/// shape and rate, in one of the engine's jacks.
-struct PatchCable
-{
-    int jack = -1;      // the engine's Jack enum; -1: no cable
-    int src = 0;        // ModSource
-    float amt = 0.f;
-    int shape = 0;      // LfoShape
-    double rate = 3.5 / 34.0;
-};
-
-/// The cable takes over `jack` if it is plugged into it (and has a source).
-inline void applyPatchCable(JackSettings &j, const PatchCable &c, int jack)
-{
-    if (c.jack == jack && c.src != 0)
-        j = JackSettings{c.src, c.amt, c.shape, static_cast<float>(c.rate)};
 }
 
 /// Which performance sources the jacks use: a source picked on any jack stops doing its default job.

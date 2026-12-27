@@ -98,7 +98,7 @@ lines, the ink "window" is our own drawing. No NI graphics, logos, legends or st
   11 report no force, so position was the clearest.
 - **Pressure on touch**: hold a pad and slide up (70 px = full); sent as per-note (poly) pressure
   for that pad; a grey fill rises in the pad. The wiring diagram's Pressure slider sends channel
-  pressure (both paths exist in the plug-ins, ?2).
+  pressure (both paths exist in the plug-ins, ?1).
 - Pitch bend strip springs back to centre; touch strip holds its value (double-tap resets).
 - Octave − / + (C3–D♯4 by default, pad 1 = bottom-left = lowest, chromatic).
 - **Computer keyboard** (`event.code`, so physical positions on any layout):
@@ -150,7 +150,7 @@ Three sources under the windows when Rings FX is selected:
   notes in the pad range play the pads the same way.
 - **Into Rings FX** as audio, like the plug-in inserted on a Sound: pads send **no notes** to the
   effect, so it strums from its onset detector (whether the unit passes pad notes to an insert is
-  unknown, ?3 — the plug-in works either way). Builder's reading of "match the plug-in".
+  unknown, ?2 — the plug-in works either way). Builder's reading of "match the plug-in".
 - **Decoding**: `decodeAudioData` on the page's AudioContext, which resamples to the context
   rate; the engine's own resampler then takes it to 48 kHz, as with host audio. Decoded lazily
   (the 16 pad samples are preloaded; others on preview). **Memory cap: 120 s of decoded audio in

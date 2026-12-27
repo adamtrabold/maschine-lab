@@ -66,7 +66,6 @@ enum Role : int32_t {
     kRoleStrumRate,   // effect: rate knob (left half synced divisions, right half Hz)
     kRoleJackFirst,   // 5 jacks x (Src, Amt, Shape, Rate)
     kRoleJackLast = kRoleJackFirst + 5 * 4 - 1,
-    kRolePatch,       // page-1 fallback (LAB_PAGE1_PATCH builds only)
     kRolePitchHold,   // effect: 0 Off, 1 On (owner, Review 3 finding 2): MIDI pitch stays after release
     kRoleOddEven,     // 0..1 (spec v1.7): 0 ODD only .. 1 EVEN only; engine/OutputPair.h
     kRoleSpread,      // -1..1 (spec v1.7): ODD toward the left, EVEN toward the right
@@ -115,7 +114,6 @@ constexpr float kRoleDefaults[kNumRoles] = {
     // jacks: Src Off, Amt 0 % (the module's attenuverters at noon), Sine, 1 bar
     0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,
     0.f, 0.f, 0.f, 3.5f / 34.f,  0.f, 0.f, 0.f, 3.5f / 34.f,
-    0.f,    // Patch: Unpatched
     1.f,    // Pitch Hold: On (Frings FX)
     0.5f,   // Odd > Even 50 % with
     1.f,    // Spread +100 %: ODD left, EVEN right, as before v1.7
@@ -149,7 +147,7 @@ public:
             jackClocks_[j].beginHostBlock(transport, jackSettings(j).rate);
         strumClock_.beginHostBlock(transport, targets_[kRoleStrumRate]);
     }
-    lab::mi::JackSettings jackSettings(int jack) const;   // the knobs, or the Patch fallback's setup
+    lab::mi::JackSettings jackSettings(int jack) const;
     int effectiveStrum() const;
 
     void noteOn(int pitch, float velocity);

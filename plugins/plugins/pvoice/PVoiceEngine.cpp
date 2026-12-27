@@ -140,27 +140,16 @@ void Engine::setTransport(const lab::mi::Transport &transport)
 
 lab::mi::JackSettings Engine::jackSettings(int jack) const
 {
-    lab::mi::JackSettings j = lab::mi::readJack(targets_, smoothed_, jackRole(jack, kJackSrc));
-    const int patch = static_cast<int>(std::lround(targets_[kRolePatch]));
-    if (patch > 0 && patch < kNumPatchPresets)   // page-1 fallback: the named setup overrides its jacks
-        for (const PatchCable &c : kPatchPresets[patch].cables)
-            lab::mi::applyPatchCable(j, c, jack);
-    return j;
+    return lab::mi::readJack(targets_, smoothed_, jackRole(jack, kJackSrc));
 }
 
 int Engine::effectiveMode() const
 {
-    const int patch = static_cast<int>(std::lround(targets_[kRolePatch]));
-    if (patch > 0 && patch < kNumPatchPresets && kPatchPresets[patch].mode >= 0)
-        return kPatchPresets[patch].mode;
     return std::clamp(static_cast<int>(std::lround(targets_[kRoleMode])), 0, 3);
 }
 
 int Engine::effectivePitch() const
 {
-    const int patch = static_cast<int>(std::lround(targets_[kRolePatch]));
-    if (patch > 0 && patch < kNumPatchPresets && kPatchPresets[patch].pitch >= 0)
-        return kPatchPresets[patch].pitch;
     return static_cast<int>(std::lround(targets_[kRolePitch]));
 }
 

@@ -44,8 +44,8 @@ def layout(text, path):
     m = re.match(r'(Plaits|RingsFX|Rings)-(\w+)\.(txt|show)$', os.path.basename(path))
     if not m:
         return text
-    bundle, build = m.group(1), 'page1' if m.group(2) == 'page1' else ''
-    table = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'param_tables', build, SLUGS[bundle] + '.json')
+    bundle = m.group(1)
+    table = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'param_tables', SLUGS[bundle] + '.json')
     order = {i: n for n, i in enumerate(json.load(open(table, encoding='utf-8'))['displayOrder'])}
     lines = text.splitlines(keepends=True)
     at, knobs = [], []

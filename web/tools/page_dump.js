@@ -5,9 +5,9 @@
 //   node web/tools/page_dump.js [url] > after.txt        # default url http://localhost:8765/index.html
 //   diff before.txt after.txt                            # no output = the panel is unchanged
 //
-// What it dumps, per plug-in (Plates, Frings, Frings FX, Beans, Beans FX, Clowns, Clowns FX) and with the page-1 fallback off and on:
+// What it dumps, per plug-in (Plates, Frings, Frings FX, Beans, Beans FX, Clowns, Clowns FX):
 //   - each knob's definition as the page uses it (key, name, kind, default, range, list, texts);
-//   - every page of the screens as rendered (names, value texts, aria texts, page note, inspector);
+//   - every page of the screens as rendered (names, value texts, aria texts, inspector);
 //   - every knob's value text, dim reason and notes at 11 positions, for every engine x mode
 //     (Plates), model x Vel Target (Frings), model x Strum (Frings FX), Seed Src x Seed Latch (Beans, Beans FX),
 //     mode x quality (Clowns, Clowns FX);
@@ -32,36 +32,33 @@ const URL = process.argv[2] || 'http://localhost:8765/index.html';
     const J = v => JSON.stringify(v);
     const POS = [0, .05, .1, .25, .333, .5, .667, .75, .9, .95, 1];
     const reset = pl => { for (const q of PL[pl].params) STATE[pl][q.id] = q.def; chordState[pl] = null; };
-    const setFB = on => { if (FB !== on) fbToggle(); };
     for (const pl of ['P', 'R', 'F', 'B', 'BX', 'C', 'G']) {
       setPlugin(pl);
       reset(pl); emit('reset');
       out.push(`## ${pl} body ` + J(document.body.innerText));
       for (const q of PL[pl].params)
-        out.push(`${pl} def ${q.id} ` + J({ name: q.name, t: q.t, def: q.def, min: q.min, max: q.max, list: q.list, range: q.range, dfmt: q.dfmt, dsp: q.dsp, qs: q.q, fb: q.fb }));
-      for (const fb of [false, true]) {
-        setFB(fb);
+        out.push(`${pl} def ${q.id} ` + J({ name: q.name, t: q.t, def: q.def, min: q.min, max: q.max, list: q.list, range: q.range, dfmt: q.dfmt, dsp: q.dsp, qs: q.q }));
+      {
         const pages = pagesFor(pl);
-        out.push(`${pl} fb=${fb} pages ` + J(pages));
+        out.push(`${pl} pages ` + J(pages));
         for (let i = 0; i < pages.length; i++) {
           goPage(i);
           for (const sel of pages[i]) {
             if (!sel) continue;
             SEL = sel; buildInsp(); updScreens();
-            out.push(`${pl} fb=${fb} page ${i} sel ${sel} cells ` + J([...document.querySelectorAll('#screens .wcell')].map(w => [w.className, w.innerText])));
-            out.push(`${pl} fb=${fb} page ${i} sel ${sel} knobs ` + J([...document.querySelectorAll('#screens .kc')].map(c => [c.className, c.getAttribute('aria-label'), c.getAttribute('aria-valuetext')])));
-            out.push(`${pl} fb=${fb} page ${i} sel ${sel} insp ` + J(document.querySelector('#insp').innerText) + ' note ' + J(document.querySelector('#pagenote').innerHTML) + ' ' + J(document.querySelector('#dk-pg').textContent));
+            out.push(`${pl} page ${i} sel ${sel} cells ` + J([...document.querySelectorAll('#screens .wcell')].map(w => [w.className, w.innerText])));
+            out.push(`${pl} page ${i} sel ${sel} knobs ` + J([...document.querySelectorAll('#screens .kc')].map(c => [c.className, c.getAttribute('aria-label'), c.getAttribute('aria-valuetext')])));
+            out.push(`${pl} page ${i} sel ${sel} insp ` + J(document.querySelector('#insp').innerText) + ' ' + J(document.querySelector('#dk-pg').textContent));
           }
         }
         // role values the page sends
-        reset(pl); out.push(`${pl} fb=${fb} roles default ` + J(rolesOf(pl)));
+        reset(pl); out.push(`${pl} roles default ` + J(rolesOf(pl)));
         for (const n of [0, .25, .5, .75, 1]) {
           for (const q of PL[pl].params) STATE[pl][q.id] = fromNorm(q, n);
-          out.push(`${pl} fb=${fb} roles all@${n} ` + J(rolesOf(pl)));
+          out.push(`${pl} roles all@${n} ` + J(rolesOf(pl)));
         }
         reset(pl);
       }
-      setFB(false);
       // value texts in every context
       const ctxs = pl === 'P' ? [['engine', 24], ['mode', 4]] : pl === 'R' ? [['model', 12], ['veldst', 3]] : pl === 'F' ? [['model', 6], ['strum', 3]] : pl === 'B' || pl === 'BX' ? [['seedsrc', 3], ['latch', 2]] : [['mode', 6], ['qual', 4]];
       for (let a = 0; a < ctxs[0][1]; a++) for (let c = 0; c < ctxs[1][1]; c++) {

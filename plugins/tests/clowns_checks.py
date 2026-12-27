@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """End-to-end checks of Clowns and Clowns FX as a host uses them (design/clowns/spec.md).
 
-    python3 -I tests/clowns_checks.py <build dir> [page-1 build dir]
+    python3 -I tests/clowns_checks.py <build dir>
 
 Run by tests/plugin_checks.sh, section 22. That the sound is the firmwares' own is
 tests/clowns_fidelity.py; the engine without VST3 is tests/clowns_tests.cpp. Exit status 0: all ok.
@@ -18,7 +18,6 @@ import numpy as np  # noqa: E402
 from wavstats import read_wav, write_wav  # noqa: E402
 
 BUILD = sys.argv[1]
-PAGE1 = sys.argv[2] if len(sys.argv) > 2 else None
 os.environ.setdefault('LAB_TEST_WANDER_SEED', '12345')
 MODES = ['Granular', 'Stretch', 'Loop', 'Spectral', 'Oliverb', 'Resonestor']
 # Parameter IDs (ClownsParams.h). Jacks: Src, Amt, Shape, Rate from the first ID.
@@ -378,19 +377,7 @@ def stress():
     check(not bad, 'NaN and inf in the input, 6 modes, 32 and 44.1 kHz: finite, and playing on' + ''.join('\n        ' + b for b in bad))
 
 
-def page1():
-    if not PAGE1:
-        print('-- 22g. SKIPPED: no page-1 build')
-        return
-    print('-- 22g. Page-1 build: Patch')
-    a = render('Clowns', [(C['dens'], 0.4)], seconds=3, build=PAGE1, extra=['--tempo', 120])
-    b = render('Clowns', [(C['dens'], 0.4), (52, 9 / 9)], seconds=3, build=PAGE1, extra=['--tempo', 120])
-    c = render('Clowns', [(C['dens'], 0.4), (JTRIG, 2 / 7), (JTRIG + 1, 1), (JTRIG + 2, 4 / 6), (JTRIG + 3, 8.5 / 34)], seconds=3, extra=['--tempo', 120])
-    check(rms(a) < -80 and rms(b) > -50, 'Clk>Trig plays by itself; Unpatched does not')
-    check(np.array_equal(b, c), 'and is the same as patching the Trig jack by hand')
-
-
-for part in (notes_and_pitch, recording, freeze, drones, additions, host, stress, page1):
+for part in (notes_and_pitch, recording, freeze, drones, additions, host, stress):
     part()
 subprocess.run(['rm', '-rf', tmp])
 print(f'Clowns checks: {failures} failure(s)' if failures else 'Clowns checks: all ok')

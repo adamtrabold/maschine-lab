@@ -63,27 +63,4 @@ constexpr int chordAt(float size)
     return whole + (index - static_cast<float>(whole) >= 0.25f && whole < 16 ? 1 : 0);
 }
 
-// Page-1 "Patch" fallback (LAB_PAGE1_PATCH builds only): each setup fills one jack (spec section 6).
-struct PatchPreset
-{
-    const char *name;
-    lab::mi::PatchCable cable;   // jack: ClownsEngine.h Jack; src: ModSource; shape: LfoShape
-};
-constexpr double kQuarter = 8.5 / 34, kBar = 3.5 / 34;
-inline constexpr PatchPreset kPatchPresets[] = {
-    {"Unpatched", {}},
-    {"LFO>Pos", {0, 2, 0.4f, 0, kQuarter}},
-    {"S&H>Pos", {0, 2, 0.4f, 6, kQuarter}},
-    {"Note>Pos", {0, 3, 1.f, 0, kBar}},
-    {"Note>Size", {1, 3, 1.f, 0, kBar}},
-    {"LFO>Dens", {2, 2, 0.4f, 0, kBar}},
-    {"LFO>Text", {3, 2, 0.4f, 0, kBar}},
-    {"ADSR>Blend", {5, 1, 1.f, 0, kBar}},
-    {"Strip>Frz", {6, 4, 1.f, 0, kBar}},
-    {"Clk>Trig", {7, 2, 1.f, 4, kQuarter}},
-    {"Follow>Trg", {7, 8, 1.f, 0, kBar}},   // the effect only
-};
-inline constexpr int kNumFxPatchPresets = static_cast<int>(sizeof(kPatchPresets) / sizeof(kPatchPresets[0]));
-inline constexpr int kNumPatchPresets = kNumFxPatchPresets - 1;
-
 } // namespace clowns

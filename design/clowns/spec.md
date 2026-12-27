@@ -363,27 +363,9 @@ If Mode or Quality moves in the same block as Freeze, do Mode and Quality first.
 
 ---
 
-## 6. Page-1 fallback
+## 6. Page-1 fallback: removed
 
-As Frings: if only page 1 shows and Macros can't reach the rest, one knob, **Patch**, joins page 1.
-- Id 52 on Clowns, 56 on Clowns FX: after everything, so no other id moves.
-- It takes slot 8. **Texture** moves to the front of page 2, and the knobs after it move up one. Texture goes
-  because Feedback, Dry/Wet and Freeze matter more if page 1 is all there is.
-- Each setup fills one jack and leaves the rest alone:
-
-| Patch | Jack | Src | Amt | Shape | Rate |
-|---|---|---|---|---|---|
-| Unpatched | | | | | |
-| LFO>Pos | Position | LFO | 40 % | Sine | 1/4 |
-| S&H>Pos | Position | LFO | 40 % | S&H | 1/4 |
-| Note>Pos | Position | Note | 100 % | | |
-| Note>Size | Size | Note | 100 % | | |
-| LFO>Dens | Density | LFO | 40 % | Sine | 1 bar |
-| LFO>Text | Texture | LFO | 40 % | Sine | 1 bar |
-| ADSR>Blend | Blend | ADSR | 100 % | | |
-| Strip>Frz | Freeze | Strip | 100 % | | |
-| Clk>Trig | Trig | LFO | 100 % | Square | 1/4 |
-| Follow>Trg (FX) | Trig | Follower | 100 % | | |
+The second build with a Patch knob is gone (owner, 2026-12-27): the Maschine+ shows every page. See `design/params-spec.md`.
 
 ---
 

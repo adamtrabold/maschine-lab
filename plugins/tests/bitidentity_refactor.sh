@@ -1,11 +1,10 @@
 #!/bin/sh
 # Refactor guard: the plug-ins must stay bit-identical to the build of commit 3051426.
 #
-#   tests/bitidentity_refactor.sh [new build dir] [baseline dir] [new page-1 build dir]
+#   tests/bitidentity_refactor.sh [new build dir] [baseline dir]
 #
 #   new build dir        CMake build dir of the default build      (default: out/maschine-plus)
 #   baseline dir         reference corpus of 3051426                (default: /home/claude/baseline-3051426)
-#   new page-1 build dir CMake build dir built with -DLAB_PAGE1_PATCH=ON (default: out/page1)
 #
 # A build dir is what the maschine-plus-zig preset makes: VST3/Release/*.vst3 and
 # bin/Release/vst3render. Paths are relative to plugins/ (this script's parent) unless absolute.
@@ -14,14 +13,13 @@
 #   1. Parameter tables, straight from each plug-in's own factory and IEditController (python
 #      ctypes, no host code): class IDs, names, categories, vendor; every parameter in knob order
 #      with its ID, titles, units, step count, default, flags and its display text and plain value
-#      at 0 / .25 / .5 / .75 / 1 / default. Default and page-1 builds. Plus each bundle's
-#      moduleinfo.json.
+#      at 0 / .25 / .5 / .75 / 1 / default. Plus each bundle's moduleinfo.json.
 #   2. The render corpus: every case of the list below rendered with the new plug-ins and compared
 #      with the baseline WAV (the file bytes, header included). Plates, Frings, Frings FX; host rates
 #      44.1 / 48 / 96 kHz; odd block sizes; every engine, mode, model, polyphony, jack x source,
 #      the performance controls, Random Mod (seeded with LAB_TEST_WANDER_SEED), host behaviours
 #      (reactivate, event flush, note IDs, broken maxSamplesPerBlock, song-position jumps), the
-#      Frings FX recovery guard (LAB_TEST_NAN_AT_BLOCK), and the page-1 build with every Patch.
+#      Frings FX recovery guard (LAB_TEST_NAN_AT_BLOCK).
 #   3. State compatibility: the baseline's saved states (non-default values; plus hand-made older
 #      ones: format version 1, and a v2 save without the newest rows) loaded into the new build:
 #      the values it shows, the state it saves back (must be the same bytes) and the sound must
@@ -40,8 +38,10 @@
 #   byte and samples are compared as they are).
 # Exit status 0 = everything identical. Any difference is listed and makes it non-zero.
 #
-# CAPTURE=1 tests/bitidentity_refactor.sh <build> <baseline> <page-1 build>   writes the baseline
-# corpus from that build instead (done once, from 3051426; it refuses to overwrite a corpus).
+# CAPTURE=1 tests/bitidentity_refactor.sh <build> <baseline>   writes the baseline corpus from that
+# build instead (done once, from 3051426; it refuses to overwrite a corpus).
+# A corpus captured before 2026-12-27 also holds the page-1 fallback build's cases (the owner had that
+# build removed); they are left out of the comparison.
 # JOBS=n renders n cases at a time (default 2).
 set -u
 export LAB_TEST_WANDER_SEED=12345
@@ -51,7 +51,6 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 abs() { case $1 in /*) echo "$1";; *) echo "$here/$1";; esac; }
 B=$(abs "${1:-out/maschine-plus}")
 BASE=$(abs "${2:-/home/claude/baseline-3051426}")
-B1=$(abs "${3:-out/page1}")
 JOBS=${JOBS:-2}
 CAPTURE=${CAPTURE:-0}
 C=$BASE/corpus/native
@@ -66,9 +65,8 @@ start=$(date +%s)
 status=0
 fail() { echo "FAIL: $*"; status=1; }
 
-for d in "$B/VST3/Release" "$B1/VST3/Release"; do
-    for p in $BUNDLES; do [ -d "$d/$p.vst3" ] || { echo "missing $d/$p.vst3"; exit 2; }; done
-done
+V=$B/VST3/Release
+for p in $BUNDLES; do [ -d "$V/$p.vst3" ] || { echo "missing $V/$p.vst3"; exit 2; }; done
 if [ "$CAPTURE" = 1 ]; then
     [ -e "$C" ] && { echo "$C exists: refusing to overwrite a baseline corpus"; exit 2; }
     mkdir -p "$C/wav" "$C/params" "$C/states" "$BASE/bin" "$IN"
@@ -81,11 +79,13 @@ else
     # The baseline's text files under the current names (tests/renamed.py); binaries are read from
     # $C under the baseline's names.
     BT=$T/base; mkdir -p "$BT/params" "$BT/states"
-    python3 -I "$MAP" text "$C/cases.txt" > "$BT/cases.txt"
+    python3 -I "$MAP" text "$C/cases.txt" | grep -v '^page1-' > "$BT/cases.txt"
     for f in "$C"/params/* "$C"/states/*.show; do
+        case $f in *-page1.*) continue;; esac
         rel=${f#"$C"/}; python3 -I "$MAP" text "$f" > "$BT/$(echo "$rel" | python3 -I "$MAP" new)"
     done
     for f in "$C"/states/*.state "$C"/states/*.resaved; do   # saved states: the tag only
+        case $f in *-page1.*) continue;; esac
         rel=${f#"$C"/}; python3 -I "$MAP" state "$f" "$BT/$(echo "$rel" | python3 -I "$MAP" new)" || exit 2
     done
 fi
@@ -193,8 +193,7 @@ appended=0   # files that differ only by appended rows at their defaults (append
 EXPECTED_FILE=$here/tests/bitidentity_expected.txt
 expected=0   # renders that differ as tests/bitidentity_expected.txt says they may
 reason() { grep -v '^#' "$EXPECTED_FILE" | awk -v id="$1" '$1 == id { $1 = ""; sub(/^ /, ""); print; f = 1 } END { exit !f }'; }
-for build in std page1; do
-    V=$B/VST3/Release; [ $build = page1 ] && V=$B1/VST3/Release
+for build in std; do
     for p in $BUNDLES; do
         python3 -I "$OUT/paramdump.py" "$V/$p.vst3/Contents/x86_64-linux/$p.so" > "$OUT/params/$p-$build.txt" 2>&1 || fail "param dump $p ($build)"
         cp "$V/$p.vst3/Contents/Resources/moduleinfo.json" "$OUT/params/$p-$build.moduleinfo.json" 2>/dev/null || fail "no moduleinfo.json: $p ($build)"
@@ -207,11 +206,11 @@ for build in std page1; do
         done
     done
 done
-[ "$CAPTURE" = 1 ] || echo "parameter tables + moduleinfo: $pt_same identical, $pt_diff different (of 12)"
+[ "$CAPTURE" = 1 ] || echo "parameter tables + moduleinfo: $pt_same identical, $pt_diff different (of 6)"
 
 # ---------------------------------------------------------------- 2. the corpus
 # One case per line: id build plugin [env:VAR=value ...] vst3render options...
-# build = std | page1. Values are VST3 normalized values (row index = parameter ID; see the
+# build: always std. Values are VST3 normalized values (row index = parameter ID; see the
 # *Params.h tables and design/params-spec.md). @IN@ is the inputs dir.
 python3 -I - > "$OUT/cases.txt" <<'EOF'
 import math
@@ -350,16 +349,6 @@ fx('fx-guard', 48000, {0: 0, 7: .5}, src='nan')
 fx('fx-guard', 48000, {0: 2 / 5}, env='env:LAB_TEST_NAN_AT_BLOCK=40')
 fx('fx-guard', 44100, {0: 4 / 5, 7: .5}, env='env:LAB_TEST_NAN_AT_BLOCK=10')
 
-# ---- page-1 build (-DLAB_PAGE1_PATCH=ON): Patch = id 53 (Plates), 44 (Frings), 45 (Frings FX)
-for k in range(14):
-    add('page1-plates', 'Plates', '--rate 48000 --block 128 --seconds 1.2 --params 0=0.3478260870,53=%s,65537=0.6@0.3 %s %s' % (n(k / 13), N3, PRESS), build='page1')
-for k in range(6):
-    add('page1-frings', 'Frings', '--rate 48000 --block 128 --seconds 1.2 --params 0=0.1818181818,44=%s,65537=0.6@0.3 %s' % (n(k / 5), RN), build='page1')
-for k in range(8):
-    add('page1-fx', 'FringsFX', '--rate 48000 --block 128 --seconds 1.5 --in @IN@/bursts48000.wav --params 45=%s --notes 48:0.6:0.2:1' % n(k / 7), build='page1')
-add('page1-plates', 'Plates', '--rate 44100 --block 128 --seconds 1 %s' % N3, build='page1')
-add('page1-frings', 'Frings', '--rate 44100 --block 128 --seconds 1 %s' % RN, build='page1')
-add('page1-fx', 'FringsFX', '--rate 44100 --block 128 --seconds 1 --in @IN@/bursts44100.wav --params 44=0 --notes 48:0.3:0.2:1', build='page1')
 print('\n'.join(cases))
 EOF
 if [ "$CAPTURE" = 1 ]; then names < "$OUT/cases.txt" > "$OUT/cases.tmp" && mv "$OUT/cases.tmp" "$OUT/cases.txt"
@@ -369,26 +358,20 @@ cut -d' ' -f1 "$OUT/cases.txt" | python3 -I "$MAP" old > "$OUT/baseids.txt"
 paste -d' ' "$OUT/baseids.txt" "$OUT/cases.txt" > "$OUT/pairs.txt"
 total=$(wc -l < "$OUT/cases.txt")
 echo "== 2. Render corpus: $total cases (JOBS=$JOBS)"
-# The page-1 corpus needs the patch counts this list assumes: 14 / 6 / 8.
-for pc in $(echo "Plates:53:13 Frings:44:5 FringsFX:45:7" | names); do
-    p=${pc%%:*}; rest=${pc#*:}; id=${rest%%:*}; steps=${rest#*:}
-    grep -q " id=$id title='Patch' .* steps=$steps " "$OUT/params/$p-page1.txt" || fail "$p page-1 Patch is not id $id with $steps steps"
-done
 cat > "$OUT/one.sh" <<'EOF'
-# one case: id build plugin [env:VAR=value ...] options...   (env: HOST V_std V_page1 IN DEST)
-id=$1; build=$2; plugin=$3; shift 3
+# one case: id build plugin [env:VAR=value ...] options...   (env: HOST V IN DEST)
+id=$1; plugin=$3; shift 3
 envs=""
 while [ $# -gt 0 ]; do case $1 in env:*) envs="$envs ${1#env:}"; shift;; *) break;; esac; done
-eval "V=\$V_$build"
 args=$(printf '%s\n' "$*" | sed "s|@IN@|$IN|g")
 # shellcheck disable=SC2086
 env $envs "$HOST" --plugin "$V/$plugin.vst3" $args --out "$DEST/$id.wav" >/dev/null 2>"$DEST/$id.err"
 echo $? > "$DEST/$id.rc"
 EOF
-render_all() {   # host, std dir, page1 dir, dest, case file
-    HOST=$1 V_std=$2 V_page1=$3 DEST=$4 IN=$IN xargs -P "$JOBS" -L 1 sh "$OUT/one.sh" < "$5"
+render_all() {   # host, plug-in dir, dest, case file
+    HOST=$1 V=$2 DEST=$3 IN=$IN xargs -P "$JOBS" -L 1 sh "$OUT/one.sh" < "$4"
 }
-render_all "$HOST" "$B/VST3/Release" "$B1/VST3/Release" "$OUT/wav" "$OUT/cases.txt"
+render_all "$HOST" "$V" "$OUT/wav" "$OUT/cases.txt"
 same=0; diff=0
 summary=$(mktemp)
 while read -r bid id rest; do
@@ -426,18 +409,16 @@ rm -f "$summary"
 
 # ---------------------------------------------------------------- 3. state compatibility
 echo "== 3. State compatibility"
-# Non-default values for every plug-in (default and page-1 build), saved by the baseline.
+# Non-default values for every plug-in, saved by the baseline.
 python3 -I - > "$OUT/statecases.txt" <<'EOF'
 p = 'Plates 0=0.6086956522,1=0.7,2=0.2,3=0.9,4=1,5=0.8,6=0.9,7=0.2,8=0.9,9=0.75,10=0.6,11=0.4,12=0.2,13=0.6,14=0.75,15=0.2916666667,16=0.1,17=0.5,18=0.5,19=0.6875,20=0.7,21=0.4,22=0.3,23=0.55,24=0.4,25=0.6,26=0.3424657534,27=0.2834645669,28=1,29=0.2857142857,30=0.85,31=0.5,32=0.7,45=0.4285714286,46=1,49=0.2857142857,50=0.8,51=0.6666666667,52=0.8'
 r = 'Frings 0=0.6363636364,1=0.8,2=0.3,3=0.9,4=0.6,5=1,6=0.9,7=0.9,8=0.5,9=0.6458333333,10=0.2083333333,11=0.9,12=0.5,13=0.3125,14=0.8,15=1,16=0,17=0.4,18=0.5,19=0.3,20=0.5,21=0,22=0.2834645669,23=1,28=0.2857142857,29=0.85,30=0.6666666667,31=0.6,40=0.1428571429,41=0.9'
 f = 'FringsFX 0=0.6,1=0.7,2=0.8,3=0.2,4=0.9,5=0.6666666667,6=0.6,7=0.6,8=1,9=0.8,10=0.5,11=1,12=0.5,13=0.6875,14=0.7,15=0.5,16=0,17=0.5,18=0.6,19=0.4,20=0.5,21=0.3,22=0.5,23=1,24=1,25=0.85,26=0.3333333333,27=0.6,44=0'
-for build, extra in (('std', ('', '', '')), ('page1', (',53=0.5384615385', ',44=0.6', ',45=0.7142857143'))):
-    for line, x in zip((p, r, f), extra):
-        print(build, line + x)
+for line in (p, r, f):
+    print('std', line)
 EOF
 names < "$OUT/statecases.txt" > "$OUT/statecases.tmp" && mv "$OUT/statecases.tmp" "$OUT/statecases.txt"
 while read -r build plugin params; do
-    V=$B/VST3/Release; [ "$build" = page1 ] && V=$B1/VST3/Release
     in=""; case $plugin in *FX) in="--in $IN/bursts48000.wav";; esac
     notes="--notes 48:0:0.4:1,55:0.2:0.4:0.7,60:0.5:0.4:0.9"
     k=$plugin-$build; bk=$(echo "$k" | python3 -I "$MAP" old)
@@ -475,9 +456,9 @@ fi
 for st in "$C"/states/*.state; do
     bk=$(basename "$st" .state)
     if [ "$CAPTURE" = 1 ]; then k=$bk; else k=$(echo "$bk" | python3 -I "$MAP" new); fi
-    plugin=${k%%-*}; kind=${k#*-}
+    plugin=${k%%-*}
+    [ "${k#*-}" = page1 ] && continue
     [ "$CAPTURE" = 1 ] || st=$BT/states/$k.state   # the baseline's save with the current tag
-    V=$B/VST3/Release; [ "$kind" = page1 ] && V=$B1/VST3/Release
     in=""; case $plugin in *FX) in="--in $IN/bursts48000.wav";; esac
     notes="--notes 48:0:0.4:1,55:0.2:0.4:0.7,60:0.5:0.4:0.9"
     "$HOST" --rate 48000 --block 128 --seconds 1.5 $in --plugin "$V/$plugin.vst3" --preset "$st" $notes \
@@ -486,7 +467,7 @@ for st in "$C"/states/*.state; do
     sed -i -e '1s|.*|(plug-in)|' -e "s|$OUT/states/||g" "$OUT/states/$k.show"
     [ "$CAPTURE" = 1 ] && continue
     sx=""; sx_why=$(reason "state:$k") && sx=1
-    ok=1; plus=""; msg=""; dump=$OUT/params/$plugin-std.txt; [ "$kind" = page1 ] && dump=$OUT/params/$plugin-page1.txt
+    ok=1; plus=""; msg=""; dump=$OUT/params/$plugin-std.txt
     for ext in show resaved wav; do
         base=$C/states/$bk.$ext; [ $ext = wav ] || base=$BT/states/$k.$ext   # .show and .resaved under the current names and tag
         if cmp -s "$base" "$OUT/states/$k.$ext"; then
@@ -517,7 +498,7 @@ if [ "$CAPTURE" != 1 ]; then
         awk 'NR % 10 == 1' "$OUT/pairs.txt" > "$OUT/hostpairs.txt"
         cut -d' ' -f2- "$OUT/hostpairs.txt" > "$OUT/hostcases.txt"
         mkdir -p "$OUT/hostwav"
-        render_all "$B/bin/Release/vst3render" "$B/VST3/Release" "$B1/VST3/Release" "$OUT/hostwav" "$OUT/hostcases.txt"
+        render_all "$B/bin/Release/vst3render" "$V" "$OUT/hostwav" "$OUT/hostcases.txt"
         hs=0; hd=0
         while read -r bid id rest; do
             if cmp -s "$C/wav/$bid.wav" "$OUT/hostwav/$id.wav"; then hs=$((hs + 1)); else hd=$((hd + 1)); echo "DIFFERS (new vst3render): $id"; status=1; fi

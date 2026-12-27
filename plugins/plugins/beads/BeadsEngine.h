@@ -125,7 +125,7 @@ private:
     std::unique_ptr<SynthCore> synth_;
 
     float targets_[kNumRoles] = {};
-    float knobs_[kNumRoles] = {};   // targets_ with the page-1 Patch applied
+    float knobs_[kNumRoles] = {};   // targets_ as the engine last read them
     float bend_ = 0.f, strip_ = 0.f, channelPressure_ = 0.f, stripLp_ = 0.f;
     bool mono_ = false;
     bool snap_ = true;       // the next block takes every knob as it is, without a glide

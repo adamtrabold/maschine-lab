@@ -1,4 +1,4 @@
-# Parameter spec — Plates / Frings plug-ins for Maschine+ (v1.9, 2026-12-22)
+# Parameter spec — Plates / Frings plug-ins for Maschine+ (v1.9.1, 2026-12-27)
 
 Plug-ins: **Plates** (instrument, a port of Mutable Instruments Plaits), **Frings** (instrument)
 and **Frings FX** (effect), ports of Mutable Instruments Rings. Your names (v1.8).
@@ -39,8 +39,7 @@ chords ("yes"), and Plates gets a Level jack for tremolo ("sure").
    Ask: add **Tremolo** = Level Src LFO, Sine, 1/8, Amt 50%, in Play Mode Gate.
 
 ## Tests on the unit (the builder runs these)
-1. Does a non-NKS plug-in get pages beyond page 1? Plates now has 7 pages.
-   If not, see **Page-1 fallback**.
+1. Does a non-NKS plug-in get pages beyond page 1? **Answered 2026-12-26: yes, on all seven.**
 2. Do the pads send per-note pressure, or one value for all notes?
 3. Does an insert effect receive MIDI notes?
 4. Does the display redraw a value's text when *another* knob changes? This
@@ -632,27 +631,11 @@ go over.
 - Proof: the v1.3 bundles and v1.4 rendered identical audio in 301 of 301
   tests. Full checks are in build/NOTES.md.
 
-## Page-1 fallback (if test 1 shows only page 1)
-1. If **Macros** can reach knobs beyond page 1 (test 6), use them. Nothing
-   else changes.
-2. If not, one page-1 knob, **Patch** (id 53 on Plates, 44 on Frings, 45 on Frings FX), replaces slot 8.
-   It keeps that id in v1.7: the Outputs knobs come after it in that build (Plates 54, Frings
-   45–46, Frings FX 46–47), so no id moves in either build. That build has never shipped; a
-   project saved in one build and opened in the other would read those ids differently.
-   - Plates: Morph Env
-   - Frings: Pressure
-   - FX: Polyphony (Dry/Wet moves to slot 7)
-
-   What it replaced moves to the front of page 2. Patch picks a named
-   patching setup. Each setup sets Src, Amt, Shape and Rate on the jacks it
-   uses, and leaves the rest alone.
-   - **Plates:** Unpatched · ADSR Amp · ADSR>Timb · LFO>Timb · LFO>Morph ·
-     S&H>Harm · Rnd>Morph · Note>Model · Note>Morph · Note>Harm ·
-     Strip>FM · Vel>Timb · Drum Kit (Note>Model with Key/Fixed at C2) · Tremolo (ask 3)
-   - **Frings and FX:** Unpatched · ADSR>Brt · LFO>Pos · S&H>Struc ·
-     Note>Struc · Vel>Brt · Follow>Brt (FX) · Clk Strum (FX)
-
-   This replaces the v1.1 plan to put Random Mod on page 1.
+## Page-1 fallback: removed
+A second build put one knob, **Patch**, on page 1 in case the Maschine+ showed only that page. It shows them all
+(owner, 2026-12-26: "Multiple pages were on all of them"), so the owner had the build and its preview on the web page
+removed (2026-12-27). It never shipped; no knob, id or sound of the real plug-ins changed. What was in it: git history before
+that date.
 
 ---
 

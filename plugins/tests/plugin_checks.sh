@@ -1,10 +1,6 @@
 #!/bin/sh
 # End-to-end checks of the built plug-ins (spec v1 parameter tables), run on the build machine.
-#   tests/plugin_checks.sh [build dir] [page-1 build dir]
-#     build dir         default out/maschine-plus
-#     page-1 build dir  the LAB_PAGE1_PATCH=ON build, for check 17d; also LAB_PAGE1_BUILD=<dir>.
-#                       Given (either way) and not built: that check fails. Not given: out/page1
-#                       is checked if it is built, else 17d is skipped with a note.
+#   tests/plugin_checks.sh [build dir]          (default out/maschine-plus)
 # Needs python3 with numpy. Exit status 0 = all passed.
 #
 # Normalized parameter values used below (index = parameter ID, see the *Params.h tables):
@@ -21,7 +17,7 @@
 #            Plates 17-21 / Frings 11-15 / Frings FX 11-15: Wander, W Clock (Tempo 0, Free .5,
 #            Note 1), W Div (index/16; 1 bar = 3/16, 1/8 = 11/16), W Rate (log 0.02..20 Hz), W Steps
 #   Spec v1.7: Plates 53 Spread ((s+1)/2; 13 is Out>Aux); Frings 44 Odd>Even, 45 Spread; Frings FX 45 Odd>Even,
-#            46 Spread (page-1 build: Plates 54, Frings 45-46, Frings FX 46-47; tests/outputs_check.py)
+#            46 Spread (tests/outputs_check.py)
 #   Clowns, Clowns FX: named in tests/clowns_checks.py (FX: 0 Mode m/5; Quality q/6 at 13, Clowns q/3 at 11)
 #   hidden:  65536 pitch bend, 65537 mod wheel (CC1), 65538 channel pressure
 set -u
@@ -29,7 +25,6 @@ set -u
 export LAB_TEST_WANDER_SEED=${LAB_TEST_WANDER_SEED:-12345}
 here=$(cd "$(dirname "$0")/.." && pwd)
 B=${1:-$here/out/maschine-plus}
-P1B=${2:-${LAB_PAGE1_BUILD:-}}
 R=$B/bin/Release/vst3render
 M=$B/bin/Release/mi_render
 V=$B/VST3/Release
@@ -694,19 +689,6 @@ for a in 0.1 0.3 0.5 1.0; do
     echo "Amt $a: +$got cents (Amt^4 x 24 st = +$want)"
     py -c "import sys; sys.exit(0 if abs($got-$want) < max(3, 0.01*$want) else 1)" || fail "Frings FM Amt $a not quartic"
 done
-echo "-- 17d. Tremolo fallback preset (page-1 Patch build: ${P1B:-out/page1})"
-P1=${P1B:-$here/out/page1}/VST3/Release/Plates.vst3
-if [ -n "$P1B" ] && [ ! -d "$P1" ]; then
-    fail "17d: page-1 build asked for, but $P1 not found"
-elif [ -d "$P1" ]; then
-    "$R" --plugin "$P1" --rate 44100 --out "$T/t1.wav" --seconds 2 --params "53=1" --notes "48:0:1.5:1" >/dev/null
-    "$R" --plugin "$PV" --rate 44100 --out "$T/t2.wav" --seconds 2 --params "4=$(n 1/3),49=$(n 2/7),50=0.75,51=0,52=$(n 11.5/34)" --notes "48:0:1.5:1" >/dev/null
-    show "$P1" "53=1" " 53 Patch"
-    cmp_ "$T/t2.wav" "$T/t1.wav" >/dev/null && echo "Patch Tremolo == Mode Gate + Level Src LFO, Sine, 1/8, Amt 50 % set by hand" || fail "Tremolo preset"
-else
-    echo "SKIPPED: out/page1 not built and no page-1 build dir given (cmake --preset maschine-plus-zig -B out/page1 -DLAB_PAGE1_PATCH=ON)"
-fi
-
 echo "## 18. Review 3 fixes"
 echo "-- 18a. (B1) Frings: the same pad sounds the same whatever was played before it"
 # Modal, Damping 0 (the first note is gone before the second), Vel Target Off, Polyphony 1,
@@ -833,48 +815,9 @@ want "$(texts "$BX" "0=0.5,2=0.334,4=0.5")" "Middle,8 ms,+0.0 st"
 want "$(texts "$BX" "0=0.79,2=0.5,4=1")" "Random 58%,33 ms,+24.0 st"
 want "$(texts "$BX" "2=1")" "Random 60%,Delay,+0.0 st"
 want "$(texts "$BI" "2=0.75")" "Random 60%,364 ms,+0.0 st"
-if [ -d "$P1B/VST3/Release/Beans.vst3" ] || { [ -z "$P1B" ] && [ -d "$here/out/page1/VST3/Release/Beans.vst3" ]; }; then
-    echo "-- 21e. Page-1 build: Patch"
-    P1=${P1B:-$here/out/page1}
-    "$P1/bin/Release/beads_tests" "$P1/VST3/Release/Beans.vst3" "$P1/VST3/Release/BeansFX.vst3" quick > "$T/beads.txt" || fail "beads_tests, page-1 build: $(grep FAIL "$T/beads.txt")"
-    # Each setup must equal the same knobs set by hand.
-    same() {   # plugin, Patch value, the knobs, more arguments
-        name=$1 patch=$2 knobs=$3; shift 3
-        "$R" --plugin "$P1/VST3/Release/$name.vst3" --tempo 120 --play-from 0 --out "$T/p.wav" --seconds 3 "$@" --params "47=$patch" >/dev/null
-        "$R" --plugin "$P1/VST3/Release/$name.vst3" --tempo 120 --play-from 0 --out "$T/k.wav" --seconds 3 "$@" --params "$knobs" >/dev/null
-        cmp_ "$T/p.wav" "$T/k.wav" >/dev/null || fail "$name Patch $patch is not $knobs"
-    }
-    in="--rate 44100 --in $T/steady.wav"
-    b=$(n 3.5/34); e=$(n 11.5/34); s=$(n 14.5/34)
-    # shellcheck disable=SC2086
-    {
-        same BeansFX $(n 1/11) "9=0.85" $in
-        same BeansFX $(n 2/11) "12=0.2" $in
-        same BeansFX $(n 3/11) "24=$(n 2/8),25=$(n 1/6),26=$b,9=0.8" $in
-        same BeansFX $(n 4/11) "24=$(n 2/8),25=1,26=$e,9=0.9" $in
-        same BeansFX $(n 5/11) "44=$(n 3/8),12=1" $in --notes "60:0.5:2:1"
-        same BeansFX $(n 6/11) "28=1,10=0.8" $in
-        same BeansFX $(n 7/11) "16=1,17=$s,8=1" $in
-        same BeansFX $(n 8/11) "16=0.5,8=0" $in --notes "60:0.5:2:1"
-        same BeansFX $(n 9/11) "18=1,19=$b" $in
-        same BeansFX $(n 10/11) "15=0.6" $in
-        same BeansFX 1 "13=0" $in
-        same Beans $(n 1/9) "9=0.8" --notes "60:0.1:2:1"
-        same Beans $(n 2/9) "12=0.2" --notes "60:0.1:2:1"
-        same Beans $(n 3/9) "24=$(n 2/7),25=$(n 1/6),26=$b,9=0.8" --notes "60:0.1:2:1"
-        same Beans $(n 4/9) "24=$(n 3/7),9=1,44=$(n 37/73)" --notes "60:0.1:2:1"
-        same Beans $(n 5/9) "28=$(n 6/7),10=0.75" --notes "60:0.1:2:0.5"
-        same Beans $(n 6/9) "16=1,17=$s,8=1" --notes "60:0.1:2:1"
-        same Beans $(n 7/9) "46=1,16=0,8=1" --notes "60:0.1:2:1"
-        same Beans $(n 8/9) "15=0.6" --notes "60:0.1:2:1"
-        same Beans 1 "13=0" --notes "60:0.1:2:1"
-    }
-    echo "   20 setups, each compared with its knobs"
-fi
 echo "## 22. Clowns and Clowns FX: against the firmwares, then behaviour, state, extremes"
 LAB_TEST_WANDER_SEED=12345 py "$here/tests/clowns_fidelity.py" "$B" || fail "Clowns differs from the firmwares (tests/clowns_fidelity.py)"
-cp1=${P1B:-$here/out/page1}; [ -d "$cp1/VST3/Release/Clowns.vst3" ] || cp1=""
-LAB_TEST_WANDER_SEED=12345 py "$here/tests/clowns_checks.py" "$B" $cp1 || fail "Clowns checks (tests/clowns_checks.py)"
+LAB_TEST_WANDER_SEED=12345 py "$here/tests/clowns_checks.py" "$B" || fail "Clowns checks (tests/clowns_checks.py)"
 
 rm -rf "$T"
 [ $status -eq 0 ] && echo "ALL PLUG-IN CHECKS PASSED" || echo "SOME PLUG-IN CHECKS FAILED"

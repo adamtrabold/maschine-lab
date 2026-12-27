@@ -12,7 +12,7 @@
 // Every case renders a WAV (bytes compared, header included) and the Host's messages (voice
 // allocation, strums: compared as JSON). Plates, Frings, Frings FX; context rates 44.1 / 48 / 96 kHz;
 // render calls of 128 frames (the worklet's) and odd sizes; every engine, mode, model, polyphony,
-// jack x source, the performance controls, Random Mod, Patch, the Frings FX sources (input, drum
+// jack x source, the performance controls, Random Mod, the Frings FX sources (input, drum
 // loop, Plates into Frings FX, none), host NaN input, resets.
 //
 // Determinism: the wasm reads LAB_TEST_WANDER_SEED through WASI environ (as the native tests do)
@@ -57,11 +57,13 @@ const wasm = fs.readFileSync(wasmPath);
 
 // ---- the cases (roles are plain values: see DEFAULTS in engine-worklet.js and the engines' Role enums)
 // Plates roles == its VST3 param IDs (0 Engine .. 28 LFO Phase, jacks 29 + 4j: Src, Amt, Shape, Rate;
-//   jack order Timbre, Morph, Harmonics, FM, Model, Level; 53 Patch).
+//   jack order Timbre, Morph, Harmonics, FM, Model, Level).
 // Frings / Frings FX roles: 0 Model 1 Structure 2 Brightness 3 Damping 4 Position 5 Polyphony 6 Velocity
 //   7 Pressure 8 Vel Target 9 Tune 10 Bend 11 Note 12 Input dB 13 Mix 14 Fine 15-19 Random Mod 20 Clip
 //   21-24 ADSR 25 Pitch 26 Note Base 27 LFO Phase 28 Strum 29 Strum Rate, jacks 30 + 4j (Structure,
-//   Brightness, Damping, Position, FM), 50 Patch, 51 Pitch Hold.
+//   Brightness, Damping, Position, FM), 51 Pitch Hold: the baseline's number, 50 since the page-1
+//   fallback's Patch (50) was removed. nowRole() translates it, so the case list stays the baseline's.
+const nowRole = (pl, role) => pl !== 'P' && role > 50 ? role - 1 : role;
 const hz = f => 0.5 + 0.5 * Math.log(f / 0.02) / Math.log(1000);
 const N3 = [[48, 0, 0.5, 1], [55, 0.15, 0.5, 0.6], [60, 0.3, 0.4, 0.3]];
 const RN = [[48, 0, 0.2, 1], [55, 0.05, 0.2, 0.7], [60, 0.1, 0.2, 0.5], [48, 0.6, 0.2, 1], [67, 0.9, 0.3, 0.8]];
@@ -100,7 +102,6 @@ for (let j = 0; j < 6; j++) {
 }
 for (const [clk, tr] of [[0, { playing: true, bpm: 120 }], [0, { playing: false, bpm: 97 }], [1, null], [2, null]])
   for (const steps of [0, .5, 1]) P('plates-random-mod', { 0: 2, 17: .8, 18: clk, 19: 11, 20: 5, 21: steps }, { transport: tr, seconds: 1.5 });
-for (let k = 0; k < 14; k++) P('plates-patch', { 0: 8, 53: k }, { perf: [[0.3, { mod: .6 }]], pressure: PRESS, seconds: 1.2 });
 for (const [rate, block] of [[44100, 37], [48000, 1000], [96000, 1], [48000, 1024]])
   P('plates-blocks', { 0: 10, 10: 3, 17: .5, 18: 1 }, { rate, block, seconds: block === 1 ? 0.2 : 1 });
 P('plates-reset', { 0: 15, 10: 5 }, { at: [[0.4, { t: 'reset', pl: 'P' }]], rate: 44100, seconds: 1.2 });
@@ -132,7 +133,6 @@ for (let j = 0; j < 5; j++) {
 R('frings-adsr', { 0: 3, 21: .05, 22: .3, 23: .3, 24: .4, 46: 1, 47: .8, 34: 1, 35: -.6 });
 for (const [clk, tr] of [[0, { playing: true, bpm: 120 }], [0, { playing: false, bpm: 90 }], [1, null], [2, null]])
   for (const steps of [0, 1]) R('frings-random-mod', { 0: 1, 15: .9, 16: clk, 17: 5, 18: 8, 19: steps }, { transport: tr });
-for (let k = 0; k < 12; k++) R('frings-patch', { 0: 2, 50: k }, { perf: [[0.3, { mod: .6 }]], seconds: 1.2 });
 for (const [rate, block] of [[44100, 37], [96000, 1000], [48000, 1]]) R('frings-blocks', { 0: 4, 5: 4 }, { rate, block, seconds: block === 1 ? 0.2 : 1 });
 R('frings-reset', { 0: 8, 5: 4 }, { at: [[0.5, { t: 'reset', pl: 'R' }]], rate: 44100 });
 
@@ -163,7 +163,6 @@ for (const [rate, block] of [[44100, 37], [96000, 1000], [48000, 1]]) F('fx-bloc
 F('fx-guard', { 0: 3, 12: 24, 3: 0 }, { input: 'sine' });
 F('fx-guard', { 0: 0, 13: .5 }, { input: 'nan' });
 F('fx-reset', { 0: 1 }, { at: [[0.6, { t: 'reset', pl: 'F' }]], notes: [[48, .1, .2, 1]], rate: 44100 });
-for (let k = 0; k < 12; k++) F('fx-patch', { 50: k }, { notes: [[48, .6, .2, 1]], seconds: 1.5 });
 
 // ---- rendering
 function readWav(file) {
@@ -187,7 +186,7 @@ function render(c) {
   const host = new Host(wasm, rate);
   host.message({ t: 'active', pl: c.pl });
   if (c.pl === 'F') host.message({ t: 'source', src: c.source });
-  for (const [k, v] of Object.entries(c.roles)) host.message({ t: 'role', pl: c.pl, role: +k, v });
+  for (const [k, v] of Object.entries(c.roles)) host.message({ t: 'role', pl: c.pl, role: nowRole(c.pl, +k), v });
   for (const [k, v] of Object.entries(c.rolesP || {})) host.message({ t: 'role', pl: 'P', role: +k, v });
   if (c.transport) host.message(Object.assign({ t: 'transport' }, c.transport));
   const target = c.notesTo || c.pl;
@@ -243,7 +242,9 @@ if (CAPTURE) {
   fs.writeFileSync(path.join(C, 'cases.jsonl'), execFileSync('python3', ['-I', MAP, 'old'], { input: caseText }));
 } else {
   if (!fs.existsSync(path.join(C, 'wav'))) { console.log(`no baseline corpus in ${C} (see ${BASE}/README.md)`); process.exit(2); }
-  if (!execFileSync('python3', ['-I', MAP, 'text', path.join(C, 'cases.jsonl')]).equals(caseText)) { console.log('FAIL: the case list differs from the baseline\'s (cases.jsonl): the harness changed after capture'); status = 1; }
+  // (without the removed page-1 fallback's cases, which a corpus captured before 2026-12-27 has)
+  const baseCases = execFileSync('python3', ['-I', MAP, 'text', path.join(C, 'cases.jsonl')]).toString().replace(/^\{"id":"[a-z]+-patch-.*\n/gm, '');
+  if (baseCases !== caseText.toString()) { console.log('FAIL: the case list differs from the baseline\'s (cases.jsonl): the harness changed after capture'); status = 1; }
 }
 console.log(`web engine: ${wasmPath}\nworklet:    ${worklet}\nbaseline:   ${C}\n${cases.length} cases`);
 const byArea = {};

@@ -5,7 +5,7 @@
 #    (core/vst/exports.map), so its statically linked C++ runtime stays private to it;
 #  - extra libraries per plug-in (LIBS).
 # Modified 2026-12-21: the shared core moved to core/ (lab::dsp, lab::params, lab::engine, lab::vst);
-#  LAB_PAGE1_PATCH applies to every plug-in here; lab_add_param_export (STRUCTURE.md).
+#  lab_add_param_export (STRUCTURE.md).
 # Modified 2026-12-21: warnings from lab_target_warnings (LabWarnings.cmake), also on the export
 #  programs.
 
@@ -29,9 +29,6 @@ function(lab_add_plugin target)
     smtg_add_vst3plugin(${target} ${arg_SOURCES} ${arg_UNPARSED_ARGUMENTS} ${LAB_CORE_DIR}/vst/DsoFinalize.cpp)
     target_link_libraries(${target} PRIVATE lab::dsp lab::vst lab::engine ${arg_LIBS})
     target_compile_definitions(${target} PRIVATE LAB_PLUGIN_VERSION="${arg_VERSION}")
-    if(LAB_PAGE1_PATCH)
-        target_compile_definitions(${target} PRIVATE LAB_PAGE1_PATCH=1)
-    endif()
     lab_target_warnings(${target})
     target_compile_options(${target} PRIVATE
         # Lets the compiler inline sqrt, exp and the like: nothing here reads errno after them.
@@ -63,7 +60,7 @@ endfunction()
 # (core/params/ParamExport.h), one file per PluginInfo slug. Unless LAB_RUN_TARGET_TOOLS is OFF,
 # the build runs it into <build dir>/params/<slug>.json (what the web page can consume), and the
 # test <name>_param_tables compares each file with the committed copy in
-# tests/param_tables/ (tests/param_tables/page1/ in a LAB_PAGE1_PATCH build). If a table changes
+# tests/param_tables/. If a table changes
 # on purpose, copy the new file over the committed one in the same commit.
 #
 # The program is built without the VST3 SDK: a table that needs it does not compile here.
@@ -72,12 +69,7 @@ function(lab_add_param_export name)
     add_executable(${name}_params ${arg_SOURCES})
     target_link_libraries(${name}_params PRIVATE lab::params lab::engine)
     lab_target_warnings(${name}_params)
-    if(LAB_PAGE1_PATCH)
-        target_compile_definitions(${name}_params PRIVATE LAB_PAGE1_PATCH=1)
-        set(golden ${PROJECT_SOURCE_DIR}/tests/param_tables/page1)
-    else()
-        set(golden ${PROJECT_SOURCE_DIR}/tests/param_tables)
-    endif()
+    set(golden ${PROJECT_SOURCE_DIR}/tests/param_tables)
     if(LAB_RUN_TARGET_TOOLS)
         set(outputs "")
         foreach(slug IN LISTS arg_SLUGS)

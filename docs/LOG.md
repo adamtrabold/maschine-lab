@@ -15,6 +15,20 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-27 — The page-1 fallback is gone (landing, `chore/no-page1`)
+- **What:** removed the second build (`LAB_PAGE1_PATCH`), its Patch knob and setups, `param_tables/page1/`, its tests, and on the
+  page the "If page 2 doesn't show" switch, the "Page 1 always shows…" lines and unknown ?1. The other unknowns move up: ?1 pad pressure,
+  ?2 MIDI into an effect, ?3 screen redraw, ?4 tempo (older notes use the old numbers). A dead "?7" mark on Note Base is gone too. No knob, ID, default or sound of a real plug-in changed;
+  the engines' internal role numbers after Patch moved down by one (Pitch Hold is 50 now, in `NO_KNOB` and `ROLEDEF` too).
+- **Fixed by it:** `page_dump.js` crashed on the switch (BACKLOG 94), the switch's wrong note (3a), the two builds' differing IDs (63).
+- **Harnesses:** the bit-identity scripts leave a baseline's page-1 cases out; the baseline was rebuilt from 3051426 with the
+  recipe in `BUILDING.md` §7. `dist/` repackaged: new bytes, same sound, so nothing to reinstall.
+- **Owner:** 2026-12-27 ("Sure").
+- **Proof:** 420 random-setting renders (60 per plug-in, half the knobs moved, notes, bend and strip), `main`'s build against this one: audio and saved
+  states identical, all 420. Web engine: 140 of 140 identical. Exported tables differ only in role numbers. Native harness 583 + 6 as listed, states
+  12/12; web harness 557 + 6. Page dump against `main`'s page: only the switch, its lines, ?1 and the renumbering differ. Validator 47/0 × 7, ctest 8/8, `plugin_checks.sh`
+  passed, tap test 44/0, smoke `errors: none` at 390 and 1440. **Not tested:** a Maschine+.
+
 ## 2026-12-26 — Device test 1 answered: knob pages show (landed, `main`)
 - **What:** all seven plug-ins show more than one page of 8 knobs on the Maschine+. Recorded in `HANDOFF.md`. The page-1 fallback (`LAB_PAGE1_PATCH`,
   its tests, the page's "If page 2 doesn't show" switch and unknown ?1) has lost its reason; still there until the owner says to remove it.

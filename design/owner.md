@@ -119,3 +119,4 @@
 - 2026-12-26 (Clowns): "We can mark clpwns as tested in the readme" → README: Clowns works on Maschine+. He named only Clowns, so Clowns FX stays "to test"
 - 2026-12-26 (after Clowns was ticked, asked about Clowns FX): "Beans too. And both fx versions. everything is tested and working" → README: all seven work on Maschine+
 - 2026-12-26 (asked if he could get past the first page of 8 knobs on the Maschine+): "Multiple pages were on all of them" → device test 1 answered: yes, on all seven
+- 2026-12-27 (told that the page-1 "backup version" has lost its reason, since every plug-in shows all its pages; asked "Want me to remove the backup version from the code and the website?"): "Sure" → the page-1 fallback build, its Patch knob and tests, and the page's "If page 2 doesn’t show" switch are gone
