@@ -15,6 +15,11 @@ at 3051426; `git log origin/main` on GitHub has the full history back to 2366d2e
 
 ---
 
+## 2026-12-26 — Device test 1 answered: knob pages show (landed, `main`)
+- **What:** all seven plug-ins show more than one page of 8 knobs on the Maschine+. Recorded in `HANDOFF.md`. The page-1 fallback (`LAB_PAGE1_PATCH`,
+  its tests, the page's "If page 2 doesn't show" switch and unknown ?1) has lost its reason; still there until the owner says to remove it.
+- **Owner:** 2026-12-26 (knob pages).
+
 ## 2026-12-26 — All seven plug-ins work on the Maschine+ (landed, `main`)
 - **What:** the README status table ticks "Works on Maschine+" for Clowns, Clowns FX, Beans and Beans FX, so for all seven; `HANDOFF.md` says so. Docs only. The answers to the
   detailed device tests (`INSTALL.md`: knob pages, pads and strip into an effect) aren't recorded yet.
