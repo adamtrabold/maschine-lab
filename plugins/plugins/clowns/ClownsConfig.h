@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // Build-time choices of Clowns (instrument) and Clowns FX (effect), each in one place. What the
-// plug-ins do is design/clowns/spec.md; the knobs are in ClownsParams.h. The size of the recording
+// plug-ins do is docs/CLOWNS.md; the knobs are in ClownsParams.h. The size of the recording
 // memory is Firmware::kChannelMemory (ClownsFirmware.h).
 
 #pragma once
@@ -23,7 +23,7 @@ constexpr int kInstrumentMode = kResonestor;
 constexpr int kEffectStartMode = kGranular;
 
 // Clowns keeps Position (knob and jack together) inside this. Outside it a note's burst is too short, too dark or gone:
-// silent at 0 and 100 %, and below about 13 % too dark to pass a high Texture (measured, spec section 2), and an instrument's knob shouldn't switch it off.
+// silent at 0 and 100 %, and below about 13 % too dark to pass a high Texture (measured, archive/design/clowns/spec.md section 2), and an instrument's knob shouldn't switch it off.
 constexpr float kInstrumentPositionLow = 0.13f, kInstrumentPositionHigh = 0.97f;
 
 // The firmware hands Trig and gate on 5 readings (5 ms) after they arrive (cv_scaler.h, kAdcLatency);
@@ -43,7 +43,7 @@ constexpr float kInputNoisePeak = 6.309573e-5f * 1.7320508f;
 
 // A mode or quality change, or a loaded recording, fades out over this many blocks (5 ms) first and
 // in again after, so it doesn't click. The module does click there: 0 = as the module.
-// (The brief asks for no clicks, the spec for no fade: design/clowns/gaps.md.)
+// (The brief asks for no clicks, the spec for no fade: archive/design/clowns/gaps.md.)
 constexpr int kChangeFadeBlocks = 5;
 
 /// The highest value a 0..1 control hands the DSP: at exactly 1 some tables are read one past the end.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // Build-time choices for Beans (the synth) and Beans FX. The parameter lists are in BeadsParams.h
-// (design/beads/spec.md v1).
+// (docs/BEANS.md).
 
 #pragma once
 

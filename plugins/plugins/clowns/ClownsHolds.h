@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // The two hands Clowns FX adds to the module's Freeze, both off by default: AutoFreeze (in time, or in the gaps
-// of what comes in) and the touch strip. design/clowns/spec.md section 9. They only decide, once per block,
+// of what comes in) and the touch strip. docs/CLOWNS.md. They only decide, once per block,
 // whether the recording is held and which spot of it plays; the firmware does the rest.
 //
 // The spot is chosen among the loud parts of what is held (LoudParts), so it never lands in a silence between two hits.

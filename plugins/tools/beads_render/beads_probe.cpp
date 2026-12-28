@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // beads_probe: small experiments on the unmodified Beads DSP, each answering one question of the
-// spike (design/beads/tech.md). Run without arguments for all of them. Upstream is not edited; where
+// spike (archive/design/beads/tech.md). Run without arguments for all of them. Upstream is not edited; where
 // a check needs a private member it uses `Reach` (BeadsUpstream.h).
 
 #include "beads_spike.h"

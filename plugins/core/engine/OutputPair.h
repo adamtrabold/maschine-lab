@@ -2,9 +2,9 @@
 //
 // Two different outputs of one module (not a stereo pair) onto the plug-in's left and right:
 // Plaits' OUT and AUX, Rings' ODD and EVEN. The owner's pattern for every such module (2026-12-21,
-// design/owner.md): an "A > B" knob, 0-100 %, Spread, -100 % to +100 %, and automatic level
-// matching wherever a blend comes out quieter, with no peak cap. Spec: design/params-spec.md,
-// "Outputs"; pattern: plugins/STRUCTURE.md, "Two different outputs". Plain C++, no VST3; shared
+// docs/DECISIONS.md): an "A > B" knob, 0-100 %, Spread, -100 % to +100 %, and automatic level
+// matching wherever a blend comes out quieter, with no peak cap. Spec: docs/PLATES-AND-FRINGS.md,
+// "Outputs"; pattern: docs/STANDARDS.md, "Two different outputs". Plain C++, no VST3; shared
 // by the plug-ins and the web build.
 //
 // 1. The gains (pairGains). a = A > B (0 = A only, 1 = B only), s = Spread (-1..1), q = min(a, 1 - a):

@@ -85,7 +85,7 @@ constexpr std::array<ParamSpec, 1> lfoPhase(int32_t role)
 }
 
 /// Key/Fixed (0 = Key, 1..73 = a fixed C0..C6) and Note Base (the MIDI note of pad 1), spec v1.4.
-/// `pitchTitle`: Clowns calls it "V/Oct". Never "Pitch": that is the transpose knob of Beans and Clowns (STANDARDS §4).
+/// `pitchTitle`: Clowns calls it "V/Oct". Never "Pitch": that is the transpose knob of Beans and Clowns (docs/STANDARDS.md).
 constexpr std::array<ParamSpec, 2> pitchAndNoteBase(int32_t pitchRole, int32_t noteBaseRole, const char *pitchTitle = "Key/Fixed")
 {
     return {{

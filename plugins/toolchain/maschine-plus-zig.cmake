@@ -1,5 +1,5 @@
 # CMake toolchain file: cross build for Maschine+ (x86-64 Linux, glibc <= 2.35, no AVX) with zig.
-# Used because NI's Maschine+ SDK installer could not be downloaded in this environment; see NOTES.md.
+# Used because NI's Maschine+ SDK installer could not be downloaded in this environment; see archive/plugins/NOTES.md.
 # zig c++ links LLVM libc++ and libunwind statically, so the plug-ins need only glibc from the device.
 set(CMAKE_SYSTEM_NAME Linux)
 set(CMAKE_SYSTEM_PROCESSOR x86_64)

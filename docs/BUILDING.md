@@ -1,291 +1,260 @@
-# Building and checking: from a fresh clone to everything built
+# Building, checking and publishing
 
-**Verified on** 2026-12-21: every block below run as written, from a fresh clone
-(`git clone /home/claude/maschine-lab`, branch `fix/docs` at 11ae223), in the cloud sandbox (Linux
-x86-64, 2 cores), with the identity set as §2 says. Times from that run: `fetch_third_party.sh`
-16 s; native build 1 min 12 s; page-1 build 1 min 14 s (removed 2026-12-27); `plugin_checks.sh` 1 min 52 s; native
-harness 10 s; `web/build.sh` 12 s; web harness 22 s; the baseline capture (§7) about 5 minutes;
-§10 to the dry run. Re-run in full on `refactor/integrate` at **444413b** by the final delta review
-(both builds, ctest, `plugin_checks.sh`, both harnesses, `web/build.sh`, `gen.py`, the page checks):
-[`reviews/2026-12-21-final-delta.md`](reviews/2026-12-21-final-delta.md); later runs at the top of
-[`LOG.md`](LOG.md).
-`gen.py` runs and reproduces both pages byte for byte since 7b1ebd2. §10 run in full, real push
-included, on 2026-12-21 (`docs/LOG.md`, "House rules adopted").
+This takes you from a fresh clone to plug-ins that are built, checked and packaged, and a website that's published. To put them on the Maschine+, go to [INSTALL.md](../INSTALL.md).
 
-Related: [`STANDARDS.md`](STANDARDS.md) (the rules) · [`PROCESS.md`](PROCESS.md) (how work runs) ·
-[`LOG.md`](LOG.md) (what changed) · [`BACKLOG.md`](BACKLOG.md) (known problems) ·
-[`../plugins/STRUCTURE.md`](../plugins/STRUCTURE.md) (code layout) ·
-[`../web/README.md`](../web/README.md) (web build detail) · [`../INSTALL.md`](../INSTALL.md)
-(putting it on the Maschine+).
+The plug-ins are written in C++. A **cross compiler** (zig) turns that code into files the Maschine+ can run: older Linux, a modest Intel processor. **CMake** and **Ninja** run the build, and **ctest** runs the unit tests. The website plays the same C++ code, compiled to **WebAssembly** (`site/mi.wasm`), which the page loads like a script.
 
-**Plain-language map.** The plug-ins are C++ compiled into Linux libraries (`.so`) inside
-`.vst3` folders. A *cross compiler* (zig) builds them on this machine for the Maschine+'s older
-Linux and CPU. *CMake* is the recipe book, *Ninja* the cook. *ctest* runs the unit tests. The web
-playground uses the same C++ compiled to WebAssembly (`site/mi.wasm`), which the page loads like
-a script. All commands are typed in a terminal; lines starting `#` are comments.
+**Contents**
 
-**How to run the blocks.** Every block starts with a `cd` to where it must run, using `REPO`, the
-absolute path of your clone (set in §2). Agent shells don't keep variables between calls: set
-`REPO=/absolute/path/to/maschine-lab` again at the top of every new shell. Run each block as
-written; the `cd` matters (`tests/plugin_checks.sh` only works from `plugins/`; the web commands
-use paths from the repo root).
+- [1. What you need](#1-what-you-need)
+- [2. Clone and set up](#2-clone-and-set-up)
+- [3. Build the plug-ins](#3-build-the-plug-ins)
+- [4. (removed)](#4-removed)
+- [5. Unit tests](#5-unit-tests)
+- [6. Full plug-in checks](#6-full-plug-in-checks)
+- [7. Prove the sound didn't change](#7-prove-the-sound-didnt-change)
+- [8. Build and check the website](#8-build-and-check-the-website)
+- [9. Package the plug-ins](#9-package-the-plug-ins)
+- [10. Publish the website](#10-publish-the-website)
+- [11. Install on the Maschine+](#11-install-on-the-maschine)
+- [Everything in one go](#everything-in-one-go)
+- [Known gaps](#known-gaps)
 
-**Agents working in parallel** ([`PROCESS.md`](PROCESS.md) "Parallel builders"): each agent has its
-own worktree, its own build folders (they live inside the worktree), its own **port** for the page
-checks (8765, 8766, 8767, …) and its own **temp folders** (`mktemp -d`, never a fixed `/tmp/pub`).
+**Running the commands.** Every block starts by moving to the right folder, using `REPO`, the full path of your clone. An agent's shell forgets variables between calls, so set `REPO=/absolute/path/to/maschine-lab` again at the top of each new one. Lines starting with `#` are comments.
 
-## 1. Prerequisites
+**Working in parallel.** Each agent needs its own worktree, build folders (they live inside the worktree), port for the page checks (8765, 8766, 8767 and so on) and temporary folders (`mktemp -d`).
 
-| Tool | Version used | Why |
+## 1. What you need
+
+| Tool | Version | Used for |
 |---|---|---|
-| Linux x86-64 | Ubuntu, glibc 2.39 | the build and the test host run here |
-| git | 2.43 | clone, fetch upstream |
-| cmake | 3.28 (needs ≥ 3.25) | the build recipe |
-| ninja | 1.11 | runs the build |
-| Python 3 | 3.13, with **numpy** | tests and tools |
-| **zig 0.17.1**, as the Python package `ziglang` | exactly 0.17.1 | the cross compiler (other versions give other binaries; the build stops on any other version) |
-| Node | 22 | the web harness and page tests |
-| valgrind, binutils (`objdump`), `file` | any | `plugin_checks.sh` §0 and §1 |
-| Playwright + Chromium (Node) | 1.63 | only for the page checks (`smoke.js`, `page_dump.js`, `panel_shots.js`, `shots.js`) |
+| Linux, x86-64 | Ubuntu, glibc 2.39 | building and testing |
+| git | 2.43 | cloning |
+| cmake | 3.28 (3.25 or newer) | the build |
+| ninja | 1.11 | the build |
+| Python 3 with numpy | 3.13 | tests and tools |
+| zig, as the Python package `ziglang` | exactly 0.17.1 | the cross compiler |
+| Node | 22 | web checks |
+| valgrind, binutils (`objdump`), `file` | any | the full plug-in checks |
+| Playwright with Chromium | 1.63 | page checks only |
+| g++ | any | the Beans memory checks in § 6 only |
+
+The build stops on any other zig version, because another version produces different files.
 
 ```sh
 pip install ziglang==0.17.1 numpy
 python3 -m ziglang version             # must print 0.17.1
-# Page checks only. Install OUTSIDE the repo: never `npm i` inside it (that would add
-# node_modules/, package.json and package-lock.json to the repo root).
+# For the page checks only. The cloud sandbox already has these.
+# Never run `npm i` inside the repo: it would add node_modules/ and package files to it.
 npm i -g playwright@1.63 && npx playwright install chromium
-export NODE_PATH=$(npm root -g)        # so require('playwright') finds the global install
+export NODE_PATH=$(npm root -g)        # lets the page checks find Playwright
 ```
-In the cloud sandbox Playwright is already installed and `NODE_PATH` already set; skip those two
-lines there.
 
-## 2. Clone, set the commit identity, fetch upstream
+## 2. Clone and set up
+
+Commits must be in Adam's name. A clone doesn't carry that setting, so set it in every clone.
 
 ```sh
 git clone https://github.com/adamtrabold/maschine-lab maschine-lab
 cd maschine-lab
-REPO=$PWD                              # the clone's absolute path; set it again in every new shell
-# Commit as the owner (CLAUDE.md rule 4). A clone doesn't carry the repo's config, and the
-# sandbox's global identity is not the owner's: set it in every clone and worktree.
+REPO=$PWD                              # set this again in every new shell
 git config user.name "Adam Trabold"
 git config user.email adamtrabold@users.noreply.github.com
-plugins/fetch_third_party.sh           # "third_party ready", about 10 s
+plugins/fetch_third_party.sh           # ends "third_party ready"
 ```
 
-**Which branch.** The current work is `main` (the refactor landed on 2026-12-21). To build another
-branch, `git checkout <branch>` after cloning. A branch that was never pushed exists only
-in the repo it was made in: a clone **from GitHub** has only what was pushed (today, `main`). In
-the sandbox, clone the local repo instead, and clone the repo itself, not a worktree folder:
-`git clone /home/claude/maschine-lab maschine-lab` (then `git checkout <branch>`). Cloning a
-worktree folder (`/home/claude/wt/<name>`) may print `error: Could not read …` or `fatal: Failed
-to traverse parents …`, because the sandbox repo is shallow (Known gaps 1); clone the repo itself.
+`fetch_third_party.sh` downloads the outside code at fixed versions into `plugins/third_party/`: Mutable Instruments, Parasites, Steinberg's VST3 SDK, SpeexDSP and NI's Maschine+ examples. Git ignores that folder. Never edit what's in it.
 
-`fetch_third_party.sh` clones Mutable's eurorack (+ stmlib), the Parasites firmware, Steinberg's VST3 SDK, SpeexDSP and
-NI's Maschine+ SDK examples at pinned commits into `plugins/third_party/` (git-ignored, never
-edited). Alternative in the sandbox: copy `plugins/third_party` from another worktree.
+Current work is on `main`. A branch that was never pushed exists only in the clone where it was made, so clone that one to get it.
 
-Before any push, check who the commits are by:
+Before any push, check the name on the commit:
+
 ```sh
 cd "$REPO"
 git log -1 --format='%an <%ae>'        # must print: Adam Trabold <adamtrabold@users.noreply.github.com>
 ```
 
-## 3. Native build (the seven plug-ins)
+## 3. Build the plug-ins
 
 ```sh
 cd "$REPO/plugins"
 cmake --preset maschine-plus-zig && cmake --build out/maschine-plus
 ```
-The **Steinberg validator** runs on each plug-in as part of the build: `Result: 47 tests passed,
-0 tests failed` seven times (Plates, Frings, Frings FX, Beans, Beans FX, Clowns, Clowns FX). Lines like `getParamValueByString …
-doesn't return the original` are *Info*, not failures. The build also compiles
-`core_layer_check`: every header of `core/dsp`, `core/params` and `core/engine` on its own without
-the VST3 SDK, so a VST3 include in those layers fails the build (STANDARDS §5).
 
-Output: `plugins/out/maschine-plus/VST3/Release/{Plates,Frings,FringsFX,Beans,BeansFX,Clowns,ClownsFX}.vst3`, tools in
-`out/maschine-plus/bin/Release/` (`vst3render`, `mi_render`, `clouds_render`, `parasites_render`, `validator`), exported tables in
-`out/maschine-plus/params/*.json`.
+The build runs Steinberg's validator on each plug-in. Expect `Result: 47 tests passed, 0 tests failed` seven times. Lines such as `getParamValueByString … doesn't return the original` are information, not failures.
 
-(`--preset maschine-plus` is the same build with NI's own SDK toolchain; it needs NI's SDK, which
-couldn't be downloaded from the sandbox. Not run.)
+It also checks that the shared code in `core/dsp`, `core/params` and `core/engine` compiles without the VST3 SDK, and fails if it doesn't.
 
-## 4. (gone)
+| What it makes | Where, inside `plugins/out/maschine-plus/` |
+|---|---|
+| The seven plug-ins | `VST3/Release/`: `Plates.vst3`, `Frings.vst3`, `FringsFX.vst3`, `Beans.vst3`, `BeansFX.vst3`, `Clowns.vst3`, `ClownsFX.vst3` |
+| Test tools | `bin/Release/`: `vst3render`, `mi_render`, `clouds_render`, `parasites_render`, `validator` |
+| Knob tables | `params/*.json` |
 
-The page-1 fallback build, removed 2026-12-27: the Maschine+ shows every knob page. The other sections keep their numbers.
+A second preset, `maschine-plus`, does the same build with NI's own SDK. It has never been run, because the SDK can't be downloaded from the sandbox.
 
-## 5. Unit tests (ctest)
+If you add a header to `upstream/beads_shim/`, do a clean build. Ninja doesn't notice it.
+
+## 4. (removed)
+
+The page-1 fallback build is gone: the Maschine+ shows every knob page.
+
+## 5. Unit tests
 
 ```sh
 cd "$REPO/plugins"
-(cd out/maschine-plus && ctest)        # 8/8 passed
+(cd out/maschine-plus && ctest)        # 8 of 8 pass
 ```
-The eight: `Plates_param_tables`, `Frings_param_tables`, `Beans_param_tables`, `Clowns_param_tables` (exported tables vs the
-committed copies in `tests/param_tables/`), `common_tests`,
-`mi_tests`, `beads_tests` (its quick version; 12 to 45 s), `clowns_tests`. If a table changes on purpose, copy the new JSON over the committed one in the same
-commit.
 
-## 6. End-to-end checks
+The eight are `Plates_param_tables`, `Frings_param_tables`, `Beans_param_tables`, `Clowns_param_tables`, `common_tests`, `mi_tests`, `beads_tests` (its quick version) and `clowns_tests`.
+
+The four `param_tables` tests compare the knob tables with the saved copies in `plugins/tests/param_tables/`. If you changed a knob on purpose, copy the new JSON over the saved one in the same commit.
+
+## 6. Full plug-in checks
 
 ```sh
 cd "$REPO/plugins"
 tests/plugin_checks.sh out/maschine-plus   # ends "ALL PLUG-IN CHECKS PASSED"
 ```
-Argument: the build folder (default `out/maschine-plus`). About 12 minutes.
-Covers: DSP state under a perturbed heap and valgrind; the binary checks (`tools/check_so.sh`:
-glibc ≤ 2.35, no AVX/BMI, NEEDED libraries, three exports); the validator; and behaviour sections
-(engines, modes, voices, jacks, Random Mod with a fixed seed, Clip, NaN recovery;
-section 20: spec v1.7's Out > Aux / Odd > Even and Spread away from their defaults,
-`tests/outputs_check.py`; section 21: Beans; section 22: Clowns). Deterministic: two runs give the same log.
-Section 21 is Beans and Beans FX: every sample against upstream (`tests/beads_reference.py`), then
-`tests/beads_tests.cpp` in full (`beads_tests Beans.vst3 BeansFX.vst3 [quick|sweep] [number]` runs one group).
-`beads_tests … 26` is the rule that a frozen sound always comes back; run it with `sweep` (steps of 1 % of Density, about half
-an hour) after any change to what Freeze saves or loads.
 
-Section 22 is Clowns and Clowns FX: every sample against the unmodified firmwares (`tests/clowns_fidelity.py`), then
-`tests/clowns_checks.py`: what Freeze holds through save and load, damaged states, jacks, drones, extremes.
+This takes about 12 minutes. It checks:
 
-Beans under the address, undefined-behaviour and thread checkers (needs g++; about 5 minutes):
+- memory use, under valgrind and with memory deliberately filled with junk
+- that the files will load on the Maschine+ (`tools/check_so.sh`: glibc 2.35 or older, no AVX or BMI instructions, the right libraries and exports)
+- the validator again
+- how the plug-ins behave: engines, modes, voices, jacks, Random Mod, Clip, recovery from bad numbers
+- the two-output knobs away from their defaults (section 20)
+- Beans and Beans FX (section 21) and Clowns and Clowns FX (section 22): every sample against the original code, and what Freeze keeps through save and load
+
+Two runs give the same log.
+
+**After changing what Freeze saves or loads in Beans,** run this too. It checks that a frozen sound always comes back, in steps of 1 % of Density. It takes about half an hour.
+
 ```sh
-tests/beads_sanitizers.sh quick        # "no report" three times
+cd "$REPO/plugins"
+B=out/maschine-plus
+$B/bin/Release/beads_tests $B/VST3/Release/Beans.vst3 $B/VST3/Release/BeansFX.vst3 sweep 26
 ```
-`out/maschine-plus/bin/Release/beads_guards 300` shows the crashes of upstream's delay mode, and that the
-guard stops them (about 4 minutes).
 
-## 7. Bit-identity harnesses (the refactor gate)
+**Two more checks for Beans,** about 5 and 4 minutes:
 
-**What the baseline is.** Renders, parameter tables, class IDs, display texts and saved states of
-the build of commit **3051426** (the "Add HANDOFF.md" commit, before any refactor). In the sandbox
-it lives at `/home/claude/baseline-3051426/` (outside the repo; its `README.md` explains every
-folder). If that folder doesn't exist, make it first:
-[Capturing a baseline](#capturing-a-baseline-capture1) below. A refactor lands only if both
-harnesses print `RESULT: bit-identical to the baseline`.
+```sh
+cd "$REPO/plugins"
+tests/beads_sanitizers.sh quick                      # memory and thread errors: "no report" three times
+out/maschine-plus/bin/Release/beads_guards 300       # the original's delay mode crashes; our guard stops it
+```
 
-Native (needs the build from §3):
+## 7. Prove the sound didn't change
+
+After reorganising code, prove that sound, knobs and saved projects are exactly as before. Two scripts compare the build with a **baseline**: recordings, knob tables and saved states from commit `3051426`, made before the code was first reorganised.
+
+The baseline is 1.2 GB and lives outside the repo, at `/home/claude/baseline-3051426/`. A new sandbox doesn't have it. If it's missing, [make it first](#making-the-baseline).
+
+**Plug-ins** (build them first, § 3):
+
 ```sh
 cd "$REPO/plugins"
 tests/bitidentity_refactor.sh out/maschine-plus /home/claude/baseline-3051426
 ```
-Tables + moduleinfo 6/6, renders 589/589 (583 identical, 6 as listed below), states 12/12 (every saved state loads with identical
-values, re-saves the same bytes, renders identically), the new build's own `vst3render` 59/59.
-(A baseline captured before 2026-12-27 also holds the removed page-1 build's cases; both harnesses leave them out.)
-`JOBS=n` renders n cases at a time (default 2).
 
-Since spec v1.7 (2026-12-21) the tables and saves have rows the baseline doesn't (Spread, Odd >
-Even). The harness accepts them only as rows appended after the baseline's, each at its default
-(`tests/appended_rows.py`), and lists every one (`… identical but for rows appended: 53=0.5`).
-Renders are compared byte for byte except those listed with their reason in
-`tests/bitidentity_expected.txt` (v1.7's level matching changes six Plates cases and three saved
-states with Out > Aux at 60 %, which the owner accepted: "Yes, louder is fine"; both harnesses read the list, and a listed render that comes out
-identical fails). Today it ends `RESULT: bit-identical to the baseline except as listed above: 24
-files with appended rows at their defaults, 9 renders differing as tests/bitidentity_expected.txt
-allows`; the web harness: 557 identical, 6 differing as expected.
+| Compared | Expected |
+|---|---|
+| Tables and module info | 6 of 6 |
+| Recordings | 589 of 589: 583 identical, 6 different as listed |
+| Saved states | 12 of 12 |
+| The new build's own `vst3render` | 59 of 59 |
 
-Web (needs only Node and the `site/mi.wasm` you're checking; rebuild it first with §8 if you
-changed engine code):
+It ends with `RESULT: bit-identical to the baseline except as listed above`. Set `JOBS=n` to run several at once (the default is 2).
+
+**Website** (needs Node and an up-to-date `site/mi.wasm`, § 8):
+
 ```sh
 cd "$REPO"
 node web/tools/bitidentity_web.js site/mi.wasm /home/claude/baseline-3051426 --worklet site/engine-worklet.js
 ```
-557 identical, 6 differing as `plugins/tests/bitidentity_expected.txt` allows. (The `mi.wasm` bytes differ from 3051426's since the core refactor; the sound
-doesn't.) `KEEP=dir` keeps differing WAVs for listening.
 
-### Capturing a baseline (`CAPTURE=1`)
+Expect 557 identical and 6 different as listed. Set `KEEP=dir` to keep the recordings that differ, so you can listen to them.
 
-Only needed if the baseline folder is missing (a new sandbox) or the owner moves the reference
-point. Capture refuses to overwrite an existing corpus. The harness scripts come from the current
-tree; the build being captured is 3051426's. Commit 3051426 must be in your repo's history: a
-GitHub clone and a clone of `/home/claude/maschine-lab` have it (a clone of a worktree folder may
-not: Known gaps 1).
+**Differences the scripts accept:**
+
+- Knobs added since the baseline, as long as they come after the old ones and sit at their defaults.
+- The recordings listed in `plugins/tests/bitidentity_expected.txt`, each with its reason. They come from Plates' level matching, which Adam accepted. A listed recording that comes out identical counts as a failure.
+
+### Making the baseline
+
+It takes about 5 minutes, and won't overwrite an existing baseline. Commit `3051426` must be in your clone's history, as it is in a clone from GitHub.
 
 ```sh
 cd "$REPO"
-OLD=$(mktemp -d)/base3051426           # where 3051426 gets built
-NEW=/home/claude/baseline-3051426      # the new baseline folder (must not exist yet)
-# 1. Build commit 3051426 in its own worktree
+OLD=$(mktemp -d)/base3051426           # where the old commit gets built
+NEW=/home/claude/baseline-3051426      # the new baseline (must not exist yet)
+# 1. Build the old commit in its own worktree
 git worktree add --detach $OLD 3051426
 (cd $OLD && plugins/fetch_third_party.sh && cd plugins &&
  cmake --preset maschine-plus-zig && cmake --build out/maschine-plus)
 
-# 2. Native corpus (renders, tables, states, inputs, and 3051426's vst3render as the fixed host)
+# 2. Record the plug-ins
 (cd plugins && CAPTURE=1 tests/bitidentity_refactor.sh $OLD/plugins/out/maschine-plus $NEW)
 
-# 3. Web corpus, from 3051426's committed wasm and worklet
+# 3. Record the website, from the old commit's own files
 W=$(mktemp -d)
 git show 3051426:site/mi.wasm > $W/mi.wasm
 git show 3051426:site/engine-worklet.js > $W/engine-worklet.js
 CAPTURE=1 node web/tools/bitidentity_web.js $W/mi.wasm $NEW --worklet $W/engine-worklet.js
 
-# 4. Compare as above. Then remove the 3051426 worktree:
+# 4. Run the two comparisons above, then remove the worktree
 git worktree remove --force $OLD
 ```
-Last run 2026-12-21 (scratch folders): the 3051426 build took 2 min 36 s, validator 47/0 × 6,
-its `.so` hashes match 3051426's `dist/` (`dcef9839…`, `265dfd8b…`, `f57b509b…`); native capture
-13 s, web capture 22 s; both recaptured corpora byte-identical to
-`/home/claude/baseline-3051426/corpus/` (`diff -rq`: no output).
 
-## 8. Web build (`site/mi.wasm`, `site/param-tables.js`)
-
-Needs the plug-ins' exported tables, which are committed (`plugins/tests/param_tables/`), and the
-upstream code (§2). No native build needed for the build itself.
+## 8. Build and check the website
 
 ```sh
 cd "$REPO"
 web/build.sh
-git status --short site web            # no output = rebuilt byte for byte
+git status --short site web            # prints nothing if you changed nothing
 ```
-Writes `site/mi.wasm` (the committed one: sha256 `c8cb0dae0841…` with all seven) and **`site/param-tables.js`**
-(generated by `web/tools/make_param_tables.py` from `plugins/tests/param_tables/`;
-never edit it by hand). It also regenerates `web/gen/` (no change). To change a knob:
-edit the plug-in's `*Params.h`, rebuild the plug-ins, copy the new `out/<preset>/params/*.json`
-over `plugins/tests/param_tables/` (ctest says which), then `web/build.sh`. Detail:
-[`web/README.md`](../web/README.md), "The knob tables".
 
-`web/build.sh --prof` builds `web/out/mi-prof.wasm` with function names, for profiling.
+This needs the downloaded code from § 2, not the plug-in build. It writes three things, none of which you edit by hand: `site/mi.wasm`, `site/param-tables.js` and `web/gen/`.
 
-### Web vs plug-ins
+**To change a knob:** edit the plug-in's `*Params.h`, rebuild the plug-ins, copy the new `plugins/out/maschine-plus/params/*.json` over `plugins/tests/param_tables/`, then run `web/build.sh`. How the web build fits together is in [STRUCTURE.md](STRUCTURE.md).
 
-Needs the native build of §3 (`plugins/out/maschine-plus`, or `LAB_BUILD=<dir>`):
+`web/build.sh --prof` makes `web/out/mi-prof.wasm`, which keeps function names for speed profiling.
+
+### Does the website sound like the plug-ins?
+
+These need the plug-ins built (§ 3), or `LAB_BUILD=<dir>` pointing at a build.
+
 ```sh
 cd "$REPO"
-python3 web/tools/fidelity.py          # "rendered 44 cases" and a table
-```
-Renders 44 cases through the page's worklet code in Node (`web/tools/render_cases.js`) and through
-the plug-ins, and prints per-case differences: 48 kHz Plates and several Frings / Frings FX cases
-exact, the rest more than 120 dB below the peak (wasm vs glibc maths in the resampler and LFOs).
-
-Clowns and Clowns FX have their own, because their input noise is random (it fixes the seed on both sides):
-```sh
+python3 web/tools/fidelity.py          # "rendered 44 cases", then a table of differences
 python3 web/tools/clowns_fidelity.py   # "28 of 28 cases identical"
-node web/tools/clowns_level.js         # the page's level control: all "ok"
+node web/tools/clowns_level.js         # Clowns' volume control on the page: all "ok"
 ```
-`node web/tools/clowns_loudness.js [url]` measures what reaches the speakers in every mode, in Chromium.
 
-### The architecture and principles pages (generated)
+Read the `fidelity.py` table yourself, because the script never fails. Many cases are exact, and most of the rest differ by less than −120 dB below the peak. The largest known difference is −96 dB, in "Beans even grains, LFO > Wave, Freeze clock 2 Hz".
 
-`site/architecture.html` and `site/principles.html` are generated from the repo; edit them through
-the generator, never by hand. Needs python3 and git only (no build), and the commit named by
-`DESCRIBES` in `gen.py` in your repo's history:
+`node web/tools/clowns_loudness.js [url]` measures how loud each Clowns mode reaches the speakers, in Chromium.
+
+### The architecture and principles pages
+
+A script writes `site/architecture.html` and `site/principles.html`. Change them through the files in `web/tools/site_pages/`, never directly.
+
 ```sh
 cd "$REPO"
 python3 web/tools/site_pages/gen.py
-git status --short site                # no output = the pages match the code
+git status --short site                # prints nothing if the pages match the code
 ```
-The run stops if any file:line anchor is missing, if the code map's arrows don't match the
-includes, or if code under `plugins/`, `web/` or the playable page changed since the commit the
-pages describe (`DESCRIBES`; notes and docs, `*.md`, don't count). So **a change to that code
-updates the pages and `DESCRIBES` in the same change**, or logs the update as open in
-[`BACKLOG.md`](BACKLOG.md) ([`STANDARDS.md`](STANDARDS.md) §6). Lines `note (text may be tight): …`
-are warnings to look at, not failures. Detail:
-[`web/tools/site_pages/README.md`](../web/tools/site_pages/README.md). Then the page checks below.
 
-### Page checks (a page change is proven like a refactor)
+The script stops if a line of code or text it points to is missing, or if the code changed since the commit named in `DESCRIBES` in `gen.py`. Changes to `.md` files don't count. So when you change code in `plugins/`, `web/` or the playable page, update these pages and `DESCRIBES` in the same change, or add it to the [backlog](BACKLOG.md).
 
-Serve the page on your own port, write everything under `web/out/` (git-ignored), and stop the
-server at the end:
+`note (text may be tight): …` is a warning to look at that spot, not a failure.
+
+### Page checks
+
 ```sh
 cd "$REPO"
-PORT=8765                              # parallel agents: each its own (8766, 8767, …)
-OUT=web/out/page-check                 # git-ignored; parallel agents: each its own folder
+PORT=8765                              # your own port
+OUT=web/out/page-check                 # your own folder; git ignores web/out/
 mkdir -p $OUT
 python3 -m http.server $PORT -d site >/dev/null 2>&1 & SERVER=$!
 sleep 1
@@ -297,52 +266,49 @@ npx -y impeccable@$IMP detect --json site/index.html > $OUT/impeccable.json
 python3 -c "import json,sys; print(len(json.load(open(sys.argv[1]))), 'findings')" $OUT/impeccable.json
 kill $SERVER
 ```
-`page_dump.js` writes everything the knob panel shows as text (12,504 lines today);
-`panel_shots.js` makes 30 stills (every plug-in, pages 1–2, 1440 and 390 px);
-`smoke.js` loads the page at phone and desktop width, plays pads and prints `errors: none` (its
-own screenshots go to `web/out/shots/`, shared by everyone using that worktree). The Impeccable
-detector's version comes from `.claude/skills/impeccable/VENDOR.txt` ([`STANDARDS.md`](STANDARDS.md)
-§6); it exits non-zero when it has findings, so compare the count (22 on `index.html` today) with
-the count before your change, not the exit code.
 
-For a page change: run `page_dump.js` and `panel_shots.js` on the page **before** the change too
-(a worktree of the old commit, served on another port), then `diff` the dumps and compare the
-stills. `smoke.js` also reports `phone scroll [ 393, 390 ]` today (Known gaps 3).
-Also available: `render.js` (one case to a WAV), `shots.js` (deck and diagrams), `probe.js`,
-`samples_test.js`.
+| Check | What it does | Expected |
+|---|---|---|
+| `page_dump.js` | Writes everything the knob panel says as text | 12,504 lines |
+| `panel_shots.js` | Takes screenshots of every plug-in, phone and desktop | nothing unexpected |
+| `smoke.js` | Loads the page, plays pads, saves screenshots to `web/out/shots/` | `errors: none`, and `phone scroll [ 393, 390 ]`, a known bug |
+| Impeccable | Looks for design problems | 22 findings |
 
-## 9. Package to `dist/`
+Impeccable reports failure whenever it finds anything, so compare the count with the count before your change.
+
+**When you change the page,** run `page_dump.js` and `panel_shots.js` on the old page too, from a worktree on another port. Then compare the text with `diff`, and the screenshots by eye.
+
+`tap_switches.js` checks that on/off knobs switch with one tap. Also in `web/tools/`: `render.js` (one sound to a WAV file), `shots.js` (screenshots of the panel and diagrams), `probe.js` and `samples_test.js`.
+
+## 9. Package the plug-ins
+
+Start from a clean build. The script packages every plug-in in the build folder, including old or renamed ones left there.
 
 ```sh
 cd "$REPO"
-plugins/tools/package.sh               # needs a clean §3 build
-git status --short dist                # only dist/plates-frings-wip.tar.gz shows
+plugins/tools/package.sh
+git status --short dist                # only dist/plates-frings-wip.tar.gz, if nothing changed
 ```
-Copies every bundle in `plugins/out/maschine-plus/VST3/Release/` (no names in the script) into
-the repo's `dist/VST/`, so package from a **clean build**: a bundle left over there (an old or
-renamed plug-in) would be packaged too. It puts the
-licence texts inside each bundle, and writes `dist/plates-frings-wip.tar.gz` (the file the owner
-copies to the SD card). From an unchanged tree `dist/VST/` comes out identical to the committed
-one; only the `.tar.gz` bytes differ (gzip and file times). If you weren't repackaging on purpose,
-undo it with `git checkout dist/`.
 
-## 10. Publish the site (`gh-pages`)
+This replaces the whole `dist/` folder. It copies the plug-ins to `dist/VST/`, puts the licence texts inside each one, and makes `dist/plates-frings-wip.tar.gz`, the file for the SD card. All seven are in it, despite its name.
 
-The page is served from the `gh-pages` branch at https://adamtrabold.github.io/maschine-lab/.
-Agents publish without asking once the work has landed on `main` ([`PROCESS.md`](PROCESS.md)
-"Landing and publishing"). Publish a fresh copy of `site/` as a one-commit branch, **without the
-agents' notes**: `site/` has no Markdown pages, so every `.md` file in it (`site/NOTES.md` today)
-is internal and stays off the site (owner, 2026-12-21: "Keep them off"). First a **dry run**:
+The archive's bytes change every time, even when the plug-ins don't. If you were only testing the script, undo it with `git checkout dist/`.
+
+## 10. Publish the website
+
+The site is at https://adamtrabold.github.io/maschine-lab/, served from the `gh-pages` branch. Agents publish without asking once the work is on `main`. Each publish replaces the branch with one fresh commit.
+
+Notes for agents never go on the site, so the block removes any `.md` file. It also gives the page's files versioned addresses, so a browser never mixes old and new ones. It ends with a dry run:
 
 ```sh
 cd "$REPO"
-PUB=$(mktemp -d)                       # a new empty folder (parallel agents never share one)
+PUB=$(mktemp -d)                       # a new, empty folder
 cp -r site/. "$PUB"/ && cd "$PUB"
-find . -name '*.md' -delete            # agents' notes (NOTES.md) are never published
-touch .nojekyll                        # keep it: GitHub Pages must serve the files as they are
-python3 "$REPO/web/tools/stamp_assets.py" "$PUB"   # versioned addresses, so no browser mixes old and new files
+find . -name '*.md' -delete
+touch .nojekyll                        # GitHub must serve the files as they are
+python3 "$REPO/web/tools/stamp_assets.py" "$PUB"   # only ever on this copy, not on site/
 git init -q -b gh-pages
-git config user.name "Adam Trabold"    # a new repo has no identity of its own: set the owner's
+git config user.name "Adam Trabold"
 git config user.email adamtrabold@users.noreply.github.com
 git add -A && git commit -qm "Publish site: <what changed>"
 git log -1 --format='%an <%ae>'        # must print: Adam Trabold <adamtrabold@users.noreply.github.com>
@@ -350,29 +316,26 @@ git ls-tree -r --name-only HEAD | grep '\.md$' && echo "STOP: notes in the publi
 git remote add origin https://github.com/adamtrabold/maschine-lab
 git -c push.negotiate=true push --dry-run -f origin gh-pages
 ```
-The dry run prints `+ <old>...<new> gh-pages -> gh-pages (forced update)`. It may also print
-`fatal: expected 'acknowledgments', received 'packfile'` and `warning: push negotiation failed;
-proceeding anyway with push`: harmless (exit 0).
 
-Then, from the same `$PUB` folder, the real push (forced: `gh-pages` is always one fresh commit;
-never force-push `main`):
+The dry run prints `+ <old>...<new> gh-pages -> gh-pages (forced update)`. It may also print `fatal: expected 'acknowledgments', received 'packfile'` and `warning: push negotiation failed; proceeding anyway with push`. Both are harmless.
+
+Then publish, from the same folder. Force-push only `gh-pages`, never `main`.
 
 ```sh
 git -c push.negotiate=true push -f origin gh-pages
-git ls-remote origin gh-pages          # the new commit's hash
+git ls-remote origin gh-pages          # shows the new commit
 ```
 
-In the sandbox, `github.io` can't be opened from the shell, so check the live page from a browser.
+The sandbox's shell can't open `github.io`, so check the live page in a browser.
 
 ## 11. Install on the Maschine+
 
-[`INSTALL.md`](../INSTALL.md): OS 2.4, the one-time unlock, copying the `.vst3` folders to
-`Native Instruments/VST/` on the SD card, Custom VSTs on, RESCAN, LIST, and the ten-minute test.
-What works on a Maschine+ so far: the status table in `README.md`.
+Follow [INSTALL.md](../INSTALL.md). What works on the device so far is in the [README](../README.md).
 
 ## Everything in one go
 
-After §1 and §2 (tools, clone, identity, `fetch_third_party.sh`), with the baseline in place (§7):
+After § 1 and § 2, with the baseline in place (§ 7):
+
 ```sh
 cd "$REPO/plugins"
 cmake --preset maschine-plus-zig && cmake --build out/maschine-plus
@@ -383,25 +346,17 @@ cd "$REPO"
 web/build.sh && git status --short site web
 node web/tools/bitidentity_web.js site/mi.wasm /home/claude/baseline-3051426 --worklet site/engine-worklet.js
 python3 web/tools/fidelity.py
+python3 web/tools/clowns_fidelity.py
 python3 web/tools/site_pages/gen.py && git status --short site
-# then the page-checks block of §8 (own port, web/out/, kill the server at the end)
-plugins/tools/package.sh && git checkout dist/   # leave out the checkout when repackaging on purpose
+# then the page checks in § 8
+plugins/tools/package.sh && git checkout dist/   # leave out the checkout when you're repackaging on purpose
 ```
 
 ## Known gaps
 
-Open on this tree; each is also in [`BACKLOG.md`](BACKLOG.md).
+The [backlog](BACKLOG.md) has the detail:
 
-1. **The baseline lives outside the repo** (`/home/claude/baseline-3051426`, 1.2 GB; the two
-   corpora are 346 MB + 329 MB). A new sandbox has to recapture it (§7, about 5 minutes). The
-   sandbox repo is shallow (history starts at 3051426). A clone of `/home/claude/maschine-lab`
-   is fine (shallow too, but has 3051426, enough to build and recapture). A clone of a **worktree
-   folder** (`/home/claude/wt/<name>`) may print `error: Could not read …` or `fatal: Failed to
-   traverse parents …`; clone the repo itself instead. A clone from
-   GitHub has the full history back to 2366d2e.
-2. **NI's SDK preset** (`--preset maschine-plus`) never built: NI's download host is blocked from
-   the sandbox.
-3. **Page scrolls sideways on phones** by 3 px (`smoke.js`: `phone scroll [ 393, 390 ]`).
-   Pre-existing; an exception to [`STANDARDS.md`](STANDARDS.md) §6 until fixed.
-4. **`plugin_checks.sh` types ~300 parameter IDs by hand** instead of reading the tables (ctest
-   already fails if an ID moves).
+- The baseline lives outside the repo, so a new sandbox has to make it again (item 4).
+- The build with NI's own SDK has never been run (item 23).
+- The page scrolls sideways by 3 px on phones (item 3).
+- `plugin_checks.sh` has about 300 knob IDs typed by hand (item 9).

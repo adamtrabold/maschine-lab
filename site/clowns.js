@@ -42,7 +42,7 @@
   const word=words=>(v,S)=>PCT(v)+(!NO_REDRAW&&words[at(S)]?' '+words[at(S)]:'');
   const densText=(v,S)=>NO_REDRAW||at(S)!==GRAN?PCT(v):v>.47&&v<.53?'Trig only':PCT(v)+(v<.5?' even':' random');
 
-  // What each knob does, by mode (design/clowns/spec.md section 2).
+  // What each knob does, by mode (docs/CLOWNS.md).
   const DOES={
     pos:['how far back the grains start','how far back it plays','delay time · frozen: where the loop starts','which stored spectrum it writes and plays','gap before the reverb · with a clock at Trig: steps of it','the burst: longer and darker left, shorter and brighter right · silent at 0 and 100% if nothing comes in'],
     size:['grain length','window length','pitch shifter’s window · frozen: loop length','bends the spectrum · 50% = straight','room size','the chord'],

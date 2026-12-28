@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Keeps settings that crash upstream's delay mode away from it (design/beads/tech.md, "Faults to
+// Keeps settings that crash upstream's delay mode away from it (archive/design/beads/tech.md, "Faults to
 // guard"). Works on what is sent into the engine; upstream is not edited. Checked through the whole
 // engine by tools/beads_render/beads_guards.cpp and tests/beads_tests.cpp.
 //

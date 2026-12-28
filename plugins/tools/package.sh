@@ -2,7 +2,7 @@
 # Copies every plug-in bundle the build made (<build dir>/VST3/Release/*.vst3) into the repo's
 # dist/ and makes one archive to share or copy to the SD card. A new plug-in needs no change here.
 #   plugins/tools/package.sh [build dir]     (any folder; default plugins/out/maschine-plus)
-# On the card, the .vst3 folders go into "Native Instruments/VST/" (see NOTES.md, "Install").
+# On the card, the .vst3 folders go into "Native Instruments/VST/" (see archive/plugins/NOTES.md, "Install").
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)      # plugins/
 dist=$(cd "$here/.." && pwd)/dist           # the repo's top-level dist/

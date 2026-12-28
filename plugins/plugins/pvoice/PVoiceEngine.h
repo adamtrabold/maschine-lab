@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // Plates: polyphonic host for the unmodified plaits::Voice, at 48 kHz in blocks of 12 samples,
-// played the way design/params-spec.md (v1) replaces the module's CV with MIDI:
+// played the way docs/PLATES-AND-FRINGS.md replaces the module's CV with MIDI:
 //
 //   module                              here
 //   TRIG / gate                         note-on / note-off (Mode Ping or Gate; Drone = unpatched)

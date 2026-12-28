@@ -41,7 +41,7 @@ public:
     static constexpr size_t kLargeBuffer = kChannelMemory + 53376;
 
     /// Qualities 0-3 are the module's. 4-6 are 0-2 again with a longer memory: 4 s stereo, 4 s mono, 8 s lo-fi stereo,
-    /// the most Granular can address (131,071 samples; design/clouds/feasibility.md, "Memory length").
+    /// the most Granular can address (131,071 samples; archive/design/clouds/feasibility.md, "Memory length").
     static constexpr int kNumQualities = 7, kModuleQualities = 4;
     static constexpr int moduleQuality(int quality) { return quality < kModuleQualities ? quality : quality - kModuleQualities; }
     static constexpr size_t kLongSamples = 131064;

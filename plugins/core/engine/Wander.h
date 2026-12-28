@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Wander (design/params-spec.md v1.1): random movement like a Marbles output, a new random value
+// Wander (docs/PLATES-AND-FRINGS.md): random movement like a Marbles output, a new random value
 // every clock tick, stepped or glided, added to a few knobs. At amount 0 the plug-ins add nothing
 // (they skip it), so the sound is bit-identical to no Wander.
 //

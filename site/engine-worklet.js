@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // AudioWorklet that runs mi.wasm: the Plates / Frings / Frings FX / Clowns / Clowns FX engines compiled from the same
-// source as the Maschine+ plug-ins (see NOTES.md). No SharedArrayBuffer: the page talks to it
+// source as the Maschine+ plug-ins (see docs/STRUCTURE.md). No SharedArrayBuffer: the page talks to it
 // through the port.
 // Needs param-tables.js loaded first (the page adds it to the worklet before this file; in Node
 // it is required): the knobs' defaults come from the plug-ins' own tables.

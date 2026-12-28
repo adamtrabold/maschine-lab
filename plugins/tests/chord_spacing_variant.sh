@@ -2,7 +2,7 @@
 # Builds Frings with the optional 3 ms gap between the strums of a chord
 # (-DRESONATOR_CHORD_SPACING=144, see ResonatorConfig.h) and checks the coordinator's B2 test on
 # it: a 3-note chord at Polyphony 4 has every note at its pitch, within 1 dB of the same notes
-# played 20 ms apart. The default build (no gap) does not meet the 1 dB part; NOTES.md, B2.
+# played 20 ms apart. The default build (no gap) does not meet the 1 dB part; archive/plugins/NOTES.md, B2.
 #   tests/chord_spacing_variant.sh      (needs the default build in out/maschine-plus for vst3render)
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)

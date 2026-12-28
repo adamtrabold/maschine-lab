@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The parameter tables of Frings and Frings FX: design/params-spec.md v1.2, sections 2 and 3.
+// The parameter tables of Frings and Frings FX: docs/PLATES-AND-FRINGS.md.
 // Row index = VST3 parameter ID = what saved projects refer to: append rows, never reorder.
 // Each row's `role` names the engine input it drives (ResonatorEngine.h). Model is a List row
 // saved by stable ID (0..5 resonator models, 6..11 Peace models), so the list can change later
@@ -53,7 +53,7 @@ inline constexpr rows::RandomModRoles kRandomModRoles = {kRoleWander, kRoleWande
 inline constexpr rows::EnvelopeRoles kEnvelopeRoles = {kRoleEnvAttack, kRoleEnvDecay, kRoleEnvSustain, kRoleEnvRelease};
 inline constexpr P kClipRow = {"Clip", "Clip", "", Scale::Linear, Display::List, 0, 1, 1, 1, kClipNames, kRoleClip};
 
-constexpr int kInstrumentModelSteps = kPeaceInInstrument ? 11 : 5;   // owner decision pending
+constexpr int kInstrumentModelSteps = kPeaceInInstrument ? 11 : 5;   // Adam's call, 2026-12-18
 
 enum InstrumentParamId : int32_t {
     kInModel, kInStructure, kInBrightness, kInDamping, kInPosition, kInPolyphony, kInVelocity, kInPressure,
@@ -145,7 +145,7 @@ inline const auto kEffectParams = lab::params::concat(
 );
 static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kEffectParams)>> == kNumEffectParams);
 
-// Knob pages, 8 per page, by the knob-order rules (docs/STANDARDS.md §4; spec v1.9). Row = ID never changes;
+// Knob pages, 8 per page, by the knob-order rules (docs/STANDARDS.md). Row = ID never changes;
 // only this order does. `first` lists pages 1 to 3; the rest (the jacks, then the outputs) follows in ID order.
 constexpr auto makeDisplayOrder(const uint32_t (&first)[24], int count)
 {

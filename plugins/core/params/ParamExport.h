@@ -2,7 +2,7 @@
 //
 // Writes a plug-in's PluginInfo (identity, parameter table, knob pages) as JSON, for everything
 // outside the plug-in that needs the same rows: the web page and its worklet, the tests, the docs.
-// The file format is described in STRUCTURE.md ("The exported tables").
+// The file format is described in docs/STRUCTURE.md ("The exported tables").
 //
 // Each plug-in folder has a small program that calls exportMain() with its PluginInfo(s); CMake
 // runs it at build time (lab_add_param_export) and ctest compares its output with the committed

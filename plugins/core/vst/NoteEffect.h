@@ -9,7 +9,7 @@
 // (kPolyPressureEvent); the plug-ins handle it themselves.
 //
 // UNVERIFIED on Maschine+: whether its host uses IMidiMapping for these, and whether it keeps
-// hidden parameters off its knobs. See NOTES.md.
+// hidden parameters off its knobs. See archive/plugins/NOTES.md.
 
 #pragma once
 

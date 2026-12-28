@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 //
 // Build-time choices for Plates (a port of Mutable Instruments Plaits). The parameter list is in
-// PVoiceParams.h (from design/params-spec.md v1). What is here is either fixed by the spec or a
-// builder choice the spec left open; each one is listed in NOTES.md.
+// PVoiceParams.h (from docs/PLATES-AND-FRINGS.md). What is here is either fixed by the spec or a
+// builder choice the spec left open; each one is listed in archive/plugins/NOTES.md.
 
 #pragma once
 
@@ -19,7 +19,7 @@ namespace pvoice {
 
 constexpr int kMaxVoices = PVOICE_MAX_VOICES;
 
-// The owner's name for it (2026-12-21, design/owner.md "names"), not the module's: Mutable
+// The owner's name for it (2026-12-21, docs/DECISIONS.md), not the module's: Mutable
 // Instruments asks derivatives not to use its name or module names. The vendor name is
 // lab::params::kVendor (params/PluginInfo.h).
 constexpr const char *kName = "Plates";

@@ -549,14 +549,14 @@ tests = [
     ('tools/check_so.sh', 'glibc ≤ 2.35, no AVX, only glibc NEEDED, 3 exports'),
 ]
 
-# The check of plugins/STRUCTURE.md's "In brief" against the code. Each bullet is an anchor in
+# The check of docs/STRUCTURE.md's "In brief" against the code. Each bullet is an anchor in
 # full: if that text changes at all, R() can't find it and the run stops, so this section is
 # rechecked whenever the paragraph is edited.
 HO_PLUGINS = "- `plugins/` is CMake on NI's maschine-plus-sdk-examples structure. Plug-ins: `plugins/plugins/pvoice/` (Plates), `plugins/plugins/resonator/` (Frings, built twice: instrument and FX), `plugins/plugins/beads/` (Beans) and `plugins/plugins/clowns/` (Clowns), both built twice the same way. Each has `*Params.h` (the parameter table, row index = VST3 param ID; `ResonatorParams.h` holds two, `kInstrumentParams` and `kEffectParams`), `*Config.h`, `*Engine.*` (the shim that feeds upstream DSP the way the firmware does), `*Plugin.cpp` (hooks into `NotePlugin`), `ExportParams.cpp`."
 HO_CORE = "- Shared code in `plugins/core/`: `params/` (table format, export), `engine/` (shared engine pieces), `vst/` (the VST3 side), `dsp/` (NI's small DSP blocks; the plug-ins use only `Denormals.h`, 12 others are covered by `common_tests`, and `OnePole.h` and `Smoother.h` are unused: `docs/BACKLOG.md` 53)."
 HO_UPSTREAM = '- Upstream is compiled in place by `plugins/upstream/CMakeLists.txt` from `third_party/` (fetched by `plugins/fetch_third_party.sh` at pinned commits). Never edit it.'
 HO_TOOLCHAIN = "- Toolchain: zig 0.17.1 targeting glibc 2.35, x86-64-v2 (no AVX). Two CMake presets: `maschine-plus-zig` (the one used) and `maschine-plus` (NI's SDK toolchain; its download was blocked from the cloud sandbox, never built)."
-HO_WEB = '- Web: `web/build.sh` → `site/mi.wasm` and `site/param-tables.js`; details in `web/README.md`.'
+HO_WEB = '- Web: `web/build.sh` → `site/mi.wasm` and `site/param-tables.js`; details in `docs/STRUCTURE.md`.'
 handoff = [
     ('Four plug-in folders, each with the five parts it names; Beans and Clowns have more files besides. ResonatorParams.h, BeadsParams.h and ClownsParams.h hold two tables each.', HO_PLUGINS,
      f'{C(R("plugins/CMakeLists.txt","Built on NI\'s Maschine+ SDK example project"))} · {C(R(PV+"CMakeLists.txt","lab_add_plugin(Plates"))} · {C(R(RS+"CMakeLists.txt","lab_add_plugin(FringsFX"))} · {C(R(BD+"CMakeLists.txt","lab_add_plugin(BeansFX"))} · {C(R(CL+"CMakeLists.txt","lab_add_plugin(ClownsFX"))} · {C(R(BD+"BeadsParams.h","inline const auto kInstrumentParams = lab::params::concat("))} · {C(R(PV+"ExportParams.cpp","exportMain("))} · {C(R(RS+"ResonatorParams.h","inline const auto kInstrumentParams = lab::params::concat("))} · {C(R(RS+"ResonatorParams.h","inline const auto kEffectParams = lab::params::concat("))} · {C(R(PV+"PVoicePlugin.cpp","class Plugin : public lab::vst::NotePlugin"))}'),
@@ -583,7 +583,7 @@ done = [
     f'<b>Web build from the repo.</b> <span>No snapshot and no paths outside the repo: build.sh reads plugins/ through sources.sh and writes site/ directly. {C(R(WB+"build.sh","ROOT=$(cd"))} · {C(R(WB+"sources.sh","ENGINE_INCLUDE_DIRS="))}</span>',
     f'<b>Scripts that don’t name plug-ins.</b> <span>package.sh packages every bundle the build made. {C(R("plugins/tools/package.sh","set -- \"$B\"/VST3/Release/*.vst3"))}</span>',
     f'<b>Small fixes.</b> <span>zig pinned to 0.17.1 in the build; note names from formatNoteName; NI files carry their “Modified” lines. {C(R("plugins/toolchain/zig-env.sh","ZIG_WANT=0.17.1"))} · {C(R(RS+"ResonatorPlugin.cpp","lab::mi::formatNoteName(note, text, size)"))} · {C(R("plugins/tests/common_tests.cpp","// Modified 2026-12-21"))}</span>',
-    f'<b>Proof.</b> <span>When the refactor landed, both bit-identity harnesses reported identical to 3051426 (native 12/12 tables, 620/620 renders, 18/18 states, 62/62 vst3render, both builds; web 601/601); since then the owner’s level matching moves six cases and three saved states. Recorded in docs/LOG.md. {C(R("docs/LOG.md","## 2026-12-21 — Code: final-review fixes"))}</span>',
+    f'<b>Proof.</b> <span>When the refactor landed, both bit-identity harnesses reported identical to 3051426 (native 12/12 tables, 620/620 renders, 18/18 states, 62/62 vst3render, both builds; web 601/601); since then the owner’s level matching moves six cases and three saved states. Recorded in archive/docs/LOG.md. {C(R("archive/docs/LOG.md","## 2026-12-21 — Code: final-review fixes"))}</span>',
 ]
 
 still_open = [
@@ -625,7 +625,7 @@ page('architecture.body.html', ROOT / 'site/architecture.html', {
     'BUILD': chain('bf', 'Build map: plug-ins with CMake, web page with shell scripts', build_flow),
     'TESTS': gaps([f'<b>{E(a)}</b> <span>· {E(b)}</span>' for a, b in tests]),
     'STATE': statefig(),
-    'HANDOFF': ''.join(f'<div class="uitem"><div class="num">{i+1}</div><div><h3>{E(t)}</h3><div class="ifno">Matches. STRUCTURE {C(R("plugins/STRUCTURE.md", line))} · code {d}</div></div></div>' for i, (t, line, d) in enumerate(handoff)),
+    'HANDOFF': ''.join(f'<div class="uitem"><div class="num">{i+1}</div><div><h3>{E(t)}</h3><div class="ifno">Matches. STRUCTURE {C(R("docs/STRUCTURE.md", line))} · code {d}</div></div></div>' for i, (t, line, d) in enumerate(handoff)),
     'DONE': gaps(done),
     'OPEN': gaps(still_open),
 })
@@ -633,12 +633,12 @@ page('architecture.body.html', ROOT / 'site/architecture.html', {
 # =============================== PRINCIPLES PAGE ===============================
 layers_fig = [
     dict(t=['A plug-in folder'], s=['its engine shim, its table, its Config,', 'its Plugin.cpp hooks, ExportParams.cpp'],
-         ref=R('plugins/STRUCTURE.md', '| `*Config.h` |')),
+         ref=R('docs/STRUCTURE.md', '| `*Config.h` |')),
     dict(a='uses', tag='core/', t=[], s=[], k='grp',
          c=[dict(t=['core/vst'], s=['the VST3 side: NotePlugin, parameters, state']),
             dict(t=['core/engine'], s=['rate adapters, modulation, smoothing, Mix,', 'two outputs, shared rows · no VST3']),
             dict(t=['core/params'], s=['the table format, PluginInfo, JSON export', 'no VST3'])],
-         ref=R('plugins/STRUCTURE.md', '### Layers: who may use whom')),
+         ref=R('docs/STRUCTURE.md', '### Layers')),
     dict(k='up', a='uses', t=['Upstream, never edited'], s=['Mutable’s DSP, SpeexDSP, the VST3 SDK']),
 ]
 
@@ -673,26 +673,24 @@ rules_code = [
     ('The site', 'edit index.html in place, never regenerate it; Herbarium tokens; light only for now; Impeccable on site pages only.'),
 ]
 rules_process = [
-    ('Decisions', 'the owner’s words, verbatim and dated, at the bottom of design/owner.md first; then the spec or STANDARDS.md; then logged.'),
+    ('Decisions', 'the owner’s words, verbatim and dated, in docs/DECISIONS.md first; then the plug-in’s guide or STANDARDS.md; then logged.'),
     ('The bit-identity gate', 'a refactor of plugins/ or web/ lands only when both harnesses report identical to the 3051426 baseline.'),
     ('Generated pages', 'a change to the code updates this site’s architecture and principles pages through their generator, or logs them as out of date.'),
     ('Parallel work', 'one git worktree and branch per builder, own ports and temp folders, then an integration branch.'),
-    ('Keep records as you go', 'what landed → LOG.md; a new rule → STANDARDS.md; a new command → BUILDING.md; a problem found → BACKLOG.md; a review’s report → docs/reviews/. Same commit as the work.'),
+    ('Keep records as you go', 'what landed → LOG.md; a new rule → STANDARDS.md; a new command → BUILDING.md; a problem found → BACKLOG.md; a review’s report → archive/docs/reviews/. Same commit as the work.'),
     ('Commits', 'as the owner, no AI attribution.'),
     ('Landing and publishing', 'once reviewed, agents merge to main, push and publish the site without asking; they wait only for what needs the owner’s answer. NOTES.md files never go on the site.'),
 ]
 def rulelist(rs):
     return gaps([f'<b>{E(a)}</b> <span>· {E(b)}</span>' for a, b in rs])
 pr_ev = [
-    ('Layout and layers', R('plugins/STRUCTURE.md', '## The layout')), ('Five files per folder', R('plugins/STRUCTURE.md', '**In a plug-in folder:**')),
-    ('Adding a plug-in, end to end', R('plugins/STRUCTURE.md', '## Adding a plug-in')), ('Pattern: two different outputs', R('plugins/STRUCTURE.md', '### Two different outputs')), ('What never changes', R('plugins/STRUCTURE.md', '## What never changes')),
-    ('Standards: code', R('docs/STANDARDS.md', '## 5. Code')), ('Standards: web and site', R('docs/STANDARDS.md', '## 6. The web build and the site')),
-    ('Standards: records', R('docs/STANDARDS.md', '## 8. Commits, records, landing')),
-    ('Process: team process is the skill’s', R('docs/PROCESS.md', 'currently **design-buds**')), ('Process: owner decisions', R('docs/PROCESS.md', '### Owner decisions')),
-    ('Process: parallel builders', R('docs/PROCESS.md', '### Parallel builders')), ('Process: bit-identity gate', R('docs/PROCESS.md', '### The bit-identity gate')),
-    ('Process: landing and publishing', R('docs/PROCESS.md', '### Landing and publishing')),
-    ('Process: keeping records', R('docs/PROCESS.md', '### Keeping records as you go (every agent)')),
-    ('Owner’s words on process docs', R('docs/PROCESS.md', 'Let’s just not pull in rules that would have a conflict like that')),
+    ('Layout and layers', R('docs/STRUCTURE.md', '## Where things live')), ('Five files per folder', R('docs/STRUCTURE.md', '### A plug-in folder')),
+    ('Adding a plug-in, end to end', R('docs/STRUCTURE.md', '## Adding a plug-in')), ('Pattern: two different outputs', R('docs/STANDARDS.md', '## Two different outputs')), ('What never changes', R('docs/STANDARDS.md', '## What never changes')),
+    ('Rules: which settings belong', R('docs/STANDARDS.md', '## Which settings belong')), ('Rules: knob order', R('docs/STANDARDS.md', '## Knob order')), ('Rules: the website', R('docs/STANDARDS.md', '## The website')),
+    ('Checks before anything lands', R('docs/STANDARDS.md', '## Checks before anything lands')), ('A change that shouldn’t change anything', R('docs/STANDARDS.md', "### A change that shouldn't change anything")),
+    ('When Adam decides something', R('docs/STANDARDS.md', '### When Adam decides something')), ('Reviews', R('docs/STANDARDS.md', '### Reviews happen on a fixed commit')),
+    ('Several builders at once', R('docs/STANDARDS.md', '### Several builders at once')), ('Landing and publishing', R('docs/STANDARDS.md', '### Landing and publishing')),
+    ('Keeping records', R('docs/STANDARDS.md', '### Keeping records')),
     ('Fresh-clone build steps', R('docs/BUILDING.md', '## Everything in one go')),
 ]
 page('principles.body.html', ROOT / 'site/principles.html', {

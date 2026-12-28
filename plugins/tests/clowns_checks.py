@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""End-to-end checks of Clowns and Clowns FX as a host uses them (design/clowns/spec.md).
+"""End-to-end checks of Clowns and Clowns FX as a host uses them (archive/design/clowns/spec.md).
 
     python3 -I tests/clowns_checks.py <build dir>
 

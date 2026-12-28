@@ -2,7 +2,7 @@
 //
 // Clowns: the Clouds module with its panel, jacks and buttons, played by knobs and MIDI. The sound
 // is the module's firmware (ClownsFirmware.h); this is what the firmware's cv_scaler.cc and ui.cc do
-// around it, once per block of 32 samples at 32 kHz, as design/clowns/spec.md describes:
+// around it, once per block of 32 samples at 32 kHz, as docs/CLOWNS.md describes:
 //
 //   module                          Clowns                       Clowns FX
 //   IN jacks                        unpatched: input noise       host audio x In Gain + input noise

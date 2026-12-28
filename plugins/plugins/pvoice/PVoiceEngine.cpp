@@ -207,7 +207,7 @@ void Engine::applyAction(const lab::mi::VoiceAction &action)
     v.pitch = static_cast<float>(action.pitch);
     v.velocity = action.velocity;
     // Glide: Mono and Legato only, from the pitch the voice is sounding, never out of silence.
-    // Linear in semitones, taking Glide seconds whatever the interval (builder's choice, NOTES.md).
+    // Linear in semitones, taking Glide seconds whatever the interval (builder's choice, archive/plugins/NOTES.md).
     if (allocator_.activeVoices() == 1 && glideSeconds > 0.f && !silent) {
         v.glideBlocks = std::max(1, static_cast<int>(glideSeconds * kBlocksPerSecond));
         v.glideStep = (v.pitch - v.glidePitch) / static_cast<float>(v.glideBlocks);
@@ -316,7 +316,7 @@ void Engine::render(float *left, float *right)
             continue;
 
         // How far velocity reaches LEVEL: 0 % -> always full level, 100 % -> level = velocity.
-        // (Builder's mapping; the spec fixes only the end points' meaning. NOTES.md.)
+        // (Builder's mapping; the spec fixes only the end points' meaning. archive/plugins/NOTES.md.)
         const float level = (1.f - velocityAmount) + velocityAmount * v.velocity;
 
         const float pressureTarget = std::max(v.polyPressure, channelPressure_);
@@ -454,7 +454,7 @@ void Engine::render(float *left, float *right)
         else if (mode == kModeAdsr)
             m.level = adsr * level;   // the LPG opens and closes with the ADSR; accent follows LEVEL
         if (levelJack) {
-            // Gating rule (NOTES.md): the source scales the Mode's own LEVEL (Ping: the pulse at each
+            // Gating rule (archive/plugins/NOTES.md): the source scales the Mode's own LEVEL (Ping: the pulse at each
             // hit; Gate: velocity level while held; ADSR: ADSR x velocity level; Drone: 1, the
             // plug-in's start/stop fade does the gating). So it moves the volume only while a
             // note sounds; notes still start and stop it. Gain = 1 - |Amt| x (1 - u), u = the

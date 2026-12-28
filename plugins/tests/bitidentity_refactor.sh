@@ -211,7 +211,7 @@ done
 # ---------------------------------------------------------------- 2. the corpus
 # One case per line: id build plugin [env:VAR=value ...] vst3render options...
 # build: always std. Values are VST3 normalized values (row index = parameter ID; see the
-# *Params.h tables and design/params-spec.md). @IN@ is the inputs dir.
+# *Params.h tables and archive/design/params-spec.md). @IN@ is the inputs dir.
 python3 -I - > "$OUT/cases.txt" <<'EOF'
 import math
 cases = []

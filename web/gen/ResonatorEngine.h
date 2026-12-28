@@ -3,7 +3,7 @@
 // Host for the unmodified rings::Part / rings::StringSynthPart / rings::Strummer at 48 kHz in
 // blocks of 24 samples, fed the way the firmware feeds them (rings/rings.cc FillBuffer,
 // rings/cv_scaler.cc CvScaler::Read), with MIDI in place of the CV and trigger inputs as
-// design/params-spec.md v1 describes. One Part, as on the module: Polyphony is Rings' own.
+// docs/PLATES-AND-FRINGS.md describes. One Part, as on the module: Polyphony is Rings' own.
 //
 //   module                                   Frings (instrument)           Frings FX (effect)
 //   IN jack                                  unpatched: internal exciter   host audio, mono, noise gate

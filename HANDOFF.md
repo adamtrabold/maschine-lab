@@ -1,35 +1,25 @@
-# maschine-lab: handoff (updated 2026-12-27)
+# Now and next (updated 2026-12-27)
 
-One page: where things stand and what's next. What to read for a task: the table in `CLAUDE.md`. Keep it to a page: replace lines, don't add to them; what's done goes in `docs/LOG.md`.
+All seven plug-ins are built, reviewed, playable on the website, and working on Adam's Maschine+. The finished versions are in `dist/`.
 
-Playable site: https://adamtrabold.github.io/maschine-lab/ (the `gh-pages` branch)
+## What we don't know yet
 
-## Where things stand
+These need Adam's Maschine+. How to test each one is in [INSTALL.md](INSTALL.md).
 
-- **Seven plug-ins for the Maschine+ (OS 2.4 Custom VSTs), all built, reviewed, on the site and working on Adam's Maschine+** (his word, 2026-12-26: "everything is tested and working"): Plates, Frings, Frings FX, Beans, Beans FX, Clowns, Clowns FX. What each one is, and its stage: `README.md`.
-- **All work is on `main`;** no other work branch is open. The current builds are in `dist/`.
-- **Specs:** `design/params-spec.md` v1.9.1 (Plates, Frings, Frings FX), `design/beads/spec.md` v1.3 (Beans), `design/clowns/spec.md` (Clowns).
+- **Do pads and the touch strip reach an effect?** This matters most: it decides what the strip can do in the FX versions. What we know so far is in [STRUCTURE.md](docs/STRUCTURE.md).
+- **Does a frozen Beans sound come back** after you save, close and reopen a project? It has to.
+- Is pad pressure separate for each note, or one value for all of them?
+- Does the screen update one knob's text when another knob changes it?
+- How hard do they work the processor, do they follow the tempo, can Macros reach knobs past page 1, which note does pad 1 send, and does PLAY or STOP cut off a ringing Frings note?
 
-## Not known yet, from the device
+## What's next
 
-Knob pages are answered: every plug-in shows more than one (2026-12-26). Adam hasn't given an answer to these; how to test them is in `INSTALL.md` (the strip into an effect: only for Clowns FX there):
+1. **The website as the project's design system.** Five concepts are sketched on the branch `site/design-system`. The strongest is E: seven playable pads first, then Compare, Rules and How it's built. Adam hasn't picked one yet.
+2. **The touch strip.** Adam wants to go deep on it. It starts with a design pass with him.
+3. **Saving presets,** and later seeing them in the Maschine+ browser. This also starts with a design pass with him.
 
-- Do pads (MIDI) and the touch strip reach an **effect**? The biggest one.
-- Does a **frozen Beans** sound come back after save, close and reopen? He requires it.
-- Pad pressure: per note, or one value for all?
-- Does the screen redraw one knob's text when another knob changes it?
-- CPU on the Atom, tempo sync, Macros past page 1, pad 1's note number, and whether PLAY / STOP cuts Frings' tails.
+Ask Adam before starting 2 or 3: he has called both "next" and hasn't said which comes first.
 
-## Next jobs
-
-He put presets next on 2026-12-21 and the touch strip next on 2026-12-26, and hasn't said which comes first. Ask him before starting either.
-
-1. **The touch strip.** He wants to go deep on it. It starts with a design pass with him. The first question above decides what an effect can do; what's known so far, and a quick test: `design/clouds/strip-and-pads.md`.
-2. **A way to save presets,** then presets in the Maschine+ browser: `docs/BACKLOG.md` 60. Starts with a design pass with him.
-3. **Docs and site.** Plan agreed 2026-12-27, steps 1–3 done (this page, the `CLAUDE.md` table, facts corrected). Left: `docs/BACKLOG.md` 95 (the docs) and 96 (the site as the project's design system, a design loop).
-
-**Parked by Adam:** a desktop VST, dark mode for the site, a Frings FX bypass, knob reset to default. Freezing names and class IDs was parked until he'd tested; he has, so it can be asked (`docs/BACKLOG.md` 26). Loading your own DX7 banks or wavetables: "no".
-
-## Prompt to paste into a new session
+## To start a new session
 
 > Attach and clone my repo adamtrabold/maschine-lab. Read CLAUDE.md, then HANDOFF.md, and nothing else yet. You're the orchestrator, working as my design-buds skill describes, and you make no design calls yourself. Tell me in 3 lines where things stand and what you need from me.

@@ -2,7 +2,7 @@
 #
 # Plates and Frings: Mutable Instruments' Plaits and Rings (unmodified upstream DSP) as VST3 plug-ins for Maschine+.
 # Built on NI's Maschine+ SDK example project (cmake/, core/dsp, core/vst, tools/vst3render: MIT, inMusic NI
-# GmbH), with the Mutable code compiled from third_party/eurorack. See NOTES.md and LICENSES.md.
+# GmbH), with the Mutable code compiled from third_party/eurorack. See archive/plugins/NOTES.md and LICENSES.md.
 
 cmake_minimum_required(VERSION 3.25)
 project(MutableForMaschinePlus VERSION 0.1.0 LANGUAGES C CXX)

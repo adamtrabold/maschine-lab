@@ -27,7 +27,7 @@ public:
     }
     static int16_t GetSample() { return static_cast<int16_t>(GetWord() >> 16); }
     /// Below 1. Upstream's rounds 128 of the 4294967296 words up to exactly 1, which on one setting reads
-    /// past a table (design/beads/tech.md, "Faults to guard").
+    /// past a table (archive/design/beads/tech.md, "Faults to guard").
     static float GetFloat()
     {
         const float x = static_cast<float>(GetWord()) / 4294967296.0f;

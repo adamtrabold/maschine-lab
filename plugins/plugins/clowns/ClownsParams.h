@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The parameter tables of Clowns and Clowns FX: design/clowns/spec.md section 1, rows in its order.
+// The parameter tables of Clowns and Clowns FX: docs/CLOWNS.md, rows in its order.
 // Row index = VST3 parameter ID = what saved projects refer to: append rows, never reorder.
 // Later additions go after the last row, off by default.
 
@@ -156,7 +156,7 @@ static_assert(lab::params::isValidDisplayOrder(std::span<const uint32_t>(kInstru
 static_assert(lab::params::isValidDisplayOrder(std::span<const uint32_t>(kEffectDisplayOrder.data(), kNumEffectParams),
                                                kNumEffectParams));
 
-/// Texts that follow the Mode (spec section 1): true if this knob has one there. `value`: plain.
+/// Texts that follow the Mode (archive/design/clowns/spec.md section 1): true if this knob has one there. `value`: plain.
 inline bool formatForMode(int32_t role, int mode, float value, char *text, size_t size)
 {
     const int percent = static_cast<int>(std::lround(value * 100.f));

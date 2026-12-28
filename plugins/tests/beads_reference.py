@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Beans and Beans FX against the module's own sound code (design/beads/spec.md, checks 1 to 3):
+"""Beans and Beans FX against the module's own sound code (archive/design/beads/spec.md, checks 1 to 3):
 
     python3 -I tests/beads_reference.py [build folder, default out/maschine-plus]
 

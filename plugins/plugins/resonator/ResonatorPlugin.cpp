@@ -92,7 +92,7 @@ protected:
             const float s = static_cast<float>(lab::params::toPlain(kInfo.params[kStructureId], value));
             const int chord = std::clamp(static_cast<int>(s * 10.f + 0.5f), 0, 10);   // cv_scaler.cc, no hysteresis
             // Sym Chord: part.cc's tables for polyphony 1 and 2 are these chords; for 3 and 4 they
-            // are two-note intervals with no names in the source, so those show % (NOTES.md).
+            // are two-note intervals with no names in the source, so those show % (archive/plugins/NOTES.md).
             if ((model == 4 && polyphony <= 2) || model >= 6) {
                 snprintf(text, size, "%s", kChordNames[chord]);
                 return true;

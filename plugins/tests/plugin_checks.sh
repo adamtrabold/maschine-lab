@@ -383,7 +383,7 @@ PY
     done
 done
 echo "  (all present at their pitches; the level difference is the measured cost of striking within"
-echo "   0.19 ms instead of 20 ms, NOT checked against 1 dB here: see NOTES.md, B2, and"
+echo "   0.19 ms instead of 20 ms, NOT checked against 1 dB here: see archive/plugins/NOTES.md, B2, and"
 echo "   tests/chord_spacing_variant.sh for the 3 ms build that meets it)"
 "$R" --rate 44100 --out "$T/ct.wav" --seconds 1.5 --plugin "$RR" --params "0=0,5=$(n 1/3),8=1" --notes "48:0.1:1:1,55:0.1:1:1,64:0.1:1:1" >/dev/null
 echo "  Polyphony 2, three notes together (more notes than voices): $(py "$TOOLS/notelevels.py" "$T/ct.wav" 0.2 1.2 48 55 64 | awk '{printf "%s: %s dB  ", $1, $2}')"
@@ -794,7 +794,7 @@ mkdir -p "$T/outputs"
 py "$here/tests/outputs_check.py" "$B" "$T/outputs" > "$T/outputs.log" 2>&1 || fail "outputs checks (tests/outputs_check.py)"
 grep -v '^   ok ' "$T/outputs.log"; echo "$(grep -c '^   ok ' "$T/outputs.log") checks ok (the full list: tests/outputs_check.py)"
 
-echo "## 21. Beans and Beans FX (design/beads/spec.md, acceptance checks)"
+echo "## 21. Beans and Beans FX (archive/design/beads/spec.md, acceptance checks)"
 BI=$V/Beans.vst3; BX=$V/BeansFX.vst3
 echo "-- 21a. Against upstream's own sound, sample by sample"
 py "$here/tests/beads_reference.py" "$B" || fail "Beans differs from upstream"

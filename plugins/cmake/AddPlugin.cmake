@@ -5,7 +5,7 @@
 #    (core/vst/exports.map), so its statically linked C++ runtime stays private to it;
 #  - extra libraries per plug-in (LIBS).
 # Modified 2026-12-21: the shared core moved to core/ (lab::dsp, lab::params, lab::engine, lab::vst);
-#  lab_add_param_export (STRUCTURE.md).
+#  lab_add_param_export (docs/STRUCTURE.md).
 # Modified 2026-12-21: warnings from lab_target_warnings (LabWarnings.cmake), also on the export
 #  programs.
 

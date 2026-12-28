@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Patching (design/params-spec.md v1.4, "Jacks", "ADSR", "Note source"; design/modulation.md A):
+// Patching (docs/PLATES-AND-FRINGS.md, "Jacks", "ADSR", "Note source"; archive/design/modulation.md A):
 // a jack per real CV input of the module, with its own source, amount, LFO shape and LFO rate;
 // a built-in ADSR; Note as a source; the FX's input follower.
 //

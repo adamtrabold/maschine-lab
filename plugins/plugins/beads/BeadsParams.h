@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The parameter tables of Beans FX and Beans: design/beads/spec.md v1, rows in the spec's order, which is
+// The parameter tables of Beans FX and Beans: docs/BEANS.md, rows in the spec's order, which is
 // also the order of the knob pages. The two share their positions wherever the control is the same.
 // Row index = VST3 parameter ID = what saved projects refer to: append rows, never reorder.
 

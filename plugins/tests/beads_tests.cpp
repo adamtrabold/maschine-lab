@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Beans and Beans FX as a host sees them: loads the built plug-ins and checks design/beads/spec.md's
+// Beans and Beans FX as a host sees them: loads the built plug-ins and checks archive/design/beads/spec.md's
 // acceptance list. The numbers are that list's. (Against upstream's own sound: tests/beads_reference.py.)
 //
 //   beads_tests <Beans.vst3> <BeansFX.vst3> [quick|sweep] [only this number]

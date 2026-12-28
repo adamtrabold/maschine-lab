@@ -1,20 +1,45 @@
 # maschine-lab
 
-Mutable Instruments modules as Linux VST3 plug-ins for the Maschine+ (OS 2.4 Custom VSTs), built by agents from the unmodified, MIT-licensed upstream DSP.
+Seven plug-ins that put Mutable Instruments modules on the Maschine+, built from Mutable's own open-source code. [Play them in your browser](https://adamtrabold.github.io/maschine-lab/).
 
-## The plug-ins
+| Plug-in | What it is | Type | Guide |
+|---|---|---|---|
+| **Plates** | [Plaits](https://github.com/pichenettes/eurorack/tree/master/plaits) | instrument | [Plates and Frings](docs/PLATES-AND-FRINGS.md) |
+| **Frings** | [Rings](https://github.com/pichenettes/eurorack/tree/master/rings) | instrument | [Plates and Frings](docs/PLATES-AND-FRINGS.md) |
+| **Frings FX** | Rings, processing your sound | effect | [Plates and Frings](docs/PLATES-AND-FRINGS.md) |
+| **Beans** | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads), as a synth | instrument | [Beans](docs/BEANS.md) |
+| **Beans FX** | Beads, processing your sound | effect | [Beans](docs/BEANS.md) |
+| **Clowns** | the tuned strings from [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds) with the Parasites firmware, played from the pads | instrument | [Clowns](docs/CLOWNS.md) |
+| **Clowns FX** | Clouds, processing your sound | effect | [Clowns](docs/CLOWNS.md) |
 
-| Plug-in | Replicates | Type |
-|---|---|---|
-| **Plates** | [Plaits](https://github.com/pichenettes/eurorack/tree/master/plaits) | instrument |
-| **Frings** | [Rings](https://github.com/pichenettes/eurorack/tree/master/rings) | instrument |
-| **Frings FX** | [Rings](https://github.com/pichenettes/eurorack/tree/master/rings), processing your sound | effect |
-| **Beans** | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads), as a synth | instrument |
-| **Beans FX** | [Beads](https://github.com/pichenettes/eurorack/tree/master/beads), processing your sound | effect |
-| **Clowns** | Resonestor, the tuned strings of [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds) with the Parasites firmware, played from the pads | instrument |
-| **Clowns FX** | [Clouds](https://github.com/pichenettes/eurorack/tree/master/clouds), processing your sound | effect |
+## Find your way
 
-The original modules are by Émilie Gillet / Mutable Instruments.
+**Using them**
+- [Install them on a Maschine+](INSTALL.md)
+
+**Where things stand**
+- [Now and next](HANDOFF.md)
+- [Open problems and ideas](docs/BACKLOG.md)
+- [What changed](docs/LOG.md)
+- [What Adam decided, in his words](docs/DECISIONS.md)
+
+**Making them**
+- [The rules](docs/STANDARDS.md): which knobs belong, where they go, what never changes
+- [How the code fits together](docs/STRUCTURE.md), and what the Maschine+ can and can't do
+- [How to build, check and publish](docs/BUILDING.md)
+
+**For agents:** start with [CLAUDE.md](CLAUDE.md). [House rules](docs/HOUSE-RULES.md) apply to all of Adam's projects.
+
+## Folders
+
+| Folder | What's in it |
+|---|---|
+| `docs/` | everything written, apart from the pages at the top level |
+| `plugins/` | the plug-ins' code |
+| `web/` | builds the same code for the browser |
+| `site/` | the website |
+| `dist/` | the finished plug-ins, ready to copy to an SD card |
+| `archive/` | old notes, reviews, sketches and earlier versions of these docs. Nothing in it is current |
 
 ## Status
 
@@ -28,26 +53,6 @@ The original modules are by Émilie Gillet / Mutable Instruments.
 | **Clowns** | ✓ | ✓ | ✓ | ✓ | ✓ |
 | **Clowns FX** | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-Updated 2026-12-26. ✓ done · – not started. "Works on Maschine+" is ticked only when Adam says so;
-the detailed device tests are in [`INSTALL.md`](INSTALL.md). Every agent keeps this table true as it
-works ([`docs/PROCESS.md`](docs/PROCESS.md), "Keeping records").
+Updated 2026-12-27. "Works on Maschine+" is ticked only when Adam says so.
 
-## Start here
-
-**Agents:** [`CLAUDE.md`](CLAUDE.md), then [`HANDOFF.md`](HANDOFF.md) (where things stand, what's next). `CLAUDE.md` has a table of what to read for each kind of task.
-
-**People:** play it on [the site](https://adamtrabold.github.io/maschine-lab/), or put it on a Maschine+ with [`INSTALL.md`](INSTALL.md).
-
-On the site, generated from these files: the rules and way of working in short,
-[`site/principles.html`](site/principles.html), and how the code fits together,
-[`site/architecture.html`](site/architecture.html).
-
-Also:
-- `docs/` — how to build, the standards, the process, the log and the backlog
-- `design/` — the specs and the owner's decisions
-- `research/` — earlier spikes (Reaktor route, now replaced)
-- `site/` — the playable visual model (GitHub Pages): https://adamtrabold.github.io/maschine-lab/
-- `plugins/` — plug-in source (run `plugins/fetch_third_party.sh` first); `dist/` — built plug-ins; `INSTALL.md` — how to install and test on the Maschine+
-- `web/` — the browser build of the engines
-
-Not affiliated with or endorsed by Mutable Instruments or Native Instruments. DSP code © Emilie Gillet, MIT licence.
+The original modules are by Émilie Gillet / Mutable Instruments. This project isn't affiliated with or endorsed by Mutable Instruments or Native Instruments. DSP code © Emilie Gillet, MIT licence; all licences: [plugins/LICENSES.md](plugins/LICENSES.md).

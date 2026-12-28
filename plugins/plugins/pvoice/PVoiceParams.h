@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// The parameter table of Plates: design/params-spec.md v1.5, section 1.
+// The parameter table of Plates: docs/PLATES-AND-FRINGS.md.
 // IDs 0-21 are the v1.3 knobs, unchanged; 22-52 are new in v1.4 (49-52: the Level jack); then Spread (v1.7): 53.
 // The knob pages follow kDisplayOrder (spec page order), not the IDs.
 // Row index = VST3 parameter ID = what saved projects refer to: append rows, never reorder.
@@ -92,7 +92,7 @@ inline const auto kParams = lab::params::concat(
 );
 static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(kParams)>> == kNumParams);
 
-// Knob pages: what Maschine+ shows, 8 per page, by the knob-order rules (docs/STANDARDS.md §4; spec v1.9).
+// Knob pages: what Maschine+ shows, 8 per page, by the knob-order rules (docs/STANDARDS.md).
 // Row = ID never changes; only this order does. The jacks follow page 1's order (Model drives Engine), then
 // the inputs without a knob there. Out > Aux sits by Spread at the end of the last page.
 inline constexpr uint32_t kDisplayOrder[] = {

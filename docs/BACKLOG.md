@@ -1,388 +1,227 @@
 # Backlog
 
-Every known problem outside the work at hand, in one place (`CLAUDE.md` rule 6; owner,
-2026-12-21: asked to start `docs/BACKLOG.md` → "Yes, start it (Recommended)"). Three kinds:
-**Bugs** (something broken, with how to reproduce it), **Open tasks** (something that needs
-doing, with why), **Next up** (what the owner might want next). Each item says where it came
-from.
+Every open problem, question and idea that nobody is working on yet. Finished items are removed; the old list, with everything closed, is in [archive/docs/BACKLOG.md](../archive/docs/BACKLOG.md).
 
-**How to use it.** Add an item when you find a problem you're not fixing in your task; don't fix
-it in passing. When an item is fixed, strike it through and add the commit (`~~…~~ fixed,
-abc1234`); move it to "Done" at the next tidy-up. Items marked *design call* or *owner* are
-decisions for the owner, not for an agent: flag them, don't decide them. Numbers are stable
-labels for this file only; don't reuse a number.
+- [Decisions for Adam](#decisions-for-adam)
+- [Bugs](#bugs)
+- [Things to check on the Maschine+](#things-to-check-on-the-maschine)
+- [Code and tools](#code-and-tools)
+- [Site](#site)
+- [Parked](#parked)
+- [Ideas](#ideas)
 
-Sources, short names (every one can be opened from a clone): `pN` = `plugins/NOTES.md` "Backlog"
-(history) · `w` = `web/NOTES.md` "Backlog"/"Known gaps" (history) · `HO` = the first `HANDOFF.md`
-(`git show 3051426:HANDOFF.md`) · `R1`…`R4` = `plugins/REVIEW*.md` · `core`, `int`, `map` = the
-`docs/LOG.md` entries "Shared core for the plug-ins", "Integration of the refactor branches" and
-"Architecture page; Impeccable for the site" (the builders' hand-backs themselves weren't
-committed) · `docs` = found running `docs/BUILDING.md` from a fresh clone · `final A/B/C` = the
-three fresh reviews of `refactor/integrate` on 2026-12-21 (A native, B web and site, C docs),
-recorded in the `docs/LOG.md` entries "Code: final-review fixes" and "Docs: final-review fixes"
-(the review reports weren't committed; from now on they are, `docs/PROCESS.md`) · `spike` =
-`research/spike-summary-2026-11-11.md`.
+**Adding to it.** If you find a problem you aren't fixing now, add it here with the next free number (119). Remove an item when it's fixed. Never reuse or change a number, because code and other docs point to them. Agents don't settle anything under "Decisions for Adam".
 
-Started 2026-12-21 from a draft kept outside the repo during the refactor (state: `refactor/integrate`
-at edb3122 plus this round's fixes).
+## Decisions for Adam
+
+### How the plug-ins sound and behave
+
+**108. Chiptune on Plates never stops.** With the default Timbre Env (0 %), the note keeps sounding after you let go, in Ping, Gate and ADSR. The module's code does this too. Keep it, or change it?
+
+**109. Speech on Plates is almost silent at its defaults.** You hear a 10 ms click, then nothing. Its volume follows the note's level, and Ping sends only a very short pulse. Keep it, or change it?
+
+**107. Two Plates sounds die away in Drone.** They are five of the 32 patches in 6-Op FM 2 (17, 26, 27, 28 and 32; the default lands on 17), and Speech with Morph at 100 %. The module does the same.
+
+**30. Velocity does nothing on Frings' Peace models when Vel Target is Strike.** Strike clicks into the audio input, and those models ignore the input.
+
+**99. Clowns FX drones can go over full scale.** With nothing coming in, Density 20 % and Feedback 100 % in Granular peak at +5.0 dBFS at 44.1 kHz. The module does this too. The website turns it down; should the plug-in?
+
+**105. Clowns plays an octave low in both lo-fi qualities.** The module does this, because it runs at half the rate there. It's odd on an instrument with pads.
+
+**101. Clowns FX's Freeze knob still says On after the sound is wiped.** Changing Quality, or going into or out of Spectral, Oliverb or Resonestor, empties the memory. Nothing is held until you turn Freeze off and on again. The website says so; the Maschine+ can't.
+
+**116. Beans and Clowns treat an empty Freeze differently.** If a project has no recording to load, Beans turns Freeze off and Clowns leaves it on with nothing held. Pick one. They also load recordings with separate code, which can stay separate.
+
+**27. Plates is quiet.** One note peaks around −20 dBFS, which leaves room for eight voices. It's hard to hear on a phone.
+
+**28. Plates can go over full scale when the host isn't running at 48 kHz.** Converting the rate can push peaks up to 1.49 times full scale, at 88.2 kHz with random settings. This isn't a bug; the level is Adam's call.
+
+**68. Two blended outputs on Plates can also go over full scale.** Matching the volume of a blend adds up to 5.7 dB, and Plates has no Clip switch. It takes several loud voices at once. Adam chose to have no limit on the peaks.
+
+**32. In Plates' ADSR mode, Decay at its default 50 % hides Env Rel.** The sound's own tail is longer than the release. A lower Decay could be suggested for that mode.
+
+**34. Chords share one set of patching values.** When several notes start at the same moment, they all use the first note's jack values.
+
+**36. Choices the builder made where the design was silent.** Confirm or change them: how Velocity scales, how Glide moves, the strength of the Strike click, where Frings' drone strings sit, and others. The lists are under "Builder choices" in [archive/plugins/NOTES.md](../archive/plugins/NOTES.md).
+
+### Names and order
+
+**93. Where knobs still break the naming and order rules.** The rules are in [STANDARDS.md](STANDARDS.md).
+
+- **Order:** on Clowns and Clowns FX, patching starts on page 3 with Blend.
+- **Two names for one thing:** V/Oct on Clowns is Key/Fixed elsewhere. In Gain on Clowns FX is Input Gain elsewhere. A jack's LFO shape is "LFO" on Beans and "Shape" elsewhere.
+- **One name for two things:** Spread (Clowns and the others), Position (Frings and Clowns), Dry/Wet (a plain mix on the effects, something else on Beans and Clowns), and Feedback in Resonestor.
+
+Changing the order is safe for saved projects.
+
+**106. Tune means two things.** On Plates it transposes. On Frings it moves only the drone strings, and does nothing on Modal. Adam wants it to work like the module, so the question is only whether to rename it.
+
+**26. Fix the names and IDs for good.** Before sharing the plug-ins, freeze their names, IDs and knob order, so other people's projects keep opening. This was waiting for the device test, and all seven now work.
+
+**29. Where Frings FX sits in the menu.** It's filed as `Fx|Modulation`. `Fx|Filter` or `Fx|Reverb` might fit better. Check first whether the Maschine+ sorts by this.
+
+**35. Sym Chord shows a % at Polyphony 3 and 4.** Mutable never named those chords, so names would be ours.
+
+### Other
+
+**84. Two choices on the Beans page.** The newest sound is on the left of the diagram. Freeze sits beside the diagram, and could also sit by the pads. Both stay as they are until Adam says otherwise.
+
+**98. Two house rules don't match this repo.** REC-3 says to read all of `docs/` before working; here agents read only what the task needs. TALK-2 points to a line of an old `HANDOFF.md`. Change them in adamtrabold/housekeeping?
+
+**102. Tell Mutable about a bug?** Stretch has been silent in the published Clouds code since March 2023. A merge removed two copies of a line (`done_ = false;` in `clouds/dsp/window.h`) instead of one. Ours works, because we put it back.
 
 ## Bugs
 
-3. **Page scrolls sideways on phones by 3 px.** Serve `site/`, run `node web/tools/smoke.js`:
-   `phone scroll [ 393, 390 ]` (scrollWidth 393 at 390 px wide). Pre-existing at 3051426. An
-   exception to STANDARDS §6 "no horizontal scroll" until fixed; the fix is a page change, so it
-   goes through the page checks and the owner. (map; docs; final C)
-3b. **Frings FX Vel Target: page and worklet disagree.** `ROLEDEF` in `site/index.html` sets it to
-   2, `NO_KNOB` in `site/engine-worklet.js` to 0. Inaudible today: the effect forces Vel Target
-   off. Fixed for good by item 14. (int; final B)
-3c. **The page hard-depends on `site/param-tables.js`.** Delete or rename it and load the page:
-   the panel is dead. Since **bef6830** the page logs a clear console error and the worklet says
-   what it needs; whether the page should also *show* a message is a *design call*. (final B)
+### Clowns
 
-- **Clowns FX drones can go over full scale.** Granular, nothing coming in, Density 20 %, Feedback 100 %: the engine peaks at
-  -1.2 dBFS at its own 32 kHz, but +5.0 dBFS after conversion to 44.1 kHz (+4.9 at 48). Render:
-  `vst3render --rate 44100 --seconds 12 --in silence.wav --plugin ClownsFX.vst3 --params "0=0,4=0.2,9=1" --out x.wav`. The
-  clipped wave swings past its samples between them. The web page turns it down (`PageLevel`); on the Maschine+
-  it is as the module. Whether to change that is a *design call* for the owner. (2026-12-21; review 1)
-- **Clowns: a step can still follow a mode change, after the fade.** Clowns FX with a steady 110 Hz tone (level 0.3):
-  - the first change into Loop after a start or a wipe steps by up to 0.15, about 20 ms after the change. Loop
-    starts from no delay and slides to Position (`looping_sample_player.h`), as on the module. Later changes: 0.03.
-  - after a wipe, the emptied recording starts abruptly, so Granular or Spectral play that edge (0.06 to 0.09)
-    160 to 300 ms later.
-  Found while the engine was frozen for review; not changed. A longer fade would hide the first. (2026-12-21)
-- **Clowns: Freeze still says On after a wipe.** Clowns FX, Freeze On, then change Quality (or go into or out of
-  Spectral, Oliverb or Resonestor): the memory is emptied and nothing is held, as on the module, but the
-  knob can't move itself. Off and On again holds. The playground says so under the screens; the
-  Maschine+ can't. *Design call.* (spec section 7; 2026-12-21)
-- **Upstream: Stretch is silent in Mutable's published Clouds** since March 2023, at our pinned commit too.
-  Two commits (fbb53ba, 0e3756f) each removed one of two duplicate `done_ = false;` lines in
-  `clouds/dsp/window.h`, and their merge (d1d8839) lost both. We wrap the header
-  (`plugins/upstream/shim/`), so Clowns is fine. *Owner's call*: whether to report it to Mutable.
+**100. A click can follow a mode change on Clowns FX.** The first change into Loop after a start or a wipe steps by up to 0.15, about 20 ms in. After a wipe, Granular and Spectral play the recording's hard edge 160 to 300 ms later. Test with a steady 110 Hz tone. A longer fade would hide the first one.
 
-- **Upstream: three tables are read one value past their end** (AddressSanitizer): `clouds/dsp/grain.h:101`
-  (`lut_window`), Parasites `random_oscillator.h:69` (`lut_raised_cos`), `marbles/random/lag_processor.cc:79`
-  (`lut_raised_cosine`; also in Plates and Frings). 4 bytes, read only, and multiplied by 0 at that point, so
-  no audible effect is expected and none showed. Upstream code: not edited. (Clowns review 1, 2026-12-21)
-- **Stretch may splice differently from the hardware.** `clouds/dsp/correlator.cc:60` shifts by 32, which C++ leaves
-  undefined: 0 on the module's ARM chip, unshifted on x86 and WebAssembly. About 1 in 32 splice candidates. From
-  reading, not measured on ARM; `clowns_fidelity.py` can't see it. (Clowns review 1, 2026-12-21)
+**111. Clowns FX clicks in Loop each time AutoFreeze or the touch strip catches.** It measures 0.09 on a steady 0.3 tone; the module's own Freeze makes 0.15. Listen first. A short fade around the catch would hide it.
 
-- **Clowns plays an octave low in both lo-fi qualities** (key 60 plays 48.0): the module runs at half the rate with the same string
-  lengths. Kept as the module; a pad that plays the wrong octave is odd in an instrument. *Design call.* (2026-12-22)
-- **Frings' Tune and Plates' Tune are two different things with one name** (STANDARDS 4, rule 7). Plates' transposes; Frings' only moves the reference
-  string, as the module does with V/OCT patched, and does nothing on Modal. How it works stays (owner, 2026-12-22: "I want it to work like the
-  module"); whether to rename it is a *design call*. (2026-12-22)
-- **Two Plates sounds die in Drone** (STANDARDS 3b): 5 of the 32 patches of 6-Op FM 2 (17, 26, 27, 28, 32; the default Harmonics lands on 17), and
-  Speech with Morph at 100 %. As the module. *Design call.* (2026-12-22)
-- **Check Beans against STANDARDS 3b** (no setting that does nothing, owner 2026-12-22): every mode and knob, measured as Clowns' were. Plates, Frings and
-  Frings FX were checked 2026-12-22: every knob does something in some setting; what's left is the two items above.
+**112. The end of the touch strip can be almost silent on a saved Clowns FX sound.** It happened with Granular in 4s Stereo, frozen at 4.6 s: −57 dB at the very end. Freezing 0.2 s earlier or later is fine. Start with the oldest loudness values in `Firmware::loudness()`.
 
-- **Clowns FX, Loop: a click each time AutoFreeze or the strip catches** (0.09 on a steady 0.3 tone; the module's Freeze makes 0.15). Listen first; a short
-  fade around the catch would hide it. (Clowns review 4, 2026-12-22)
-- **Clowns FX: the very end of the strip can be almost silent on a saved 4 s sound.** Granular, 4s Stereo, frozen at 4.6 s: -57 dB at 100 %, -21 at 97 %;
-  frozen 0.2 s earlier or later it's fine. Look at the oldest loudness bins (`Firmware::loudness()`). (Clowns review 4, 2026-12-22)
-- **Spectral's overlap can overflow** on extreme sound: `ClownsFirmware.cpp` `overlap()`, -2147483648 + -1, as in Mutable's `stft.cc`; that sample clips to the
-  wrong side. (Clowns review 4, 2026-12-22)
-- **Clowns FX's Density text "100% random" doesn't fit its screen on a phone** (Clowns review 4). (2026-12-22)
+**113. Extreme sound can make Spectral clip the wrong way.** A sum overflows in `overlap()` in `ClownsFirmware.cpp`, as in Mutable's code. That one sample jumps to the opposite side.
 
-## Open tasks
+**104. Stretch may join its pieces differently from the hardware.** `clouds/dsp/correlator.cc` line 60 does something that works one way on the module's chip and another on ours. It affects about 1 in 32 joins. This comes from reading the code, not from measuring.
 
-- **BUILDING §8 says inexact `fidelity.py` cases are "more than 120 dB below the peak"**, but "Beans even grains, LFO > Wave, Freeze clock 2 Hz" is at -96 dB (before this change too). Fix the sentence or look at the case. (same review)
+### Beans
 
-- **`web/tools/fidelity.py` never fails**: it prints a table, and a case that sets the wrong knob only shows as a big number. A limit per case would catch it. (review of the page-1 removal, 2026-12-27)
+**77. Undo may cause a short blip while Beans is playing.** For a few milliseconds the old sound engine gets the new knob values. This was seen in the code, not heard.
 
-- **Beans and Clowns still do some things twice.** They share the saved section (`StateSection.h`) and the rate adapters. Kept
-  apart, because sharing them would change Beans or do nothing for Clowns: how a loaded recording reaches the
-  audio thread (Beans swaps in a new engine, Clowns fills a slot), and `MultiRateAdapter` (Clowns has one rate). With no
-  recording to load, Beans turns its Freeze knob Off and Clowns leaves it On, unfrozen: a *design call*. (2026-12-22)
+**78. A counter in Beans can overflow after about 12 hours.** It takes Delay with Seed patched and no clock arriving. Stop counting `sinceTick_` at `kSpacing` in `DelayGuard.h`.
 
-### Engineering
-4. **The baseline lives outside the repo** (`/home/claude/baseline-3051426`, 1.2 GB). A new
-   sandbox must rebuild 3051426 and recapture it (`docs/BUILDING.md` §7, about 5 minutes). Why:
-   the refactor gate depends on it; a durable home would save the recapture. (docs) **Gone from the
-   sandbox** since at least 2026-12-21: recapture it before the next refactor. Clowns was compared with
-   `main`'s own build instead. (Clowns review 1)
-5. **Sandbox repo is shallow** (history starts at 3051426). A clone of `/home/claude/maschine-lab`
-   works and has 3051426; a clone of a **worktree folder** (`/home/claude/wt/<name>`) may print
-   `error: Could not read …` / `fatal: Failed to traverse parents …` (`docs/BUILDING.md` §2 and
-   Known gaps 1 say to clone the repo itself). Open only as: a GitHub
-   clone is the one with full history. (docs; final C)
-7. **Engines read test hooks from the environment** (`LAB_TEST_NAN_AT_BLOCK` in
-   `ResonatorEngine.cpp`, `LAB_TEST_WANDER_SEED` in `core/engine/Wander.h`, via `getenv` at
-   construction). Why: test-only paths in shipping binaries; inert unless set (R4 round 2). (core)
-9. **`plugin_checks.sh` types ~300 parameter IDs by hand.** Why: read them by name from
-   `out/<preset>/params/*.json` so a table change can't desync the tests. A rewrite; ctest
-   already catches an ID change. (core; int; final C)
-10. **Texts the tables don't carry are typed in the page**: DX7 patch names, chord names, the FM
-    ratio table, the inspector's range texts. The page also writes some values differently from
-    the device (C♯3 vs C#3, − vs -): whether it should match is a *design call*. Why: one source
-    per fact. (core; int)
-12. **Rename the engine namespace `lab::mi` → `lab::engine`** together with
-    `web/tools/make_gen.py`, which matches `lab::mi::` lines. (core; STRUCTURE)
-13. **`web/tools/make_gen.py` anchors on three lines of `ResonatorEngine.cpp`**; it fails loudly
-    if they change. Why: brittle generator. (w)
-14. **Export the engines' role defaults with the tables**, so the page (`ROLEDEF`) and worklet
-    (`NO_KNOB`) stop listing roles by number (fixes Bug 3b). Role numbers stay append-only
-    meanwhile. (core; int)
-14a. **`web_glue.cpp` reads the voice allocator through `#define private public`**; give the
-    engines a small read-only status accessor. (int; map)
-15. **stmlib `Random` is one static shared by all instances**: a benign data race if the host runs
-    instances on parallel threads; Random Mod doesn't use it. Upstream, can't be edited. (p; HO)
-16. **`wanderSeed`'s static counter isn't thread-safe** (constructor only; benign). (R2 nit)
-17. **`kMaxParams` is 64** (`core/params/ParamTable.h`); Clowns FX uses 56, Plates 54. Why: headroom
-    for new rows. (map)
-18. **Comment merged onto one line**, `plugins/plugins/resonator/ResonatorEngine.h`
-    (`nonFiniteResets_` comment after `testNanAtBlock_`). (R4 round 2 nit)
-19. **`plugin_checks.sh` §15 no longer shows the FX Clip cutting** (the input clip leaves nothing
-    over full scale); Frings' Clip test covers the shared path. (R2 nit; R4)
-20. **Random Mod checks pass by fixing the seed**, not by making `tools/steps.py` robust. (R2 nit)
-21. **Test 17a counts strums but not their times.** (R3 nit)
-22. **Synced LFOs aren't bit-exact across host block sizes** (re-lock to song position every
-    block; −28 to −84 dB residual between 128 and 4096 frames); NOTES' "block size doesn't change
-    the output" should say so. (R3 finding 6)
-23. **Build once with NI's SDK** (`--preset maschine-plus`) if its download host becomes
-    reachable. (p; HO)
-24. **Research harness** (`src/common.h` unchecked `fread`s): not in this repo; probably obsolete.
-    (spike)
-53. **Unused shared DSP headers**: `plugins/core/dsp/OnePole.h` and `Smoother.h` are included by
-    nothing. Why: dead code in `core/` (STRUCTURE: nothing moves into core before a second user).
-    Remove, or keep with a reason. (final A)
-54. **Page tools use fixed output folders.** `web/tools/smoke.js` always writes to
-    `web/out/shots/`, and the tools default to port 8765; parallel agents in one worktree collide.
-    `docs/BUILDING.md` §8 now passes a port and folder where the tools allow it. Why: let every
-    tool take an output folder. (final C)
-55. **The generated pages' "text may be tight" notes.** `python3 web/tools/site_pages/gen.py`
-    prints 8 `note (text may be tight): …` lines: 6 `bf` (build-flow boxes), 1 `rf` and 1 `tf`
-    on the architecture page. Why: check them in the stills at 390 and 1440 px; a fix is a page change.
-    (final C)
-57. ~~**The architecture and principles pages are out of date** after `fix/code`~~ fixed, **7b1ebd2**: both
-    regenerated against 22f46ad, `DESCRIBES` bumped (docs/LOG.md, "Architecture and principles
-    pages to the final code"). (fix/docs round)
-56. ~~**The principles page restates team process.**~~ fixed, **7b1ebd2**: its Process section now points to
-    the owner's skill (design-buds) and keeps only this project's specifics, as `docs/PROCESS.md`
-    does (same LOG entry). (fix/docs round)
+**79. Two small Beans FX problems.** A delay saved unfrozen with Size between 98 and 99 % reopens as a cloud. After loading a project, the old engine (about 1 MB) stays in memory until the next save or load.
 
-74. ~~**Beads: guard three upstream faults in the future engine shim**~~ fixed on `beads/build` (`plugins/plugins/beads/DelayGuard.h`, `BeadsCore.cpp`).
-75. ~~**Site pages don't cover the Beads spike.**~~ now item 86.
+**83. Beans' Pitch can read "-0.0 st".** It happens just left of the middle. Fix the rounding in `formatPitchTravel` in `BeadsParams.h`. The website shows "+0.0 st".
 
-### Owner / design decisions waiting (flag, don't decide)
-59. ~~**Should the published site include `site/NOTES.md`?**~~ closed 2026-12-21: the owner
-    answered "Keep them off (Recommended)" (house rules Q7, `design/owner.md`); `docs/BUILDING.md`
-    §10 now leaves every `.md` in `site/` out of the publish, and the site was republished
-    without it (`docs/LOG.md`, "House rules adopted"). (final code re-review)
-25. **Frings FX has no bypass parameter** (validator note). *Parked by the owner.* (p; HO; R1)
-26. **Freeze names, class IDs and row order before sharing.** Renamed 2026-12-21 (Plates, Frings,
-    Frings FX, new class IDs); freezing was *parked until after the device test*; he has tested all
-    seven since (2026-12-26), so it can be asked. (p; HO)
-27. **Plates level**: −18 dB per voice (one voice peaks around −20 dBFS); quiet on a phone. (R1;
-    w; p)
-28. **Plates over full scale at non-48 kHz host rates** (inter-sample peaks via the resampler; up
-    to 1.49 at 88.2 k with random automation). Not a bug (R4); level is the owner's call. (R3; R4;
-    HO)
-29. **Frings FX category is `Fx|Modulation`**; `Fx|Filter` or `Fx|Reverb` might fit better. Ask
-    whether the Maschine+ sorts by it. (R1 finding 7; R2)
-30. **Velocity does nothing on the Peace models at Vel Target = Strike.** (R2 finding 3)
-31. **"Amt 50 %" means different things per jack** (curves differ per input). Designers should
-    know before writing help text. (R3 finding 4)
-32. **Mode ADSR at default Decay 50 %**: the LPG tail swamps Env Rel; a lower Decay could be
-    suggested for that mode. (R3 nit)
-33. **Spec text gaps (Pitch Hold)**: with Pitch Hold On the Note source keeps the held value;
-    turning On recalls the last MIDI pitch; old saves load as On. (R4 round 2; HO)
-34. **Chord jack values**: every note of a chord in one block uses the first note's jack values.
-    (R4 finding 4; HO)
-35. **Sym Chord at Polyphony 3–4 shows %** (upstream has no names; names would be invented).
-    (p "Can't be built exactly")
-36. **Builder choices the spec left open** (12 items in `plugins/NOTES.md` "Builder choices"):
-    confirm or change. (p)
+**90. Beans FX can save an empty Freeze.** It takes setting Freeze while the plug-in is stopped, then saving before any sound has run. This is unlikely on the Maschine+, which runs all the time.
 
-62. ~~**Frings' blend polarity is a trade-off**~~ decided by the owner, 2026-12-21: automatic level
-    matching ("Yes do it for any settings  that get quieter"); with it the plain ODD + EVEN keeps
-    more of the sound than the inverted one, so the blend adds them as the module does (spec v1.7
-    "Outputs"). (outputs, 2026-12-21)
-64. **`tests/outputs_check.py` tests at 48 kHz only**, one note pattern; the knobs' smoothing and the
-    level matching run at 48 kHz inside the engine, so other host rates should match, but no check
-    says so. (outputs, 2026-12-21)
-65. ~~**Level matching is held short by the peak rule on some sounds**~~ closed: the owner removed
-    the peak cap (2026-12-21, "Yes, remove the cap"), so blends now match in full. (outputs)
-66. ~~**The peak rule ducks hits.**~~ closed with 65: no peak cap, no ducking. What is left is the
-    boost itself falling over 20 ms where a blend stops cancelling (largest applied-gain step 3.9 dB
-    per 10 ms, Frings String Polyphony 2; median 1.4 dB). (outputs)
-67. **Level matching overshoots on one sound** (Frings FX Modal, Polyphony 4, percussive input):
-    within each hit the blend swings between cancelling and adding, and the boost made up on the
-    first part carries into the second for its 20 ms fall: +0.7 dB above the outputs heard
-    separately over the whole render (the check allows this one sound up to +1.0 dB, elsewhere
-    +0.5). A shorter fall leaves other sounds short; no setting tried met both (simulated over 22
-    sounds). (outputs, 2026-12-21)
-68. **Matched blends can peak above full scale on Plates** (no clip switch there): the peak cap is
-    gone by the owner's choice, and the measured peaks go up to +5.7 dB above the louder output.
-    Plates' 1/8 voice gain leaves 18 dB of room for one voice, so overs need several loud voices.
-    (outputs, 2026-12-21)
-69. **The checks don't pin the level matching's own numbers** (fresh review of 29653b7).
-    `plugins/tests/bitidentity_expected.txt` lets a listed render change by any amount (halving the
-    +12 dB limit still passed both harnesses), and `testOutputPair` in `mi_tests` checks what the
-    timings do (level within −1 / +0.5 dB, boost steps ≤ 0.5 dB per 10 ms), not the timing constants
-    (100 ms power, 100 ms rise, 20 ms fall, 10 ms warm start) or the +12 dB limit themselves. Why: a
-    later change to them would pass unnoticed. Fix: record each listed render's expected level (or
-    hash) and test the constants and the limit directly. (review, 2026-12-21)
-70. ~~**The rename kept the state magics `RRES`, `RRFX` (and `PVOI`).**~~ Decided by the owner,
-    2026-12-21: "Change it too" → the tags are `PLTS`, `FRNG`, `FRFX`; saves of the earlier builds
-    don't load; `tests/renamed.py` maps the baseline's tags for the harness (only bytes 0–3).
-    (rename, 2026-12-21)
-71. **Old names left in shared identifiers**, not renamed so the Beans and Clowns branches merge
-    cleanly (owner: "I'll have them deal with the internals"): `plaits_flow`, `rings_flow` and the
-    `{{PLAITS}}` / `{{RINGS}}` placeholders in `web/tools/site_pages/gen.py` and
-    `architecture.body.html`; the web glue's `rr_*` exports. Rename when nobody else is editing
-    them. (rename, 2026-12-21)
-72. ~~**The renamed build hasn't been on the Maschine+.**~~ closed 2026-12-27: all seven work there (owner,
-    2026-12-26: "everything is tested and working"; which builds he had on isn't recorded). Was: Plates, Frings and Frings FX were ticked as
-    working on the builds before the rename; the new class IDs mean a fresh RESCAN, and the old
-    `Plaits.vst3`, `Rings.vst3`, `RingsFX.vst3` folders should be deleted from the card
-    (`INSTALL.md` §3). (rename, 2026-12-21)
+### Shared code
 
-### Beads (`beads/build`, 2026-12-21; renumbered at the merges with `main`)
-85. ~~**Beans on the web playground.**~~ done (`docs/LOG.md`, "Beans and Beans FX on the playable page").
-86. ~~**Architecture page: Beans, `MultiRateAdapter`, `StateSection`**~~ done (same entry).
-87. **Marbles' LagProcessor reads one value past its curve** when a phase rounds to 1.0
-    (`marbles/random/lag_processor.cc`, `lut_raised_cosine`): every plug-in, Random LFO shape and Random
-    Mod. Multiplied by 0, so silent. Reproduce: `tests/beads_sanitizers.sh quick` (the known report). Fix:
-    keep the phase below 1 in `engine/Wander.h` and `LfoVoice`; the shared `.so` bytes change. (`beads/build`)
-88. **Beans: the "change of clock" save test can't fail.** `beads_tests` saves about 10 ms after the change is over, so it
-    passes on the old, broken code too. Save during the change. (Beans final review, plug-ins)
-89. **Beans: the torn-copy test misses a broken lock in 2 of 6 runs.** Check 14 finds torn copies, but not every time. (same)
-90. **Beans FX: Freeze set while the plug-in is stopped, then saved before any sound has run, saves no recording.** Unlikely
-    on the Maschine+, whose engine runs all the time. (same)
-91. **The page's footer is old** (it says params-spec v1.4; the header line was removed 2026-12-22). (Beans final review, web)
-92. ~~**Safari pausing the page's sound** (a call, a locked phone): the button still says Sound on~~ fixed 2026-12-22: the next
-    tap or key starts it again, and the line above the screens says it's paused. Checked by suspending the sound in Chromium, not in Safari.
-73. **Tools need a clean build after a new header in `upstream/beads_shim/`**: ninja doesn't notice a header that
-    now comes first on the include path. (`beads/build`)
-76. **Listen for a dropout when Quality changes** on Beans FX, at the smallest buffer: the change costs about 0.1 ms in one
-    block here, perhaps 0.5 ms on the Atom, inside the fade. (review 2026-12-21, F3)
-77. **A short blip is possible on undo with Beans playing**: the old engine plays on with the new knob values for the few
-    ms the new one takes to build. Read in the code, not heard. (review, F4)
-78. **`DelayGuard::sinceTick_` has no upper limit**: about 12 hours in Delay with Seed patched and no tick overflow it. Fix:
-    stop counting at `kSpacing`. (review, nit)
-79. **Beans FX, small:** a delay saved unfrozen with Size between 98 and 99 % reopens as a cloud; the engine replaced by a
-    load (about 1 MB) stays in memory until the next save or load. (review, nits)
+**67. Volume matching overshoots on one sound.** On Frings FX with Modal, Polyphony 4 and drums going in, a blend of the two outputs comes out 0.7 dB too loud. No setting tried fixed it without making other sounds too quiet. The check allows it.
 
-### Beans on the page (`beans/web`, 2026-12-21)
-80. **Test Beans on an iPhone in Safari**: load, sound, the Freeze switch, the diagram's smoothness. WebKit couldn't be
-    installed here. (`beans/web`)
-81. **`web_beads.cpp` copies the render steps of `BeadsPlugin.cpp`** (adapters, the fade around Quality, `ahead()`), about 60
-    lines, because they live in the VST3 class. Why: one source per fact. Move them to a header both use. (`beans/web`)
-82. **Jacks view isn't redrawn when the plug-in changes** between Plates, Frings and Frings FX, and is empty until a knob
-    moves. Reproduce: load the page, look at Jacks; or pick Frings, move a knob, pick Plates. Beans redraws it. Not fixed
-    because those three must stay unchanged in this work. (`beans/web`)
-83. **Beans' Pitch reads "-0.0 st"** just left of the middle (travel -0.056 to -0.070): `formatPitchTravel` in
-    `BeadsParams.h` rounds a tiny negative. The page shows "+0.0 st". (`beans/web`)
-84. *Design calls:* newest sound at the diagram's **left** (as Time reads; `design/beads/concepts/shared.md` says right,
-    `jam.md` turn 2 left); whether Freeze also belongs by the pads. Coordinator,
-    2026-12-21: keep both as built while the owner looks at the stills. (`beans/web`)
-93. **Where plug-ins still differ from the knob-order rules** (`STANDARDS` §4 "Knob order"). Plates, Frings and Frings FX
-    follow them since spec v1.9 (2026-12-22). What's left needs the owner's word: **Clowns, Clowns FX:** patching starts
-    on page 3, with Blend. **Names:** V/Oct (Clowns) is Key/Fixed everywhere else; In Gain
-    (Clowns FX) is Input Gain elsewhere; a jack's LFO shape is "LFO" on Beans and "Shape" elsewhere. **One name, two
-    things:** Spread (Clowns), and Position (Frings: where the string is struck; Clowns: where in the recording). The
-    order is `displayOrder` only, safe for saves. (owner, 2026-12-22)
+**22. Synced LFOs differ slightly with the audio buffer size.** The difference between buffers of 128 and 4096 is −28 to −84 dB. They line up with the song position again at every buffer.
 
-## Next up
+**15.** **stmlib `Random` is one static shared by all instances**. If the host runs plug-ins side by side, they can disturb each other's random numbers. It's harmless, and it's Mutable's code, so we can't edit it. Random Mod doesn't use it.
 
-95. **Docs, second pass** (plan agreed 2026-12-27; steps 1–3 done). Why: an agent asked about the touch strip read 227 KB
-    where about 30 KB would have done. Left, by the plan's numbers:
-    4. small `CLAUDE.md` files in `plugins/`, `web/` and `design/`, which load only when an agent works there;
-    5. one home per fact: other docs link to it. No stated preference of his is lost; a reversed decision in
-       `design/owner.md` gets a "replaced by" mark, his words untouched (known: names "rings and plaits" 12-18; what Clowns
-       offers 12-21; Spread, dropped and restored 12-21; older plug-ins keep their knob order 12-22; and `design/clouds/owner.md`);
-    6. a behaviour table (strip, pads, Freeze, outputs, what saves, per plug-in) and short pattern files: the source of 96;
-    7. history to `docs/archive/`, after pulling out what's still live (the 12 open builder choices in `plugins/NOTES.md`, item
-       36; the naming rule in "Names"). About 40 code and tool files name these docs: fix the links in the same change;
-    8. this file keeps only open items; new `LOG.md` entries are about 5 lines;
-    9. a check for dead links, oversized start-up docs, finished work marked "landing", and site pages that don't match their
-       source. A fresh reviewer confirms no rule was lost. Then rerun the touch strip test to prove it.
-    Also: `dist/plates-frings-wip.tar.gz` holds all seven plug-ins now, and old copies of it are about 47 MB of the 67 MB git
-    history: put new archives in GitHub Releases, under a true name.
-96. **The site as the project's design system.** *Design loop.* Owner, 2026-12-27 (verbatim in `design/owner.md`): playable
-    versions, and also "here’s how all this stuff works and how you should make decisions". Built from the same files agents
-    read, no second copy. Proposed parts, for the designers to challenge: Play, How it works (the behaviour table), Patterns, Making
-    decisions, Architecture, Status. **synths-to-go is a reference, not a template:** "the synths to go site is *not*
-    perfect…make the best decisions for this don’t just copy that verbatim". Known gaps today: the principles page is a
-    hand-written summary, and it has neither the knob-order rules nor "no setting that does nothing".
-97. **The playable page's "Gaps" list is old.** It says how far the strip pushes Morph / Position "isn't set"; the engines
-    add the full range (`PVoiceEngine.cpp`, `ResonatorEngine.cpp`). `ResonatorConfig.h` also still calls the strip's chord steps
-    an open owner question; he said "yes" (2026-12-19). Check every line of it; goes with 91 and 96. (2026-12-27)
-98. **Two house rules now differ from this repo's docs.** REC-3 says to read all of `docs/` before working; here it's by task
-    (`CLAUDE.md`). TALK-2 cites a line of the old `HANDOFF.md`. *Owner:* change them in adamtrabold/housekeeping? (2026-12-27)
+**16. Random Mod's starting number has the same weakness.** The counter in `wanderSeed` (`core/engine/Wander.h`) isn't protected when two plug-ins start at once. It's harmless.
 
+**87. A Mutable table is read one value past its end, in every plug-in.** This is `lut_raised_cosine` in `marbles/random/lag_processor.cc`, used by the Random LFO shape and Random Mod. The value is multiplied by 0, so you can't hear it. To see it, run `tests/beads_sanitizers.sh quick`. To fix it, keep the phase below 1 in `Wander.h` and `LfoVoice`.
 
-61. **Knob reset to default (parked, owner "Not now", 2026-12-21).** Maschine+ has no stock reset
-    for a knob's value (ERASE + knob clears modulation only). The likely route is an OS 2.4 Lua
-    script on the plug-in page (double-tap, or ERASE + double-tap) using knob-touch events; it needs
-    Adam to export Custom Resources once. Unproven: whether the stock plug-in page takes the hook and
-    whether a script can land exactly on the default.
-60. **Presets: a way to save them, then show them in the Maschine+ browser** (NKS presets, previews,
-    artwork). The plug-ins load from the plug-in menu only; the browser lists presets and ours ship
-    none. Next on the roadmap after the device test, he said on 2026-12-21; starts with a design pass with him: how
-    saving works on the unit. (owner 2026-12-21, verbatim in
-    `design/owner.md`; `HANDOFF.md` "Next jobs")
-0. ~~**Land the refactor**~~ done 2026-12-21: merged to `main` (99d7367; owner decision logged at
-   9d1031c), pushed, site published. (HANDOFF)
-58. **Mark the VST3 SDK headers as system headers** (`SYSTEM` include directories), so the build
-    stops printing the SDK's pre-existing `-Wpragma-pack` warnings around our own. Why: our
-    warnings get lost in that noise. (final code re-review)
-37a. **Beans device test** (`INSTALL.md` "Beans"): above all, save, close and reopen with a frozen Beans FX;
-    a state is 785 KB. (design/beads/spec.md)
-37. **Device test** (`INSTALL.md`; `HANDOFF.md` "Not known yet"). All seven work (2026-12-26); no answer recorded for: ~~page 2+ visible?~~ (yes, 2026-12-26), per-note pressure, MIDI into
-    an insert effect, label redraw, tempo/song position, CPU on the Atom, transport cutting Frings
-    tails, Pitch Hold by ear, pad 1's note number, note-name octave (R3 finding 5), whether the
-    Maschine+ sends 0-sample blocks (R1). (p; HO; R1; R3)
-38. **Then, by result:** if labels don't redraw, `restartComponent
-    (kParamValuesChanged)` from the UI thread on Engine/Model changes. (p; HO)
-39. **Chord spacing B2** (0 vs 3 ms; `tests/chord_spacing_variant.sh`): owner listening test.
-    (p; R2 finding 1)
-40. **iPhone test** of the page's load and touch feel (the 4-voice cap may be liftable). (w)
-41. **Dark mode for the site.** *Parked by the owner* ("A" → light only, 2026-12-21).
-42. **Desktop VST with a module-like UI.** *Parked by the owner* (2026-12-18).
+**103. Clowns reads two more tables one value past their end.** They are `lut_window` (`clouds/dsp/grain.h` line 101) and `lut_raised_cos` (Parasites' `random_oscillator.h` line 69). The value is multiplied by 0 here too, and this is outside code we don't edit.
 
-## Done
+## Things to check on the Maschine+
 
-Fixed by the refactor and integration (2026-12-21, `refactor/integrate`):
-- Web build only ran in the old sandbox (snapshot, hard-coded paths) → builds from `plugins/`
-  directly, **d002aa5**; failed again after the core refactor → **b36d573**. (map; core; docs)
-- `fidelity.py` couldn't run from a clone → web side rendered in Node, **cfd6773**. (w; docs)
-- `dist/` and `mi.wasm` were 3051426's builds → rebuilt from the refactored code, **05290c6**.
-- zig not pinned in the native build → **71755e8**.
-- Page and worklet typed their own knob tables → `site/param-tables.js`, **906859a**; web glue's
-  copy of the Frings FX Mix → `core/engine/DryWetMix.h`, **0d44d71**.
-- `build-prof.sh` wrong file and flags → `web/build.sh --prof`, **d002aa5**; `package.sh` wrote
-  `plugins/dist/` → top-level `dist/`, **d002aa5**.
-- `LAB_PAGE1_PATCH` scope, `lab_mi` linking the VST3 SDK, a stale `rate_tests.cpp` comment →
-  **67b4ab9**; duplicated rows, plug-in class, controls → **c31401a, 80a2d8f, 0736ae7**.
-- `probe.js`, `samples_test.js` broken against the current page → **ff84fc7**.
-- 39a. Architecture page to the new layout, plus a principles page → **209e568**; their generator
-  in the repo → **4b80628, 2251b1c**.
-- `web/NOTES.md` still told agents to run the removed `tools/snapshot.sh` → marked historical
-  (`fix/docs`, 2026-12-21).
+The steps are in [INSTALL.md](../INSTALL.md).
 
-Final review, 2026-12-21 (`fix/code`, on `main`):
-43. ~~**Layer rule not enforced for every header**~~ fixed, **8d445f4**: `core_layer_check`
-    compiles every `core/dsp`, `core/params`, `core/engine` header without the VST3 SDK;
-    `lab_engine` → `lab_params`, `lab_vst` → `lab_engine` declared. (final A, blocker B1)
-44. ~~**`-Wall -Wextra` only on the plug-ins**~~ fixed, **2ac45f8** (`lab_target_warnings`). (final A)
-45. ~~**NI-derived files without a dated "Modified" line**~~ (`tests/common_tests.cpp`,
-    `tests/CMakeLists.txt`) fixed, **2ac45f8**. (final A)
-46. ~~**`kVendor` typed twice**~~ fixed, **ebc4733** (`lab::params::kVendor`). (final C)
-47. ~~**`package.sh` names the three plug-ins**~~ fixed, **4bb8af2** (packages every bundle in the
-    build; use a clean build). (final A)
-48. ~~**`plugin_checks.sh` §17d hard-codes `out/page1`**~~ fixed, **4bb8af2** (second argument or
-    `LAB_PAGE1_BUILD`). (final A)
-49. ~~**`DryWetMix::process` divides by zero before `prepare`**~~ fixed, **ed7f039** (renders
-    identical; `mi.wasm` bytes changed). (final A)
-50. ~~**`ParamEffect` silently falls back to ID order**~~ fixed, **ebc4733**
-    (`isValidDisplayOrder`, `static_assert` per plug-in). (final A)
-51. ~~**`make_param_tables.py` page-1 check**~~ fixed, **bef6830**. (final B)
-52. ~~**Small code nits**~~ fixed, **8d445f4, ebc4733, ed7f039, bef6830**: `FormatName` in its own
-    header, unused `NotePlugin::info()` and the `kMaxParams` alias removed, header comments,
-    blank lines, engine includes from `core/`, `web/build.sh` quoting, `render.js` usage. (final A, B)
+**37. The tests without an answer.** Pad pressure, pads into an effect, names redrawing on screen, tempo, processor load, PLAY and STOP cutting off Frings, Pitch Hold by ear, Macros, pad 1's note, and whether note 60 is called C3 or C4. One has no test there: whether the Maschine+ ever sends empty audio buffers.
 
-Closed before the refactor: R1 B1/B2 and findings (verified in R2); R2's missing owner quotes;
-R3 B1 (verified in R4); R4 B1 hot-input NaN (input clip and recovery guard, 3ff2e37).
+**37a. Does a frozen Beans sound come back?** Save, close and reopen a project with a frozen Beans FX. This is the most important one. Each frozen sound adds about 785 KB.
+
+**38. If names don't redraw,** tell the host that the text changed whenever Engine or Model moves: `restartComponent(kParamValuesChanged)`, from the screen's thread.
+
+**76. Listen for a dropout when Quality changes on Beans FX.** Use the smallest audio buffer. The change may cost about 0.5 ms on the Maschine+'s processor.
+
+**118. Set AutoFreeze and Gaps by ear on Clowns FX.** Their numbers were set by measuring, for example what counts as loud and how quiet a gap is. They're in `ClownsHolds.h`.
+
+## Code and tools
+
+### Tidying the code
+
+**7.** **Engines read test hooks from the environment**, so test-only code ships in the plug-ins. The hooks are `LAB_TEST_NAN_AT_BLOCK` in `ResonatorEngine.cpp` and `LAB_TEST_WANDER_SEED` in `core/engine/Wander.h`. They do nothing unless set.
+
+**12.** **Rename the engine namespace** from `lab::mi` to `lab::engine`. Change `web/tools/make_gen.py` at the same time, because it looks for the old name.
+
+**13. The web code generator is fragile.** `web/tools/make_gen.py` anchors on three lines of `ResonatorEngine.cpp`. It stops with an error if they change.
+
+**14.** **Export the engines' role defaults with the tables**, so the page (`ROLEDEF`) and `engine-worklet.js` (`NO_KNOB`) stop keeping their own copies. This also fixes 3b.
+
+**14a. The web code gets at private data by a trick.** `web_glue.cpp` reads the voice allocator through `#define private public`. Give the engines a small read-only way to ask instead.
+
+**17. We're close to the limit on knobs per plug-in: `kMaxParams` is 64** (`core/params/ParamTable.h`). Clowns FX uses 56 and Plates 54.
+
+**18. Two comments ran together** on the `testNanAtBlock_` line in `ResonatorEngine.h`.
+
+**53.** **Unused shared DSP headers**: nothing uses `OnePole.h` and `Smoother.h` in `plugins/core/dsp/`. Remove them, or write down why they stay.
+
+**58. The build prints Steinberg's warnings around ours.** Mark the VST3 SDK's folders as `SYSTEM` includes, so our own warnings stand out.
+
+**71. Old names are left in the code.** `plaits_flow`, `rings_flow` and the `{{PLAITS}}` and `{{RINGS}}` placeholders are in `web/tools/site_pages/`, and the `rr_*` functions are in `web_glue.cpp`. Rename them when nobody else is editing those files.
+
+**73. Do a clean build after adding a header to `upstream/beads_shim/`.** Ninja doesn't notice it by itself.
+
+**81. `web_beads.cpp` copies about 60 lines from `BeadsPlugin.cpp`.** Move the shared steps to one file that both use.
+
+### Tests and checks
+
+**4. The sound baseline is missing.** It lives outside the repo, and the sandbox no longer has it. Make it again before the next reorganisation ([BUILDING.md § 7](BUILDING.md#7-prove-the-sound-didnt-change)), or find it a permanent home.
+
+**110. Check every Beans mode and knob.** Each one has to do something you can hear. Plates, Frings, Frings FX and Clowns have been checked this way; Beans and Beans FX haven't.
+
+**9.** **`plugin_checks.sh` types ~300 parameter IDs by hand.** It should read them by name from the exported knob tables. The unit tests already catch an ID that moves.
+
+**115. `web/tools/fidelity.py` never fails.** It only prints a table, so a wrong knob shows up as one large number. Give each case a limit. Also find out why "Beans even grains, LFO > Wave, Freeze clock 2 Hz" is at −96 dB when most cases are below −120.
+
+**19. The full checks no longer show Frings FX's Clip cutting** (section 15). Its input is now limited first. The Frings test covers the shared code.
+
+**20. The Random Mod checks pass only with a fixed starting number.** `tools/steps.py` isn't reliable without one.
+
+**21. Test 17a counts strums but doesn't check when they happen.**
+
+**64. The two-output checks run only at 48 kHz,** with one pattern of notes (`tests/outputs_check.py`). Other rates should match, but nothing proves it.
+
+**69. No test pins the volume-matching numbers.** Someone could change its timings or its +12 dB limit unnoticed. Record the expected level of each recording in `bitidentity_expected.txt`, and test the numbers directly.
+
+**88. One Beans save test can't fail.** The "change of clock" test saves about 10 ms after the change is over. It should save during the change.
+
+**89. The Beans torn-copy test misses a broken lock in 2 of 6 runs** (check 14 in `beads_tests`).
+
+**54. Some page tools always write to the same folder.** `smoke.js`, `shots.js` and `samples_test.js` use `web/out/shots/`, so agents sharing a worktree overwrite each other. Let each take a folder.
+
+**23. Build once with NI's own SDK** (`--preset maschine-plus`), if its download can be reached. The sandbox blocks it.
+
+**117. Old packages make up most of the repo's download.** Past copies of `dist/plates-frings-wip.tar.gz` are about 47 of its 67 MB. Put new ones in GitHub Releases, under a name that says all seven are in it.
+
+## Site
+
+**96. The site as the project's design system.** Adam wants playable versions, and also "here’s how all this stuff works and how you should make decisions". It should be built from the same files agents read, with no second copy. Five concepts are on the branch `site/design-system`, in `design/site/`. The design director scored E highest, at 9. Adam hasn't chosen: he asked to sort out the docs first. synths-to-go is a reference, not a template: "make the best decisions for this don’t just copy that verbatim". Today's principles page is a hand-written summary, and lacks the knob-order rules and the rule that every setting does something you can hear.
+
+**3.** **Page scrolls sideways on phones by 3 px.** At 390 px wide the page is 393 px. `node web/tools/smoke.js` shows it as `phone scroll [ 393, 390 ]`.
+
+**82. Jacks view is empty until you move a knob,** and doesn't redraw when you switch between Plates, Frings and Frings FX. Beans redraws it.
+
+**114. Clowns FX's Density text doesn't fit its screen on a phone.** The text is "100% random".
+
+**91. The footer is out of date.** It says the content comes from params-spec v1.4.
+
+**97. The page's "Gaps" list is out of date.** It says how far the strip pushes Morph and Position isn't set, but the strip adds the full range. Check every line, together with 91 and 96.
+
+**3b. Vel Target on Frings FX has two different defaults.** It's 2 in `site/index.html` and 0 in `site/engine-worklet.js`. You can't hear it, because the effect ignores Vel Target. Item 14 fixes it.
+
+**3c. Without `site/param-tables.js`, the knob panel is dead.** The browser's console says why. Should the page say so too? That's a design call.
+
+**10.** **Texts the tables don't carry are typed in the page**: DX7 patch names, chord names, the FM ratio table and the range texts. Some values also look different from the device (C♯3 and C#3). Whether they should match is a design call.
+
+**55. Some labels on the architecture page may be tight.** `gen.py` prints 8 `note (text may be tight)` lines. Look at those spots at 390 and 1440 px.
+
+**31. "Amt 50 %" isn't the same amount on every jack.** The curves differ. Keep that in mind when writing help text.
+
+**40. Try the page on an iPhone.** Check how it loads and how touch feels. The limit of 4 voices on phones may not be needed.
+
+**80. Try Beans in Safari on an iPhone.** Check loading, sound, the Freeze switch and how smoothly the diagram moves.
+
+## Parked
+
+Adam said not now. Don't start these without asking him.
+
+**25.** **Frings FX has no bypass parameter**, a standard switch that lets a host turn an effect off. Steinberg's validator mentions it.
+
+**41. Dark mode for the site.** The site is light only.
+
+**42. A desktop version** with a screen that looks more like the module.
+
+**61. Double-tap a knob on the Maschine+ to reset it.** The device has no such reset. It might work with a script in OS 2.4 that uses knob touches; Adam would have to export the Custom Resources once. Nobody has tested whether the plug-in page accepts a script like that.
+
+## Ideas
+
+**60. Save presets, then show them in the Maschine+ browser.** Today the plug-ins load only from the plug-in menu. Adam said: "I’d like a way to save presets." It starts with a design pass with him, on how saving works on the device.

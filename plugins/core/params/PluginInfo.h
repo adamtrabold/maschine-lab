@@ -5,7 +5,7 @@
 // the parameter export (ParamExport.h) both read it, so the host, a saved project, the tests and
 // the web page all see the same values.
 //
-// Fixed once a version is shared (see STRUCTURE.md, "What never changes"): classId, stateMagic,
+// Fixed once a version is shared (see docs/STANDARDS.md): classId, stateMagic,
 // the row order of `params` (a row's index is its parameter ID) and the meaning of a stored value
 // (change that only with a new stateVersion and a migration).
 
@@ -20,7 +20,7 @@
 namespace lab::params {
 
 /// The vendor name of every plug-in in this repository, as the host lists it. A test-build name
-/// (owner decision 2026-12-18, NOTES.md "Names"): to change before publishing, here, once.
+/// (owner decision 2026-12-18, archive/plugins/NOTES.md "Names"): to change before publishing, here, once.
 inline constexpr const char *kVendor = "WIP Lab";
 
 /// Four ASCII characters as a 32-bit value, the first in the lowest byte, so that it reads as

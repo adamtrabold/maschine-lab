@@ -1,135 +1,189 @@
-# Standards: the rules of this repo
+# The rules
 
-Only rules that record the owner's decisions (`design/owner.md`) or prevent a real, costly problem
-in this project. The owner, 2026-12-21: "Don’t make rules for things that don’t need rules. This is
-true for every agent working" and "Also don’t delete rules that are my stated preference". Rules
-for all his projects (commits, records, landing and publishing, sites) are in
-[`HOUSE-RULES.md`](HOUSE-RULES.md), copied from github.com/adamtrabold/housekeeping; how the code
-is put together is [`../plugins/STRUCTURE.md`](../plugins/STRUCTURE.md). This file doesn't repeat
-either. Where they differ, this file wins (`CLAUDE.md` 8).
+How to decide what goes in a plug-in, what must never change once people have it, and how work runs here. Use it like a design system's guidelines.
 
-One line per rule, with where it comes from. If a rule here and its source ever disagree, the
-source wins: fix this file in the same commit. A new rule goes here the same day, only if it
-passes the test above, and is logged in [`LOG.md`](LOG.md). The rules cut on 2026-12-21, each with
-its source, are listed in that day's `LOG.md` entry "House rules adopted".
+Rules for all of Adam's projects are in [HOUSE-RULES.md](HOUSE-RULES.md). Where the two differ, this file wins. How the code is put together is in [STRUCTURE.md](STRUCTURE.md), and the commands are in [BUILDING.md](BUILDING.md).
 
-Related: [`BUILDING.md`](BUILDING.md) (how to build and check) · [`PROCESS.md`](PROCESS.md) (how
-work runs) · [`LOG.md`](LOG.md) (what changed and why) ·
-[`../site/principles.html`](../site/principles.html) (the principles as a page on the site).
+**Designing a plug-in**
+- [Which settings belong](#which-settings-belong)
+- [Knob order](#knob-order)
+- [Names and identity](#names-and-identity)
+- [Two different outputs](#two-different-outputs)
+- [What never changes](#what-never-changes)
+- [Mutable's code and licences](#mutables-code-and-licences)
 
-Sources, short names used below:
-`CLAUDE.md` · `STRUCTURE` = `plugins/STRUCTURE.md` · `HANDOFF` = `HANDOFF.md` ·
-`owner` = `design/owner.md` (dated, verbatim) · `web/README` · `web/NOTES` · `site/NOTES` ·
-`BACKLOG` = [`BACKLOG.md`](BACKLOG.md) · `HR` = [`HOUSE-RULES.md`](HOUSE-RULES.md) ·
-`guard rails` = the refactor guard rails the owner's plan rests on (owner 2026-12-21, "I want them
-built to best practices…"; written into every refactor brief).
+**The website**
+- [The website](#the-website)
 
-## 1. Who decides what
+**Doing the work**
+- [Checks before anything lands](#checks-before-anything-lands)
+- [How work runs](#how-work-runs)
 
-| Rule | Source |
-|---|---|
-| How the team works (roles, rounds, reviews, what the owner sees, questions) is the owner's skill, currently **design-buds**; its authoritative copy is github.com/adamtrabold/design-buds (use it when a local copy differs). This repo doesn't restate it; [`PROCESS.md`](PROCESS.md) holds only this project's specifics. | `CLAUDE.md` 1; `owner` 2026-12-21 (process docs) |
-| Each plug-in's spec is the source of truth for what it does (knobs, ranges, behaviour): `design/params-spec.md` (Plates, Frings, Frings FX), `design/beads/spec.md` (Beans), `design/clowns/spec.md` (Clowns); `plugins/STRUCTURE.md` for how the code is put together. | `CLAUDE.md` 2; `STRUCTURE` |
-| The 2026-11-11 build order (hurdy-gurdy, drone, chords) is **not current**; the work is Plates, Frings, Frings FX, Beans, Beans FX, Clowns, Clowns FX and the web playground. | `owner` 2026-12-21 (Job 3; Beads; Clowns) |
+A rule earns a place here only if Adam said he wants it, or if it prevents a real, costly problem. Never delete one that is his stated preference.
 
-## 2. Upstream and licences
+## Which settings belong
 
-| Rule | Source |
-|---|---|
-| Never edit upstream code in `plugins/third_party/` (Mutable, stmlib, VST3 SDK, SpeexDSP, NI examples). Adapting code is a "shim" in our folders. | `CLAUDE.md` 3; `STRUCTURE` |
-| Licences: files taken from NI's examples keep their copyright line and get a dated "Modified" line; don't copy Mutable's GPL-3 test drivers (`plaits_test.cc`, `rings_test.cc`); licence texts ship in each bundle (`plugins/tools/package.sh`) and in `site/LICENSES.txt`. | `STRUCTURE`; `docs/CONTEXT.md` "Source"; `site/NOTES` |
+**Every mode, option and knob does something you can hear, in the way that plug-in is used.** Adam: "Any mode should not give me settings that don’t do anything."
 
-## 3. Names and identity
+- **If a setting can't work for what the plug-in is, leave it out.** You play an instrument from the pads and nothing comes in, so a mode that only processes sound belongs in the effect. Being on the original module isn't a reason to keep it. This is why Clowns has only Resonestor, and Clowns FX has all six modes.
+- **A knob that another setting switches off is fine,** as long as some setting makes it work. The website dims it while it's off (our choice, not Adam's words).
+- **A knob shouldn't fall silent at one end by surprise.** If the module only goes silent there because nothing is coming in, the instrument's knob stops short of that point.
+- **Check it by ear before review.** Play a pad in every mode at the default settings, then move every knob in each mode. For an effect, run the drum loop. Anything silent or unchanged is a problem to report. Clowns once passed three reviews with five silent modes.
 
-| Rule | Source |
-|---|---|
-| The plug-ins are named **Plates**, **Frings**, **Frings FX**, **Beans**, **Beans FX**, **Clowns** and **Clowns FX** (ports of Mutable Instruments Plaits, Rings, Beads and Clouds; credits and licences still name the modules). The first three were renamed 2026-12-21 with **new class IDs** (old projects don't find them). Names and class IDs are **not frozen** yet; freezing them is the owner's call (he parked it until after the device test; he has tested all seven since, 2026-12-26). | `owner` 2026-12-21 (names): "Change names of. plaits to plates, and rings to frings", "Frings FX", "Everything, IDs too"; `BACKLOG` 26 |
-| A new plug-in gets **new random class IDs** and a new four-letter state magic; never reuse another's. | `STRUCTURE` "Adding a plug-in" |
+## Knob order
 
-## 3b. Which settings a plug-in shows
+The same kind of knob sits in the same place in every plug-in, so learning one teaches you the next. If a module doesn't fit a rule, ask Adam.
 
-| Rule | Source |
-|---|---|
-| **No setting that does nothing.** Every mode, option and knob in a plug-in does something you can hear, in the way that plug-in is used. | owner 2026-12-22: "Any mode should not give me settings that don’t do anything." |
-| **If a mode or knob can't work for what the plug-in is, leave it out.** An instrument is played from pads with nothing coming in, so a mode that only processes sound isn't in the instrument; it goes in the FX. Being on the original module isn't a reason to keep it. (Clowns lost five of its six modes to this.) | owner 2026-12-22: "it shouldn’t be there at all" |
-| **A knob that another setting switches off is fine**, if some setting of the plug-in makes it work. | owner 2026-12-22: "It’s fine if there are disabled ones sometimes that turn on when another setting is set a certain way" |
-| Dim such a knob on the page while it's off. | how the page already does it (ours, not his words) |
-| **A knob's travel doesn't end in silence by surprise.** If the module goes silent at an end only because nothing comes in, the instrument stops short of it. | from the rules above (Clowns' Position) |
-| **Check it, don't assume it:** before review, play a pad (or run the drum loop, for an FX) in every mode at the defaults, and move every knob in each. Anything silent or unchanged is a finding. | 2026-12-22: Clowns passed three reviews with five silent modes |
-
-## 4. What never moves (IDs, state, sound)
-
-| Rule | Source |
-|---|---|
-| A parameter's **ID is its row position** in the table. Add rows at the end; never reorder or remove one. Knob order on the device is `displayOrder`, separate from IDs. | `STRUCTURE` "What never changes" |
-| Class IDs and state tags (magics: `PLTS`, `FRNG`, `FRFX`, `BEAD`, `BDFX`, `CLNS`, `CLFX`; sections: `BREC`, `BRHD`, `REC1`) never change, unless the owner decides otherwise: the rename gave Plates, Frings and Frings FX new class IDs and new tags (they were `PVOI`, `RRES`, `RRFX`), so saves of the earlier builds don't load (2026-12-21). | `STRUCTURE`; guard rails; `owner` 2026-12-21: "Everything, IDs too", "Change it too" |
-| If a stored value changes meaning, raise `stateVersion` and convert in `migrateState`. Lists save by stable ID. | `STRUCTURE` |
-| A state saved by the 3051426 build must load into any later build with identical values, once its tag is the current one (the rename changed the tags on purpose; the harness changes bytes 0–3 and nothing else, `plugins/tests/renamed.py`). | guard rails; `owner` 2026-12-21: "Change it too" |
-| Engine **role numbers** are append-only (the web build and its tests set engines by role number; only roles no knob drives are listed by number: `ROLEDEF` in `site/index.html`, `NO_KNOB` in `site/engine-worklet.js`). | `STRUCTURE` |
-| **Two different outputs** (not a stereo pair, like Plaits OUT / AUX, Rings ODD / EVEN): an "A > B" knob, 0–100 %, named for the module's own outputs, plus **Spread**, −100 % to +100 % (negative swaps left and right), both on the last page, with defaults that reproduce the module's usual sound. Where a blend comes out quieter than the two outputs heard separately, the level is matched automatically: within 1 dB of them and at most 0.5 dB above (one measured exception, Rings FX Modal at Polyphony 4 on a percussive input, +0.7 dB: BACKLOG 67), with no peak cap (overs are the user's to turn down). Shared code: `core/engine/OutputPair.h`; pattern: `STRUCTURE` "Two different outputs". | `owner` 2026-12-21: "Log this in architecture and patterns — when there are two separate outs that are different than standard stereo out it should work like this"; level matching: "Yes do it for any settings  that get quieter"; no peak cap: "Wait maybe clipping is fine and the user should just turn it fown", "Yes, remove the cap" |
-| A spec change that **appends rows** passes the bit-identity harness only if they are its sole difference in tables and saves, each at its default (`plugins/tests/appended_rows.py`, run by `bitidentity_refactor.sh`); every render, an old save's included, must still be byte-identical, except renders the owner's own change moves, each listed with its reason in `plugins/tests/bitidentity_expected.txt` (a listed one that comes out identical fails). | guard rails; spec v1.7 (LOG 2026-12-21, "Outputs"); `owner` 2026-12-21: "Yes do it for any settings  that get quieter" |
-| A **refactor changes nothing you can hear or see**: every render byte-identical to the 3051426 baseline, native and web (`tests/bitidentity_refactor.sh`, `web/tools/bitidentity_web.js`, all sections 100 %). The baseline was captured under the names before the rename: `plugins/tests/renamed.py` maps its names, case IDs, class IDs and each saved state's tag (bytes 0–3) to the current ones and nothing else. Differences and changes meant to change the sound: `HR` QA-1. | guard rails; `STRUCTURE`; `HR` QA-1 |
-
-### Knob order
-
-For every agent who designs or builds a plug-in (owner, 2026-12-22: "What rules can we write about knob order so
-all of our plugins follow a similar ux pattern" → "Yes, for new plug-ins"). Plates, Frings and Frings FX
-follow it too since spec v1.9 (owner, 2026-12-22: "Make sure plates and frings follow them", then "Proposed is great" to
-mockups of every page), except that Frings keeps Velocity and Pressure on page 1, as Rings has only six main knobs. Clowns isn't changed; where it differs is BACKLOG 93. If a module doesn't fit a rule, ask the owner.
-
-1. **Knob 1 is what kind of sound it is:** Engine, Model, Mode, Bank. If the module has nothing like that, the knob
-   that shares its place on the module (Beans FX: Feedback).
-2. **Then the module's main knobs, in one shared order:** where in the sound, size, pitch, density, texture or shape.
-   A module without these keeps its own panel order.
-3. **Freeze is knob 7 and Dry/Wet is knob 8,** when they are on page 1.
-4. **Page 2 is the rest of the sound:** quality, reverb, input level, velocity, tuning. Amounts that are knobs on the
-   module's own panel go here too, each under its own knob on page 1 (Beans).
+1. **Knob 1 is what kind of sound it is:** Engine, Model, Mode or Bank. If the module has nothing like that, use the knob that shares its place on the module. On Beans FX that's Feedback.
+2. **Next come the module's main knobs, in one shared order:** where in the sound, size, pitch, density, then texture or shape. A module without these keeps its own panel order.
+3. **Freeze is knob 7 and Dry/Wet is knob 8,** when they're on page 1.
+4. **Page 2 is the rest of the sound:** quality, reverb, input level, velocity, tuning. If the module has amount knobs on its panel, they go here too, each under its own knob on page 1, as on Beans.
 5. **Page 3 starts with the envelope:** Attack, Decay, Sustain, Release on knobs 1–4.
-6. **Patching starts on page 4:** source, amount, shape, rate, always in that order, two inputs to a page, the inputs
-   in page 1's order.
-7. **The same thing gets the same name in every plug-in, and two different things never share one.**
+6. **Patching starts on page 4:** source, amount, shape, rate, always in that order. Two inputs to a page, in page 1's order.
+7. **The same thing has the same name everywhere, and two different things never share a name.**
 
-A > B and Spread stay at the end of the last page ("Two different outputs", above).
+The two output knobs, when a plug-in has them, go at the end of the last page.
 
-## 5. Code
+Two exceptions today. Frings keeps Velocity and Pressure on page 1, because Rings has only six main knobs. Clowns and Clowns FX don't follow every rule yet; what differs is in [BACKLOG.md](BACKLOG.md) and needs Adam's word.
 
-How the code is put together (layers, what goes in `core/`, a plug-in's files, naming, includes,
-warnings, C++ and CMake conventions) is [`plugins/STRUCTURE.md`](../plugins/STRUCTURE.md); the
-build enforces the layers. Only what breaks the device or the proof is repeated here.
+## Names and identity
 
-| Rule | Source |
+- The plug-ins are **Plates** (Plaits), **Frings** and **Frings FX** (Rings), **Beans** and **Beans FX** (Beads), and **Clowns** and **Clowns FX** (Clouds). Credits and licences still name the original modules. Mutable asks people not to use its name on their versions.
+- Every plug-in has a class ID, a long random number the Maschine+ uses to find it, and a four-letter tag at the start of its saved settings. **A new plug-in gets new ones.** Never reuse another's.
+- Names and class IDs aren't formally frozen yet. Freezing them is Adam's call. Until then, treat them as fixed, because changing them means existing projects no longer load.
+- Parameter names are plain letters (ASCII), at most 10 characters, because that's what fits on the Maschine+'s screen.
+
+## Two different outputs
+
+Some modules have two outputs that are different sounds, not a left and right pair: OUT and AUX on Plaits, ODD and EVEN on Rings. Adam wants every module like that to work the same way:
+
+- **An "A > B" knob,** 0–100 %, named for the module's own outputs (`Out > Aux`, `Odd > Even`). 0 % is only the first, 100 % is only the second, and in between is a blend.
+- **A Spread knob,** −100 % to +100 %. Plus puts A toward the left and B toward the right. 0 % puts the blend on both sides. Minus swaps the sides.
+- **Both go at the end of the last page,** and are added at the end of the parameter table.
+- **The defaults reproduce the module's usual sound.** Plates: `Out > Aux` 0 %, Spread 0 %. Frings and Frings FX: `Odd > Even` 50 %, Spread +100 %, so ODD is left and EVEN is right.
+- **The level is matched automatically** wherever a blend would come out quieter than the two outputs heard separately. The target is within 1 dB of them, and at most 0.5 dB above. One known exception: Frings FX on Modal at Polyphony 4, with a percussive input, goes 0.7 dB above.
+- **There's no limit on peaks.** A matched blend can clip, and you turn it down yourself. This is Adam's call: "Yes, remove the cap".
+
+The code already exists, so don't write your own. See [the output code](STRUCTURE.md#two-different-outputs) in STRUCTURE.md.
+
+## What never changes
+
+A saved Maschine project stores numbers, not names. Break one of these and people's projects open with the wrong settings, or not at all.
+
+- **A parameter's ID is its row in the table.** Add rows at the end. Never reorder or remove one. Where a knob sits on the Maschine+ is a separate list (`displayOrder`), so knobs can move freely.
+- **Class IDs and saved-state tags stay as they are,** unless Adam decides otherwise. The tags are `PLTS`, `FRNG`, `FRFX`, `BEAD`, `BDFX`, `CLNS` and `CLFX`. Frozen sounds and held chords have their own: `BREC`, `BRHD` and `REC1`. Adam changed the first three once, with the names, so projects saved with the original Plaits, Rings and Rings FX builds don't load.
+- **A stored value keeps its meaning.** If it has to change, raise `stateVersion` and convert old values in `migrateState`. Lists are saved by a stable ID, so their order can change.
+- **Role numbers only grow.** A role is the number of an engine input. The website and its tests set inputs by number, so add new roles at the end.
+- **Old saves keep loading.** Settings saved by the baseline build (commit 3051426) must load into every later build with identical values. The only change allowed is swapping the old tag for the new one, which the tests do in `plugins/tests/renamed.py`.
+
+## Mutable's code and licences
+
+- Never edit anything in `plugins/third_party/`. That's Mutable's code, stmlib, the VST3 SDK, SpeexDSP and the other downloaded code. If it needs adapting, write the adapter in our folders.
+- Files taken from Native Instruments' (NI's) examples keep their copyright line and get a dated "Modified" line saying what changed.
+- Don't copy Mutable's test programs `plaits_test.cc` and `rings_test.cc`. They're under a stricter licence (GPL-3).
+- Licence texts ship inside every plug-in and in `site/LICENSES.txt`. The full list is [plugins/LICENSES.md](../plugins/LICENSES.md).
+
+## The website
+
+- **Every plug-in gets a playable page,** made from the same engine code. A new plug-in isn't finished until it plays on the site.
+- **Everything Adam should see lives on the site as pages.** It's the shared visual workspace.
+- **Write each fact once.** If the page, a test or a tool needs a knob's name, range, default, list or page, it reads the exported table. If the table doesn't have it, add it to the export. Typed copies drift apart.
+- **The website uses the plug-ins' engine code directly,** never a copied snapshot.
+- **On/off knobs switch with one tap,** on the knob or on its screen, in every plug-in. The page does this for any list whose two texts are exactly `Off` and `On`.
+- **Sound is always on.** It starts with the first tap or key, because browsers don't allow it sooner. Adam had the Sound button removed.
+- **Keep the site's own look,** called Herbarium: ground `#E6E4DF`, ink `#1B1B19`, self-hosted Inter, 1.5 px ink lines, words with a 2 px underline as controls, an 8 px grid, and breakpoints at 600 and 1024. Green means only "a note is held". New pieces reuse the existing tokens.
+- **The panel is a stand-in, not a replica** of NI's hardware or screens.
+- **Light theme only for now.** Adam parked dark mode as a separate job.
+- **Edit `site/index.html` in place.** Never regenerate it or copy another version over it. That once wiped out work Adam had approved.
+- **Never edit `site/architecture.html` or `site/principles.html` by hand.** A script writes them. Any change to `plugins/`, `web/` or the playable page updates them in the same change, or adds an entry to [BACKLOG.md](BACKLOG.md) saying they're out of date. See [the generated pages](STRUCTURE.md#the-generated-site-pages).
+- **Check every page change at 390×844 and 1440×900,** at double pixel density: no console errors and no sideways scroll. One known exception: `index.html` scrolls 3 px sideways on a phone. Don't make it worse.
+- **Run Impeccable,** the design checker, on site pages only, never on plug-in code. A change adds no new findings. Keep it at the newest version; the installed one is recorded in `.claude/skills/impeccable/VENDOR.txt`.
+
+## Checks before anything lands
+
+Commands and expected results are in [BUILDING.md](BUILDING.md).
+
+- The plug-ins build, and Steinberg's validator passes for each one (47 passed, 0 failed).
+- The unit tests (`ctest`) and `plugins/tests/plugin_checks.sh` pass.
+- `web/build.sh` rebuilds `site/mi.wasm` exactly as committed, unless you changed the engine on purpose.
+- The compiler is exactly **zig 0.17.1**, for the plug-ins and the website. Another version gives different files, so the builds stop if they find one.
+- Plug-ins must run on the Maschine+: Linux x86-64, glibc 2.35 or older, and no AVX or FMA instructions.
+- Generated files are never edited by hand, and build output (`out/`) is never committed. These built files are committed, and only their scripts may change them:
+
+| Files | Written by |
 |---|---|
-| Target: Linux x86-64, glibc ≤ 2.35, x86-64-v2 (SSE4.2, **no AVX/FMA**): the Maschine+ Atom E3940. | `docs/CONTEXT.md`; `plugins/toolchain/zig-env.sh` |
-| zig is exactly **0.17.1** in **both** builds (other versions give other binaries): `plugins/toolchain/zig-env.sh` and `web/build.sh` stop on any other version. | `STRUCTURE`; `web/README`; integration 71755e8 |
-| **Generated files are never hand-edited** and build output (`out/`) is never committed. The only committed build products, each rebuilt by its script and checked by `git status` after it: `dist/` (`plugins/tools/package.sh`), `site/mi.wasm`, `site/param-tables.js` and `web/gen/*` (`web/build.sh`), `plugins/tests/param_tables/**/*.json` (copied from the build's export; ctest checks them), `site/architecture.html` and `site/principles.html` (`web/tools/site_pages/gen.py`). | `STRUCTURE`; `web/README`; [`BUILDING.md`](BUILDING.md) |
+| `dist/` | `plugins/tools/package.sh` |
+| `site/mi.wasm`, `site/param-tables.js`, `web/gen/*` | `web/build.sh` |
+| `plugins/tests/param_tables/*.json` | copied from the plug-in build |
+| `site/architecture.html`, `site/principles.html` | `web/tools/site_pages/gen.py` |
 
-## 6. The web build and the site
+### A change that shouldn't change anything
 
-| Rule | Source |
+Tidying code (a refactor) must not change a sound, a display text, an ID or a saved setting. Prove it:
+
+- **For code in `plugins/` or `web/`,** two scripts compare hundreds of renders byte for byte with the baseline build, commit **3051426**: `plugins/tests/bitidentity_refactor.sh` and `web/tools/bitidentity_web.js`. Both must report `bit-identical to the baseline`. They cover Plates, Frings and Frings FX, which existed then. A newer plug-in has nothing to compare with until Adam moves the baseline.
+- **For the page,** run `page_dump.js` and `panel_shots.js` before and after. There must be no difference.
+
+Any difference blocks the change unless you can explain it exactly, and then it still goes to Adam.
+
+**A change that's meant to be heard is a design decision,** not a refactor. It goes through the plug-in's guide first. The scripts allow two kinds:
+
+- New rows at the end of a table, each at its default. Every existing render must stay identical.
+- Renders that a change Adam asked for is meant to move. List each one with its reason in `plugins/tests/bitidentity_expected.txt`. A listed render that comes out identical fails too, so the list stays true.
+
+## How work runs
+
+Roles, review rounds, and what Adam sees and when come from his design-buds skill. If your copy differs from [github.com/adamtrabold/design-buds](https://github.com/adamtrabold/design-buds), use the GitHub one. Adam asked us not to restate it here, so this section covers only what's particular to this project.
+
+Before you change code, build and check a fresh clone, so you know it worked when you started. A docs-only change doesn't need that.
+
+### When Adam decides something
+
+1. Write his exact words and the date in [DECISIONS.md](DECISIONS.md), at the top of the right topic.
+2. Update the plug-in's guide if it changes what the plug-in does, and this file if it sets a rule.
+3. Add it to [LOG.md](LOG.md) when the change lands.
+
+The guides are the source of truth for what a plug-in does: [Plates and Frings](PLATES-AND-FRINGS.md), [Beans](BEANS.md), [Clowns](CLOWNS.md).
+
+### Reviews happen on a fixed commit
+
+Changes have landed in the middle of a review twice, so the review no longer described the code.
+
+1. The builder commits, then hands over the commit hash and its tree hash (`git rev-parse HEAD^{tree}`).
+2. A newly started agent reviews. It checks out that exact commit in its own folder (`git worktree add --detach $(mktemp -d)/rev <hash>`), confirms the tree hash, and builds and reviews only that copy.
+3. Nothing lands on the branch until the review is back. Fixes get a new commit and another review of what changed.
+4. The report is committed as `archive/docs/reviews/<date>-<topic>.md`: the verdict, what blocks the change and the evidence, other findings, and the checks run.
+
+### Several builders at once
+
+Adam wants work done in parallel as much as possible.
+
+- Each builder gets its own branch and its own folder (a git worktree), started from the same commit. Set Adam's commit identity in each one.
+- Each needs `plugins/third_party`: copy it in or run `plugins/fetch_third_party.sh`.
+- Each uses its own port and temporary folders (`mktemp -d`), and keeps its build output in its own worktree.
+- Split the work so branches touch different files.
+- One integration branch then merges them in order and runs every check again. A fresh agent reviews the merged result before it lands.
+
+### Landing and publishing
+
+Once a change has passed review, agents merge it to `main`, push, and publish the site without asking.
+
+Wait for Adam only when it needs his answer: a design call, a matter of taste, or a page that's meant to look different. For that page, show him phone and desktop stills first.
+
+Check the commit's author before every push, and never force-push `main`. Agents' notes never go on the site. The steps are in [BUILDING.md](BUILDING.md).
+
+### Keeping records
+
+Adam wants any future agent to be able to pick this up. Do these in the same commit as the work, and a reviewer blocks the change if they're missing:
+
+| What happened | Where it goes |
 |---|---|
-| **Every plug-in gets a playable page on the site** (the web playground), built the same way as the plug-in: a new plug-in isn't finished until it plays on the site, and its README status row ticks "Web page". | owner 2026-12-21: "The website needs to be updated too - and future projects should always be added to the website for playgroundinf" |
-| **One source per fact.** If the page, a test or a tool needs something a plug-in already defines (a knob's name, range, default, list, page, role), read it from the exported table; don't type it again. If the table lacks it, extend the export rather than copy. (The page and worklet once typed their own tables.) | `STRUCTURE` (integration, 3da698b) |
-| The web engine is the **same engine code** as the plug-ins, read straight from `plugins/`; no snapshot copies. (A snapshot once left the web build runnable only in one sandbox.) | `web/NOTES` 2026-12-21; `STRUCTURE` |
-| **`site/architecture.html` and `site/principles.html` are generated** by `web/tools/site_pages/gen.py`; edits go through the generator. A change to code under `plugins/`, `web/` or the playable page (`site/index.html`, `site/engine-worklet.js`, `site/param-tables.js`, `site/mi.wasm`) updates them and bumps `DESCRIBES` in `gen.py` **in the same change**, or logs the update as open in [`BACKLOG.md`](BACKLOG.md); the generator refuses to run while they're out of step. | `web/tools/site_pages/README.md`; `CLAUDE.md` 6; owner 2026-12-21 (docs and process) |
-| Everything the owner should see lives on the site as pages. | `owner` 2026-12-18: "i want to make it a page"; the first HANDOFF (`git show 3051426:HANDOFF.md`, owner preferences) |
-| The site uses its own **Herbarium** visual system: palette tokens (ground `#E6E4DF` … ink `#1B1B19`), Inter (self-hosted), 1.5 px ink rules, word segments with a 2 px underline, lamp green only for "note held", 8 px grid, breakpoints 600/1024. New pieces reuse the tokens. | `owner` 2026-12-18 ("use the template / system we've been using for other project sites"); `site/NOTES` |
-| The panel is a functional stand-in in the site's own style, **not a replica** of NI's hardware or screens. | `owner` 2026-12-18 (page) |
-| **On/off knobs switch with one tap on the page,** on the knob or on its screen, in every plug-in (Freeze and any other Off/On list). `isSwitch()` in `site/index.html` does it for every Off/On row by itself: name the two texts `Off` and `On`. | owner 2026-12-22: "On the freeze/on off controls I want to be able to tap the button or the screen on the website (true for any plugin)" |
-| Light theme only for now; dark mode is a separate later job (parked). | `owner` 2026-12-21 (architecture page) |
-| **Impeccable is for the site only** (`site/`), never the plug-in code, and **not pinned**: it is kept at the newest `skill-v*` tag of github.com/pbakaus/impeccable, updated in place by the skill's `tools/impeccable.md` steps. The installed tag and detector version are recorded in `.claude/skills/impeccable/VENDOR.txt` (2026-12-21: `skill-v4.13.20`; detector `impeccable@4.13.16`). | `owner` 2026-12-21 (Impeccable; Impeccable version: "Impeccable should be the latest version.") |
-| Page checks (BUILDING §8): Playwright at 390×844 and 1440×900, DPR 2: no console errors, no horizontal scroll. **Known exception:** `index.html` scrolls 3 px sideways at 390 px today (`smoke.js`: `phone scroll [ 393, 390 ]`, pre-existing; [`BACKLOG.md`](BACKLOG.md) Bugs 3); a change must not make it worse, and new pages must pass. | `site/NOTES`; `web/NOTES`; `HR` SITE-3 |
+| Something landed | [LOG.md](LOG.md), new entry at the top: what, why, how it was checked |
+| A new rule | this file, the same day |
+| A change to how the code fits together | [STRUCTURE.md](STRUCTURE.md) |
+| A new or changed build step | [BUILDING.md](BUILDING.md), after running it from a fresh clone |
+| What's next has changed | [HANDOFF.md](../HANDOFF.md) |
+| A problem outside your task | [BACKLOG.md](BACKLOG.md), with how to reproduce it or why it matters. Don't fix it in passing |
+| A plug-in reached a new stage, or fell back | the status table in [README.md](../README.md) |
 
-## 7. Checks that must pass
-
-| Rule | Source |
-|---|---|
-| Before anything lands, the build passes: validator **47/0** for each plug-in, `ctest`, `plugins/tests/plugin_checks.sh`; `site/mi.wasm` rebuilt with `web/build.sh` matches what's committed unless the engine changed on purpose. Refactors also need both bit-identity harnesses (§4). Commands: [`BUILDING.md`](BUILDING.md). | guard rails; `STRUCTURE`; `web/README` |
-
-## 8. Commits, records, landing
-
-| Rule | Source |
-|---|---|
-| Commit **as the owner**, `Adam Trabold <adamtrabold@users.noreply.github.com>`, with **no Claude or AI attribution** anywhere. The sandbox's global identity isn't the owner's: set it in every clone, worktree and publish repo ([`BUILDING.md`](BUILDING.md) §2, §10). | `CLAUDE.md` 4; `HR` GIT-1, GIT-2 |
-| Records as you go: every change that lands gets a [`LOG.md`](LOG.md) entry and updates every doc it makes out of date; a new rule goes here the same day; problems found go to [`BACKLOG.md`](BACKLOG.md); a reviewer blocks a change whose docs aren't updated ([`PROCESS.md`](PROCESS.md) "Keeping records"). | `CLAUDE.md` 5–7 (owner 2026-12-21: "Yes, add them (Recommended)"); `owner` 2026-12-21 (docs and process; backlog) |
-| **The status table in `README.md` is always true.** Every agent updates its plug-in's row on `main` as the stage changes, not when the branch lands; "Works on Maschine+" only on the owner's word ([`PROCESS.md`](PROCESS.md) "Keeping records"). | `CLAUDE.md` 6; `owner` 2026-12-21 (status table) |
-| Agents merge to `main`, push and publish the site **without asking**, once the work is reviewed; they wait only for what needs the owner's answer (a design call, his taste). The publish leaves out `site/NOTES.md` and any other agent notes ([`BUILDING.md`](BUILDING.md) §10). | `owner` 2026-12-21 (landing and publishing; notes on the site); `HR` GIT-4, SITE-4 |
+The status table is always true. Update it on `main` as soon as the stage changes, not when the branch lands. A new plug-in gets its row in both README tables when its design starts. Tick "Works on Maschine+" only when Adam says so.

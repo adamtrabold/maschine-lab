@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
-# Beans and Beans FX under the address, undefined-behaviour and thread checkers (design/beads/spec.md, checks
+# Beans and Beans FX under the address, undefined-behaviour and thread checkers (archive/design/beads/spec.md, checks
 # 14, 15, 17). Builds them with the machine's own g++ into out/asan and out/tsan, then runs beads_tests.
 #   tests/beads_sanitizers.sh [quick]
 # One known report is let through: Marbles' LagProcessor, which every plug-in uses for the Random LFO,

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 inMusic NI GmbH
-# Modified 2026-12-21: split into four libraries by what they depend on (see STRUCTURE.md):
+# Modified 2026-12-21: split into four libraries by what they depend on (see docs/STRUCTURE.md):
 # dsp and params and engine know nothing about VST3; only vst does.
 # Modified 2026-12-21: the dependencies between the libraries are declared (engine -> params,
 # vst -> engine); core_layer_check proves the "no VST3" rule for every header; warnings on.

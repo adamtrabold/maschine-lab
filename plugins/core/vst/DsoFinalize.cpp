@@ -6,7 +6,7 @@
 // keeps the entry until someone calls __cxa_finalize(&__dso_handle). With GCC that call comes from
 // crtbeginS.o, which is linked into every shared object. zig/lld link no crtbegin, so without this
 // file the entries outlive the plug-in: the host crashes at exit, jumping into the unmapped code
-// of the unloaded plug-in. (Seen with the SDK's moduleinfotool on 2026-12-18, see NOTES.md.)
+// of the unloaded plug-in. (Seen with the SDK's moduleinfotool on 2026-12-18, see archive/plugins/NOTES.md.)
 //
 // __cxa_finalize runs and removes only the entries of this shared object. A second call (at
 // process exit, after dlclose already ran it) finds nothing left to do.

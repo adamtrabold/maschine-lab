@@ -15,7 +15,7 @@
 //   held note releases the voice.
 //
 // Spec v1.1 (Plates "Voices"): oldest first, Mono retriggers, Legato doesn't. The details the
-// spec left open (returning to a held note, legato velocity) are listed in NOTES.md, "Builder
+// spec left open (returning to a held note, legato velocity) are listed in archive/plugins/NOTES.md, "Builder
 // choices"; the code keeps the rules in this one file.
 
 #pragma once

@@ -5,7 +5,7 @@
 // Rows written for the original struct still compile unchanged (the new fields default).
 // Modified 2026-12-21: moved from common/vst to core/params, namespace lab::params, and the texts are
 // plain ASCII `const char *` instead of VST3's UTF-16 TChar, so the table no longer depends on the
-// VST3 SDK and the web build and the tools can read the same rows (STRUCTURE.md).
+// VST3 SDK and the web build and the tools can read the same rows (docs/STRUCTURE.md).
 
 #pragma once
 
