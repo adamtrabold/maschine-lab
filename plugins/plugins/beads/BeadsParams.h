@@ -261,7 +261,7 @@ inline constexpr uint32_t kDisplayOrder[kNumParams] = {
 static_assert(kNumParams <= lab::params::kMaxParams);
 static_assert(lab::params::isValidDisplayOrder(kDisplayOrder, kNumParams));
 
-// What the plug-ins are (params/PluginInfo.h). Class IDs: random, not frozen yet (docs/STANDARDS.md 3).
+// What the plug-ins are (params/PluginInfo.h). Class IDs: random, not frozen yet (docs/STANDARDS.md, "Names and identity").
 inline const lab::params::PluginInfo kEffectInfo = {
     "beans-fx", kEffectName, lab::params::kVendor, "Fx|Delay", /*effect*/ true,
     {0x1BCB813E, 0x90CD033C, 0x7755A561, 0xA3821892},

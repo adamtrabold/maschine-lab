@@ -112,7 +112,7 @@ Only on **Frings**:
 | Velocity | 0–100 % | 60 % | How much velocity matters |
 | Vel Target | Strike, Bright, Off | Strike | Velocity sets how hard the string is struck, or adds to Brightness |
 | Pressure | ±100 % | +40 % | How far pressure moves Damping |
-| Tune | ±24 st, whole steps | 0 | Moves the reference string, not the note you play. Does nothing on Modal |
+| Tune | ±24 st, whole steps | 0 | Moves the reference string, not the note you play. Does nothing on Modal. From reading the code, new notes only use it on Sympathet with Structure below about 14 % |
 | Key/Fixed | Key, C0–C6 | Key | As on Plates, except that Tune doesn't move a fixed note |
 | Note Base | C-1 to G9 | C3 | As on Plates |
 
@@ -132,7 +132,7 @@ Only on **Frings FX**:
 
 At Polyphony 1 there is no next string, so Strum doesn't change the sound itself. A strum still starts the ADSR source and restarts Random Mod and LFOs set to Note.
 
-With Pitch Hold on, Note only applies until the first pad arrives, and again after a reset. Turning Pitch Hold on later brings back the last pad's pitch, even one played while it was off.
+With Pitch Hold on, Note only applies until the first pad arrives, and again after a reset. Turning Pitch Hold on later brings back the last pad's pitch, even one played while it was off. Projects saved before Pitch Hold existed open with it on.
 
 The knobs not listed here are covered under Jacks, Envelopes, Outputs, Random Mod and Clip.
 
@@ -196,7 +196,7 @@ Pressure does nothing on the Model jack, because a note's pressure is 0 when it 
 - Most inputs: pads 1–16 spread evenly from 0 to Amt.
 - Plates Model, Harmonics on the chord and 6-Op engines, and Structure on Sym Chord and Peace: one step per pad at 100 %, one per two pads at 50 %, downwards for a negative Amt.
 - FM: one semitone per pad at 100 %.
-- Frings FX counts from the Note knob, because it has no Note Base.
+- Frings FX counts from the Note knob, because it has no Note Base. It gives 0 until a pad has played and, with Pitch Hold Off, whenever no pad is held.
 
 Use Keyboard mode with no scale: in Pad mode every pad sends the same note, and a scale skips values.
 

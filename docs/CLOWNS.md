@@ -15,7 +15,7 @@ Clowns has one mode because the other five only process incoming sound. Adam: "A
 
 - **Drones are loud. Turn the Sound down first.** Clowns FX with Feedback near 100% starts playing by itself after 5 to 20 quiet seconds, much louder than what goes in. It can clip: one Granular drone peaked 5 dB over full scale. The plug-ins leave the level as the module has it. Only the web page turns it down.
 - **Clowns with Density from about 86% up never stops.** Several notes build up.
-- **Changing Quality wipes the recording and lets go of Freeze,** and so does moving into or out of Spectral, Oliverb or Resonestor. The Freeze knob still says On. Turn it Off and On to hold again.
+- **On Clowns FX, changing Quality wipes the recording and lets go of Freeze,** and so does moving into or out of Spectral, Oliverb or Resonestor. The Freeze knob still says On. Turn it Off and On to hold again. Clowns has no recording to lose, so there Freeze stays as the knob says.
 
 ## Knob pages
 
@@ -140,7 +140,7 @@ In Clowns FX, a held recording survives stopping and starting the song.
 | Clowns | Every knob | Ringing strings, the last pitch |
 | Clowns FX | Every knob, and a recording held by the Freeze knob or jack in Granular, Stretch, Loop or Spectral | A held Oliverb or Resonestor sound, a sound held by AutoFreeze or the strip, an unfrozen recording |
 
-- A held recording adds 119 to 131 KB in the module's qualities, and about 0.5 MB with a 4-second memory.
+- A held recording adds 119 to 131 KB in the module's qualities, and about 0.5 MB in 4s Stereo, and about 0.26 MB in 4s Mono and 8s Lofi St.
 - If the recording is missing or damaged, the knobs still load and the sound opens unfrozen. The Freeze knob can still say On.
 
 ## Modes
@@ -244,7 +244,7 @@ What makes them work: when AutoFreeze or the strip holds, they pick a spot only 
 ### AutoFreeze
 
 - **4 bars, 2 bars, 1 bar, 1/2:** plays the newest sound for one beat, then holds that beat until the time is up. At 1/2 it listens for half a beat. It never listens for less than 0.25 s or more than the memory holds. It follows the song's bar lines, and runs on at the tempo when the song stops.
-- **Gaps:** what comes in goes straight out. When it has been quiet for a beat, the last beat is held until sound returns. Quiet means 30 dB under the recent peak, or under −60 dBFS. Silence is never recorded.
+- **Gaps:** what comes in goes straight out, though it loses the very top, because it passes through the plug-in's 32 kHz. When it has been quiet for a beat, the last beat is held until sound returns. Quiet means 30 dB under the recent peak, or under −60 dBFS. Silence is never recorded.
 - While it holds, Position picks the spot within the caught beat in Granular, Stretch and Loop. In Spectral and Oliverb, Position does its usual job.
 
 ### Strip Frz
@@ -273,7 +273,7 @@ The last three qualities, 4s Stereo, 4s Mono and 8s Lofi St. Position reaches ov
 
 **Clowns:** turn Density to about 86% or more and play a pad. The strings never stop, in tune with the pad.
 
-**Clowns FX, with nothing coming in:** turn Feedback up. A faint built-in hiss at −84 dBFS starts it, because the module never starts from perfect silence.
+**Clowns FX, with nothing coming in:** turn Feedback up. A faint built-in hiss at −84 dBFS starts it, because the module never starts from perfect silence. These figures were measured on our build machine, not on a Maschine+.
 
 | Feedback 100%, Density 20% | Seconds to build | Level |
 |---|---|---|
@@ -314,7 +314,7 @@ Adam hasn't confirmed or decided these.
 4. **Names:** V/Oct is Key/Fixed on the other plug-ins, and In Gain is Input Gain. Spread and Position mean something else on Frings. Patching also starts on page 3 here, not page 4.
 5. **Our own numbers, set by measuring and not by ear:** the hiss at −84 dBFS, the switch threshold on the Freeze and Trig jacks, Clowns' defaults, and all the AutoFreeze and strip numbers.
 
-**Not checked on the Maschine+:** whether pads and the strip reach an effect, whether a frozen sound survives save, close and reopen, whether knob texts update when Mode changes, and whether several copies in Spectral crackle. Adam reports that both plug-ins work on it.
+**Not checked on the Maschine+:** whether pads and the strip reach an effect, whether a frozen sound survives save, close and reopen, whether knob texts update when Mode changes, whether longer texts such as "70% random" fit the screen, and whether several copies in Spectral crackle. Adam reports that both plug-ins work on it.
 
 ## Details for whoever changes the code
 

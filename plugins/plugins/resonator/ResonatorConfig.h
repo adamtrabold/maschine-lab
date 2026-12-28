@@ -16,8 +16,8 @@ namespace resonator {
 constexpr const char *kInstrumentName = "Frings";
 constexpr const char *kEffectName = "Frings FX";
 
-// OWNER DECISION PENDING (spec "Your calls" 2): the six Disastrous Peace (easter egg) models in
-// Frings's Model list. true = included (the spec's recommendation, built this way for now).
+// Adam's call (2026-12-18, "yeah sure that's great."): the six Disastrous Peace (easter egg) models are in
+// Frings's Model list. true = included.
 // Frings FX never has them (they ignore the audio input).
 constexpr bool kPeaceInInstrument = true;
 

@@ -73,8 +73,8 @@ A saved Maschine project stores numbers, not names. Break one of these and peopl
 - **A parameter's ID is its row in the table.** Add rows at the end. Never reorder or remove one. Where a knob sits on the Maschine+ is a separate list (`displayOrder`), so knobs can move freely.
 - **Class IDs and saved-state tags stay as they are,** unless Adam decides otherwise. The tags are `PLTS`, `FRNG`, `FRFX`, `BEAD`, `BDFX`, `CLNS` and `CLFX`. Frozen sounds and held chords have their own: `BREC`, `BRHD` and `REC1`. Adam changed the first three once, with the names, so projects saved with the original Plaits, Rings and Rings FX builds don't load.
 - **A stored value keeps its meaning.** If it has to change, raise `stateVersion` and convert old values in `migrateState`. Lists are saved by a stable ID, so their order can change.
-- **Role numbers only grow.** A role is the number of an engine input. The website and its tests set inputs by number, so add new roles at the end.
-- **Old saves keep loading.** Settings saved by the baseline build (commit 3051426) must load into every later build with identical values. The only change allowed is swapping the old tag for the new one, which the tests do in `plugins/tests/renamed.py`.
+- **An engine input keeps its number** (its role). The website and its tests set inputs by number, so add new ones at the end.
+- **Old saves keep loading.** Settings saved by the reference build (commit 3051426) must load into every later build with identical values. The only change allowed is swapping the old tag for the new one, which the tests do in `plugins/tests/renamed.py`.
 
 ## Mutable's code and licences
 

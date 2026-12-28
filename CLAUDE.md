@@ -4,8 +4,8 @@ Read [HANDOFF.md](HANDOFF.md) first (one page). Then read only the rows that fit
 
 | You're about to… | Read |
 |---|---|
-| Design something new, or change what a plug-in or knob does | that plug-in's guide (rule 2) · `docs/STANDARDS.md` · then the next row, once you touch code |
-| Work on plug-in code, or add a plug-in | that plug-in's guide · `docs/STRUCTURE.md` · `docs/BUILDING.md` §1–§8 |
+| Design something new, or change what a plug-in or knob does | that plug-in's guide (rule 2) · `docs/STANDARDS.md` · for pads or the touch strip, "What the Maschine+ can and can't do" in `docs/STRUCTURE.md` · then the next row, once you touch code |
+| Work on plug-in code, or add a plug-in | that plug-in's guide · `docs/STANDARDS.md` · `docs/STRUCTURE.md` · `docs/BUILDING.md` §1–§8 |
 | Change the website or its sound engine | the website part of `docs/STANDARDS.md` · the web part of `docs/STRUCTURE.md` · `docs/BUILDING.md` §8 |
 | Review, land or publish | the row for what changed · "How work runs" in `docs/STANDARDS.md` · `docs/BUILDING.md` §9, §10 |
 | Test on the Maschine+ | `INSTALL.md` |

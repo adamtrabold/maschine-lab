@@ -18,7 +18,11 @@ These need Adam's Maschine+. How to test each one is in [INSTALL.md](INSTALL.md)
 2. **The touch strip.** Adam wants to go deep on it. It starts with a design pass with him.
 3. **Saving presets,** and later seeing them in the Maschine+ browser. This also starts with a design pass with him.
 
-Ask Adam before starting 2 or 3: he has called both "next" and hasn't said which comes first.
+## Waiting on Adam
+
+- Which site concept to build.
+- The touch strip or presets first: he has called both "next".
+- The smaller [decisions in the backlog](docs/BACKLOG.md#decisions-for-adam), such as two Plates sounds that misbehave at their defaults.
 
 ## To start a new session
 

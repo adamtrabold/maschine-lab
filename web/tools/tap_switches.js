@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// One tap switches every on/off knob, on the knob and on its screen, in every plug-in (docs/STANDARDS.md 6).
+// One tap switches every on/off knob, on the knob and on its screen, in every plug-in (docs/STANDARDS.md, "The website").
 //   python3 -m http.server 8765 -d site &   node web/tools/tap_switches.js [url]
 const {chromium}=require('playwright');const URL=process.argv[2]||'http://localhost:8765/index.html';
 (async()=>{const b=await chromium.launch();let bad=0,done=0;

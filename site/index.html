@@ -1082,7 +1082,7 @@ function updScreens(){
   else if(CUR==='P'){e.innerHTML=`<b>${ENG[st.engine]}</b> · `+(engNotes(st.engine).join(' ')||'Uses the LPG. Nothing else changes.')}
   else{const m=PL[CUR].byId.model.list[st.model];e.innerHTML=`<b>${m}</b> · `+(modelNotes(st.model).join(' ')||'Nothing else changes.')}
 }
-// An on/off knob switches with one tap, on the knob or on its screen, in every plug-in (docs/STANDARDS.md 6). Dragging works too.
+// An on/off knob switches with one tap, on the knob or on its screen, in every plug-in (docs/STANDARDS.md, "The website"). Dragging works too.
 const isSwitch=p=>!!p.list&&p.list.length===2&&p.list[0]==='Off'&&p.list[1]==='On';
 function attachKnob(c,p,isCell){
   const flip=isSwitch(p)?()=>setVal(p.id,S()[p.id]?0:1,'knob'):null;if(flip)c.style.cursor='pointer';

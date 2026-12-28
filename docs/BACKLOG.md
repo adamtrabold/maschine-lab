@@ -10,7 +10,7 @@ Every open problem, question and idea that nobody is working on yet. Finished it
 - [Parked](#parked)
 - [Ideas](#ideas)
 
-**Adding to it.** If you find a problem you aren't fixing now, add it here with the next free number (119). Remove an item when it's fixed. Never reuse or change a number, because code and other docs point to them. Agents don't settle anything under "Decisions for Adam".
+**Adding to it.** If you find a problem you aren't fixing now, add it here with the next free number (120). Remove an item when it's fixed. Never reuse or change a number, because code and other docs point to them. Agents don't settle anything under "Decisions for Adam".
 
 ## Decisions for Adam
 
@@ -54,7 +54,7 @@ Every open problem, question and idea that nobody is working on yet. Finished it
 
 Changing the order is safe for saved projects.
 
-**106. Tune means two things.** On Plates it transposes. On Frings it moves only the drone strings, and does nothing on Modal. Adam wants it to work like the module, so the question is only whether to rename it.
+**106. Tune means two things.** On Plates it transposes. On Frings it moves only the drone strings, and does nothing on Modal. From reading the code, it may only matter on Sympathet with Structure below about 14 %. Adam wants it to work like the module, so the question is only whether to rename it.
 
 **26. Fix the names and IDs for good.** Before sharing the plug-ins, freeze their names, IDs and knob order, so other people's projects keep opening. This was waiting for the device test, and all seven now work.
 
@@ -66,7 +66,7 @@ Changing the order is safe for saved projects.
 
 **84. Two choices on the Beans page.** The newest sound is on the left of the diagram. Freeze sits beside the diagram, and could also sit by the pads. Both stay as they are until Adam says otherwise.
 
-**98. Two house rules don't match this repo.** REC-3 says to read all of `docs/` before working; here agents read only what the task needs. TALK-2 points to a line of an old `HANDOFF.md`. Change them in adamtrabold/housekeeping?
+**98. Three house rules don't match this repo.** REC-3 says to read all of `docs/` before working; here agents read only what the task needs. TALK-2 points to a line of an old `HANDOFF.md`. REC-2 puts Adam's words at the bottom of `design/owner.md`; here they go at the top of a topic in `docs/DECISIONS.md`. Change them in adamtrabold/housekeeping?
 
 **102. Tell Mutable about a bug?** Stretch has been silent in the published Clouds code since March 2023. A merge removed two copies of a line (`done_ = false;` in `clouds/dsp/window.h`) instead of one. Ours works, because we put it back.
 
@@ -102,7 +102,7 @@ Changing the order is safe for saved projects.
 
 **22. Synced LFOs differ slightly with the audio buffer size.** The difference between buffers of 128 and 4096 is −28 to −84 dB. They line up with the song position again at every buffer.
 
-**15.** **stmlib `Random` is one static shared by all instances**. If the host runs plug-ins side by side, they can disturb each other's random numbers. It's harmless, and it's Mutable's code, so we can't edit it. Random Mod doesn't use it.
+**15.** **stmlib `Random` is one static shared by all instances**: every copy of a plug-in draws from one random-number generator. It's harmless, and it's Mutable's code, so we can't edit it. Random Mod doesn't use it.
 
 **16. Random Mod's starting number has the same weakness.** The counter in `wanderSeed` (`core/engine/Wander.h`) isn't protected when two plug-ins start at once. It's harmless.
 
@@ -154,6 +154,8 @@ The steps are in [INSTALL.md](../INSTALL.md).
 
 ### Tests and checks
 
+**119. Nothing checks the docs automatically.** A small script should catch dead links, start-up docs that have grown too long, and site pages that don't match their source.
+
 **4. The sound baseline is missing.** It lives outside the repo, and the sandbox no longer has it. Make it again before the next reorganisation ([BUILDING.md § 7](BUILDING.md#7-prove-the-sound-didnt-change)), or find it a permanent home.
 
 **110. Check every Beans mode and knob.** Each one has to do something you can hear. Plates, Frings, Frings FX and Clowns have been checked this way; Beans and Beans FX haven't.
@@ -184,7 +186,7 @@ The steps are in [INSTALL.md](../INSTALL.md).
 
 ## Site
 
-**96. The site as the project's design system.** Adam wants playable versions, and also "here’s how all this stuff works and how you should make decisions". It should be built from the same files agents read, with no second copy. Five concepts are on the branch `site/design-system`, in `design/site/`. The design director scored E highest, at 9. Adam hasn't chosen: he asked to sort out the docs first. synths-to-go is a reference, not a template: "make the best decisions for this don’t just copy that verbatim". Today's principles page is a hand-written summary, and lacks the knob-order rules and the rule that every setting does something you can hear.
+**96. The site as the project's design system.** Adam wants playable versions, and also "here’s how all this stuff works and how you should make decisions". It should be built from the same files agents read, with no second copy. It includes a behaviour table: what the strip, pads, Freeze, outputs and saving do in each plug-in. Adam: "things like the behavior table should either be or also be on the website". Five concepts are on the branch `site/design-system`, in `design/site/`. The design director scored E highest, at 9. Adam hasn't chosen: he asked to sort out the docs first. synths-to-go is a reference, not a template: "make the best decisions for this don’t just copy that verbatim". Today's principles page is a hand-written summary, and lacks the knob-order rules and the rule that every setting does something you can hear.
 
 **3.** **Page scrolls sideways on phones by 3 px.** At 390 px wide the page is 393 px. `node web/tools/smoke.js` shows it as `phone scroll [ 393, 390 ]`.
 
@@ -202,7 +204,7 @@ The steps are in [INSTALL.md](../INSTALL.md).
 
 **10.** **Texts the tables don't carry are typed in the page**: DX7 patch names, chord names, the FM ratio table and the range texts. Some values also look different from the device (C♯3 and C#3). Whether they should match is a design call.
 
-**55. Some labels on the architecture page may be tight.** `gen.py` prints 8 `note (text may be tight)` lines. Look at those spots at 390 and 1440 px.
+**55. Some labels on the architecture page may be tight.** `gen.py` prints 12 `note (text may be tight)` lines. Look at those spots at 390 and 1440 px.
 
 **31. "Amt 50 %" isn't the same amount on every jack.** The curves differ. Keep that in mind when writing help text.
 

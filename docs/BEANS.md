@@ -255,13 +255,13 @@ The code is in `plugins/plugins/beads/`. The module's own code is in `plugins/th
 
 **Smoothing.** Knobs and the Wave/Time, Size, Shape and Assign jacks are smoothed as in the firmware's `cv_reader.cc`, 4,000 times a second. Note and Velocity sources skip it, so their value is in place before that note's grain starts. The firmware's 2.5 ms delay on SEED is left out because nothing needs it. Loading a project sets everything at once.
 
-**Gates.** Each new note drops the Seed gate for one sample, so it always counts as a hit. Clock ticks land on the exact sample. After a start or a jump, the module's divider count is set to the tick number modulo 48.
+**Gates.** Each new note drops the Seed gate for one sample, so it always counts as a hit. Clock ticks land on the exact sample, except that on Beans the first tick after PLAY can be up to 11 samples late (from the code, not measured). After a start or a jump, the module's divider count is set to the tick number modulo 48.
 
 **Beans' sound chain** (`SynthCore::process`) repeats the module's `Synth::Render` with a level on the steady tone before the mix. With Drone On it must match the module exactly.
 
 **Faults in the module's code that we guard against.** All three are avoided by limiting what we send in.
 1. *Division by zero in a frozen delay,* caused by a clock tick too soon after Delay starts, at any tempo. `DelayGuard.h` drops ticks in the first 32 samples of Delay and any less than 32 samples after the last. The count restarts when the recording is wiped. What's left of the Density jack is cleared when a clock takes over.
-2. *Reading outside the recording,* in a delay that is latched, with no clock and a negative Density jack. The guard works out the loop length and stops it at the whole recording. Limiting the jack's voltage was tried and doesn't help.
+2. *Reading outside the recording,* in a frozen delay that is latched, with no clock and a negative Density jack. The guard works out the loop length and stops it at the whole recording. Limiting the jack's voltage was tried and doesn't help.
 3. *Reading past the last wave.* Wave and its Amt stay at or below 0.9999. In the last bank, the sum with a jack does too.
 
 **Also needed:**
