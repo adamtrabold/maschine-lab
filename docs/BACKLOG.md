@@ -66,8 +66,6 @@ Changing the order is safe for saved projects.
 
 **84. Two choices on the Beans page.** The newest sound is on the left of the diagram. Freeze sits beside the diagram, and could also sit by the pads. Both stay as they are until Adam says otherwise.
 
-**98. Three house rules don't match this repo.** REC-3 says to read all of `docs/` before working; here agents read only what the task needs. TALK-2 points to a line of an old `HANDOFF.md`. REC-2 puts Adam's words at the bottom of `design/owner.md`; here they go at the top of a topic in `docs/DECISIONS.md`. Change them in adamtrabold/housekeeping? Its `adopt.sh` and `check.sh` also expect every project to have a copy of the rules, and this one now links to them.
-
 **102. Tell Mutable about a bug?** Stretch has been silent in the published Clouds code since March 2023. A merge removed two copies of a line (`done_ = false;` in `clouds/dsp/window.h`) instead of one. Ours works, because we put it back.
 
 ## Bugs
