@@ -4,9 +4,13 @@ What changed and why, newest first. The full old log, with every check that was 
 
 **Adding an entry.** Put it at the top, in the same commit as the change: a date, a plain title, and one to four sentences on what changed and why it matters.
 
+## 2026-12-27: House rules are linked, not copied
+
+This repo had its own copy of Adam's rules for all his projects, which had to be kept in step by hand. Agents now read them in [housekeeping](https://github.com/adamtrabold/housekeeping) when they need them.
+
 ## 2026-12-27: The docs are cut down and rewritten in plain English
 
-There were 75 docs and about 150,000 words, most of it old notes and reviews. Now 15 docs hold what's current, in about 35,000 words, and the README links to all of them. Everything else is in `archive/`, under its old path, including the earlier version of each rewritten doc. Comments in the code point to the new files; no code changed.
+There were 75 docs and about 150,000 words, most of it old notes and reviews. Now 14 docs hold what's current, in about 35,000 words, and the README links to all of them. Everything else is in `archive/`, under its old path, including the earlier version of each rewritten doc. Comments in the code point to the new files; no code changed.
 
 ## 2026-12-27: Agents read by task
 

@@ -28,7 +28,7 @@ Seven plug-ins that put Mutable Instruments modules on the Maschine+, built from
 - [How the code fits together](docs/STRUCTURE.md), and what the Maschine+ can and can't do
 - [How to build, check and publish](docs/BUILDING.md)
 
-**For agents:** start with [CLAUDE.md](CLAUDE.md). [House rules](docs/HOUSE-RULES.md) apply to all of Adam's projects.
+**For agents:** start with [CLAUDE.md](CLAUDE.md). [Adam's rules for all his projects](https://github.com/adamtrabold/housekeeping) are in their own repo.
 
 ## Folders
 

@@ -189,7 +189,8 @@ What they do: [CLOWNS.md](CLOWNS.md).
 ### Rules
 
 - **Put his rules where every agent will see them.** 2026-12-22, about useless settings and one-tap switches: "Can you write that and the note about what kind of settings to show and not show in the main Claude settings (or wherever the best place is) so other agents do that in other plugins?"
-- **This repo uses his general house rules.** 2026-12-21: "Adopt into maschine-lab" They're in [HOUSE-RULES.md](HOUSE-RULES.md).
+- **Link to his general house rules instead of keeping a copy.** 2026-12-27: "Why is housekeeping copied and not just called as nexessary" Asked whether to replace the copy with a link: "Yes" The rules are in [housekeeping](https://github.com/adamtrabold/housekeeping).
+  - Before that: this repo kept its own copy. 2026-12-21: "Adopt into maschine-lab"
 - **Suggest improvements to his standards.** 2026-12-21: "Agents should be looking for opportunities to improve my standards by default"
 - **Don't delete a preference he has stated.** 2026-12-21: "Also don’t delete rules that are my stated preference"
 - **Don't make rules for things that don't need them.** 2026-12-21: "Don’t make rules for things that don’t need rules. This is true for every agent working"

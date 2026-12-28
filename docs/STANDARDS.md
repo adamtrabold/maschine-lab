@@ -2,7 +2,7 @@
 
 How to decide what goes in a plug-in, what must never change once people have it, and how work runs here. Use it like a design system's guidelines.
 
-Rules for all of Adam's projects are in [HOUSE-RULES.md](HOUSE-RULES.md). Where the two differ, this file wins. How the code is put together is in [STRUCTURE.md](STRUCTURE.md), and the commands are in [BUILDING.md](BUILDING.md).
+Rules for all of Adam's projects are in [housekeeping](https://github.com/adamtrabold/housekeeping). Where the two differ, this file wins. How the code is put together is in [STRUCTURE.md](STRUCTURE.md), and the commands are in [BUILDING.md](BUILDING.md).
 
 **Designing a plug-in**
 - [Which settings belong](#which-settings-belong)
