@@ -74,7 +74,7 @@ The first two matter most. Do the rest in any order, and write down what happens
 1. On an empty Sound, load **Frings FX** in the **first** slot. Send your drum Sound into that Sound, so the drums ring.
 2. Play a melody on the Frings FX Sound's own pads. Does the ringing follow the pads, or stay on the **Note** knob's pitch?
 3. Swap Frings FX for **Clowns FX** and turn **Strip Frz** On (last page). With the drums playing and the strip in **Mod** mode, slide along it. Does the sound hold?
-4. If either one worked, try the effect in a later slot, after an instrument. Does it still work there?
+4. If either one worked, try the effect in a later slot, after an instrument. Does it still work there? Do the pads also play the instrument?
 
 **2. Does a frozen sound come back?** Use a new, empty project. Put **Beans FX** on a drum Sound and play for a few seconds. Turn **Freeze** On and **Dry/Wet** to 100 %. Save the project, close it and open it again.
 

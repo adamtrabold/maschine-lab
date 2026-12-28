@@ -140,7 +140,7 @@ In Clowns FX, a held recording survives stopping and starting the song.
 | Clowns | Every knob | Ringing strings, the last pitch |
 | Clowns FX | Every knob, and a recording held by the Freeze knob or jack in Granular, Stretch, Loop or Spectral | A held Oliverb or Resonestor sound, a sound held by AutoFreeze or the strip, an unfrozen recording |
 
-- A held recording adds 119 to 131 KB in the module's qualities, and about 0.5 MB in 4s Stereo, and about 0.26 MB in 4s Mono and 8s Lofi St.
+- A held recording adds 119 to 131 KB in the module's qualities, about 0.5 MB in 4s Stereo, and about 0.26 MB in 4s Mono and 8s Lofi St.
 - If the recording is missing or damaged, the knobs still load and the sound opens unfrozen. The Freeze knob can still say On.
 
 ## Modes
